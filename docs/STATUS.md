@@ -49,6 +49,7 @@ Last updated: 2026-11-29 (G0 done)
 - Owner, 2026-11-23: trim (AUD-003) is a nice-to-have. If spike S4 shows Trim Start can't seek accurately on the church's MP3s (all VBR), drop Trim Start at G0, and drop Trim End too if it turns out hard. The FRD stays unchanged until G0 decides. Seek accuracy still matters for the cue editor's click-to-seek (C4.2), where it is less critical because it isn't live.
 - Owner, 2026-11-24: Timer display drops leading zero parts: `h:mm:ss` while there are hours, then `mm:ss`, `m:ss` below 10 minutes, `:ss` below a minute, with the minus in front when negative (`-:05`). Digits keep their places (right-aligned in the fixed cells). Replaces TMR-009's `h:mm:ss` default. The spike shows it. FRD amended (TMR-009, TMR-005 example, TMR-015; section 26).
 - G0, 2026-11-29 (docs/SPIKE-RESULTS.md, ARCH v0.3): go. Pre-render on the render thread (required). Audio uses `Mp3FileReader` and the output's position minus a per-PC latency offset (+87 ms at the church, +1 ms here). Crossfade stays on the owner's eye check, although it drops about 6 of 18 frames per fade. Editor token chips are tagged runs. Trim (AUD-003) stays: Trim Start seeks exactly and Trim End stops within 10 ms, so the owner's 2026-11-23 condition for dropping it wasn't met.
+- Owner, 2026-11-29: paste into the slide editor keeps **bold and italic only** (S3-1). Font, size and color come from the Template like typed text (TPL-024). `{{...}}` markup still becomes tokens. For C2.3.
 
 ## Open FRD questions
 
@@ -63,7 +64,6 @@ Last updated: 2026-11-29 (G0 done)
 ## Follow-ups (found, out of scope of the chunk that found them)
 
 - From G0 (details in docs/SPIKE-RESULTS.md, "Open items"):
-  - Owner: paste mode from Word and web pages (S3-1), before the C2.3 plan. It doesn't depend on the PC.
   - Owner: is a 15-25 s cold start acceptable (S7-1), and accept a Windows 10 PC with no updates, especially for the remote (S8, by C8.1).
   - Owner at G1: Fit, Fill and Stretch by eye on the 4:3 background (S2-5 inconclusive, probably a 16:10 image selected). At the first church run with C2.3: typing feel (S3-4).
   - C2.1: try keeping the next slide's layers resident to cut dropped frames per fade. Unit-test background placement. Watch PLT-005 (304 MB peak in S6).
@@ -115,7 +115,7 @@ Last updated: 2026-11-29 (G0 done)
   - Range formatting (`ApplyPropertyValue`) skips `InlineUIContainer`, so container chips must be formatted directly.
   - The control's own copy (XAML) loses the token tag. Tagged-run tokens survive only as markup, container chips vanish, and a pasted copy gets explicit formatting. The spike copies its own model fragment to the clipboard and pastes by editing the model (slice and splice by offset) and reloading the editor. A paste handler can't replace the document straight away (the control is in a change block), so it runs on the dispatcher.
   - Container chips make lines taller (148 against 119 px on the token sample), so the editor stops matching the Output. A long token can't wrap, and text typed after one doesn't carry on its formatting. Tagged-run chips match the renderer but need the guards (caret, typing beside, repair). Pick at G0 (S3-2, S3-3).
-  - A Word-like paste with "keep five" puts Calibri at 11 pt (0.042 of canvas height) on every run, so Template defaults stop applying (TPL-024). The owner picks the paste mode at G0 (S3-1).
+  - A Word-like paste with "keep five" puts Calibri at 11 pt (0.042 of canvas height) on every run, so Template defaults stop applying (TPL-024). Decided 2026-11-29: bold and italic only.
   - Undo by snapshot on typing pauses (D-2) restores both the model and the caret offset.
   - Domain needs a `RichText` normalise step (merge neighbouring runs with equal formatting, a lone empty paragraph is Empty, token markup in a text run becomes a token). The spike has it as `FlowConverter.Normalize` and `Merge`.
 

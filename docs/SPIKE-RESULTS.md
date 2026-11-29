@@ -75,7 +75,7 @@ Trim (AUD-003) is **kept**: Trim Start seeks exactly with `Mp3FileReader`, and T
 - **Line width:** the allowance is 5 px on both PCs at these sizes. C2.3 still checks whether it grows with font size before choosing between widening the editor and drawing the editor's `FlowDocument`.
 - **Outline and shadow (SLD-025, COULD):** 62 ms on average per slide on the render thread. Affordable for pre-render, where it would add to the 45 ms slide. Not decided now: SLD-025 is a COULD, and its chunk decides.
 - **Typing:** the measured keystroke time is fine on average but has 60-90 ms peaks. The owner didn't try typing on the church PC (S3-4). Check it by hand when the real editor (C2.3) first runs there.
-- **Not done by eye (S3-1 to S3-6).** S3-2, S3-3, S3-5 and S3-6 are covered by the automatic figures above. **S3-1 (paste mode) is still the owner's choice.** It doesn't depend on the PC, so it can be tried on the owner's PC (Word) and in a browser before C2.3 is planned.
+- **Not done by eye (S3-1 to S3-6).** S3-2, S3-3, S3-5 and S3-6 are covered by the automatic figures above. **S3-1 (paste mode): the owner chose "keep bold and italic only" on 2026-11-29**, from the automatic Word-like paste figures. Font, size and color come from the Template like typed text (TPL-024).
 
 ## S4 Audio: Mp3FileReader, output position, per-PC offset
 
@@ -179,7 +179,6 @@ The church PC has one sound output, so there was nothing to switch to. The spike
 
 | Item | Who | Needed by |
 |---|---|---|
-| Paste mode from Word and web pages (S3-1) | owner, on any PC | C2.3 plan |
 | Is a 15-25 s cold start acceptable, or must packaging fix it (S7-1) | owner | C9.3 |
 | Accept a Windows 10 PC with no updates, especially for the remote (S8) | owner | C8.1 |
 | Fit, Fill and Stretch by eye on the 4:3 image (S2-5) | owner | G1 |
