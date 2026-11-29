@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-11-24 (C0.4b done)
+Last updated: 2026-11-29 (G0 done)
 
 ## Chunks
 
@@ -11,7 +11,7 @@ Last updated: 2026-11-24 (C0.4b done)
 | C0.2 | Spike A: output and crossfade (one combined spike program) | done: C0.2a shell (System S8, Output S1, Startup S7), C0.2b slides (Slides S2, Memory S6). Ready for G0 once C0.4 has added its tabs |
 | C0.3 | Spike B: rich text | done: C0.3a converter, renderer and automatic run, C0.3b chips, paste and undo (Rich text S3 tab). Development-PC figures and quirks below |
 | C0.4 | Spike C: audio and timer | done: C0.4a audio measurements (Audio S4 tab, `--auto-s4`), C0.4b Cues, Sync and Tap ear checks, Timer S5 tab (`--auto-s5`). Development-PC figures below |
-| G0 | Owner runs the spike program on the church machine | ready: zips published 2026-11-24 in `spike/out` (runtime 10.0.15) |
+| G0 | Owner runs the spike program on the church machine | done 2026-11-29: go. Results in docs/SPIKE-RESULTS.md, ARCH v0.3 |
 | C1.1 | Domain model and serialization | done (64 tests; see deviations in docs/plans/C1.1.md) |
 | C1.2 | Resolution logic (review gate), split C1.2a slide resolution / C1.2b copy rules | done: C1.2a slide resolution, C1.2b copy and skip rules (263 domain tests, see docs/plans/C1.2.md) |
 | C1.3 | Storage foundation | done: C1.3a Library files, C1.3b local data and drafts (61 storage tests, see docs/plans/C1.3.md) |
@@ -48,6 +48,7 @@ Last updated: 2026-11-24 (C0.4b done)
   - The review's file-shape changes amend schema version 1 in place, with no migration, because no real Library exists yet. An exception to the schema policy above, for C1.3c only.
 - Owner, 2026-11-23: trim (AUD-003) is a nice-to-have. If spike S4 shows Trim Start can't seek accurately on the church's MP3s (all VBR), drop Trim Start at G0, and drop Trim End too if it turns out hard. The FRD stays unchanged until G0 decides. Seek accuracy still matters for the cue editor's click-to-seek (C4.2), where it is less critical because it isn't live.
 - Owner, 2026-11-24: Timer display drops leading zero parts: `h:mm:ss` while there are hours, then `mm:ss`, `m:ss` below 10 minutes, `:ss` below a minute, with the minus in front when negative (`-:05`). Digits keep their places (right-aligned in the fixed cells). Replaces TMR-009's `h:mm:ss` default. The spike shows it. FRD amended (TMR-009, TMR-005 example, TMR-015; section 26).
+- G0, 2026-11-29 (docs/SPIKE-RESULTS.md, ARCH v0.3): go. Pre-render on the render thread (required). Audio uses `Mp3FileReader` and the output's position minus a per-PC latency offset (+87 ms at the church, +1 ms here). Crossfade stays on the owner's eye check, although it drops about 6 of 18 frames per fade. Editor token chips are tagged runs. Trim (AUD-003) stays: Trim Start seeks exactly and Trim End stops within 10 ms, so the owner's 2026-11-23 condition for dropping it wasn't met.
 
 ## Open FRD questions
 
@@ -60,6 +61,15 @@ Last updated: 2026-11-24 (C0.4b done)
 | Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |
 
 ## Follow-ups (found, out of scope of the chunk that found them)
+
+- From G0 (details in docs/SPIKE-RESULTS.md, "Open items"):
+  - Owner: paste mode from Word and web pages (S3-1), before the C2.3 plan. It doesn't depend on the PC.
+  - Owner: is a 15-25 s cold start acceptable (S7-1), and accept a Windows 10 PC with no updates, especially for the remote (S8, by C8.1).
+  - Owner at G1: Fit, Fill and Stretch by eye on the 4:3 background (S2-5 inconclusive, probably a 16:10 image selected). At the first church run with C2.3: typing feel (S3-4).
+  - C2.1: try keeping the next slide's layers resident to cut dropped frames per fade. Unit-test background placement. Watch PLT-005 (304 MB peak in S6).
+  - C4.1: latency offset per PC (measured with loopback, or a local setting calibrated by ear); WaveOut 100 ms or `WasapiPlayer` 50 ms; prime `Mp3FileReader` after a seek; test a device change on the development PC (the church PC has one output).
+  - C9.3: ReadyToRun for x86-64-v1, composite with the framework (the church CPU rejects most of the default code). Check the startup method count, imitating the old CPU on the development PC first.
+  - C0.2 decision 1 deletes `spike/` after G0 (it stays in git history). Not yet done: waiting for the owner's go-ahead.
 
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.

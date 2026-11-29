@@ -4,14 +4,14 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 
 | ID | Priority | Chunk | Status |
 |---|---|---|---|
-| PLT-001 | MUST | C0.2-C0.4 | todo |
-| PLT-002 | MUST | C0.2-C0.4 | todo |
-| PLT-003 | MUST | C0.2-C0.4 | todo |
+| PLT-001 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church's Windows 10 22H2; the product is checked again at C9.4) |
+| PLT-002 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church PC, which has an old GeForce 8400 GS, not integrated graphics; the product is checked again at C9.2) |
+| PLT-003 | MUST | C0.2-C0.4 | done (G0: .NET 10 and WPF confirmed on the target machine, docs/SPIKE-RESULTS.md) |
 | PLT-004 | MUST NOT | C0.2-C0.4 | todo |
 | PLT-005 | SHOULD | C9.2 | todo |
 | PLT-006 | SHOULD | C9.2 | todo |
 | PLT-007 | MUST | C9.2 | todo |
-| PLT-008 | MUST | C0.2-C0.4 | todo |
+| PLT-008 | MUST | C0.2-C0.4 | done (G0, 2026-11-29: docs/SPIKE-RESULTS.md) |
 | PLT-009 | MUST | C0.2-C0.4 | todo |
 | LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath) |
 | LIB-002 | MUST | C1.3 | done |

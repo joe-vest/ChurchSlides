@@ -1,9 +1,9 @@
 # Architecture: Church Presentation App
 
-Version: 0.2
-Date: 2026-11-23
+Version: 0.3
+Date: 2026-11-29
 Input: `docs/FRD.md` (FRD v0.3)
-Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16).
+Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17.
 
 Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved).
 
@@ -25,7 +25,7 @@ Ranked by how much they shape the design:
 
 | Concern | Choice | Why / notes |
 |---|---|---|
-| Runtime | **.NET 10 (LTS)**, x64 | .NET 8 reaches end of support in Nov 2026, so 10 is the current LTS. Confirm .NET 10 runs on the church's Windows 10 build during the spike. |
+| Runtime | **.NET 10 (LTS)**, x64 | .NET 8 reaches end of support in Nov 2026, so 10 is the current LTS. G0: .NET 10.0.15 runs on the church's Windows 10 22H2 (19045) with WPF hardware rendering (tier 2). |
 | UI + Output | **WPF** | Retained-mode, GPU-composited (falls back to software on weak hardware), mature `RichTextBox`/`FlowDocument` for editing (SLD-022), native multi-monitor control. No browser engine (PLT-004). |
 | MVVM | `CommunityToolkit.Mvvm` | Small source-generated library. No Prism, no Material/UI-kit packages (they cost RAM and startup time). |
 | DI / logging | `Microsoft.Extensions.DependencyInjection`, a small file logger | Keep it to the BCL where possible. |
@@ -34,7 +34,7 @@ Ranked by how much they shape the design:
 | Phone remote | ASP.NET Core **Kestrel** minimal API + Server-Sent Events | Only started if enabled (REM-002). Isolated in its own assembly so it costs nothing when off. |
 | QR code | `QRCoder` | Small, pure managed. |
 | Tests | xUnit | Core/Engine are UI-free so they test without WPF. |
-| Packaging | Self-contained, x64, **ReadyToRun** (not trimmed, since WPF doesn't support trimming) | Avoids installing a runtime on the church PC. Faster startup on slow CPUs. Larger download is acceptable. Framework-dependent is a fallback if the runtime is already installed. |
+| Packaging | Self-contained, x64, **ReadyToRun** (not trimmed, since WPF doesn't support trimming) | Avoids installing a runtime on the church PC. Faster startup on slow CPUs. Larger download is acceptable. Framework-dependent is a fallback if the runtime is already installed. **G0:** the church PC's CPU is x86-64-v1 and rejects most of the default ReadyToRun code (about as many methods compiled at startup as a plain build). C9.3 compiles it for x86-64-v1 (composite, with the framework) or drops ReadyToRun. |
 
 Runtime settings to apply and measure in the spike: workstation (non-server) GC, `System.GC.ConserveMemory`, `TieredPGO` off, and `TieredCompilation` on (quick startup). Per-monitor DPI awareness (v2) in the app manifest.
 
@@ -93,8 +93,8 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 - **One WPF UI thread** runs all view-models, the Engine, and the Output. Reasons: simplicity, no cross-thread marshalling bugs, and the Engine's state is single-writer.
 - **Smooth crossfades don't depend on the UI thread being idle.** A crossfade animates the opacity of two pre-rendered bitmap layers. WPF runs that on its independent composition thread, so an autosave or index update on the UI thread won't stutter it.
 - **Background work** runs on the thread pool and posts results back: image decoding and downscaling, search index rebuild, Bible index build, file hashing, autosave.
-- **Rendering to bitmaps is not thread-pool work.** WPF can only build visuals and run `RenderTargetBitmap` on a thread with a dispatcher (STA). Pre-rendering a 1440×900 slide can take tens of milliseconds, and on the UI thread that delays hotkeys and Cue posts (AUD-018 allows 50 ms). Plan: a single **render thread** (STA, own dispatcher) that builds frozen bitmaps from `RenderModel`s and hands them to the UI thread. Spike S4/S6 measures UI-thread stalls first. If they stay under about 10 ms, the render thread can wait.
-- **High-priority audio poller:** one dedicated thread polls audio position every ~10 ms for cue accuracy (AUD-018), then posts the cue to the UI thread.
+- **Rendering to bitmaps is not thread-pool work.** WPF can only build visuals and run `RenderTargetBitmap` on a thread with a dispatcher (STA). Pre-rendering a 1440×900 slide can take tens of milliseconds, and on the UI thread that delays hotkeys and Cue posts (AUD-018 allows 50 ms). A single **render thread** (STA, own dispatcher) builds frozen bitmaps from `RenderModel`s and hands them to the UI thread. **Required (G0):** on the church PC a slide takes 45 ms on average to pre-render and up to 200 ms, and with pre-render on the UI thread Cues were 185-202 ms late at p95. With the render thread, 53 ms (an upper bound).
+- **High-priority audio poller:** one dedicated thread polls audio position every ~10 ms for cue accuracy (AUD-018), then posts the cue to the UI thread at Normal priority. The default Windows timer resolution is enough: `timeBeginPeriod(1)` made no difference to Cue lateness on the church PC.
 - **Kestrel** uses its own threads. It never touches Engine state directly. It enqueues commands (§6) and reads an immutable state snapshot.
 
 ### 4.2 Fault isolation (SAFE-006)
@@ -216,7 +216,7 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 ### 6.4 Timers (TMR)
 
 - `TimerService` owns one `TimerRuntime` per Timer in the current Service.
-- **Time source:** a single tick loop aligned to wall-clock second boundaries (compute the delay to the next whole second, then re-align each tick), not an accumulating `DispatcherTimer` interval (TMR-011). Countdown-to-clock timers compute `target − IClock.Now` (local time). Duration timers store `endsAtUtc` at start, so they never drift. Stopped timers display the full duration or live remaining time (TMR-014).
+- **Time source:** a single tick loop aligned to wall-clock second boundaries (compute the delay to the next whole second, then re-align each tick), not an accumulating `DispatcherTimer` interval (TMR-011). The tick takes its value from the second it was due for, not from the time it woke: `DispatcherTimer` wakes up to 15 ms early (65 of 721 ticks on the church PC), so a tick that wakes early waits again, or a value shows twice. Countdown-to-clock timers compute `target − IClock.Now` (local time). Duration timers store `endsAtUtc` at start, so they never drift. Stopped timers display the full duration or live remaining time (TMR-014).
 - **Expiry:** state machine Stopped → Running → Expired, with `TimerExpired` fired exactly once per start. Late-start for clock timers goes straight to Expired with no trigger (TMR-007/008). Starting an Expired Timer restarts it (TMR-012).
 - **Not saved** (TMR-017): runtimes live only in the presentation session. `StopPresenting` resets all to Stopped.
 - **Ticks produce an event of `(timerName, displayText, isWarning)`.** They don't produce a new `PresentationState` and they don't re-render slides (TMR-010).
@@ -229,8 +229,8 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 - Starting audio stops any other playing audio, and a start while the same Show's track is already playing is a no-op (AUD-015/016). `StartAudio` does nothing unless the current slide is the first displayable slide of the owning Show (AUD-021). Because ACT-005 displays the new slide before `ShowStarted` runs, a song entered at its first slide starts, and one entered at its last slide (Previous) or a middle slide (click) doesn't. `RestartAudio` from another item first goes back to the first slide of the song's item, then plays (AUD-013).
 - **Default device changes.** Plugging in the projector over HDMI often makes it the Windows default audio device. The player must survive a device change mid-song (NAudio raises a playback-stopped error), log it, and show "Audio stopped: output device changed". Whether to resume automatically on the new default device is measured in spike S4 and decided at G4.
 - **Leaving an item with audio playing** is the case where the item level matters. Slide navigation inside the song never touches audio (DEC-013). Moving to a different *item* is a distinct gesture, and the engine emits an `ItemChanged(from, to, initiatedBy)` event so the policy lives in one place. The policy is decided (Q-A7, option 3): **an operator-initiated change to a different item stops the audio** (hard stop, no fade, per AUD-002), and the UI shows a brief "Audio stopped" notice. "Operator-initiated" means anything entering via the command API from the operator UI, hotkeys, clicker, or phone remote: Next/Previous crossing an item boundary, Next/Previous item, clicking another item or a slide in another item. Changes caused by **Actions or Cues** (including `GoToItem` and timer-expiry jumps) do **not** stop audio, so authors keep full control (`ShowEnded → StopAudio` remains available as an explicit Action). Slide moves within the same item never touch audio (DEC-013). Each command carries an `Origin` (Operator or Automation) for this purpose. The FRD records this as DEC-020. AUD-017 still applies when automation moves away from a playing song: audio continues, cues stop driving slides. The state also exposes "audio playing from item X" so the operator UI can show it on the originating item's header even after the operator has moved on.
-- **Accuracy note:** WaveOut and WASAPI buffers add latency, and `GetPosition` reports what's been written, not what's audible. For 50 ms accuracy (AUD-018) we use a modest buffer (about 50-100 ms), read the position from the output device, and tune a latency offset in the spike (§12).
-- **MP3 caveat:** `Mp3FileReader` seeks approximately on VBR files. For accurate trim and seek we expect to use `MediaFoundationReader` (Windows' own decoder, no extra dependency). The spike validates this. Audio is streamed, never decoded wholesale into RAM.
+- **Accuracy (G0):** the Cue clock is the output's `GetPosition` minus a latency offset, never the reader's `CurrentTime` (which jitters up to 28 ms with the buffers). After the offset, the output position tracks the heard sound within 3.3 ms. **The offset depends on the PC:** +87 ms on the church PC, +1 ms on the development PC, so it can't be a constant. C4.1 chooses between measuring it automatically (loopback capture, as the spike did) and a machine-local setting calibrated by ear. Outputs: WaveOut 100 ms or `WasapiPlayer` shared 50 ms, both clean on the church PC (C4.1 picks). `WasapiPlayer` at 100 ms broke down once there.
+- **Reader (G0):** `Mp3FileReader`, which seeks exactly (0.0 ms) on the church's VBR files. `MediaFoundationReader` is off by up to 960 ms on them and isn't used. The readers place the same sound 11 ms apart and Cues are stored as file time, so the reader is fixed for good (AUD-005). After some seeks `Mp3FileReader` returns 50-70 ms of silence before the right audio, so the player primes the reader after a seek. Audio is streamed, never decoded wholesale into RAM.
 
 ### 6.6 CCLI and mode
 
@@ -264,7 +264,7 @@ The same `SlideRenderer` builds this visual for the Output, the editor canvas, t
 ### 7.2 Why it's fast on weak hardware
 
 - **Pre-render, don't lay out on the hot path.** For the current, next, and previous slides, the renderer produces frozen bitmaps at output resolution: layer 0 (background) and layer 1 (text) as **two separate bitmaps**, so Clear can show the background alone. Backgrounds are shared by many slides and de-duplicate in the image cache. Showing a slide is then a bitmap swap, which is the <100 ms path (PLT-006). Memory: 1440×900×4 B ≈ 5 MB per bitmap. The window is 3 slides × 2 layers, plus the outgoing frames during a crossfade, so about 40 MB worst case, less when backgrounds are shared. Targets of Action jumps (`GoToItem`) aren't predicted (LIVE-008) and render on demand.
-- **Crossfade = opacity animation between two slide groups.** Each group holds that slide's background, text, and live text (layer 2), so a Timer fades with its slide. This is composited by WPF's render thread and is cheap on integrated graphics. No pixel-shader effects. If it isn't smooth in the spike, the setting is hidden and Cut is the only option (LIVE-031).
+- **Crossfade = opacity animation between two slide groups.** Each group holds that slide's background, text, and live text (layer 2), so a Timer fades with its slide. This is composited by WPF's render thread and is cheap on integrated graphics. No pixel-shader effects. **G0:** on the church PC a 300 ms fade shows about 15 of 18 frames (6 dropped per fade, longest gap about 33 ms), and the owner judged it smooth on the monitor and the projector, so crossfade stays. C2.1 tries keeping the next slide's layers resident (at opacity 0) to cut the drops. Cut remains (LIVE-031).
 - **Thumbnails** for the operator list (LIVE-004) are small (about 160×100, 64 KB each) and kept in a byte-capped cache. A 200-slide Service is about 13 MB.
 - **No `DropShadowEffect` or `BlurEffect`.** They can fall back to software. Text outline and shadow (SLD-025, COULD) are drawn as geometry, and only if the spike shows they're affordable.
 - **Text via `FormattedText` or `GlyphRun`** into a `DrawingVisual`, not via a `FlowDocument` tree. Lighter, and deterministic.
@@ -282,10 +282,10 @@ The same `SlideRenderer` builds this visual for the Output, the editor canvas, t
 
 Timer tokens are laid out as **live text slots** in Layer 2:
 
-- Layout reserves the width of the widest value (for example `0:00:00` or `-0:00:00`) and draws each character centered in a **fixed-width cell**, so the digits can't shift neighbouring text, whatever the font. (If the Template font has tabular figures this is a belt-and-braces measure.)
-- On each tick only the affected live slot's `DrawingVisual` is redrawn (a few glyphs). Layers 0 and 1 are untouched, and transitions ignore ticks (LIVE-032).
+- Layout reserves the width of the widest value (`-0:00:00`) and draws each character centered in a **fixed-width cell**, with the value right-aligned in the cells, so the digits keep their places as the TMR-009 format drops leading parts (`m:ss`, `:ss`). Needed for Segoe UI, whose digits differ in width (25 px at 144 px); most other common fonts have tabular figures.
+- On each tick only the affected live slot's `DrawingVisual` is redrawn (a few glyphs). Layers 0 and 1 are untouched, and transitions ignore ticks (LIVE-032). On the church PC: redraw 1.8 ms on average, no second skipped or doubled in 12 minutes, each value on screen within 37 ms of its second, and no effect on fades.
 - Warning color applies to the slot when remaining ≤ threshold (TMR-006).
-- Limitation to confirm in the spike: a timer token in the middle of a sentence with mixed formatting means the static text layer needs a hole for it. The fixed-width approach makes this predictable.
+- A Timer token stands alone in its Text Box (TMR-009, Q-A3), so the static text layer never needs a hole for it.
 
 ### 7.5 Output display handling
 
@@ -320,7 +320,8 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 ### 8.4 Rich-text editing (SLD-021/022, TPL-024)
 
 - The slide editor shows a WPF `RichTextBox` per Text Box (inside the same WYSIWYG canvas the renderer draws). When a box is selected for typing, the control is overlaid on the box. Otherwise the renderer's output is shown, so what you see always matches the Output.
-- Converters `RichText ⇄ FlowDocument` are written once and unit-tested round-trip. Tokens appear as non-editable "chips" (inline UI containers or specially formatted runs).
+- Converters `RichText ⇄ FlowDocument` are written once and unit-tested round-trip. Tokens appear as non-editable "chips": **tagged, shaded runs** that the editor keeps atomic (caret steps over, Backspace and Delete remove whole, a repair step after each change). Chosen at G0: inline UI containers change line heights, so the editor stops matching the Output, and they fail typing after a token. The C0.3 quirk list in `docs/STATUS.md` is C2.3's input.
+- The editor lays text out about 5 px narrower than the renderer at the same box width (both PCs). C2.3 decides between widening the editor by that allowance and drawing the editor's `FlowDocument` (D-4).
 - Range formatting is stored as run properties. Template defaults apply only where a run leaves a property unset (TPL-024). "Clear formatting" removes run properties (TPL-025).
 - Overflow detection uses `FormattedText` measurement against the box geometry (SLD-028).
 
@@ -399,6 +400,8 @@ The spike is a throwaway WPF app, run on the **actual church machine** *before* 
 | S8 | .NET 10 on the church's Windows 10 build. Record the exact Windows version and whether it still gets updates | Runs, and WPF uses sane rendering tier. The build is on Microsoft's .NET 10 supported-OS list |
 
 The spikes are built as **one program** with a tab per area and an on-screen checklist that records the figures to a file, so G0 needs one visit to the church. Results go into `docs/SPIKE-RESULTS.md`, and the architecture is revised where reality disagrees (especially S2, S3, S4).
+
+**Run on 2026-11-29 (G0): go.** S1, S3, S4 (with `Mp3FileReader`), S5 and S8 pass. S2's frame count misses its criterion, but the owner judged the fade smooth, so crossfade stays. S6 is 4 MB over PLT-005 at its peak. S7 is fine warm (2-3 s) but slow cold (15-25 s), and ReadyToRun is mostly rejected by the CPU. Details and open items in `docs/SPIKE-RESULTS.md`.
 
 ---
 
@@ -496,11 +499,12 @@ Still open in the FRD (v0.3): Q-005 (CCLI spreadsheet, needed by C6.3), Q-011 (r
 | Risk | Impact | Mitigation |
 |---|---|---|
 | WPF `RichTextBox` quirks, or editor and renderer visual mismatch | Editing feels wrong, WYSIWYG breaks (SLD-026) | Spike S3 first. Keep our own text model so the control is replaceable. |
-| Crossfade stutters on integrated graphics | LIVE-030 unmet | Bitmap-opacity design. Fall back to Cut-only, which the FRD already allows. |
-| Cue accuracy (WaveOut latency, VBR MP3 seeking) | AS-03 fails | Spike S4. Use `MediaFoundationReader`, tune the latency offset. |
-| Memory over 300 MB | PLT-005 fails | Bounded bitmap and image caches, on-disk downscaled images, measure in S6 and AS-09. |
+| Crossfade stutters on integrated graphics | LIVE-030 unmet | Bitmap-opacity design. G0: drops about 6 of 18 frames per fade but looks smooth. C2.1 tries a resident next slide. Fall back to Cut-only, which the FRD already allows. |
+| Cue accuracy (output latency, VBR MP3 seeking) | AS-03 fails | G0: `Mp3FileReader` seeks exactly. The output latency differs per PC (+87 ms at the church), so C4.1 measures or calibrates it per machine. |
+| Memory over 300 MB | PLT-005 fails | Bounded bitmap and image caches, on-disk downscaled images. G0: 304 MB peak in S6, nearly all WPF bitmap memory. Keep the pre-render window small, measure again at AS-09. |
+| Slow cold start from the church PC's hard disk | 15-25 s to the first window after a restart | C9.3: ReadyToRun for x86-64-v1 (G0 found the default rejected). Meanwhile, open the app before the service. |
 | Drive sync bursts, partial files, or locks | Spurious reloads, failed saves | Debounced watcher, hash comparison, retrying atomic writes, ignore `.saving`. |
-| Slide pre-rendering stalls the UI thread | Late Cues (AUD-018), sluggish hotkeys | Measure in S4/S6. Dedicated STA render thread if needed (§4.1). |
+| Slide pre-rendering stalls the UI thread | Late Cues (AUD-018), sluggish hotkeys | G0 confirmed it (Cues up to 202 ms late at p95). Dedicated STA render thread (§4.1), required. |
 | Default audio device switches to the projector's HDMI | Song stops or plays through the projector | Handle device-change errors (§6.5), test in S4 and at G4. |
 | Church PC runs Windows 10, which no longer gets security updates, and .NET 10 may not support its build | App won't run, or an unpatched PC opens a LAN port for the remote | S8 checks the build against the .NET 10 supported-OS list. Raise a Windows 11 upgrade with the owner if it fails. |
 | Golden-image render tests differ across machines | Flaky tests | Render with software rendering and a fixed font set, compare with a small tolerance. |
@@ -512,5 +516,5 @@ Still open in the FRD (v0.3): Q-005 (CCLI spreadsheet, needed by C6.3), Q-011 (r
 
 1. ~~You review this document and answer §14 and §15.~~ Done.
 2. ~~I create the solution skeleton.~~ Done (C0.1). Headless Phase 1 is under way (C1.1 to C1.3 done).
-3. Build the combined spike program (C0.2 to C0.4). You run it on the church machine and send me the numbers (G0).
-4. We revise this document with the results, then start Phase 2.
+3. ~~Build the combined spike program (C0.2 to C0.4). You run it on the church machine and send me the numbers (G0).~~ Done 2026-11-29.
+4. ~~We revise this document with the results~~ (v0.3), then start Phase 2 (C2.1).
