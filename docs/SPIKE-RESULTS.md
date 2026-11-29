@@ -52,7 +52,7 @@ Trim (AUD-003) is **kept**: Trim Start seeks exactly with `Mp3FileReader`, and T
 
 - **Measured criterion (under 1 dropped frame per fade): fail.** The fade runs at about 45 frames per second instead of 60.
 - **Eyes (S2-1, S2-3): smooth on the monitor and the projector** with the render thread. On the UI thread it was "smooth enough but not as good" (S2-2). The UI-thread runs also show 150 ms hitches (p95 longest interval).
-- **Decision:** crossfade stays, with pre-render on the render thread. Cut stays available (LIVE-031). C2.1 tries keeping the next slide's layers resident (on screen at opacity 0) to see whether that cuts the drops.
+- **Decision:** crossfade stays, with pre-render on the render thread. Cut stays available (LIVE-031). C2.2 (the Output window) tries keeping the next slide's layers resident (on screen at opacity 0) to see whether that cuts the drops.
 - On the development PC, fades dropped more frames the longer the gap since the last one. On the church PC the drops are the same whether fades are 0.6 s apart (S2) or 15 s apart (S5): about 6 per fade. So on this PC it's a steady rate, not the gap.
 - Eyes: Cut has no noticeable delay (S2-6). Black, Clear and Logo show and hide at once, and Clear keeps the background (S2-7). Text is sharp on the projector, except white text on light backgrounds (S2-4).
 - **S2-5 (Fit, Fill and Stretch looked the same): not settled.** The spike's placement code is correct. Only one background was 4:3 (`commun1.jpg`, 929×700). The others are 16:10 like the screen (1440×900, 1586×992, 1920×1200, where all three modes do look the same) or 16:9. The likeliest cause is that a 16:10 image was selected. The product's placement math gets unit tests in C2.1, and the owner checks fit modes by eye at G1.
@@ -186,5 +186,5 @@ The church PC has one sound output, so there was nothing to switch to. The spike
 | Latency offset: measured automatically or calibrated by ear | C4.1 plan | C4.1 |
 | WaveOut 100 ms or WasapiPlayer 50 ms | C4.1 plan | C4.1 |
 | Device change mid-song, on the development PC (S4-d) | C4.1 | C4.1, auto-resume at G4 |
-| Fewer dropped frames per fade (resident next slide) | C2.1 | C2.1 |
+| Fewer dropped frames per fade (resident next slide) | C2.2 | C2.2 |
 | ReadyToRun for x86-64-v1 | C9.3 | C9.3 |

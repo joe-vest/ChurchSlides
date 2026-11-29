@@ -18,7 +18,7 @@ Last updated: 2026-11-29 (G0 done)
 | C1.3c | Model and storage changes from the document review | done: C1.3c-1 domain, C1.3c-2 storage (313 domain, 86 storage tests, see docs/plans/C1.3c.md) |
 | C1.4 | Library watching and search | done: C1.4a watching, C1.4b search (131 storage tests, see docs/plans/C1.4.md) |
 | C1.5 | Navigation engine (review gate) | done: C1.5a sequence (324 domain tests), C1.5b session (35 engine tests, see docs/plans/C1.5.md) |
-| C2.1 | Slide renderer and image pipeline | todo |
+| C2.1 | Slide renderer and image pipeline | planned: docs/plans/C2.1.md (C2.1a renderer and PNG harness, C2.1b image pipeline), agreed 2026-11-29, ready to execute |
 | C2.2 | Output window and operator shell (G1) | todo |
 | C2.3 | Rich-text slide editor | todo |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
@@ -66,7 +66,8 @@ Last updated: 2026-11-29 (G0 done)
 - From G0 (details in docs/SPIKE-RESULTS.md, "Open items"):
   - Owner: is a 15-25 s cold start acceptable (S7-1), and accept a Windows 10 PC with no updates, especially for the remote (S8, by C8.1).
   - Owner at G1: Fit, Fill and Stretch by eye on the 4:3 background (S2-5 inconclusive, probably a 16:10 image selected). At the first church run with C2.3: typing feel (S3-4).
-  - C2.1: try keeping the next slide's layers resident to cut dropped frames per fade. Unit-test background placement. Watch PLT-005 (304 MB peak in S6).
+  - C2.1: draw the decoded background directly (no second full-size bitmap), unit-test background placement, watch PLT-005 (304 MB peak in S6). Planned in docs/plans/C2.1.md.
+  - C2.2: try keeping the next slide's layers resident (opacity 0) to cut dropped frames per fade.
   - C4.1: latency offset per PC (measured with loopback, or a local setting calibrated by ear); WaveOut 100 ms or `WasapiPlayer` 50 ms; prime `Mp3FileReader` after a seek; test a device change on the development PC (the church PC has one output).
   - C9.3: ReadyToRun for x86-64-v1, composite with the framework (the church CPU rejects most of the default code). Check the startup method count, imitating the old CPU on the development PC first.
   - C0.2 decision 1 deletes `spike/` after G0 (it stays in git history). Not yet done: waiting for the owner's go-ahead.
