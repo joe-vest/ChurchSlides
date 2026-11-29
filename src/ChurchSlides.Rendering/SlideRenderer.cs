@@ -1,0 +1,75 @@
+using System.Collections.Immutable;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
+
+namespace ChurchSlides.Rendering;
+
+/// <summary>
+/// The background layer: a fill for the canvas and, for an image, the decoded image and where it
+/// goes (in output pixels; Fill may extend past the canvas, so draw it clipped to the canvas). Not a
+/// second full-size bitmap (C2.1 decision 1).
+/// </summary>
+public sealed record BackgroundLayer(Color Fill, BitmapSource? Image, Rect ImageRect, bool Missing)
+{
+    /// <summary>Shown for a missing or unreadable image (LIB-011). Not black, so it can't be taken for the Black button.</summary>
+    public static readonly Color MissingFill = Color.FromRgb(0x20, 0x20, 0x20);
+
+    public static BackgroundLayer For(Background background, BitmapSource? image, Rect canvas)
+    {
+        if (background.Kind != MediaKind.Image)
+            return new(Paint.Color(background.ColorHex, Colors.Black), null, Rect.Empty, false);
+        if (image is null)
+            return new(MissingFill, null, Rect.Empty, true);
+
+        var rect = Placement.Background(new PixelSize(image.PixelWidth, image.PixelHeight), new PixelSize((int)canvas.Width, (int)canvas.Height), background.Fit);
+        rect.Offset(canvas.X, canvas.Y);
+        return new(Colors.Black, image, rect, false);
+    }
+}
+
+/// <summary>
+/// One slide ready to show: layers kept apart so Clear can hide the text and keep the background
+/// (LIVE-011) and a video layer can be added later (FUT-003).
+/// </summary>
+/// <param name="Canvas">The canvas rectangle in output pixels (SLD-002).</param>
+/// <param name="Text">Canvas-sized, transparent, frozen.</param>
+/// <param name="LiveSlots">Timer slots in canvas pixels.</param>
+/// <param name="Overflowing">Text Boxes whose text doesn't fit (SLD-028). Null is the copyright box.</param>
+public sealed record RenderedSlide(
+    Rect Canvas,
+    BackgroundLayer Background,
+    BitmapSource Text,
+    ImmutableArray<LiveSlot> LiveSlots,
+    ImmutableArray<Id<SlideTextBox>?> Overflowing);
+
+/// <summary>Turns a resolved <see cref="RenderModel"/> into a <see cref="RenderedSlide"/>. Call on an STA thread (the render thread, ARCH 4.1).</summary>
+public static class SlideRenderer
+{
+    public static RenderedSlide Render(RenderModel model, PixelSize output, CanvasAspect aspect, BitmapSource? backgroundImage)
+    {
+        var canvasRect = Placement.Canvas(output, aspect);
+        var canvas = new PixelSize((int)canvasRect.Width, (int)canvasRect.Height);
+        var boxes = model.TextBoxes.Select(b => TextLayout.Layout(b, canvas)).ToList();
+
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            foreach (var box in boxes)
+                dc.DrawText(box.Text, box.Origin);
+        }
+        var text = new RenderTargetBitmap(Math.Max(1, canvas.Width), Math.Max(1, canvas.Height), 96, 96, PixelFormats.Pbgra32);
+        text.Render(visual);
+        text.Freeze();
+
+        return new RenderedSlide(
+            canvasRect,
+            BackgroundLayer.For(model.Background, backgroundImage, canvasRect),
+            text,
+            [.. boxes.SelectMany(b => b.LiveSlots)],
+            [.. boxes.Where(b => b.Overflows).Select(b => b.Box.SourceId)]);
+    }
+}

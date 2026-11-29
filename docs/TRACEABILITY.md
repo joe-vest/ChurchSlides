@@ -23,7 +23,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
 | LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; prompt in C2.6/C9.1) |
-| LIB-011 | SHOULD | C2.1, C6.2 | todo (moved from C1.4) |
+| LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1a: an image background with no decoded image renders dark gray and is reported Missing; decoding in C2.1b, check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
 | CAT-001 | MUST | C2.4 | todo |
 | CAT-002 | MUST | C2.4 | todo |
@@ -42,11 +42,11 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SHOW-006 | MUST | C2.4 | todo |
 | SHOW-007 | MUST | C2.4 | todo |
 | SLD-001 | MUST | C1.1 | partial (C1.1: types and file format; behavior in later chunks) |
-| SLD-002 | MUST | C2.1 | todo |
-| SLD-003 | MUST | C2.1 | todo |
+| SLD-002 | MUST | C2.1 | done (C2.1a: Placement.Canvas, SlideVisual; PlacementTests, golden pillarbox-16x9. The Output window shows it in C2.2) |
+| SLD-003 | MUST | C2.1 | done (C2.1a: Placement.Canvas at any size; PlacementTests.SLD_003_*) |
 | SLD-004 | SHOULD | C2.6 (after Q-012) | todo |
-| SLD-005 | MUST | C1.1 | partial (C1.1: types and file format; behavior in later chunks) |
-| SLD-006 | MUST | C2.1 | logic done (C1.2a); UI in a later chunk |
+| SLD-005 | MUST | C1.1 | done (C1.1 types and file format; C2.1a TextLayout sizes runs from canvas height, SlideRendererTests.SLD_005_*, golden images) |
+| SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); UI in a later chunk |
 | SLD-007 | MUST | C2.1 | todo |
 | SLD-008 | SHOULD | C2.1 | todo |
 | SLD-009 | MUST | C1.1 | partial (C1.1: types and file format; behavior in later chunks) |
@@ -58,7 +58,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-025 | COULD | backlog | todo |
 | SLD-026 | MUST | C2.3 | todo |
 | SLD-027 | MUST | C2.3 | todo |
-| SLD-028 | SHOULD | C2.3 | todo |
+| SLD-028 | SHOULD | C2.3 | partial (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; editor indicator in C2.3) |
 | SLD-029 | COULD | backlog | todo |
 | TPL-001 | MUST | C1.2 | todo |
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; usage warning in C3.1) |
@@ -130,7 +130,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TMR-007 | MUST | C5.1 | todo |
 | TMR-008 | MUST | C5.1 | todo |
 | TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem) |
-| TMR-010 | MUST | C5.1 | todo |
+| TMR-010 | MUST | C5.1 | partial (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; digits each second in C5.1) |
 | TMR-011 | MUST | C5.1 | todo |
 | TMR-012 | MUST | C5.1 | todo |
 | TMR-013 | MUST | C5.1 | todo |
@@ -256,7 +256,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | IMP-004 | COULD | C9.5 (deferred) | todo |
 | FUT-001 | MUST | C1.5, C2.1 | partial (C1.1: types and file format; behavior in later chunks) |
 | FUT-002 | MUST | C1.5, C2.1 | todo |
-| FUT-003 | MUST | C1.5, C2.1 | todo |
+| FUT-003 | MUST | C1.5, C2.1 | partial (C2.1a: RenderedSlide keeps background and text layers apart, SlideVisual composes them; the Output uses the same layering in C2.2) |
 | FUT-004 | SHOULD | C1.5, C2.1 | todo |
 | SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | logic done (C1.2b); UI in a later chunk |
 | SVC-027 | MUST | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
