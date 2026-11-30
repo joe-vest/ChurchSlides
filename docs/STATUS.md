@@ -21,7 +21,7 @@ Last updated: 2026-11-30 (C2.2 done, G1 split: G1a layout review next)
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
 | C2.2 | Output window and operator shell (G1) | done: C2.2a headless wiring and sample Library (67 engine, 137 storage tests), C2.2b Output window, C2.2c operator window (83 rendering, 64 app tests). Development PC, Output 3840×2160: about 200 MB working set before Go Live, about 430 MB after presenting the sample Service, CPU 0% idle, 0 of 17 frames dropped per fade. See docs/plans/C2.2.md |
 | G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
-| C2.3 | Rich-text slide editor | todo |
+| C2.3 | Rich-text slide editor | planned and agreed 2026-11-30 (docs/plans/C2.3.md). Split C2.3a text model and converters, C2.3b editor control, C2.3c Show editor window |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
 | C2.5 | Service editor | todo |
 | C2.6 | Settings screens (G2 follows) | todo |
@@ -53,6 +53,12 @@ Last updated: 2026-11-30 (C2.2 done, G1 split: G1a layout review next)
 - C2.2 plan, 2026-11-29: no DI container; the app is wired by hand in one `Composition` class with a smoke test (replaces `Microsoft.Extensions.DependencyInjection` in ARCH 2, updated with C2.2). The Engine's `OutputDriver` decides what the Output and Previews show through `IOutputSurface`.
 - Owner, 2026-11-29: paste into the slide editor keeps **bold and italic only** (S3-1). Font, size and color come from the Template like typed text (TPL-024). `{{...}}` markup still becomes tokens. For C2.3.
 - Owner, 2026-11-30: G1 is split. G1a (the Service view layout against the item/slide mental model, status labels, highlights, hotkeys, Library changes) runs on the development PC and gates C2.3. G1b (projector checks) runs at the church on the next visit, alongside C2.3 work. Its findings feed C2.7 and C9.2, so they don't block the editors. Any layout change G1a asks for lands in C2.5 unless it's small.
+
+- Owner, 2026-11-30 (C2.3 plan review, after FreeShow screenshots): C2.3 plan agreed, formatting toolbar across the top. Wanted later, none in C2.3:
+  - **Lists** over ranges of paragraphs (bullets, numbering, indent levels): very nice-to-have. FreeShow's lists were too poor to use, so outlines are typed as text today. Raise SLD-024 from COULD to SHOULD when its chunk is planned.
+  - **Underline:** nice-to-have, low priority. Could share the lists chunk, since both change `RichText` and the renderer.
+  - **Picture boxes** on slides (placed like a Text Box, occasional use such as the logo on the sermon title slide): very nice-to-have. FRD section 22 currently lists "arbitrary images on slides" as out of scope, so this needs an FRD amendment (new requirement, section 22 trimmed) when it's planned.
+  - Proposed slots, not yet confirmed by the owner: lists and underline as a new chunk after C2.7, picture boxes after C3.1 (Templates own the image pipeline questions).
 
 ## Open FRD questions
 
@@ -88,6 +94,11 @@ Last updated: 2026-11-30 (C2.2 done, G1 split: G1a layout review next)
 - From C2.2c:
   - PLT-005: working set reached about 430 MB after presenting the sample Service with a 4K Output on the development PC (S6 peaked at 304 MB). Check the church PC's figure at G1 (its Output is smaller); if it is high there too, look at the pre-render window and caches in C9.2.
   - The operator list doesn't show a missing Show's title (the Service only holds its Id). The pre-service check (C6.2) or C2.5 could remember it.
+- From the owner's FreeShow screenshots (2026-11-30, local only in `temp/`):
+  - SLD-025 (backlog): the owner uses a drop shadow (the countdown digits, probably the white-on-blue text). `TextDefaults` holds Outline/Shadow per Template Box, but the renderer doesn't draw them. Decide with C3.1 (Template editor): a Template-level shadow drawn as geometry, cost measured at G0 (62 ms per slide for an outline).
+  - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
+  - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
+  - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background.
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.
