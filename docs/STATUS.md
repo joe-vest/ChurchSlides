@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-11-29 (C2.2 done, G1 next)
+Last updated: 2026-11-30 (C2.2 done, G1 split: G1a layout review next)
 
 ## Chunks
 
@@ -20,7 +20,7 @@ Last updated: 2026-11-29 (C2.2 done, G1 next)
 | C1.5 | Navigation engine (review gate) | done: C1.5a sequence (324 domain tests), C1.5b session (35 engine tests, see docs/plans/C1.5.md) |
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
 | C2.2 | Output window and operator shell (G1) | done: C2.2a headless wiring and sample Library (67 engine, 137 storage tests), C2.2b Output window, C2.2c operator window (83 rendering, 64 app tests). Development PC, Output 3840×2160: about 200 MB working set before Go Live, about 430 MB after presenting the sample Service, CPU 0% idle, 0 of 17 frames dropped per fade. See docs/plans/C2.2.md |
-| G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | todo |
+| G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
 | C2.3 | Rich-text slide editor | todo |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
 | C2.5 | Service editor | todo |
@@ -52,6 +52,7 @@ Last updated: 2026-11-29 (C2.2 done, G1 next)
 - G0, 2026-11-29 (docs/SPIKE-RESULTS.md, ARCH v0.3): go. Pre-render on the render thread (required). Audio uses `Mp3FileReader` and the output's position minus a per-PC latency offset (+87 ms at the church, +1 ms here). Crossfade stays on the owner's eye check, although it drops about 6 of 18 frames per fade. Editor token chips are tagged runs. Trim (AUD-003) stays: Trim Start seeks exactly and Trim End stops within 10 ms, so the owner's 2026-11-23 condition for dropping it wasn't met.
 - C2.2 plan, 2026-11-29: no DI container; the app is wired by hand in one `Composition` class with a smoke test (replaces `Microsoft.Extensions.DependencyInjection` in ARCH 2, updated with C2.2). The Engine's `OutputDriver` decides what the Output and Previews show through `IOutputSurface`.
 - Owner, 2026-11-29: paste into the slide editor keeps **bold and italic only** (S3-1). Font, size and color come from the Template like typed text (TPL-024). `{{...}}` markup still becomes tokens. For C2.3.
+- Owner, 2026-11-30: G1 is split. G1a (the Service view layout against the item/slide mental model, status labels, highlights, hotkeys, Library changes) runs on the development PC and gates C2.3. G1b (projector checks) runs at the church on the next visit, alongside C2.3 work. Its findings feed C2.7 and C9.2, so they don't block the editors. Any layout change G1a asks for lands in C2.5 unless it's small.
 
 ## Open FRD questions
 

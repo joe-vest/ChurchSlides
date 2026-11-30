@@ -28,6 +28,67 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Go Live and Rehearse: Tag carries "presenting in this Mode", and the lit button is the Mode indicator
+             (MODE-005, G1a). Own template, so a lit button keeps its color while disabled. -->
+        <Style x:Key="ModeButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="14,4" />
+            <Setter Property="MinWidth" Value="80" />
+            <Setter Property="Foreground" Value="#E8EAED" />
+            <Setter Property="Background" Value="#3C4043" />
+            <Setter Property="BorderBrush" Value="#5F6368" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#E8EAED" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                            <Trigger Property="Tag">
+                                <Trigger.Value>
+                                    <sys:Boolean>True</sys:Boolean>
+                                </Trigger.Value>
+                                <Setter Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LiveButton" TargetType="Button" BasedOn="{StaticResource ModeButton}">
+            <Style.Triggers>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Trigger.Value>
+                    <Setter Property="Background" Value="#C5221F" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RehearseButton" TargetType="Button" BasedOn="{StaticResource ModeButton}">
+            <Style.Triggers>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Trigger.Value>
+                    <Setter Property="Background" Value="#1967D2" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="PlainButton" TargetType="Button">
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Cursor" Value="Hand" />
@@ -110,19 +171,17 @@
         <!-- Toolbar (C2.2 decision 7). -->
         <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
             <DockPanel>
-                <Border DockPanel.Dock="Right" Padding="10,2" Margin="8,0,0,0" CornerRadius="3" Background="#C5221F"
-                        Visibility="{Binding IsPresenting, Converter={StaticResource Visible}}">
-                    <TextBlock Text="{Binding ModeBadge}" FontWeight="Bold" VerticalAlignment="Center" />
-                </Border>
+                <!-- Right edge: Go Live and Rehearse light up as the Mode indicator; pressing the lit one stops (MODE-005, G1a). -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Go Live" Command="{Binding GoLiveCommand}" Tag="{Binding IsLive}" Style="{StaticResource LiveButton}" />
+                    <Button Content="Rehearse" Command="{Binding RehearseCommand}" Tag="{Binding IsRehearsing}" Style="{StaticResource RehearseButton}" />
+                </StackPanel>
                 <!-- The audio indicator slot, always visible, empty until C4.1. -->
                 <TextBlock DockPanel.Dock="Right" Text="♪" Foreground="#5F6368" FontSize="16" Margin="12,0" VerticalAlignment="Center" ToolTip="Audio" />
                 <StackPanel Orientation="Horizontal">
                     <ComboBox Width="260" Margin="0,0,12,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedService}" IsEnabled="{Binding CanChooseService}" />
-                    <Button Content="Go Live" Command="{Binding GoLiveCommand}" Style="{StaticResource ToolButton}" />
-                    <Button Content="Rehearse" Command="{Binding RehearseCommand}" Style="{StaticResource ToolButton}" />
-                    <Button Content="Stop" Command="{Binding StopCommand}" Style="{StaticResource ToolButton}" />
-                    <Border Width="20" />
+                    <Border Width="8" />
                     <Button Content="◀ Item" Command="{Binding PreviousItemCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="◀" Command="{Binding PreviousCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="▶" Command="{Binding NextCommand}" Style="{StaticResource ToolButton}" />

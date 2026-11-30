@@ -109,22 +109,23 @@ public sealed class OperatorViewModelTests : IDisposable
     });
 
     [Theory]
-    [InlineData(true, ServiceMode.Live, "LIVE")]
-    [InlineData(false, ServiceMode.Rehearse, "REHEARSE")]
-    public void MODE_005_go_live_and_rehearse_start_presenting_in_their_mode(bool goLive, ServiceMode mode, string badge) => WithViewModel((vm, composition) =>
+    [InlineData(true, ServiceMode.Live)]
+    [InlineData(false, ServiceMode.Rehearse)]
+    public void MODE_005_go_live_and_rehearse_start_presenting_in_their_mode(bool goLive, ServiceMode mode) => WithViewModel((vm, composition) =>
     {
-        Assert.Equal("", vm.ModeBadge);
-        (goLive ? vm.GoLiveCommand : vm.RehearseCommand).Execute(null);
+        Assert.False(vm.IsLive || vm.IsRehearsing);
+        var (pressed, other) = goLive ? (vm.GoLiveCommand, vm.RehearseCommand) : (vm.RehearseCommand, vm.GoLiveCommand);
+        pressed.Execute(null);
 
         Assert.True(vm.IsPresenting);
         Assert.Equal(mode, State(composition).Mode);
-        Assert.Equal(badge, vm.ModeBadge);
-        Assert.False(vm.GoLiveCommand.CanExecute(null));
-        Assert.True(vm.StopCommand.CanExecute(null));
+        Assert.Equal((goLive, !goLive), (vm.IsLive, vm.IsRehearsing)); // the pressed button lights up as the Mode indicator
+        Assert.False(other.CanExecute(null));
+        Assert.True(pressed.CanExecute(null));
 
-        vm.StopCommand.Execute(null);
+        pressed.Execute(null); // pressing the lit button again stops presenting (G1a, in place of a Stop button)
         Assert.False(vm.IsPresenting);
-        Assert.Equal("", vm.ModeBadge);
+        Assert.False(vm.IsLive || vm.IsRehearsing);
     });
 
     [Fact]

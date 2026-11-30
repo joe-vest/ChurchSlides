@@ -39,9 +39,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         this.log = log;
         placementNotice = composition.Placement.Notice;
 
-        GoLiveCommand = new RelayCommand(() => session?.StartPresenting(ServiceMode.Live, Operator), () => session is not null && !IsPresenting);
-        RehearseCommand = new RelayCommand(() => session?.StartPresenting(ServiceMode.Rehearse, Operator), () => session is not null && !IsPresenting);
-        StopCommand = new RelayCommand(() => session?.StopPresenting(Operator), () => IsPresenting);
+        GoLiveCommand = new RelayCommand(() => StartOrStop(ServiceMode.Live, IsLive), () => session is not null && (!IsPresenting || IsLive));
+        RehearseCommand = new RelayCommand(() => StartOrStop(ServiceMode.Rehearse, IsRehearsing), () => session is not null && (!IsPresenting || IsRehearsing));
         PreviousCommand = new RelayCommand(() => session?.Previous(Operator), () => IsPresenting);
         NextCommand = new RelayCommand(() => session?.Next(Operator), () => IsPresenting);
         PreviousItemCommand = new RelayCommand(() => session?.PreviousItem(Operator), () => IsPresenting);
@@ -61,9 +60,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
             Attach(open);
     }
 
+    /// <summary>Starts presenting in Live Mode; pressed again while lit, stops (MODE-005, G1a: no separate Stop button).</summary>
     public IRelayCommand GoLiveCommand { get; }
+
+    /// <summary>Starts presenting in Rehearse Mode; pressed again while lit, stops.</summary>
     public IRelayCommand RehearseCommand { get; }
-    public IRelayCommand StopCommand { get; }
     public IRelayCommand PreviousCommand { get; }
     public IRelayCommand NextCommand { get; }
     public IRelayCommand PreviousItemCommand { get; }
@@ -105,6 +106,14 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     public bool CanChooseService => !IsPresenting;
 
+    private void StartOrStop(ServiceMode mode, bool lit)
+    {
+        if (lit)
+            session?.StopPresenting(Operator);
+        else
+            session?.StartPresenting(mode, Operator);
+    }
+
     public IReadOnlyList<ServiceItemRow> Items
     {
         get => items;
@@ -113,13 +122,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     public bool IsPresenting => State?.IsPresenting == true;
 
-    /// <summary>LIVE or REHEARSE while presenting (MODE-005), empty otherwise.</summary>
-    public string ModeBadge => State?.Mode switch
-    {
-        ServiceMode.Live => "LIVE",
-        ServiceMode.Rehearse => "REHEARSE",
-        _ => "",
-    };
+    /// <summary>Presenting in Live Mode (MODE-005): the Go Live button lights up as the Mode indicator (G1a).</summary>
+    public bool IsLive => IsPresenting && State?.Mode == ServiceMode.Live;
+
+    /// <summary>Presenting in Rehearse Mode: the Rehearse button lights up.</summary>
+    public bool IsRehearsing => IsPresenting && State?.Mode == ServiceMode.Rehearse;
 
     /// <summary>"Item 4 of 9 · Slide 2 of 6" while presenting.</summary>
     public string Position => State switch
@@ -228,12 +235,13 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
         OnPropertyChanged(nameof(IsPresenting));
         OnPropertyChanged(nameof(CanChooseService));
-        OnPropertyChanged(nameof(ModeBadge));
+        OnPropertyChanged(nameof(IsLive));
+        OnPropertyChanged(nameof(IsRehearsing));
         OnPropertyChanged(nameof(Position));
         OnPropertyChanged(nameof(IsBlack));
         OnPropertyChanged(nameof(IsClear));
         OnPropertyChanged(nameof(IsLogo));
-        foreach (var command in new[] { GoLiveCommand, RehearseCommand, StopCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
+        foreach (var command in new[] { GoLiveCommand, RehearseCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
             command.NotifyCanExecuteChanged();
     }
 
