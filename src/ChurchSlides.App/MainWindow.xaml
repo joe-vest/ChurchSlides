@@ -1,7 +1,190 @@
 <Window x:Class="ChurchSlides.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ChurchSlides" Height="900" Width="1440" WindowState="Maximized">
-    <!-- The operator window's layout arrives in C2.2c. -->
-    <Grid />
+        xmlns:app="clr-namespace:ChurchSlides.App"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        Title="ChurchSlides" Height="900" Width="1440" WindowState="Maximized"
+        Background="#202124" Foreground="#E8EAED" FontSize="13">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <Style x:Key="ToolButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="MinWidth" Value="56" />
+        </Style>
+
+        <!-- Black, Clear and Logo: Tag carries "is active" (LIVE-013). -->
+        <Style x:Key="ScreenButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
+            <Style.Triggers>
+                <Trigger Property="Tag">
+                    <Trigger.Value>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Trigger.Value>
+                    <Setter Property="Background" Value="#F9AB00" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PlainButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#E8EAED" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="SlideTemplate" DataType="{x:Type app:SlideRow}">
+            <Button Style="{StaticResource PlainButton}" Margin="0,0,8,8"
+                    Command="{Binding DataContext.ClickSlideCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                    CommandParameter="{Binding}">
+                <StackPanel Width="164">
+                    <Border x:Name="Frame" BorderThickness="2" BorderBrush="Transparent" Background="Black" Height="104">
+                        <Grid>
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                            <Border Background="#C0202124" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="4,1"
+                                    Visibility="{Binding IsSkipped, Converter={StaticResource Visible}}">
+                                <TextBlock Text="SKIPPED" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" Margin="2,2,2,0" />
+                </StackPanel>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="#8AB4F8" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="#F9AB00" />
+                    <Setter TargetName="Frame" Property="BorderThickness" Value="4" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                    <Setter TargetName="Frame" Property="Opacity" Value="0.4" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ItemTemplate" DataType="{x:Type app:ServiceItemRow}">
+            <StackPanel Margin="8,6,8,4">
+                <Button Style="{StaticResource PlainButton}"
+                        Command="{Binding DataContext.ClickItemCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                        CommandParameter="{Binding}">
+                    <Border x:Name="Header" Background="#303134" Padding="6,4" Margin="0,0,0,6">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="28" FontWeight="Bold" />
+                            <!-- The audio badge slot, empty until C4.1. -->
+                            <Border DockPanel.Dock="Right" Width="24" />
+                            <TextBlock DockPanel.Dock="Right" Text="Modified for this Service" Foreground="#8AB4F8" Margin="12,0,0,0"
+                                       Visibility="{Binding IsModified, Converter={StaticResource Visible}}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="#F28B82" Margin="12,0,0,0" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Foreground="#9AA0A6" Margin="12,0,0,0" />
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </Border>
+                </Button>
+                <ItemsControl ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}" Margin="28,0,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Header" Property="Background" Value="#5F4B00" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Toolbar (C2.2 decision 7). -->
+        <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
+            <DockPanel>
+                <Border DockPanel.Dock="Right" Padding="10,2" Margin="8,0,0,0" CornerRadius="3" Background="#C5221F"
+                        Visibility="{Binding IsPresenting, Converter={StaticResource Visible}}">
+                    <TextBlock Text="{Binding ModeBadge}" FontWeight="Bold" VerticalAlignment="Center" />
+                </Border>
+                <!-- The audio indicator slot, always visible, empty until C4.1. -->
+                <TextBlock DockPanel.Dock="Right" Text="♪" Foreground="#5F6368" FontSize="16" Margin="12,0" VerticalAlignment="Center" ToolTip="Audio" />
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox Width="260" Margin="0,0,12,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
+                              SelectedItem="{Binding SelectedService}" IsEnabled="{Binding CanChooseService}" />
+                    <Button Content="Go Live" Command="{Binding GoLiveCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="Rehearse" Command="{Binding RehearseCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="Stop" Command="{Binding StopCommand}" Style="{StaticResource ToolButton}" />
+                    <Border Width="20" />
+                    <Button Content="◀ Item" Command="{Binding PreviousItemCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="◀" Command="{Binding PreviousCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="▶" Command="{Binding NextCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="Item ▶" Command="{Binding NextItemCommand}" Style="{StaticResource ToolButton}" />
+                    <Border Width="20" />
+                    <Button Content="Black" Command="{Binding BlackCommand}" Tag="{Binding IsBlack}" Style="{StaticResource ScreenButton}" />
+                    <Button Content="Clear" Command="{Binding ClearCommand}" Tag="{Binding IsClear}" Style="{StaticResource ScreenButton}" />
+                    <Button Content="Logo" Command="{Binding LogoCommand}" Tag="{Binding IsLogo}" Style="{StaticResource ScreenButton}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar: notices and the readout. -->
+        <Border DockPanel.Dock="Bottom" Background="#303134" Padding="8,4">
+            <DockPanel>
+                <TextBlock x:Name="Readout" DockPanel.Dock="Right" Text="{Binding Text}" Foreground="#9AA0A6" />
+                <ItemsControl ItemsSource="{Binding Notices}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Foreground="#FDD663" Margin="0,0,16,0" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Previews (LIVE-003). -->
+        <StackPanel DockPanel.Dock="Right" Width="400" Margin="8">
+            <TextBlock Text="Current" Margin="0,0,0,4" />
+            <Border Background="Black" Height="250">
+                <ContentControl x:Name="CurrentHost" Focusable="False" />
+            </Border>
+            <TextBlock Text="Next" Margin="0,12,0,4" />
+            <Border Background="Black" Height="250">
+                <ContentControl x:Name="NextHost" Focusable="False" />
+            </Border>
+            <TextBlock Text="{Binding Position}" Margin="0,12,0,0" FontSize="15" />
+        </StackPanel>
+
+        <!-- The Service: items and their slides, two levels (LIVE-004, LIVE-016). Virtualized. -->
+        <ListBox x:Name="ItemList" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource ItemTemplate}"
+                 Background="Transparent" Foreground="#E8EAED" BorderThickness="0" Focusable="False"
+                 HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+    </DockPanel>
 </Window>

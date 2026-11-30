@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Windows.Threading;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
+using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Rendering;
@@ -108,6 +110,9 @@ public sealed class Composition : IDisposable
         session.StateChanged += OnState;
         SessionOpened?.Invoke(session);
     }
+
+    /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
+    public RenderModel? ModelFor(SlideRef slide) => Session is { } session ? models.For(session.State, slide) : null;
 
     /// <summary>Re-chooses the Output display after a display change (ARCH 7.5). Nothing happens when the choice is the same.</summary>
     public void SetDisplays(IReadOnlyList<DisplayInfo> displays)

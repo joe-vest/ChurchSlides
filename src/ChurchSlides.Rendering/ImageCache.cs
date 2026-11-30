@@ -31,6 +31,9 @@ public sealed class ImageCache(string cacheFolder, string libraryRoot, long maxB
 
     private readonly ConcurrentDictionary<string, (long Length, DateTime Written, string Hash)> hashes = new(StringComparer.OrdinalIgnoreCase);
 
+    // One lock per cached copy (image and size): requests for the same new image at once raced writing it (found in C2.2c).
+    private readonly ConcurrentDictionary<string, Lock> copyLocks = new();
+
     /// <summary>Bytes of decoded images held in memory.</summary>
     public long CachedBytes => memory.Bytes;
 
@@ -63,10 +66,15 @@ public sealed class ImageCache(string cacheFolder, string libraryRoot, long maxB
                 return new ImageResult(cached);
 
             var copyName = $"{known.Hash}-{targetSize.Width}x{targetSize.Height}";
-            var copy = new[] { ".jpg", ".png" }.Select(ext => Path.Combine(cacheFolder, copyName + ext)).FirstOrDefault(File.Exists)
-                ?? MakeCopy(original ?? File.ReadAllBytes(file.FullName), targetSize, Path.Combine(cacheFolder, copyName));
+            byte[] bytes;
+            lock (copyLocks.GetOrAdd(copyName, _ => new Lock())) // one writer per copy; a reader never meets a half-made or moving file
+            {
+                var copy = new[] { ".jpg", ".png" }.Select(ext => Path.Combine(cacheFolder, copyName + ext)).FirstOrDefault(File.Exists)
+                    ?? MakeCopy(original ?? File.ReadAllBytes(file.FullName), targetSize, Path.Combine(cacheFolder, copyName));
+                bytes = File.ReadAllBytes(copy);
+            }
 
-            var image = Decode(File.ReadAllBytes(copy));
+            var image = Decode(bytes);
             memory.Add(key, image);
             return new ImageResult(image);
         }

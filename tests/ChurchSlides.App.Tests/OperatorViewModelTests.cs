@@ -1,0 +1,288 @@
+using System.Windows.Threading;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Time;
+using ChurchSlides.Engine;
+using ChurchSlides.Rendering.Tests;
+using ChurchSlides.Storage;
+using ChurchSlides.Storage.Local;
+using ChurchSlides.Storage.Samples;
+
+namespace ChurchSlides.App.Tests;
+
+/// <summary>The operator window's view-model against the sample Library in a temp folder (C2.2c).</summary>
+public sealed class OperatorViewModelTests : IDisposable
+{
+    private static readonly DisplayInfo OneDisplay = new(@"\\.\DISPLAY1", new PixelRect(0, 0, 640, 400), IsPrimary: true, RefreshHz: 60);
+
+    private readonly string root = Path.Combine(Path.GetTempPath(), "churchslides-vm-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeClock clock = new();
+    private string LibraryFolder => Path.Combine(root, "Library");
+    private string LocalFolder => Path.Combine(root, "Local");
+
+    public OperatorViewModelTests() => Assert.Empty(SampleLibrary.Write(new FolderLibrary(LibraryFolder)));
+
+    /// <summary>The image cache may still be writing a pre-rendered background when the test ends: retry, then leave it.</summary>
+    public void Dispose()
+    {
+        for (var attempt = 0; attempt < 20 && Directory.Exists(root); attempt++)
+        {
+            try
+            {
+                Directory.Delete(root, recursive: true);
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(50);
+            }
+        }
+    }
+
+    private sealed class FakeClock : IClock
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);
+    }
+
+    /// <summary>Runs a test on an STA thread with a dispatcher, against a fresh composition and view-model.</summary>
+    private void WithViewModel(Action<OperatorViewModel, Composition> test) => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(LocalFolder, "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, clock, [OneDisplay], log);
+        using var vm = new OperatorViewModel(composition, log);
+        test(vm, composition);
+    });
+
+    private static PresentationState State(Composition composition) => composition.Session!.State;
+
+    private static ServiceItemRow Row(OperatorViewModel vm, Func<ServiceItemRow, bool> match) => vm.Items.First(match);
+
+    [Fact]
+    public void LIVE_004_LIVE_016_rows_mirror_the_items_and_their_slides_on_two_levels() => WithViewModel((vm, composition) =>
+    {
+        var sequence = State(composition).Sequence;
+        Assert.Equal(sequence.Items.Length, vm.Items.Count);
+        for (var i = 0; i < sequence.Items.Length; i++)
+        {
+            Assert.Equal(sequence.Items[i].ItemId, vm.Items[i].ItemId);
+            Assert.Equal(i + 1, vm.Items[i].Number);
+            Assert.Equal(sequence.Items[i].Slides.Select(s => s.SlideId), vm.Items[i].Slides.Select(s => s.SlideId));
+        }
+
+        var first = vm.Items[0];
+        Assert.Equal(sequence.Items[0].Show!.Title, first.Title);
+        Assert.Equal(sequence.Items[0].Show!.Slides[0].Label, first.Slides[0].Label);
+    });
+
+    [Fact]
+    public void LIVE_006_item_rows_show_their_status_kind_and_modified_flag() => WithViewModel((vm, _) =>
+    {
+        Assert.Contains(vm.Items, r => r.Kind == "Song");
+        Assert.Contains(vm.Items, r => r.Kind == "Presentation");
+        var placeholder = Row(vm, r => r.Status == "Empty Placeholder");
+        Assert.Contains("Response song", placeholder.Title);
+        Assert.Empty(placeholder.Slides);
+        Assert.Single(vm.Items, r => r.Status == "Missing show");
+        Assert.Single(vm.Items, r => r.IsModified); // the Show Copy (SVC-022)
+    });
+
+    [Fact]
+    public void LIVE_017_skipped_slides_are_flagged() => WithViewModel((vm, composition) =>
+    {
+        var skipped = State(composition).Sequence.Items.SelectMany(i => i.Slides).Where(s => s.IsSkipped).Select(s => s.SlideId).ToHashSet();
+        Assert.NotEmpty(skipped);
+        foreach (var slide in vm.Items.SelectMany(i => i.Slides))
+            Assert.Equal(skipped.Contains(slide.SlideId), slide.IsSkipped);
+    });
+
+    [Fact]
+    public void DEC_021_clicking_a_slide_while_not_presenting_only_selects_it() => WithViewModel((vm, composition) =>
+    {
+        var slide = vm.Items[1].Slides[1];
+
+        vm.ClickSlideCommand.Execute(slide);
+
+        Assert.False(State(composition).IsPresenting);
+        Assert.True(slide.IsSelected);
+        Assert.False(slide.IsCurrent);
+        Assert.True(composition.OutputStage.Showing.IsBlack);
+        Assert.Single(vm.Items.SelectMany(i => i.Slides), s => s.IsSelected);
+    });
+
+    [Theory]
+    [InlineData(true, ServiceMode.Live, "LIVE")]
+    [InlineData(false, ServiceMode.Rehearse, "REHEARSE")]
+    public void MODE_005_go_live_and_rehearse_start_presenting_in_their_mode(bool goLive, ServiceMode mode, string badge) => WithViewModel((vm, composition) =>
+    {
+        Assert.Equal("", vm.ModeBadge);
+        (goLive ? vm.GoLiveCommand : vm.RehearseCommand).Execute(null);
+
+        Assert.True(vm.IsPresenting);
+        Assert.Equal(mode, State(composition).Mode);
+        Assert.Equal(badge, vm.ModeBadge);
+        Assert.False(vm.GoLiveCommand.CanExecute(null));
+        Assert.True(vm.StopCommand.CanExecute(null));
+
+        vm.StopCommand.Execute(null);
+        Assert.False(vm.IsPresenting);
+        Assert.Equal("", vm.ModeBadge);
+    });
+
+    [Fact]
+    public void LIVE_009_go_live_starts_at_the_selected_slide_and_marks_it_current() => WithViewModel((vm, composition) =>
+    {
+        var slide = vm.Items[1].Slides[1];
+        vm.ClickSlideCommand.Execute(slide);
+
+        vm.GoLiveCommand.Execute(null);
+
+        Assert.Equal(slide.Ref, State(composition).Current);
+        var current = Assert.Single(vm.Items.SelectMany(i => i.Slides), s => s.IsCurrent);
+        Assert.Equal(slide.Ref, current.Ref);
+        Assert.DoesNotContain(vm.Items.SelectMany(i => i.Slides), s => s.IsSelected);
+        Assert.Single(vm.Items, i => i.IsCurrent);
+        Assert.Equal($"Item 2 of {vm.Items.Count} · Slide 2 of {vm.Items[1].Slides.Count}", vm.Position);
+    });
+
+    [Fact]
+    public void LIVE_004_clicking_a_slide_while_presenting_displays_it() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        var slide = vm.Items[2].Slides[0];
+
+        vm.ClickSlideCommand.Execute(slide);
+
+        Assert.Equal(slide.Ref, State(composition).Current);
+        Assert.True(slide.IsCurrent);
+    });
+
+    [Fact]
+    public void LIVE_017_clicking_a_skipped_slide_while_presenting_displays_it() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        var skipped = vm.Items.SelectMany(i => i.Slides).First(s => s.IsSkipped);
+
+        vm.ClickSlideCommand.Execute(skipped);
+
+        Assert.Equal(skipped.Ref, State(composition).Current);
+    });
+
+    [Fact]
+    public void LIVE_016_clicking_an_item_header_goes_to_its_first_displayable_slide() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        var item = vm.Items[2];
+
+        vm.ClickItemCommand.Execute(item);
+
+        Assert.Equal(State(composition).Sequence.FirstDisplayableOf(item.ItemId), State(composition).Current);
+    });
+
+    [Fact]
+    public void LIVE_006_clicking_the_header_of_an_item_with_nothing_displayable_does_nothing() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        var before = State(composition).Current;
+
+        vm.ClickItemCommand.Execute(Row(vm, r => r.Status == "Empty Placeholder"));
+        vm.ClickItemCommand.Execute(Row(vm, r => r.Status == "Missing show"));
+
+        Assert.Equal(before, State(composition).Current);
+    });
+
+    [Fact]
+    public void LIVE_005_LIVE_016_navigation_commands_move_through_the_service() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        var first = State(composition).Current;
+
+        vm.NextCommand.Execute(null);
+        Assert.NotEqual(first, State(composition).Current);
+        vm.PreviousCommand.Execute(null);
+        Assert.Equal(first, State(composition).Current);
+        vm.NextItemCommand.Execute(null);
+        Assert.Equal(vm.Items[1].ItemId, State(composition).Current!.Value.ItemId);
+        vm.PreviousItemCommand.Execute(null);
+        Assert.Equal(vm.Items[0].ItemId, State(composition).Current!.Value.ItemId);
+    });
+
+    [Fact]
+    public void LIVE_013_only_one_screen_button_is_active() => WithViewModel((vm, _) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        Assert.False(vm.IsBlack || vm.IsClear || vm.IsLogo);
+
+        vm.BlackCommand.Execute(null);
+        Assert.True(vm.IsBlack);
+        vm.LogoCommand.Execute(null);
+        Assert.True(vm.IsLogo);
+        Assert.False(vm.IsBlack);
+        vm.ClearCommand.Execute(null);
+        Assert.True(vm.IsClear);
+        Assert.False(vm.IsLogo);
+        vm.ClearCommand.Execute(null); // a toggle: back to Normal
+        Assert.False(vm.IsBlack || vm.IsClear || vm.IsLogo);
+    });
+
+    [Fact]
+    public void LIVE_020_hotkeys_run_the_same_commands() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        var first = State(composition).Current;
+
+        vm.Press(Hotkey.Next);
+        Assert.NotEqual(first, State(composition).Current);
+        vm.Press(Hotkey.Previous);
+        Assert.Equal(first, State(composition).Current);
+        vm.Press(Hotkey.Black);
+        Assert.Equal(ScreenState.Black, State(composition).Screen);
+        vm.Press(Hotkey.Logo);
+        Assert.Equal(ScreenState.Logo, State(composition).Screen);
+        vm.Press(Hotkey.Clear);
+        Assert.Equal(ScreenState.Clear, State(composition).Screen);
+    });
+
+    [Fact]
+    public void Decision_5_the_service_drop_down_lists_services_and_is_disabled_while_presenting() => WithViewModel((vm, _) =>
+    {
+        var choice = Assert.Single(vm.Services);
+        Assert.Equal(SampleLibrary.ServiceId, choice.Id);
+        Assert.Same(choice, vm.SelectedService);
+        Assert.Contains("Sunday Service", choice.Label);
+        Assert.True(vm.CanChooseService);
+
+        vm.RehearseCommand.Execute(null);
+
+        Assert.False(vm.CanChooseService);
+    });
+
+    [Fact]
+    public void LIVE_002_the_output_fallback_notice_is_shown() => WithViewModel((vm, composition) =>
+    {
+        Assert.NotNull(composition.Placement.Notice); // one display: windowed
+        Assert.Contains(composition.Placement.Notice, vm.Notices);
+    });
+
+    [Fact]
+    public void LIVE_040_a_library_change_to_the_current_show_updates_rows_and_keeps_position() => WithViewModel((vm, composition) =>
+    {
+        vm.ClickSlideCommand.Execute(vm.Items[1].Slides[1]);
+        vm.GoLiveCommand.Execute(null);
+        var current = State(composition).Current!.Value;
+        var showId = State(composition).Sequence.Items[1].Show!.Id;
+
+        var library = new FolderLibrary(LibraryFolder);
+        var loaded = library.Shows.Load(showId)!;
+        var show = loaded.Result.Value!;
+        var renamed = show with { Slides = show.Slides.SetItem(0, show.Slides[0] with { Label = "Renamed" }) };
+        Assert.Equal(SaveOutcome.Saved, library.Shows.Save(renamed, loaded.Stamp).Outcome);
+        Dispatching.Until(() =>
+        {
+            clock.Now = clock.Now.AddSeconds(1); // the debouncer's quiet period runs on the clock
+            return vm.Items[1].Slides[0].Label == "Renamed";
+        });
+
+        Assert.Equal(current, State(composition).Current);
+        Assert.True(vm.Items[1].Slides[1].IsCurrent);
+        Assert.True(vm.IsPresenting);
+    });
+}

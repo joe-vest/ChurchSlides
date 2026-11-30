@@ -7,7 +7,7 @@ namespace ChurchSlides.App;
 
 /// <summary>
 /// Startup and shutdown (ARCH 4.3): one instance, the log and exception guards (SAFE-006), the Library folder
-/// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window.
+/// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window, with hotkeys on both.
 /// Start switch: <c>--no-resident-next</c> turns off the resident next slide for the G1 comparison (decision 9).
 /// </summary>
 public partial class App : Application
@@ -16,6 +16,8 @@ public partial class App : Application
     private FileLog? log;
     private Composition? composition;
     private OutputWindow? output;
+    private OperatorViewModel? vm;
+    private SystemReadout? readout;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -54,13 +56,17 @@ public partial class App : Application
         var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
         composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext);
 
-        var main = new MainWindow();
+        vm = new OperatorViewModel(composition, log);
+        readout = new SystemReadout(composition.Frames);
+        var main = new MainWindow(vm, readout, composition.CurrentPreview, composition.NextPreview);
         MainWindow = main;
+        KeyRouter.Attach(main, vm.Press);
         main.Closed += (_, _) => Shutdown();
         main.Show();
 
         output = new OutputWindow(composition.OutputStage, composition.Placement);
         composition.PlacementChanged += output.Place;
+        KeyRouter.Attach(output, vm.Press); // hotkeys work whichever window has focus (LIVE-021)
         output.Show();
         if (composition.Placement.Notice is { } notice)
             log.Write(notice);
@@ -75,6 +81,8 @@ public partial class App : Application
             output.AllowClose = true;
             output.Close();
         }
+        readout?.Dispose();
+        vm?.Dispose();
         composition?.Dispose();
         log?.Write("Exited");
         single?.ReleaseMutex();

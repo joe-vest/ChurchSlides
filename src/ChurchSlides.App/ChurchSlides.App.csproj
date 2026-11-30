@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
     <ProjectReference Include="..\ChurchSlides.Storage\ChurchSlides.Storage.csproj" />
     <ProjectReference Include="..\ChurchSlides.Scripture\ChurchSlides.Scripture.csproj" />

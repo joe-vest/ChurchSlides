@@ -189,30 +189,30 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-023 | SHOULD | C6.3 | todo |
 | CCLI-024 | MUST NOT | C6.1 | todo |
 | LIVE-001 | MUST | C2.2 | partial (C2.2b: OutputPlacement picks the chosen or first non-primary display, OutputWindow borderless topmost at exact pixels, OutputPlacementTests.LIVE_001_*; choosing in the UI C2.6) |
-| LIVE-002 | MUST | C2.2 | partial (C2.2b: windowed fallback on the primary with a notice, re-checked on display changes, OutputPlacementTests.LIVE_002_*, CompositionTests.LIVE_002_*; notice shown in C2.2c) |
-| LIVE-003 | MUST | C2.2 | partial (C2.2a: OutputDriver feeds both Previews the Output's models, Cut; OutputDriverTests. C2.2b: Preview stages share the Output's pre-render window; shown in the operator window C2.2c) |
-| LIVE-004 | MUST | C2.2 | partial (C2.1b: Thumbnails at the canvas aspect in a byte-capped cache; the operator list in C2.2) |
+| LIVE-002 | MUST | C2.2 | done (C2.2b: windowed fallback on the primary with a notice, re-checked on display changes, OutputPlacementTests.LIVE_002_*, CompositionTests.LIVE_002_*; C2.2c: notice in the status bar, OperatorViewModelTests.LIVE_002_*) |
+| LIVE-003 | MUST | C2.2 | done (C2.2a: OutputDriver feeds both Previews the Output's models, Cut; OutputDriverTests. C2.2b: Preview stages share the Output's pre-render window; C2.2c: Current and Next Previews in the operator window) |
+| LIVE-004 | MUST | C2.2 | done (C2.1b: Thumbnails at the canvas aspect in a byte-capped cache; C2.2c: virtualized Service list of items and slides, thumbnails loaded when shown, click displays or selects, OperatorViewModelTests.LIVE_004_*, DEC_021_*) |
 | LIVE-005 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
-| LIVE-006 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; list UI C2.2) |
+| LIVE-006 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; C2.2c: item status in the list, header click does nothing, OperatorViewModelTests.LIVE_006_*) |
 | LIVE-007 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
 | LIVE-008 | MUST | C1.5 | done (C1.5b) |
 | LIVE-009 | MUST | C1.5 | done (C1.5b) |
-| LIVE-016 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
-| LIVE-010 | MUST | C2.2 | partial (C2.2b: OutputStageTests.LIVE_010_*; button C2.2c) |
-| LIVE-011 | MUST | C2.2 | partial (C2.2b: Clear keeps the background, OutputStageTests.LIVE_011_*; button C2.2c) |
-| LIVE-012 | MUST | C2.2 | partial (C2.1b: LogoLayer fits the logo in the canvas on black, none set is black; C2.2b: OutputStageTests.LIVE_012_*; button C2.2c) |
-| LIVE-013 | MUST | C2.2 | partial (C1.5b toggle logic; C2.2b: screen states are exclusive frames, OutputStageTests.LIVE_013_*; buttons C2.2c) |
+| LIVE-016 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; C2.2c: item buttons and header click, two-level list, OperatorViewModelTests.LIVE_016_*) |
+| LIVE-010 | MUST | C2.2 | done (C2.2b: OutputStageTests.LIVE_010_*; C2.2c: Black button and B / `.` hotkeys) |
+| LIVE-011 | MUST | C2.2 | done (C2.2b: Clear keeps the background, OutputStageTests.LIVE_011_*; C2.2c: Clear button and Esc / C hotkeys) |
+| LIVE-012 | MUST | C2.2 | done (C2.1b: LogoLayer fits the logo in the canvas on black, none set is black; C2.2b: OutputStageTests.LIVE_012_*; C2.2c: Logo button and L hotkey) |
+| LIVE-013 | MUST | C2.2 | done (C1.5b toggle logic; C2.2b: screen states are exclusive frames, OutputStageTests.LIVE_013_*; C2.2c: the active button is highlighted, OperatorViewModelTests.LIVE_013_*) |
 | LIVE-014 | MUST | C1.5 | done (C1.5b) |
-| LIVE-015 | MUST NOT | C2.2 | todo |
-| LIVE-020 | MUST | C2.2 | todo |
-| LIVE-021 | MUST | C2.2 | todo |
-| LIVE-022 | MUST | C2.2 | todo |
+| LIVE-015 | MUST NOT | C2.2 | done (C2.2c: no Freeze control or hotkey) |
+| LIVE-020 | MUST | C2.2 | done (C2.2c: HotkeyMap, caught in PreviewKeyDown on both windows, HotkeyMapTests.LIVE_020_*, OperatorViewModelTests.LIVE_020_*) |
+| LIVE-021 | MUST | C2.2 | done (C2.2c: KeyRouter on the operator and Output windows, skipped in text fields, HotkeyMapTests.LIVE_021_*) |
+| LIVE-022 | MUST | C2.2 | done (C2.2c: Page Up/Down, `.` (main and number pad) and B, HotkeyMapTests.LIVE_022_*) |
 | LIVE-023 | COULD | C2.2 | todo |
 | LIVE-030 | MUST | C2.2 | partial (C2.2a: crossfade clamped to 100-1000 ms, OutputDriverTests.LIVE_030_*; C2.2b: two-group crossfade, OutputStageTests.LIVE_030_*) |
 | LIVE-031 | MUST | C2.2 | partial (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*) |
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
-| LIVE-040 | SHOULD | C1.5 | partial (C1.5b logic done; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; rows in C2.2c) |
+| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*) |
 | REM-001 | SHOULD | C8.1 | todo |
 | REM-002 | SHOULD | C8.1 | todo |
 | REM-003 | SHOULD | C8.1 | todo |
@@ -261,13 +261,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | logic done (C1.2b); UI in a later chunk |
 | SVC-027 | MUST | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
 | SVC-028 | SHOULD | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
-| LIVE-017 | MUST | C1.5, C2.2 | partial (C1.5 logic done; greyed list UI C2.2) |
+| LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
 | LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; Mode switch and CCLI flows later) |
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; UI later) |
-| LIVE-018 | MUST | C1.5, C2.2 | partial (C1.5b logic done; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
+| LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
-| MODE-005 | MUST | C1.5, C2.2 | partial (C1.5b logic done; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; buttons C2.2c) |
+| MODE-005 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; C2.2c: Go Live and Rehearse buttons, Mode badge, OperatorViewModelTests.MODE_005_*) |
 | ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
 | ACT-006 | MUST | C5.2 | todo |
 | ACT-033 | MUST | C1.3c, C5.2 | partial (C1.3c: Normal command in the model; C1.5b SetScreen(Normal); run from Actions in C5.2) |

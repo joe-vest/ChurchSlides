@@ -1,0 +1,289 @@
+using System.Globalization;
+using System.Windows.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
+using ChurchSlides.Engine;
+
+namespace ChurchSlides.App;
+
+/// <summary>A Service in the toolbar's drop-down (C2.2 decision 5).</summary>
+public sealed record ServiceChoice(Id<Service> Id, string Label);
+
+/// <summary>
+/// The operator window (LIVE-003, LIVE-004, LIVE-013, LIVE-016; C2.2 decisions 5, 7, 11). Every command goes through the
+/// session's <see cref="ICommandApi"/> as the Operator, so buttons, hotkeys and clicks follow the same rules. Rows are
+/// rebuilt when the sequence changes (a Library change, LIVE-040) and only re-marked when the position moves.
+/// Use on the UI thread.
+/// </summary>
+public sealed class OperatorViewModel : ObservableObject, IDisposable
+{
+    private const CommandOrigin Operator = CommandOrigin.Operator;
+
+    private readonly Composition composition;
+    private readonly FileLog log;
+    private PresentationSession? session;
+    private ServiceSequence? shownSequence;
+    private IReadOnlyList<ServiceItemRow> items = [];
+    private IReadOnlyList<ServiceChoice> services = [];
+    private ServiceChoice? selectedService;
+    private string? placementNotice;
+    private string? unavailableNotice;
+    private string? deletedNotice;
+
+    public OperatorViewModel(Composition composition, FileLog log)
+    {
+        this.composition = composition;
+        this.log = log;
+        placementNotice = composition.Placement.Notice;
+
+        GoLiveCommand = new RelayCommand(() => session?.StartPresenting(ServiceMode.Live, Operator), () => session is not null && !IsPresenting);
+        RehearseCommand = new RelayCommand(() => session?.StartPresenting(ServiceMode.Rehearse, Operator), () => session is not null && !IsPresenting);
+        StopCommand = new RelayCommand(() => session?.StopPresenting(Operator), () => IsPresenting);
+        PreviousCommand = new RelayCommand(() => session?.Previous(Operator), () => IsPresenting);
+        NextCommand = new RelayCommand(() => session?.Next(Operator), () => IsPresenting);
+        PreviousItemCommand = new RelayCommand(() => session?.PreviousItem(Operator), () => IsPresenting);
+        NextItemCommand = new RelayCommand(() => session?.NextItem(Operator), () => IsPresenting);
+        BlackCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Black, Operator), () => IsPresenting);
+        ClearCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Clear, Operator), () => IsPresenting);
+        LogoCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Logo, Operator), () => IsPresenting);
+        ClickSlideCommand = new RelayCommand<SlideRow>(ClickSlide);
+        ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
+
+        composition.SessionOpened += Attach;
+        composition.LibraryChanged += OnLibraryChanged;
+        composition.LibraryUnavailable += OnLibraryUnavailable;
+        composition.PlacementChanged += OnPlacementChanged;
+        RefreshServices();
+        if (composition.Session is { } open)
+            Attach(open);
+    }
+
+    public IRelayCommand GoLiveCommand { get; }
+    public IRelayCommand RehearseCommand { get; }
+    public IRelayCommand StopCommand { get; }
+    public IRelayCommand PreviousCommand { get; }
+    public IRelayCommand NextCommand { get; }
+    public IRelayCommand PreviousItemCommand { get; }
+    public IRelayCommand NextItemCommand { get; }
+    public IRelayCommand BlackCommand { get; }
+    public IRelayCommand ClearCommand { get; }
+    public IRelayCommand LogoCommand { get; }
+
+    /// <summary>Displays the slide while presenting (LIVE-004, LIVE-017), only selects it otherwise (DEC-021).</summary>
+    public IRelayCommand<SlideRow> ClickSlideCommand { get; }
+
+    /// <summary>The item's first displayable slide (LIVE-016); nothing for an item with none (LIVE-006).</summary>
+    public IRelayCommand<ServiceItemRow> ClickItemCommand { get; }
+
+    public IReadOnlyList<ServiceChoice> Services
+    {
+        get => services;
+        private set => SetProperty(ref services, value);
+    }
+
+    /// <summary>Opens the chosen Service (decision 5). Refused while presenting.</summary>
+    public ServiceChoice? SelectedService
+    {
+        get => selectedService;
+        set
+        {
+            if (value is null || value == selectedService)
+                return;
+            if (IsPresenting)
+            {
+                OnPropertyChanged(); // the drop-down goes back to the open Service
+                return;
+            }
+            selectedService = value;
+            OnPropertyChanged();
+            composition.Open(value.Id);
+        }
+    }
+
+    public bool CanChooseService => !IsPresenting;
+
+    public IReadOnlyList<ServiceItemRow> Items
+    {
+        get => items;
+        private set => SetProperty(ref items, value);
+    }
+
+    public bool IsPresenting => State?.IsPresenting == true;
+
+    /// <summary>LIVE or REHEARSE while presenting (MODE-005), empty otherwise.</summary>
+    public string ModeBadge => State?.Mode switch
+    {
+        ServiceMode.Live => "LIVE",
+        ServiceMode.Rehearse => "REHEARSE",
+        _ => "",
+    };
+
+    /// <summary>"Item 4 of 9 · Slide 2 of 6" while presenting.</summary>
+    public string Position => State switch
+    {
+        null => "No Service",
+        { IsPresenting: false } => "Not presenting",
+        { CurrentRemoved: true } => "The current slide was removed",
+        { ItemNumber: { } item, SlideNumber: { } slide } s => $"Item {item} of {s.ItemCount} · Slide {slide} of {s.SlideCount}",
+        _ => "Nothing to show",
+    };
+
+    /// <summary>The active screen button (LIVE-013): at most one is on.</summary>
+    public bool IsBlack => State?.Screen == ScreenState.Black;
+
+    public bool IsClear => State?.Screen == ScreenState.Clear;
+
+    public bool IsLogo => State?.Screen == ScreenState.Logo;
+
+    /// <summary>Output fallback (LIVE-002), Library unavailable, Service deleted.</summary>
+    public IReadOnlyList<string> Notices => [.. new[] { placementNotice, unavailableNotice, deletedNotice }.OfType<string>()];
+
+    private PresentationState? State => session?.State;
+
+    /// <summary>A hotkey runs the same command as its button (LIVE-020).</summary>
+    public void Press(Hotkey hotkey)
+    {
+        var command = hotkey switch
+        {
+            Hotkey.Next => NextCommand,
+            Hotkey.Previous => PreviousCommand,
+            Hotkey.Black => BlackCommand,
+            Hotkey.Clear => ClearCommand,
+            Hotkey.Logo => LogoCommand,
+            _ => throw new ArgumentOutOfRangeException(nameof(hotkey)),
+        };
+        command.Execute(null);
+    }
+
+    public void Dispose()
+    {
+        composition.SessionOpened -= Attach;
+        composition.LibraryChanged -= OnLibraryChanged;
+        composition.LibraryUnavailable -= OnLibraryUnavailable;
+        composition.PlacementChanged -= OnPlacementChanged;
+        Detach();
+    }
+
+    private void ClickSlide(SlideRow? slide)
+    {
+        if (slide is null || session is null)
+            return;
+        if (IsPresenting)
+            session.GoToSlide(new SlideTarget(slide.SlideId, slide.Ref.ItemId), Operator);
+        else
+            session.Select(slide.Ref.ItemId, slide.SlideId, Operator);
+    }
+
+    private void ClickItem(ServiceItemRow? item)
+    {
+        if (item is null || session is null)
+            return;
+        if (IsPresenting)
+            session.GoToItem(item.ItemId, Operator);
+        else
+            session.Select(item.ItemId, null, Operator);
+    }
+
+    private void Attach(PresentationSession opened)
+    {
+        Detach();
+        session = opened;
+        session.StateChanged += OnState;
+        deletedNotice = null;
+        selectedService = Services.FirstOrDefault(s => s.Id == opened.State.Service.Id);
+        OnPropertyChanged(nameof(SelectedService));
+        OnPropertyChanged(nameof(Notices));
+        OnState(opened.State);
+    }
+
+    private void Detach()
+    {
+        if (session is not null)
+            session.StateChanged -= OnState;
+        session = null;
+        shownSequence = null;
+    }
+
+    private void OnState(PresentationState state)
+    {
+        if (!ReferenceEquals(state.Sequence, shownSequence))
+        {
+            shownSequence = state.Sequence;
+            Items = [.. state.Sequence.Items.Select((item, n) =>
+                new ServiceItemRow(n + 1, state.Service.Items.First(i => i.Id == item.ItemId), item, ThumbnailAsync))];
+        }
+
+        foreach (var item in Items)
+        {
+            item.IsCurrent = state.Current?.ItemId == item.ItemId && !state.CurrentRemoved;
+            foreach (var slide in item.Slides)
+            {
+                slide.IsCurrent = slide.Ref == state.Current;
+                slide.IsSelected = slide.Ref == state.Selected;
+            }
+        }
+
+        OnPropertyChanged(nameof(IsPresenting));
+        OnPropertyChanged(nameof(CanChooseService));
+        OnPropertyChanged(nameof(ModeBadge));
+        OnPropertyChanged(nameof(Position));
+        OnPropertyChanged(nameof(IsBlack));
+        OnPropertyChanged(nameof(IsClear));
+        OnPropertyChanged(nameof(IsLogo));
+        foreach (var command in new[] { GoLiveCommand, RehearseCommand, StopCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
+            command.NotifyCanExecuteChanged();
+    }
+
+    private async Task<ImageSource?> ThumbnailAsync(SlideRef slide)
+    {
+        try
+        {
+            return composition.ModelFor(slide) is { } model ? await composition.Thumbnails.GetAsync(model) : null;
+        }
+        catch (Exception e)
+        {
+            log.Error("Thumbnail failed", e);
+            return null;
+        }
+    }
+
+    /// <summary>Rows follow through the session's new sequence; here the drop-down and the notices (decision 11).</summary>
+    private void OnLibraryChanged(LibraryChanges changes)
+    {
+        unavailableNotice = null;
+        if (changes.Services.Count > 0)
+            RefreshServices();
+        if (session is { } open && composition.Loaded.FindService(open.State.Service.Id) is null)
+            deletedNotice = $"\"{open.State.Service.Name}\" was deleted from the Library. It keeps presenting from memory.";
+        OnPropertyChanged(nameof(Notices));
+    }
+
+    private void OnLibraryUnavailable()
+    {
+        unavailableNotice = "The Library folder can't be reached. Presenting goes on from memory.";
+        OnPropertyChanged(nameof(Notices));
+    }
+
+    private void OnPlacementChanged(OutputPlacement placement)
+    {
+        placementNotice = placement.Notice;
+        OnPropertyChanged(nameof(Notices));
+    }
+
+    /// <summary>The Library's Services, newest first, plus the open one if it was deleted (it still presents).</summary>
+    private void RefreshServices()
+    {
+        var list = composition.Loaded.Services.Select(Choice).ToList();
+        if (session?.State.Service is { } open && list.All(c => c.Id != open.Id))
+            list.Add(Choice(open));
+        Services = list;
+        selectedService = session is null ? null : list.FirstOrDefault(c => c.Id == session.State.Service.Id);
+        OnPropertyChanged(nameof(SelectedService));
+    }
+
+    private static ServiceChoice Choice(Service service) =>
+        new(service.Id, string.Create(CultureInfo.CurrentCulture, $"{service.Name} · {service.Date:ddd d MMM yyyy}"));
+}

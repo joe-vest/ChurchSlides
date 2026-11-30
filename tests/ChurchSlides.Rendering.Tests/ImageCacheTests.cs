@@ -36,6 +36,20 @@ public sealed class ImageCacheTests : IDisposable
     }
 
     [Fact]
+    public async Task SLD_007_many_requests_at_once_for_a_new_image_all_get_it()
+    {
+        for (var round = 0; round < 10; round++)
+        {
+            var path = Add($"Media/race{round}.jpg", Solid(1600, 1000, Colors.Red), new JpegBitmapEncoder());
+            var cache = NewCache();
+
+            var results = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => cache.GetAsync(path, Canvas)));
+
+            Assert.All(results, r => Assert.False(r.IsMissing)); // the Output and thumbnails ask at once at startup
+        }
+    }
+
+    [Fact]
     public async Task SLD_007_a_small_image_is_never_scaled_up()
     {
         var path = Add("Media/small.png", Solid(100, 50, Colors.Red), new PngBitmapEncoder());

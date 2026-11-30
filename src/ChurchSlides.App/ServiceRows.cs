@@ -1,0 +1,109 @@
+using System.Windows.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
+
+namespace ChurchSlides.App;
+
+/// <summary>
+/// One Service Item in the operator's list (LIVE-004, LIVE-016; C2.2 decision 7): a header with its number, title,
+/// Kind, status and Modified flag, and its slides beneath.
+/// </summary>
+public sealed class ServiceItemRow : ObservableObject
+{
+    private bool isCurrent;
+
+    public ServiceItemRow(int number, ServiceItem item, SequenceItem sequence, Func<SlideRef, Task<ImageSource?>> thumbnail)
+    {
+        Number = number;
+        ItemId = item.Id;
+        IsModified = item is ShowCopyItem;
+        (Title, Kind, Status) = (item, sequence.Status) switch
+        {
+            (PlaceholderItem p, _) => (p.Placeholder.Label, "", "Empty Placeholder"),
+            (ScriptureItem s, SequenceItemStatus.NotGenerated) => (s.Scripture.Reference, "Scripture", "Not generated"),
+            (ScriptureItem s, _) => (s.Scripture.Reference, "Scripture", (string?)null),
+            (_, SequenceItemStatus.MissingShow) => ("Unknown Show", "", "Missing show"),
+            _ => (sequence.Show!.Title, sequence.Show.Kind.ToString(), null),
+        };
+        var slides = sequence.Show?.Slides ?? [];
+        Slides = [.. sequence.Slides.Select((s, n) => new SlideRow(
+            new SlideRef(item.Id, s.SlideId),
+            slides.FirstOrDefault(x => x.Id == s.SlideId)?.Label is { Length: > 0 } label ? label : $"Slide {n + 1}",
+            s.IsSkipped,
+            thumbnail))];
+    }
+
+    public int Number { get; }
+    public Id<ServiceItem> ItemId { get; }
+    public string Title { get; }
+
+    /// <summary>Song, Presentation or Scripture; empty when there is no Show.</summary>
+    public string Kind { get; }
+
+    /// <summary>Missing show, Empty Placeholder or Not generated (LIVE-006); null for a playable item.</summary>
+    public string? Status { get; }
+
+    /// <summary>A Show Copy: "Modified for this Service" (SVC-022).</summary>
+    public bool IsModified { get; }
+
+    public IReadOnlyList<SlideRow> Slides { get; }
+
+    /// <summary>The current slide is in this item.</summary>
+    public bool IsCurrent
+    {
+        get => isCurrent;
+        set => SetProperty(ref isCurrent, value);
+    }
+}
+
+/// <summary>One slide in the operator's list: label, thumbnail (loaded when first shown), Skipped, current, selected.</summary>
+public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<SlideRef, Task<ImageSource?>> load) : ObservableObject
+{
+    private bool isCurrent;
+    private bool isSelected;
+    private bool loading;
+    private ImageSource? thumbnail;
+
+    public SlideRef Ref { get; } = slide;
+    public Id<Slide> SlideId => Ref.SlideId;
+    public string Label { get; } = label;
+
+    /// <summary>Greyed with a SKIPPED badge (LIVE-017).</summary>
+    public bool IsSkipped { get; } = isSkipped;
+
+    /// <summary>On the Output while presenting (strong highlight).</summary>
+    public bool IsCurrent
+    {
+        get => isCurrent;
+        set => SetProperty(ref isCurrent, value);
+    }
+
+    /// <summary>Selected while not presenting (outline, DEC-021).</summary>
+    public bool IsSelected
+    {
+        get => isSelected;
+        set => SetProperty(ref isSelected, value);
+    }
+
+    /// <summary>Starts loading on first read, so only the rows on screen are rendered (the list is virtualized).</summary>
+    public ImageSource? Thumbnail
+    {
+        get
+        {
+            if (!loading)
+            {
+                loading = true;
+                _ = LoadAsync();
+            }
+            return thumbnail;
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        thumbnail = await load(Ref);
+        OnPropertyChanged(nameof(Thumbnail));
+    }
+}
