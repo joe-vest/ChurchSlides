@@ -51,6 +51,15 @@ public sealed class LoadedLibrary
         return loaded;
     }
 
+    /// <summary>Every Show, by title (the temporary Show picker, C2.3 decision 2).</summary>
+    public IReadOnlyList<Show> Shows => [.. _shows.Values.OrderBy(s => s.Title, StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>
+    /// Takes a Show the app itself just saved. The watcher doesn't report our own saves, so editors call this
+    /// (C2.3 decision 15).
+    /// </summary>
+    public void Put(Show show) => _shows[show.Id] = show;
+
     /// <summary>Backs the session's <c>findShow</c>. Null means missing (SVC-026).</summary>
     public Show? FindShow(Id<Show> id) => _shows.GetValueOrDefault(id);
 

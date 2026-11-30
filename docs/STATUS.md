@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-11-30 (C2.3b done)
+Last updated: 2026-11-30 (C2.3c done)
 
 ## Chunks
 
@@ -21,7 +21,7 @@ Last updated: 2026-11-30 (C2.3b done)
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
 | C2.2 | Output window and operator shell (G1) | done: C2.2a headless wiring and sample Library (67 engine, 137 storage tests), C2.2b Output window, C2.2c operator window (83 rendering, 64 app tests). Development PC, Output 3840×2160: about 200 MB working set before Go Live, about 430 MB after presenting the sample Service, CPU 0% idle, 0 of 17 frames dropped per fade. See docs/plans/C2.2.md |
 | G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
-| C2.3 | Rich-text slide editor | in progress (docs/plans/C2.3.md): C2.3a text model and converters done, C2.3b editor control done (366 domain, 115 app tests; the line-width allowance is 0 px once the control's side padding is removed, see the plan's deviations). Next C2.3c Show editor window |
+| C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
 | C2.5 | Service editor | todo |
 | C2.6 | Settings screens (G2 follows) | todo |
@@ -104,7 +104,11 @@ Last updated: 2026-11-30 (C2.3b done)
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.
 - The doc comments on `Clear`, `Black`, `Logo` in `Actions.cs` cite ACT-030..032; they should cite ACT-026..028.
-- C2.3 onward: editor saves must update `LoadedLibrary` and call `Refresh` themselves (the watcher doesn't report our own saves).
+- C2.3 onward: editor saves must update `LoadedLibrary` and call `Refresh` themselves (the watcher doesn't report our own saves). Done for Shows in C2.3c (`Composition.ApplySavedShow`); the Service and Template editors need the same.
+- From C2.3c:
+  - `check.ps1` once reported 115 of 140 app tests with exit code 1 and no failure named (a test host abort?). It didn't happen again in 8 full runs. If it comes back, run with `--blame` to see which test was running.
+  - The editor window was checked by its smoke test and an off-screen render only; nobody has typed in it on screen yet. The checklist covers that.
+  - Opening a Show from a Service item (SVC-022) and a Variables list in the Insert menu are still C2.5 and C3.2.
 - C2.5: the editor must call `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference`/`FillPlaceholder` and `SkipRules` rather than reimplement them.
 - C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.

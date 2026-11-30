@@ -286,4 +286,17 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.True(vm.Items[1].Slides[1].IsCurrent);
         Assert.True(vm.IsPresenting);
     });
+
+    [Fact]
+    public void SLD_021_edit_show_asks_the_app_for_the_show_picker_even_while_presenting() => WithViewModel((vm, composition) =>
+    {
+        var asked = 0;
+        vm.EditShowRequested += () => asked++;
+        composition.Session!.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+
+        Assert.True(vm.EditShowCommand.CanExecute(null));
+        vm.EditShowCommand.Execute(null);
+
+        Assert.Equal(1, asked);
+    });
 }

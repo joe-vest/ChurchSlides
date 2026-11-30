@@ -1,0 +1,98 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace ChurchSlides.App.Editing;
+
+/// <summary>The editor's questions as small dialogs over <see cref="Owner"/> (the editor window once it exists).</summary>
+public sealed class WindowPrompts(Window? owner) : IEditorPrompts
+{
+    public Window? Owner { get; set; } = owner;
+
+    public CloseChoice AskSaveChanges(string title) =>
+        Choose($"Save changes to \"{title}\"?", "Save", "Discard", "Cancel") switch
+        {
+            0 => CloseChoice.Save,
+            1 => CloseChoice.Discard,
+            _ => CloseChoice.Cancel,
+        };
+
+    public ConflictChoice AskChangedElsewhere(string title) =>
+        Choose(
+            $"\"{title}\" was changed elsewhere since you opened it.\n\n" +
+            "Reload discards your changes and opens the other version. Save as copy keeps your changes as a new Show.",
+            "Reload", "Save as copy", "Cancel") switch
+        {
+            0 => ConflictChoice.Reload,
+            1 => ConflictChoice.SaveAsCopy,
+            _ => ConflictChoice.Cancel,
+        };
+
+    /// <summary>Closing the dialog keeps the draft (the safe answer).</summary>
+    public bool AskRestoreDraft(string title, bool stale) =>
+        Choose(
+            $"\"{title}\" has unsaved changes from an earlier session." + (stale ? " The Show was changed elsewhere since then." : ""),
+            "Restore draft", "Discard draft") != 1;
+
+    public string? AskName(string what) => PromptDialog.Show(Owner, $"{what} name (letters, digits and _, no spaces):", [$"Insert {what}", "Cancel"], withText: true).Text;
+
+    public void ShowError(string message)
+    {
+        if (Owner is { } owner) MessageBox.Show(owner, message, "ChurchSlides");
+        else MessageBox.Show(message, "ChurchSlides");
+    }
+
+    private int Choose(string message, params string[] buttons) => PromptDialog.Show(Owner, message, buttons, withText: false).Index;
+}
+
+/// <summary>A plain dialog: a message, an optional text field and a row of buttons. The first is the default, the last cancels.</summary>
+internal static class PromptDialog
+{
+    /// <returns>The button pressed (-1 when closed) and, with <paramref name="withText"/>, the text when the first button was pressed.</returns>
+    public static (int Index, string? Text) Show(Window? owner, string message, string[] buttons, bool withText)
+    {
+        var chosen = -1;
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 440, Margin = new Thickness(0, 0, 0, 12) });
+        var input = new TextBox { Margin = new Thickness(0, 0, 0, 12), MinWidth = 280 };
+        if (withText) panel.Children.Add(input);
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var dialog = new Window
+        {
+            Title = "ChurchSlides",
+            Content = panel,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false,
+            WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
+            Owner = owner is { IsLoaded: true } ? owner : null,
+        };
+        for (var i = 0; i < buttons.Length; i++)
+        {
+            var index = i;
+            var button = new Button
+            {
+                Content = buttons[i],
+                MinWidth = 90,
+                Padding = new Thickness(10, 3, 10, 3),
+                Margin = new Thickness(6, 0, 0, 0),
+                IsDefault = i == 0,
+                IsCancel = i == buttons.Length - 1 && buttons.Length > 1,
+            };
+            button.Click += (_, _) =>
+            {
+                chosen = index;
+                dialog.Close();
+            };
+            row.Children.Add(button);
+        }
+        panel.Children.Add(row);
+        dialog.Loaded += (_, _) =>
+        {
+            if (withText) Keyboard.Focus(input);
+        };
+        dialog.ShowDialog();
+        return (chosen, withText && chosen == 0 ? input.Text : null);
+    }
+}

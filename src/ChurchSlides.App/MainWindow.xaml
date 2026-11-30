@@ -190,6 +190,8 @@
                     <Button Content="Black" Command="{Binding BlackCommand}" Tag="{Binding IsBlack}" Style="{StaticResource ScreenButton}" />
                     <Button Content="Clear" Command="{Binding ClearCommand}" Tag="{Binding IsClear}" Style="{StaticResource ScreenButton}" />
                     <Button Content="Logo" Command="{Binding LogoCommand}" Tag="{Binding IsLogo}" Style="{StaticResource ScreenButton}" />
+                    <Border Width="20" />
+                    <Button Content="Edit Show…" Command="{Binding EditShowCommand}" Style="{StaticResource ToolButton}" />
                 </StackPanel>
             </DockPanel>
         </Border>

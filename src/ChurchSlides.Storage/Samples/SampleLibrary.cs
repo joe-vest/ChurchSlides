@@ -14,6 +14,9 @@ public static class SampleLibrary
 {
     public static Id<Service> ServiceId { get; } = Fixed<Service>(1);
 
+    /// <summary>The Song "Amazing Grace" (four verses, Hymns Template, the third verse skipped by default).</summary>
+    public static Id<Show> AmazingGraceId { get; } = Fixed<Show>(30);
+
     private static readonly Id<Category> Hymns = Fixed<Category>(10);
     private static readonly Id<Category> Worship = Fixed<Category>(11);
     private static readonly Id<Category> Welcome = Fixed<Category>(12);

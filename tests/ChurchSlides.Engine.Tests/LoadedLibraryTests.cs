@@ -63,6 +63,19 @@ public class LoadedLibraryTests
     }
 
     [Fact]
+    public void LIVE_040_put_takes_our_own_saved_show_and_shows_are_listed_by_title()
+    {
+        using var lib = Standard();
+        var loaded = LoadedLibrary.Load(lib.Library);
+
+        loaded.Put(Show(10, 1, 2) with { Title = "A first" });
+        loaded.Put(Show(12, 4) with { Title = "B new copy" });
+
+        Assert.Equal("A first", loaded.FindShow(I<Show>(10))?.Title);
+        Assert.Equal(["A first", "B new copy", "Show 11"], loaded.Shows.Select(s => s.Title));
+    }
+
+    [Fact]
     public void SVC_026_a_removed_show_is_gone_from_find_show()
     {
         using var lib = Standard();

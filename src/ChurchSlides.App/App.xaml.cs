@@ -1,5 +1,6 @@
 using System.Windows;
 using Microsoft.Win32;
+using ChurchSlides.App.Editing;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Storage.Local;
 
@@ -18,6 +19,7 @@ public partial class App : Application
     private OutputWindow? output;
     private OperatorViewModel? vm;
     private SystemReadout? readout;
+    private ShowEditors? editors;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -61,6 +63,9 @@ public partial class App : Application
         var main = new MainWindow(vm, readout, composition.CurrentPreview, composition.NextPreview);
         MainWindow = main;
         KeyRouter.Attach(main, vm.Press);
+        var shows = editors = new ShowEditors(composition, log);
+        vm.EditShowRequested += () => shows.Pick(main);
+        main.Closing += (_, a) => a.Cancel = !shows.CloseAll(); // each editor asks to save first (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
 
@@ -82,6 +87,7 @@ public partial class App : Application
             output.Close();
         }
         readout?.Dispose();
+        editors?.Dispose();
         vm?.Dispose();
         composition?.Dispose();
         log?.Write("Exited");

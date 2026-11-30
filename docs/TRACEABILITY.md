@@ -18,8 +18,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; media copy comes with the first media import, C2.1/C2.4) |
 | LIB-004 | MUST | C1.3 | partial (read-only newer files, migration chain with fake steps; end-to-end migration test comes with the first schema bump) |
 | LIB-005 | MUST | C1.3 | done |
-| LIB-006 | MUST | C1.3, C1.4 | partial (C1.3: save-time hash check; C1.4a: watcher done; Reload / Save as copy flow in editors) |
-| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; editors decide what to do with a change) |
+| LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); Services, Templates in their editors |
+| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*) |
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
 | LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; prompt in C2.2b, C2.6/C9.1) |
@@ -50,15 +50,15 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-007 | MUST | C2.1 | done (C2.1b: ImageCache decodes at canvas size, caches a downscaled copy keyed by content hash and size, keeps no originals; EXIF orientation; ImageCacheTests.SLD_007_*) |
 | SLD-008 | SHOULD | C2.1 | done (C2.1b: JPEG, PNG with transparency, BMP, GIF first frame; WebP through the Windows codec if installed, else Missing; ImageCacheTests.SLD_008_*) |
 | SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
-| SLD-020 | MUST | C2.3 | todo |
-| SLD-021 | MUST | C2.3 | partial (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests) |
-| SLD-022 | MUST | C2.3 | todo |
-| SLD-023 | SHOULD | C2.3 | partial (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; box overrides UI in C2.3c) |
+| SLD-020 | MUST | C2.3 | done (C2.3c: Add/Delete Text Box, ShowEditorViewModelTests.SLD_020_*) |
+| SLD-021 | MUST | C2.3 | done (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests; C2.3c: Show editor window and toolbar, Edit Show…, OperatorViewModelTests.SLD_021_*) |
+| SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
+| SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | COULD | C2.3 | todo |
 | SLD-025 | COULD | backlog | todo |
-| SLD-026 | MUST | C2.3 | partial (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; canvas in C2.3c) |
-| SLD-027 | MUST | C2.3 | partial (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; token menu in C2.3c) |
-| SLD-028 | SHOULD | C2.3 | partial (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; editor indicator in C2.3) |
+| SLD-026 | MUST | C2.3 | done (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; C2.3c: canvas is the renderer's picture, ShowEditorViewModelTests.SLD_026_*, ShowEditorWindowTests.SLD_026_*) |
+| SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
+| SLD-028 | SHOULD | C2.3 | done (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; C2.3c: box and slide-row flag, ShowEditorViewModelTests.SLD_028_*) |
 | SLD-029 | COULD | backlog | todo |
 | TPL-001 | MUST | C1.2 | todo |
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; usage warning in C3.1) |
@@ -67,14 +67,14 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-011 | COULD | backlog | todo |
 | TPL-012 | MUST | C3.1 | todo |
 | TPL-013 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-020 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-021 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-022 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-023 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
+| TPL-020 | MUST | C1.2 | done (C1.2a logic; C2.3c: bound and detached boxes in the Show editor) |
+| TPL-021 | MUST | C1.2 | done (C1.2a logic; C2.3c: bound boxes can't move, ShowEditorViewModelTests.TPL_021_*) |
+| TPL-022 | MUST | C1.2 | done (C1.2a logic; C2.3c: detached boxes keep their geometry and the Template Box's defaults) |
+| TPL-023 | MUST | C1.2 | done (C1.2a logic; C2.3c: Detach/Reattach, Detached badge, ShowEditorViewModelTests.TPL_023_*) |
 | TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_* |
 | TPL-026 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-027 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
+| TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*) |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c); UI in C3.2 |
 | VAR-002 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -129,7 +129,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TMR-006 | MUST | C5.1 | todo |
 | TMR-007 | MUST | C5.1 | todo |
 | TMR-008 | MUST | C5.1 | todo |
-| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver) |
+| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; display format in C5.1) |
 | TMR-010 | MUST | C5.1 | partial (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; digits each second in C5.1) |
 | TMR-011 | MUST | C5.1 | todo |
 | TMR-012 | MUST | C5.1 | todo |
@@ -212,7 +212,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-031 | MUST | C2.2 | partial (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*) |
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
-| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*) |
+| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*) |
 | REM-001 | SHOULD | C8.1 | todo |
 | REM-002 | SHOULD | C8.1 | todo |
 | REM-003 | SHOULD | C8.1 | todo |
@@ -243,9 +243,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-002 | MUST | C6.2 | todo |
 | CHK-003 | SHOULD | C6.2 | todo |
 | CHK-004 | SHOULD | C6.2 | todo |
-| SAFE-001 | MUST | C1.3, C2.3 | partial (C1.3: draft store; editing UI in C2.3) |
-| SAFE-002 | MUST | C1.3, C2.3 | partial (C1.3: draft store, outside the Library; 30 s autosave timer in C2.3) |
-| SAFE-003 | MUST | C2.3 | partial (C2.3a: UndoHistory; C2.3b: control undo off, Ctrl+Z/Y passed to the window, typing pause; window history in C2.3c) |
+| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
+| SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*) |
+| SAFE-003 | MUST | C2.3 | done for Shows (C2.3a: UndoHistory; C2.3b: control undo off, Ctrl+Z/Y passed to the window, typing pause; C2.3c: whole-Show history with caret, ShowEditorViewModelTests.SAFE_003_*) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
 | SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself) |

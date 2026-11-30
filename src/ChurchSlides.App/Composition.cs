@@ -24,6 +24,7 @@ public sealed class Composition : IDisposable
     private const long ThumbnailBytes = 16L << 20;
 
     private readonly FileLog log;
+    private readonly IClock clock;
     private readonly Dispatcher dispatcher;
     private readonly string? outputDisplay;
     private readonly SlideModels models;
@@ -36,7 +37,9 @@ public sealed class Composition : IDisposable
     public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true)
     {
         this.log = log;
+        this.clock = clock;
         dispatcher = Dispatcher.CurrentDispatcher;
+        Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
 
         Library = new FolderLibrary(libraryFolder);
@@ -83,6 +86,9 @@ public sealed class Composition : IDisposable
 
     public FolderLibrary Library { get; }
     public LoadedLibrary Loaded { get; }
+
+    /// <summary>The editors' autosaved drafts, machine-local (SAFE-001).</summary>
+    public IDraftStore Drafts { get; }
     public RenderThread RenderThread { get; }
     public ImageCache Images { get; }
     public Thumbnails Thumbnails { get; private set; }
@@ -109,6 +115,24 @@ public sealed class Composition : IDisposable
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
         session.StateChanged += OnState;
         SessionOpened?.Invoke(session);
+    }
+
+    /// <summary>
+    /// Opens a catalog Show for editing (C2.3c). Its saves update what is presented at once (LIVE-040, decision 15).
+    /// Null, with <paramref name="problem"/> set, when the Show can't be edited.
+    /// </summary>
+    public ShowEditSession? EditShow(Id<Show> id, out string? problem) =>
+        ShowEditSession.Open(Library, Drafts, id, clock, ApplySavedShow, out problem);
+
+    /// <summary>
+    /// After our own save (the watcher doesn't report those): the Show goes into the loaded Library, every cached model
+    /// is dropped and the current slide re-sent, as for a change from elsewhere (LIVE-040).
+    /// </summary>
+    internal void ApplySavedShow(Show show)
+    {
+        Loaded.Put(show);
+        models.Clear();
+        RefreshSession();
     }
 
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
@@ -152,12 +176,16 @@ public sealed class Composition : IDisposable
                 RefreshLogo();
             }
         }
-        if (Session is { } session)
-        {
-            session.Refresh(Loaded.FindService(session.State.Service.Id) ?? session.State.Service);
-            driver?.RefreshCurrent();
-        }
+        RefreshSession();
         LibraryChanged?.Invoke(changes);
+    }
+
+    private void RefreshSession()
+    {
+        if (Session is not { } session)
+            return;
+        session.Refresh(Loaded.FindService(session.State.Service.Id) ?? session.State.Service);
+        driver?.RefreshCurrent();
     }
 
     public void Dispose()

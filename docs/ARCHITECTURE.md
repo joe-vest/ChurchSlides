@@ -302,6 +302,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 - Opening an object for editing clones it into a **draft**. Edits only touch the draft. **Save** writes it to the Library through the concurrency check. Closing with changes prompts Save / Discard / Cancel.
 - Drafts autosave to `%LOCALAPPDATA%\ChurchSlides\drafts\` every 30 s and on focus loss. This never writes into the Library, so Drive never sees half-edited files.
 - After a crash, startup offers to restore any drafts (SAFE-004).
+- Shows (C2.3c): `Engine.ShowEditSession` holds the draft, the file stamp and the draft store. The 30 s run from the first change not yet autosaved, a Show back to its saved state has its draft removed, and a restored draft keeps the stamp it was made from, so saving it over a file changed since gives Reload / Save as copy. Our own saves go into `LoadedLibrary` through `Composition.ApplySavedShow`, because the watcher doesn't report them (LIVE-040).
 
 ### 8.2 Undo/redo (SAFE-003)
 
@@ -325,6 +326,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 - Typing goes through the control. Toolbar formatting, paste and token insertion go through the model (`RichTextEdit.Format`/`Splice`) and reload the document, so the control's formatting quirks can't reach what is stored.
 - Range formatting is stored as run properties. Template defaults apply only where a run leaves a property unset (TPL-024). "Clear formatting" removes run properties (TPL-025).
 - Overflow detection uses `FormattedText` measurement against the box geometry (SLD-028).
+- The canvas (C2.3c) is the renderer's picture of the slide, resolved with no Service (Variables as markup, VAR-003), with the edited box's text left out and the editor laid over that box. It is re-rendered on each typing pause, not each keystroke. The editor's undo history snapshots the whole Show plus the slide, box and caret offsets.
 
 **This is the highest-risk UI area** (WPF `RichTextBox` has quirks around fonts, paste, and caret behavior). It's the first thing the spike validates (§12).
 

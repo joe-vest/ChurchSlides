@@ -1,0 +1,433 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Rendering;
+
+namespace ChurchSlides.App.Editing;
+
+/// <summary>
+/// The Show editor window (C2.3c, sketch in docs/plans/C2.3.md). Thin: behavior is in <see cref="ShowEditorViewModel"/>
+/// and <see cref="SlideTextEditor"/>. Shows the rendered slide (SLD-026), lays the editor over the selected Text Box,
+/// draws box outlines, flags and the drag handles of a detached box, autosaves on a timer and on losing focus.
+/// Every toolbar action first takes the editor's pending typing pause, so it lands as its own undo step.
+/// </summary>
+public partial class ShowEditorWindow : Window
+{
+    private static readonly string[] SwatchColors =
+        ["#FFFFFF", "#000000", "#D0D0D0", "#808080", "#404040", "#FFD700", "#FFF2CC", "#F9AB00", "#C5221F", "#8AB4F8", "#1A3A6B", "#81C995"];
+
+    private static readonly double[] Sizes = [24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 90, 100, 110, 120, 140, 160];
+    private static readonly double[] Spacings = [0.8, 1.0, 1.2, 1.5, 2.0];
+
+    private readonly ShowEditorViewModel vm;
+    private readonly RenderThread thread;
+    private readonly ImageCache images;
+    private readonly FileLog log;
+    private readonly SlideTextEditor editor = new();
+    private readonly DispatcherTimer autosave;
+    private PreRenderWindow? renders;
+    private Size canvas;
+    private RenderModel? pictureModel;
+    private bool syncing;
+
+    public ShowEditorWindow(ShowEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log)
+    {
+        InitializeComponent();
+        this.vm = vm;
+        this.thread = thread;
+        this.images = images;
+        this.log = log;
+        DataContext = vm;
+
+        FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        SizeBox.ItemsSource = Sizes;
+        HAlignBox.ItemsSource = new[] { "Align: Template", "Left", "Center", "Right" };
+        VAlignBox.ItemsSource = new[] { "Vertical: Template", "Top", "Middle", "Bottom" };
+        SpacingBox.ItemsSource = new[] { "Spacing: Template" }.Concat(Spacings.Select(s => s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
+        foreach (var hex in SwatchColors)
+        {
+            var swatch = new Button { Width = 28, Height = 28, Margin = new Thickness(2), Background = FlowConverter.BrushOf(hex), Tag = hex, Focusable = false, ToolTip = hex };
+            swatch.Click += (_, _) => SetColor(hex);
+            Swatches.Children.Add(swatch);
+        }
+
+        editor.Visibility = Visibility.Collapsed;
+        Panel.SetZIndex(editor, 10);
+        Overlay.Children.Add(editor);
+        editor.TextPaused += (_, _) =>
+        {
+            var (start, end) = editor.Caret;
+            vm.SetText(editor.Model, start, end);
+        };
+        editor.UndoRequested += (_, _) => Do(vm.Undo);
+        editor.RedoRequested += (_, _) => Do(vm.Redo);
+        editor.SelectionChanged += (_, _) => SyncFormat();
+
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, _) => Do(vm.Undo)));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, _) => Do(vm.Redo)));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Save, (_, _) => Do(() => vm.Save())));
+
+        vm.EditorReload += LoadEditor;
+        vm.PropertyChanged += OnChanged;
+
+        autosave = new DispatcherTimer(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) => vm.Tick(), Dispatcher);
+        autosave.Start();
+        Deactivated += (_, _) =>
+        {
+            editor.FlushPause();
+            vm.Deactivated();
+        };
+        Closing += OnClosing;
+        Closed += (_, _) =>
+        {
+            autosave.Stop();
+            vm.EditorReload -= LoadEditor;
+            vm.PropertyChanged -= OnChanged;
+        };
+    }
+
+    public ShowEditorViewModel ViewModel => vm;
+
+    /// <summary>Asks Save / Discard / Cancel when there are changes (SAFE-001).</summary>
+    private void OnClosing(object? sender, CancelEventArgs e)
+    {
+        editor.FlushPause();
+        if (!vm.ConfirmClose())
+            e.Cancel = true;
+    }
+
+    private void OnChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ShowEditorViewModel.CanvasModel):
+                RenderPicture();
+                break;
+            case nameof(ShowEditorViewModel.Boxes):
+                DrawOverlay();
+                break;
+            case nameof(ShowEditorViewModel.SelectedTextBox):
+                SyncBoxSettings();
+                break;
+        }
+    }
+
+    /// <summary>Takes the pending typing pause (one undo step), then runs a toolbar action.</summary>
+    private void Do(Action action)
+    {
+        editor.FlushPause();
+        action();
+        SyncFormat();
+    }
+
+    // ---- Canvas ----
+
+    private void OnCanvasAreaSized(object sender, SizeChangedEventArgs e)
+    {
+        var ratio = Placement.Ratio(vm.Aspect);
+        var width = Math.Max(1, Math.Min(CanvasArea.ActualWidth, CanvasArea.ActualHeight * ratio));
+        canvas = new Size(Math.Floor(width), Math.Floor(width / ratio));
+        Stage.Width = canvas.Width;
+        Stage.Height = canvas.Height;
+
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var pixels = Placement.CanvasSize(new PixelSize((int)(canvas.Width * dpi.DpiScaleX), (int)(canvas.Height * dpi.DpiScaleY)), vm.Aspect);
+        renders = new PreRenderWindow(thread, images, pixels, vm.Aspect); // exactly the canvas: no bars
+        RenderPicture();
+        DrawOverlay();
+        var (start, end) = editor.Visibility == Visibility.Visible ? editor.Caret : (0, 0);
+        LoadEditor(new EditorCaret(vm.SlideIndex, vm.SelectedBox?.Id, start, end));
+    }
+
+    /// <summary>The slide as the Output draws it, with the edited box's text left out (decision 3).</summary>
+    private async void RenderPicture()
+    {
+        if (renders is not { } window) return;
+        var model = vm.CanvasModel;
+        pictureModel = model;
+        try
+        {
+            window.Keep(model);
+            var slide = await window.GetAsync(model);
+            if (!ReferenceEquals(pictureModel, model)) return;
+            var image = new DrawingImage(SlideVisual.Create(slide, window.Output).Drawing);
+            image.Freeze();
+            Picture.Source = image;
+        }
+        catch (Exception ex)
+        {
+            log.Error("Editor canvas render failed", ex);
+        }
+    }
+
+    private Rect ToCanvas(RectRelative g) => new(g.X * canvas.Width, g.Y * canvas.Height, g.Width * canvas.Width, g.Height * canvas.Height);
+
+    /// <summary>Outlines for every box, a flag mark, and the Detached badge and handles of the selected box (decisions 7, 12).</summary>
+    private void DrawOverlay()
+    {
+        foreach (var old in Overlay.Children.OfType<UIElement>().Where(c => c != editor).ToList())
+            Overlay.Children.Remove(old);
+        if (canvas.Width < 2) return;
+
+        foreach (var box in vm.Boxes)
+        {
+            var r = ToCanvas(box.Geometry);
+            var selected = box.Id == vm.SelectedBox?.Id;
+            var outline = new Rectangle
+            {
+                Width = Math.Max(1, r.Width),
+                Height = Math.Max(1, r.Height),
+                Fill = Brushes.Transparent,
+                Stroke = box.HasFlag ? Brushes.Red : selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8)) : new SolidColorBrush(Color.FromArgb(0x60, 0xFF, 0xFF, 0xFF)),
+                StrokeThickness = box.HasFlag || selected ? 2 : 1,
+                StrokeDashArray = selected ? null : [4, 3],
+                ToolTip = box.HasFlag ? box.Flags : null,
+                Cursor = Cursors.IBeam,
+            };
+            var id = box.Id;
+            outline.MouseLeftButtonDown += (_, e) =>
+            {
+                e.Handled = true;
+                Do(() => vm.SelectBox(id));
+            };
+            Place(outline, r.X, r.Y);
+
+            if (box.HasFlag)
+                Place(Badge("⚠ " + box.Flags, Color.FromRgb(0xC5, 0x22, 0x1F)), r.X, Math.Max(0, r.Y - 20));
+            if (selected && box.IsDetached)
+                AddHandles(r);
+        }
+    }
+
+    private void AddHandles(Rect r)
+    {
+        Place(Badge("Detached", Color.FromRgb(0x19, 0x67, 0xD2)), r.Right - 70, Math.Max(0, r.Y - 30));
+
+        var move = new Thumb { Width = Math.Max(20, r.Width), Height = 8, Cursor = Cursors.SizeAll, Opacity = 0.7, ToolTip = "Drag to move" };
+        var resize = new Thumb { Width = 12, Height = 12, Cursor = Cursors.SizeNWSE, ToolTip = "Drag to resize" };
+        Panel.SetZIndex(move, 20);
+        Panel.SetZIndex(resize, 20);
+        Place(move, r.X, r.Y - 8);
+        Place(resize, r.Right - 6, r.Bottom - 6);
+
+        var dx = 0.0;
+        var dy = 0.0;
+        move.DragDelta += (_, e) =>
+        {
+            dx += e.HorizontalChange;
+            dy += e.VerticalChange;
+            Canvas.SetLeft(move, r.X + dx);
+            Canvas.SetTop(move, r.Y - 8 + dy);
+        };
+        move.DragCompleted += (_, _) => Do(() => vm.MoveBox(Relative(new Rect(r.X + dx, r.Y + dy, r.Width, r.Height))));
+        resize.DragDelta += (_, e) =>
+        {
+            dx += e.HorizontalChange;
+            dy += e.VerticalChange;
+            Canvas.SetLeft(resize, r.Right - 6 + dx);
+            Canvas.SetTop(resize, r.Bottom - 6 + dy);
+        };
+        resize.DragCompleted += (_, _) => Do(() => vm.MoveBox(Relative(new Rect(r.X, r.Y, Math.Max(10, r.Width + dx), Math.Max(10, r.Height + dy)))));
+    }
+
+    private RectRelative Relative(Rect r) => new(r.X / canvas.Width, r.Y / canvas.Height, r.Width / canvas.Width, r.Height / canvas.Height);
+
+    private static Border Badge(string text, Color color) => new()
+    {
+        Background = new SolidColorBrush(color),
+        Padding = new Thickness(4, 1, 4, 1),
+        IsHitTestVisible = false,
+        Child = new TextBlock { Text = text, Foreground = Brushes.White, FontSize = 11 },
+    };
+
+    private void Place(UIElement element, double x, double y)
+    {
+        Canvas.SetLeft(element, x);
+        Canvas.SetTop(element, y);
+        Overlay.Children.Add(element);
+    }
+
+    /// <summary>A click on the canvas outside every box: no box selected, all text shows.</summary>
+    private void OnCanvasClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, Overlay)) Do(() => vm.SelectBox(null));
+    }
+
+    /// <summary>Lays the editor over the selected box and shows its text with this caret.</summary>
+    private void LoadEditor(EditorCaret caret)
+    {
+        DrawOverlay();
+        if (vm.SelectedTextBox is not { } box || vm.SelectedBox is not { } shown || canvas.Width < 2)
+        {
+            editor.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var r = ToCanvas(shown.Geometry);
+        Canvas.SetLeft(editor, r.X);
+        Canvas.SetTop(editor, r.Y);
+        editor.Visibility = Visibility.Visible;
+        editor.Load(box.Content, vm.SelectedDefaults, box, r.Size, canvas.Height);
+        editor.Select(caret.Start, caret.End);
+        editor.Focus();
+        SyncFormat();
+        SyncBoxSettings();
+    }
+
+    // ---- Toolbar ----
+
+    /// <summary>Shows the selection's format in the toolbar (blank where mixed).</summary>
+    private void SyncFormat()
+    {
+        if (editor.Visibility != Visibility.Visible) return;
+        syncing = true;
+        try
+        {
+            var format = editor.SelectionFormat;
+            FontBox.Text = format.FontFamily ?? "";
+            SizeBox.Text = format.FontSize?.ToString("0.#", CultureInfo.CurrentCulture) ?? "";
+            BoldButton.IsChecked = format.Bold;
+            ItalicButton.IsChecked = format.Italic;
+            ColorSwatch.Background = format.ColorHex is { } hex ? FlowConverter.BrushOf(hex) : Brushes.Transparent;
+        }
+        finally
+        {
+            syncing = false;
+        }
+    }
+
+    private void SyncBoxSettings()
+    {
+        syncing = true;
+        try
+        {
+            var box = vm.SelectedTextBox;
+            HAlignBox.SelectedIndex = box?.HAlign is { } h ? (int)h + 1 : 0;
+            VAlignBox.SelectedIndex = box?.VAlign is { } v ? (int)v + 1 : 0;
+            SpacingBox.SelectedIndex = box?.LineSpacing is { } s ? Math.Max(0, Array.IndexOf(Spacings, s) + 1) : 0;
+        }
+        finally
+        {
+            syncing = false;
+        }
+    }
+
+    private void OnUndo(object sender, RoutedEventArgs e) => Do(vm.Undo);
+
+    private void OnRedo(object sender, RoutedEventArgs e) => Do(vm.Redo);
+
+    private void OnSave(object sender, RoutedEventArgs e) => Do(() => vm.Save());
+
+    private void OnFontChosen(object? sender, EventArgs e)
+    {
+        if (!syncing && FontBox.SelectedItem is string family) Do(() => editor.SetFontFamily(family));
+    }
+
+    private void OnFontKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || string.IsNullOrWhiteSpace(FontBox.Text)) return;
+        var family = FontBox.Text.Trim();
+        Do(() => editor.SetFontFamily(family));
+        e.Handled = true;
+    }
+
+    private void OnSizeChosen(object? sender, EventArgs e)
+    {
+        if (!syncing && SizeBox.SelectedItem is double size) Do(() => editor.SetFontSize(size));
+    }
+
+    private void OnSizeKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        if (double.TryParse(SizeBox.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var size)) Do(() => editor.SetFontSize(size));
+        e.Handled = true;
+    }
+
+    private void SetColor(string? hex)
+    {
+        ColorButton.IsChecked = false;
+        Do(() => editor.SetColor(hex));
+    }
+
+    private void OnDefaultColor(object sender, RoutedEventArgs e) => SetColor(null);
+
+    private void OnHexColor(object sender, RoutedEventArgs e) => SetHex();
+
+    private void OnHexKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        SetHex();
+        e.Handled = true;
+    }
+
+    private void SetHex()
+    {
+        var text = HexBox.Text.Trim();
+        if (!text.StartsWith('#')) text = "#" + text;
+        if (text.Length == 7 && int.TryParse(text.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
+            SetColor(text.ToUpperInvariant());
+        else
+            MessageBox.Show(this, "Type a color as #RRGGBB, for example #FFD700.", "ChurchSlides");
+    }
+
+    private void OnBold(object sender, RoutedEventArgs e) => Do(editor.ToggleBold);
+
+    private void OnItalic(object sender, RoutedEventArgs e) => Do(editor.ToggleItalic);
+
+    private void OnClearFormatting(object sender, RoutedEventArgs e) => Do(editor.ClearFormatting);
+
+    private void OnHAlign(object sender, SelectionChangedEventArgs e)
+    {
+        var i = HAlignBox.SelectedIndex;
+        if (!syncing && i >= 0) Do(() => vm.SetHAlign(i == 0 ? null : (HorizontalAlign)(i - 1)));
+    }
+
+    private void OnVAlign(object sender, SelectionChangedEventArgs e)
+    {
+        var i = VAlignBox.SelectedIndex;
+        if (!syncing && i >= 0) Do(() => vm.SetVAlign(i == 0 ? null : (VerticalAlign)(i - 1)));
+    }
+
+    private void OnSpacing(object sender, SelectionChangedEventArgs e)
+    {
+        var i = SpacingBox.SelectedIndex;
+        if (!syncing && i >= 0) Do(() => vm.SetLineSpacing(i == 0 ? null : Spacings[i - 1]));
+    }
+
+    private void OnInsertOpened(object sender, RoutedEventArgs e)
+    {
+        editor.FlushPause();
+        TimerItem.IsEnabled = vm.CanInsertTimer; // TMR-009
+    }
+
+    private void OnInsert(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string tag } || !Enum.TryParse<TokenChoice>(tag, out var choice)) return;
+        Do(() =>
+        {
+            if (editor.Visibility == Visibility.Visible && vm.MakeToken(choice) is { } token)
+                editor.InsertToken(token);
+        });
+    }
+
+    // ---- Box commands ----
+
+    private void OnAddBox(object sender, RoutedEventArgs e) => Do(vm.AddTextBox);
+
+    private void OnDeleteBox(object sender, RoutedEventArgs e) => Do(vm.DeleteTextBox);
+
+    private void OnDetach(object sender, RoutedEventArgs e) => Do(vm.Detach);
+
+    private void OnReattach(object sender, RoutedEventArgs e) => Do(vm.Reattach);
+
+    /// <summary>For the editors list: whether this window edits the Show.</summary>
+    public bool Edits(Id<Show> id) => vm.ShowId == id;
+}

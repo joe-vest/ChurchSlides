@@ -1,5 +1,10 @@
 using System.Windows.Threading;
+using ChurchSlides.App.Editing;
+using ChurchSlides.App.Tests.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
+using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Rendering.Tests;
@@ -23,10 +28,20 @@ public sealed class CompositionTests : IDisposable
 
     public CompositionTests() => Assert.Empty(SampleLibrary.Write(new FolderLibrary(LibraryFolder)));
 
+    /// <summary>The image cache may still be writing a pre-rendered background when the test ends: retry, then leave it.</summary>
     public void Dispose()
     {
-        if (Directory.Exists(root))
-            Directory.Delete(root, recursive: true);
+        for (var attempt = 0; attempt < 20 && Directory.Exists(root); attempt++)
+        {
+            try
+            {
+                Directory.Delete(root, recursive: true);
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(50);
+            }
+        }
     }
 
     private sealed class FakeClock : IClock
@@ -129,6 +144,33 @@ public sealed class CompositionTests : IDisposable
 
         Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, before));
         Assert.True(session.State.IsPresenting);
+    });
+
+    [Fact]
+    public void LIVE_040_saving_in_the_show_editor_reaches_the_output_and_writes_only_that_show() => OnUiThread(() =>
+    {
+        var clock = new FakeClock();
+        using var composition = Build(clock);
+        var session = composition.Session!;
+        var item = session.State.Sequence.Items.First(i => i.Show?.Id == SampleLibrary.AmazingGraceId);
+        var slide = new SlideRef(item.ItemId, item.Slides[0].SlideId);
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        var shown = composition.OutputStage.Showing.Slide;
+        var before = LibraryFiles();
+
+        var edit = composition.EditShow(SampleLibrary.AmazingGraceId, out var problem) ?? throw new InvalidOperationException(problem);
+        var vm = new ShowEditorViewModel(edit, composition.Loaded, new FakePrompts());
+        vm.SetText(new RichText { Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = "Amazing love" }] }] }, 12, 12);
+        Assert.True(vm.Save());
+
+        var model = composition.ModelFor(slide)!;
+        Assert.Equal("Amazing love", ((RenderTextRun)model.TextBoxes[0].Paragraphs[0].Runs[0]).Text);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+        var written = LibraryFiles().Where(f => !before.TryGetValue(f.Key, out var t) || t != f.Value).Select(f => f.Key).ToList();
+        Assert.EndsWith(SampleLibrary.AmazingGraceId + ".json", Assert.Single(written));
+        Assert.Empty(composition.Drafts.List().Drafts);
     });
 
     [Fact]

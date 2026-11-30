@@ -1,0 +1,84 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using ChurchSlides.App.Editing;
+using ChurchSlides.Domain.Text;
+using ChurchSlides.Domain.Time;
+using ChurchSlides.Rendering.Tests;
+using ChurchSlides.Storage;
+using ChurchSlides.Storage.Local;
+using ChurchSlides.Storage.Samples;
+
+namespace ChurchSlides.App.Tests.Editing;
+
+/// <summary>Smoke test of the editor window itself (XAML, layout, the editor over the box, the canvas picture).</summary>
+public sealed class ShowEditorWindowTests : IDisposable
+{
+    private static readonly DisplayInfo OneDisplay = new(@"\\.\DISPLAY1", new PixelRect(0, 0, 640, 400), IsPrimary: true, RefreshHz: 60);
+
+    private readonly string root = Path.Combine(Path.GetTempPath(), "churchslides-editorwindow-" + Guid.NewGuid().ToString("N"));
+
+    public ShowEditorWindowTests() => Assert.Empty(SampleLibrary.Write(new FolderLibrary(Path.Combine(root, "Library"))));
+
+    public void Dispose()
+    {
+        for (var attempt = 0; attempt < 20 && Directory.Exists(root); attempt++)
+        {
+            try
+            {
+                Directory.Delete(root, recursive: true);
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(50);
+            }
+        }
+    }
+
+    private sealed class FakeClock : IClock
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);
+    }
+
+    [Fact]
+    public void SLD_026_the_window_opens_with_the_editor_over_the_first_box_and_the_slide_drawn_and_closes_after_asking() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log)
+        {
+            Left = -20000,
+            Top = -20000,
+            ShowActivated = false,
+        };
+        window.Show();
+
+        var editor = Assert.Single(FindAll<SlideTextEditor>(window));
+        Dispatching.Until(() => editor.IsVisible && window.FindName("Picture") is Image { Source: not null });
+        Assert.Equal(vm.CurrentSlide.TextBoxes[0].Content.ToPlainText(), editor.Model.ToPlainText());
+
+        editor.Select(0, editor.Model.ToPlainText().Length);
+        editor.ReplaceSelection(RichText.Empty); // through the editor, as typing would
+        Assert.True(vm.IsDirty);
+        prompts.Close.Enqueue(CloseChoice.Cancel);
+        window.Close();
+        Assert.True(window.IsVisible); // cancelled
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+        Assert.False(window.IsVisible);
+    });
+
+    private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T match) yield return match;
+            foreach (var nested in FindAll<T>(child)) yield return nested;
+        }
+    }
+}
