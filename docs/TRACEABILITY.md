@@ -22,7 +22,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-007 | MUST | C1.4 | done (C1.4a, storage level; editors decide what to do with a change) |
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
-| LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; prompt in C2.6/C9.1) |
+| LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; prompt in C2.2b, C2.6/C9.1) |
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
 | CAT-001 | MUST | C2.4 | todo |
@@ -190,7 +190,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-024 | MUST NOT | C6.1 | todo |
 | LIVE-001 | MUST | C2.2 | todo |
 | LIVE-002 | MUST | C2.2 | todo |
-| LIVE-003 | MUST | C2.2 | todo |
+| LIVE-003 | MUST | C2.2 | partial (C2.2a: OutputDriver feeds both Previews the Output's models, Cut; OutputDriverTests. Preview stages C2.2b/c) |
 | LIVE-004 | MUST | C2.2 | partial (C2.1b: Thumbnails at the canvas aspect in a byte-capped cache; the operator list in C2.2) |
 | LIVE-005 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
 | LIVE-006 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; list UI C2.2) |
@@ -208,11 +208,11 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-021 | MUST | C2.2 | todo |
 | LIVE-022 | MUST | C2.2 | todo |
 | LIVE-023 | COULD | C2.2 | todo |
-| LIVE-030 | MUST | C2.2 | todo |
+| LIVE-030 | MUST | C2.2 | partial (C2.2a: crossfade clamped to 100-1000 ms, OutputDriverTests.LIVE_030_*; drawing in C2.2b) |
 | LIVE-031 | MUST | C2.2 | todo |
-| LIVE-032 | MUST | C2.2 | todo |
-| LIVE-033 | MUST NOT | C2.2 | todo |
-| LIVE-040 | SHOULD | C1.5 | partial (C1.5b logic done; calling Refresh on changes C2.2) |
+| LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; overlay fades C2.2b) |
+| LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
+| LIVE-040 | SHOULD | C1.5 | partial (C1.5b logic done; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; wiring in C2.2c) |
 | REM-001 | SHOULD | C8.1 | todo |
 | REM-002 | SHOULD | C8.1 | todo |
 | REM-003 | SHOULD | C8.1 | todo |
@@ -248,7 +248,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SAFE-003 | MUST | C2.3 | todo |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
-| SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move) |
+| SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on) |
 | SAFE-007 | MUST NOT | C9.1 | todo |
 | IMP-001 | COULD | C9.5 (deferred) | todo |
 | IMP-002 | COULD | C9.5 (deferred) | todo |
@@ -265,9 +265,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
 | LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; Mode switch and CCLI flows later) |
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; UI later) |
-| LIVE-018 | MUST | C1.5, C2.2 | partial (C1.5b logic done; black Output C2.2) |
+| LIVE-018 | MUST | C1.5, C2.2 | partial (C1.5b logic done; C2.2a: OutputDriver sends black when not presenting; window C2.2b) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
-| MODE-005 | MUST | C1.5, C2.2 | partial (C1.5b logic done; buttons and saving the Mode C2.2) |
+| MODE-005 | MUST | C1.5, C2.2 | partial (C1.5b logic done; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; buttons C2.2c) |
 | ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
 | ACT-006 | MUST | C5.2 | todo |
 | ACT-033 | MUST | C1.3c, C5.2 | partial (C1.3c: Normal command in the model; C1.5b SetScreen(Normal); run from Actions in C5.2) |

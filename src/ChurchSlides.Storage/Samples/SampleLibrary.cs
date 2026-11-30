@@ -1,0 +1,263 @@
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Domain.Text;
+
+namespace ChurchSlides.Storage.Samples;
+
+/// <summary>
+/// A realistic Library for trying the app before the editors exist (C2.2 decision 4): three Templates, six Shows and one
+/// Service with every item status the Service view shows. Song texts are public domain or made up. Ids are fixed, so
+/// tests can find things. The audio file of the cued song is not included (audio arrives in C4.1).
+/// </summary>
+public static class SampleLibrary
+{
+    public static Id<Service> ServiceId { get; } = Fixed<Service>(1);
+
+    private static readonly Id<Category> Hymns = Fixed<Category>(10);
+    private static readonly Id<Category> Worship = Fixed<Category>(11);
+    private static readonly Id<Category> Welcome = Fixed<Category>(12);
+
+    private static readonly Id<Template> HymnsTemplate = Fixed<Template>(20);
+    private static readonly Id<Template> WorshipTemplate = Fixed<Template>(21);
+    private static readonly Id<Template> PlainTemplate = Fixed<Template>(22);
+
+    private const string Body = "Body";
+    private const string Copyright = "Copyright";
+    private const string ImagesFolder = "media/images/";
+    private const string Background4x3 = "background-4x3.jpg";
+    private const string Background16x9 = "background-16x9.jpg";
+    private const string Logo = "logo.png";
+
+    /// <summary>
+    /// Writes the sample into <paramref name="library"/> and its media folder. Never overwrites: a file that already
+    /// exists is left alone and reported. Returns the problems, empty when everything was written.
+    /// </summary>
+    public static IReadOnlyList<string> Write(ILibrary library)
+    {
+        var problems = new List<string>();
+        void Check(SaveResult result, string what)
+        {
+            if (result.Outcome != SaveOutcome.Saved) problems.Add($"{what}: {result.Outcome} {result.Error}".TrimEnd());
+        }
+
+        foreach (var name in new[] { Background4x3, Background16x9, Logo })
+            WriteMedia(library.Layout.Root, name, problems);
+
+        Check(library.Settings.Save(Settings(), null), "library.json");
+        Check(library.Categories.Save(Categories(), null), "categories.json");
+        foreach (var template in Templates()) Check(library.Templates.Save(template, null), template.Name);
+        var shows = Shows();
+        foreach (var show in shows) Check(library.Shows.Save(show, null), show.Title);
+        Check(library.Services.Save(Service(shows), null), "Service");
+        return problems;
+    }
+
+    private static void WriteMedia(string root, string name, List<string> problems)
+    {
+        var path = LibraryRelativePath.Create(ImagesFolder + name).ResolveUnder(root);
+        if (File.Exists(path))
+        {
+            problems.Add($"{name}: already exists");
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            using var source = typeof(SampleLibrary).Assembly.GetManifestResourceStream("Samples." + name)
+                ?? throw new InvalidOperationException($"The sample image {name} is not embedded.");
+            using var target = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+            source.CopyTo(target);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            problems.Add($"{name}: {ex.Message}");
+        }
+    }
+
+    private static LibrarySettings Settings() => new()
+    {
+        Canvas = CanvasAspect.Ratio16x10,
+        CcliLicenseNumber = "123456",
+        LogoPath = LibraryRelativePath.Create(ImagesFolder + Logo),
+        Transition = TransitionKind.Crossfade,
+        CrossfadeMilliseconds = 300,
+        DefaultTemplateId = PlainTemplate,
+    };
+
+    private static CategoryList Categories() => new()
+    {
+        Categories =
+        [
+            new Category { Id = Hymns, Name = "Hymns", DefaultTemplateId = HymnsTemplate },
+            new Category { Id = Worship, Name = "Worship", DefaultTemplateId = WorshipTemplate },
+            new Category { Id = Welcome, Name = "Welcome" },
+            BuiltInCategories.Scripture,
+        ],
+    };
+
+    private static Template[] Templates() =>
+    [
+        // The 4:3 image on a 16:10 canvas: Fit, Fill and Stretch look different (S2-5).
+        Template(HymnsTemplate, "Hymns", new Background
+        {
+            Kind = MediaKind.Image,
+            MediaPath = LibraryRelativePath.Create(ImagesFolder + Background4x3),
+            Fit = BackgroundFit.Fill,
+        }),
+        Template(WorshipTemplate, "Worship", new Background
+        {
+            Kind = MediaKind.Image,
+            MediaPath = LibraryRelativePath.Create(ImagesFolder + Background16x9),
+            Fit = BackgroundFit.Fill,
+        }),
+        Template(PlainTemplate, "Plain", new Background { Kind = MediaKind.SolidColor, ColorHex = "#102030" }),
+    ];
+
+    private static Template Template(Id<Template> id, string name, Background background) => new()
+    {
+        Id = id,
+        Name = name,
+        Background = background,
+        Boxes =
+        [
+            new TemplateBox { Name = Body, Geometry = new RectRelative(0.08, 0.08, 0.84, 0.74), Defaults = new TextDefaults { FontSizeRelative = 0.065 } },
+            new TemplateBox
+            {
+                Name = Copyright,
+                Geometry = new RectRelative(0.05, 0.87, 0.9, 0.1),
+                Defaults = new TextDefaults { FontSizeRelative = 0.024, ColorHex = "#D0D0D0", VAlign = VerticalAlign.Bottom },
+                IsCopyrightBox = true,
+            },
+        ],
+    };
+
+    private static Show[] Shows() =>
+    [
+        Song(30, "Amazing Grace", Hymns, new SongMetadata { Authors = "John Newton", IsPublicDomain = true },
+            ("Verse 1", false, ["Amazing grace! How sweet the sound", "That saved a wretch like me!", "I once was lost, but now am found;", "Was blind, but now I see."]),
+            ("Verse 2", false, ["'Twas grace that taught my heart to fear,", "And grace my fears relieved;", "How precious did that grace appear", "The hour I first believed."]),
+            ("Verse 3", true, ["Through many dangers, toils and snares,", "I have already come;", "'Tis grace hath brought me safe thus far,", "And grace will lead me home."]),
+            ("Verse 4", false, ["When we've been there ten thousand years,", "Bright shining as the sun,", "We've no less days to sing God's praise", "Than when we'd first begun."])),
+        Song(31, "Morning Light", Worship, new SongMetadata { Authors = "Sample Writer", Copyright = "2024 Sample Music", CcliSongNumber = "7654321" },
+            ("Verse 1", false, ["(A made-up song for trying the app)", "Morning light is on the hills,", "Every valley wakes and sings"]),
+            ("Chorus", false, ["Rise and shine, the day is new,", "Every hour we walk with You"]),
+            ("Verse 2", false, ["Evening falls and stars appear,", "Still the song is ringing clear"]),
+            ("Tag", true, ["Every hour we walk with You"])),
+        CuedSong(),
+        Presentation(33, "Welcome",
+            ("Welcome", ["Welcome!", "We're glad you're here"]),
+            ("Today", ["Today's message: {{sermonTitle}}", "with {{preacher}}"])),
+        Song(34, "Doxology", Hymns, new SongMetadata { Authors = "Thomas Ken", IsPublicDomain = true },
+            ("Doxology", false, ["Praise God, from whom all blessings flow;", "Praise Him, all creatures here below;", "Praise Him above, ye heavenly host;", "Praise Father, Son, and Holy Ghost."])),
+        Presentation(35, "Benediction",
+            ("Blessing", ["Go in peace"]),
+            ("Goodbye", ["See you next week"])),
+    ];
+
+    /// <summary>A song with Cues: Next passes over nothing (SVC-025). Its audio file is not part of the sample.</summary>
+    private static Show CuedSong()
+    {
+        var song = Song(32, "River of Grace", Worship, new SongMetadata { Authors = "Sample Writer", Copyright = "2023 Sample Music", CcliSongNumber = "1234567" },
+            ("Verse", false, ["(A made-up song with Cues)", "Down by the river of grace"]),
+            ("Chorus", false, ["Flow, river, flow"]),
+            ("Ending", false, ["Down by the river of grace"]));
+        return song with
+        {
+            Audio = new AudioTrack
+            {
+                MediaPath = LibraryRelativePath.Create("media/audio/river-of-grace.mp3"),
+                Cues = [.. song.Slides.Select((s, n) => new Cue(s.Id, TimeSpan.FromSeconds(n * 20)))],
+            },
+        };
+    }
+
+    private static Show Song(int n, string title, Id<Category> category, SongMetadata metadata, params (string Label, bool Skipped, string[] Lines)[] slides) => new()
+    {
+        Id = Fixed<Show>(n),
+        Title = title,
+        Kind = ShowKind.Song,
+        CategoryId = category,
+        CopyrightPlacement = CopyrightPlacement.FirstSlide,
+        Metadata = metadata,
+        Slides = [.. slides.Select((s, i) => Slide(n, i, s.Label, s.Skipped, s.Lines))],
+    };
+
+    private static Show Presentation(int n, string title, params (string Label, string[] Lines)[] slides) => new()
+    {
+        Id = Fixed<Show>(n),
+        Title = title,
+        Kind = ShowKind.Presentation,
+        CategoryId = Welcome,
+        CopyrightPlacement = CopyrightPlacement.None,
+        Slides = [.. slides.Select((s, i) => Slide(n, i, s.Label, false, s.Lines))],
+    };
+
+    private static Slide Slide(int show, int index, string label, bool skipped, string[] lines) => new()
+    {
+        Id = Fixed<Slide>((show * 100) + index),
+        Label = label,
+        SkippedByDefault = skipped,
+        TextBoxes =
+        [
+            new SlideTextBox
+            {
+                Id = Fixed<SlideTextBox>((show * 100) + index),
+                TemplateBoxName = Body,
+                Content = new RichText { Paragraphs = [.. lines.Select(l => new Paragraph { Inlines = TokenMarkup.Parse(l) })] },
+            },
+        ],
+    };
+
+    private static Service Service(Show[] shows)
+    {
+        Show Find(int n) => shows.Single(s => s.Id == Fixed<Show>(n));
+        ShowReferenceItem Reference(int item, int show) => new()
+        {
+            Id = Fixed<ServiceItem>(item),
+            ShowId = Fixed<Show>(show),
+            SkippedSlideIds = [.. Find(show).Slides.Where(s => s.SkippedByDefault).Select(s => s.Id)], // SVC-027
+        };
+
+        var welcome = Find(33);
+        return new()
+        {
+            Id = ServiceId,
+            Name = "Sunday Service",
+            Date = new DateOnly(2026, 12, 6),
+            Items =
+            [
+                Reference(40, 33),
+                Reference(41, 30),
+                Reference(42, 31),
+                new PlaceholderItem { Id = Fixed<ServiceItem>(43), Placeholder = new PlaceholderSpec { Label = "Response song", CategoryFilter = Worship } },
+                new ShowReferenceItem { Id = Fixed<ServiceItem>(44), ShowId = Fixed<Show>(99) }, // not in the Catalog (SVC-026)
+                Reference(45, 32),
+                new ShowCopyItem
+                {
+                    Id = Fixed<ServiceItem>(46),
+                    OriginShowId = welcome.Id,
+                    LocalShow = welcome with
+                    {
+                        Id = Fixed<Show>(36),
+                        Slides = [welcome.Slides[0] with { TextBoxes = [welcome.Slides[0].TextBoxes[0] with { Content = Lines("Announcements", "Coffee after the service") }] }],
+                    },
+                },
+                Reference(47, 34),
+                Reference(48, 35),
+            ],
+            Variables =
+            [
+                new Variable { Name = "preacher", Value = "Pastor Sam" },
+                new Variable { Name = "sermonTitle", Value = "Light for the Path" },
+            ],
+        };
+    }
+
+    private static RichText Lines(params string[] lines) =>
+        new() { Paragraphs = [.. lines.Select(l => new Paragraph { Inlines = [new TextRun { Text = l }] })] };
+
+    /// <summary>A fixed Id, the same in every sample Library.</summary>
+    private static Id<T> Fixed<T>(int n) => new(Guid.Parse($"5a3e0000-0000-4000-8000-{n:D12}"));
+}

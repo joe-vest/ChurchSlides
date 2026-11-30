@@ -29,10 +29,13 @@ public sealed class LocalDataPaths
     public string LastSessionFile => Path.Combine(Root, "last-session.json");
 }
 
-/// <summary>The one machine-local setting so far. The Library path is the only place an absolute path may be stored (LIB-001).</summary>
+/// <summary>Machine-local settings. The Library path is the only place an absolute path may be stored (LIB-001).</summary>
 public sealed record LocalSettings
 {
     public string? LibraryPath { get; init; }
+
+    /// <summary>The Output display's device name, such as <c>\\.\DISPLAY1</c>. Null: the first display that isn't the primary (LIVE-001).</summary>
+    public string? OutputDisplay { get; init; }
 }
 
 public interface ILocalSettingsStore
@@ -54,7 +57,7 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
         try
         {
             var file = JsonSerializer.Deserialize(bytes, LocalJsonContext.Default.LocalSettingsFile);
-            return new() { LibraryPath = file?.LibraryPath };
+            return new() { LibraryPath = file?.LibraryPath, OutputDisplay = file?.OutputDisplay };
         }
         catch (JsonException)
         {
@@ -64,7 +67,7 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
 
     public SaveResult Save(LocalSettings settings)
     {
-        var file = new LocalSettingsFile { LibraryPath = settings.LibraryPath };
+        var file = new LocalSettingsFile { LibraryPath = settings.LibraryPath, OutputDisplay = settings.OutputDisplay };
         return LocalFiles.Write(_writer, paths.SettingsFile, JsonSerializer.SerializeToUtf8Bytes(file, LocalJsonContext.Default.LocalSettingsFile));
     }
 }
@@ -73,6 +76,9 @@ internal sealed record LocalSettingsFile
 {
     public int SchemaVersion { get; init; } = 1;
     public string? LibraryPath { get; init; }
+
+    /// <summary>Optional, added in C2.2. An optional field keeps schema 1.</summary>
+    public string? OutputDisplay { get; init; }
 }
 
 internal static class LocalFiles

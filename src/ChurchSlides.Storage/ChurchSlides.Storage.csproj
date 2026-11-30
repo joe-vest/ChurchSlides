@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Samples\*.jpg;Samples\*.png" LogicalName="Samples.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
   </ItemGroup>
 

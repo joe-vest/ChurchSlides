@@ -70,6 +70,34 @@ public class LocalDataTests
         Assert.Equal("D:\\Lib", store.Load().LibraryPath);
     }
 
+    // ---- LIVE-001 / LIVE-002: the chosen Output display (C2.2 decision 6) ----
+
+    [Fact]
+    public void LIVE_001_the_output_display_round_trips_beside_the_library_path()
+    {
+        using var temp = new TempFolder();
+        var store = new LocalSettingsStore(new LocalDataPaths(temp.Path));
+        var settings = new LocalSettings { LibraryPath = @"D:\Lib", OutputDisplay = @"\\.\DISPLAY2" };
+
+        store.Save(settings);
+
+        Assert.Equal(settings, store.Load());
+        Assert.Contains("\"outputDisplay\"", File.ReadAllText(temp.Combine("settings.json")));
+    }
+
+    [Fact]
+    public void LIVE_002_a_settings_file_from_before_the_output_display_loads_with_it_unset()
+    {
+        using var temp = new TempFolder();
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("settings.json"), """{ "schemaVersion": 1, "libraryPath": "D:\\Lib" }""");
+
+        var loaded = new LocalSettingsStore(new LocalDataPaths(temp.Path)).Load();
+
+        Assert.Equal(@"D:\Lib", loaded.LibraryPath);
+        Assert.Null(loaded.OutputDisplay);
+    }
+
     // ---- SAFE-001 / SAFE-002 ----
 
     [Fact]

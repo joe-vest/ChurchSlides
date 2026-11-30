@@ -1,0 +1,114 @@
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Storage;
+using ChurchSlides.Storage.Watching;
+
+namespace ChurchSlides.Engine;
+
+/// <summary>What <see cref="LoadedLibrary.Apply"/> reloaded. Removed objects are listed too.</summary>
+public sealed record LibraryChanges(
+    IReadOnlySet<Id<Service>> Services,
+    IReadOnlySet<Id<Show>> Shows,
+    bool Templates,
+    bool Categories,
+    bool Settings)
+{
+    public bool IsEmpty => Services.Count == 0 && Shows.Count == 0 && !Templates && !Categories && !Settings;
+}
+
+/// <summary>
+/// The Library in memory, which the app presents from (ARCH 5.1). Files that can't be read are left out (the monitor
+/// lists them, LIB-009). Not thread-safe: load and apply on the UI thread.
+/// </summary>
+public sealed class LoadedLibrary
+{
+    private readonly Dictionary<Id<Show>, Show> _shows = [];
+    private readonly Dictionary<Id<Service>, Service> _services = [];
+    private readonly Dictionary<Id<Template>, Template> _templates = [];
+    private CategoryList _categories = new();
+
+    private LoadedLibrary()
+    {
+    }
+
+    /// <summary>Every Service, newest date first (C2.2 decision 5).</summary>
+    public IReadOnlyList<Service> Services { get; private set; } = [];
+
+    public TemplateSet TemplateSet { get; private set; } = TemplateSet.Empty;
+
+    public LibrarySettings Settings { get; private set; } = new();
+
+    public static LoadedLibrary Load(ILibrary library)
+    {
+        var loaded = new LoadedLibrary();
+        foreach (var show in Values(library.Shows.LoadAll())) loaded._shows[show.Id] = show;
+        foreach (var service in Values(library.Services.LoadAll())) loaded._services[service.Id] = service;
+        foreach (var template in Values(library.Templates.LoadAll())) loaded._templates[template.Id] = template;
+        loaded._categories = library.Categories.Load().Result.Value ?? new();
+        loaded.Settings = library.Settings.Load().Result.Value ?? new();
+        loaded.Rebuild();
+        return loaded;
+    }
+
+    /// <summary>Backs the session's <c>findShow</c>. Null means missing (SVC-026).</summary>
+    public Show? FindShow(Id<Show> id) => _shows.GetValueOrDefault(id);
+
+    public Service? FindService(Id<Service> id) => _services.GetValueOrDefault(id);
+
+    /// <summary>
+    /// Reloads the files a watcher update names (LIB-007). An unavailable Library changes nothing: what is in memory
+    /// keeps presenting.
+    /// </summary>
+    public LibraryChanges Apply(LibraryUpdate update, ILibrary library)
+    {
+        var services = new HashSet<Id<Service>>();
+        var shows = new HashSet<Id<Show>>();
+        bool templates = false, categories = false, settings = false;
+
+        foreach (var change in update.Changes)
+        {
+            switch (change.Kind)
+            {
+                case LibraryFileKind.Show when change.Id is { } id:
+                    Reload(_shows, new Id<Show>(id), library.Shows);
+                    shows.Add(new(id));
+                    break;
+                case LibraryFileKind.Service when change.Id is { } id:
+                    Reload(_services, new Id<Service>(id), library.Services);
+                    services.Add(new(id));
+                    break;
+                case LibraryFileKind.Template when change.Id is { } id:
+                    Reload(_templates, new Id<Template>(id), library.Templates);
+                    templates = true;
+                    break;
+                case LibraryFileKind.Categories:
+                    _categories = library.Categories.Load().Result.Value ?? _categories;
+                    categories = true;
+                    break;
+                case LibraryFileKind.Settings:
+                    Settings = library.Settings.Load().Result.Value ?? Settings;
+                    settings = true;
+                    break;
+            }
+        }
+
+        Rebuild();
+        return new(services, shows, templates, categories, settings);
+    }
+
+    private static void Reload<T>(Dictionary<Id<T>, T> map, Id<T> id, IObjectRepository<T> repository) where T : class
+    {
+        if (repository.Load(id) is { NameMatchesId: true, Result.Value: { } value }) map[id] = value;
+        else map.Remove(id);
+    }
+
+    private static IEnumerable<T> Values<T>(IReadOnlyList<LoadedFile<T>> files) where T : class =>
+        files.Where(f => f.NameMatchesId).Select(f => f.Result.Value).OfType<T>();
+
+    private void Rebuild()
+    {
+        Services = [.. _services.Values.OrderByDescending(s => s.Date).ThenBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)];
+        TemplateSet = new TemplateSet(_templates.Values, _categories.Categories, Settings.DefaultTemplateId);
+    }
+}

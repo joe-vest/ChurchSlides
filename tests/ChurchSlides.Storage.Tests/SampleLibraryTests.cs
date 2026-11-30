@@ -1,0 +1,81 @@
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Serialization;
+using ChurchSlides.Storage.Samples;
+
+namespace ChurchSlides.Storage.Tests;
+
+/// <summary>The sample Library the app offers when it finds none (C2.2 decision 4, LIB-010).</summary>
+public class SampleLibraryTests
+{
+    [Fact]
+    public void LIB_010_the_sample_library_loads_through_folder_library_with_no_problems()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+
+        Assert.Empty(SampleLibrary.Write(library));
+
+        var scan = library.Monitor.Scan();
+        Assert.Empty(scan.Problems);
+        Assert.All(library.Shows.LoadAll(), f => Assert.Equal(LoadStatus.Ok, f.Result.Status));
+        Assert.Equal(6, library.Shows.LoadAll().Count);
+        Assert.Equal(3, library.Templates.LoadAll().Count);
+        var service = Assert.Single(library.Services.LoadAll()).Result.Value!;
+        Assert.Equal(SampleLibrary.ServiceId, service.Id);
+        Assert.Contains(library.Categories.Load().Result.Value!.Categories, c => c.Id == BuiltInCategories.ScriptureId);
+    }
+
+    [Fact]
+    public void LIB_003_every_media_path_in_the_sample_library_exists_inside_the_library()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var settings = library.Settings.Load().Result.Value!;
+        var paths = library.Templates.LoadAll()
+            .Select(t => t.Result.Value!.Background.MediaPath)
+            .Append(settings.LogoPath)
+            .OfType<LibraryRelativePath>()
+            .ToList();
+
+        Assert.Equal(3, paths.Count); // two backgrounds and the logo
+        Assert.All(paths, p => Assert.True(File.Exists(p.ResolveUnder(temp.Path)), p.Value));
+        Assert.Contains(temp.Files(), f => f.EndsWith("background-4x3.jpg", StringComparison.Ordinal)); // the S2-5 Fit/Fill/Stretch check
+    }
+
+    [Fact]
+    public void LIVE_017_the_sample_service_has_every_item_status_the_service_view_shows()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+        var shows = library.Shows.LoadAll().Select(f => f.Result.Value!).ToDictionary(s => s.Id);
+        var service = library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!;
+
+        var items = service.Items;
+        Assert.Contains(items, i => i is ShowReferenceItem r && !shows.ContainsKey(r.ShowId)); // Missing show (SVC-026)
+        Assert.Contains(items, i => i is PlaceholderItem); // Empty Placeholder (SVC-034)
+        Assert.Contains(items, i => i is ShowCopyItem); // Modified for this Service (SVC-022)
+        Assert.Contains(items, i => i is ShowReferenceItem { SkippedSlideIds.Length: > 0 }); // a Skipped slide (LIVE-017)
+        Assert.Contains(items, i => i is ShowReferenceItem r && shows.TryGetValue(r.ShowId, out var s) && s.Audio is { Cues.Length: > 0 }); // a cued song
+        Assert.Contains(shows.Values, s => s.Kind == ShowKind.Presentation);
+        Assert.NotEmpty(service.Variables);
+    }
+
+    [Fact]
+    public void LIB_006_writing_the_sample_into_a_library_that_already_has_it_overwrites_nothing()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+        var service = library.Services.Load(SampleLibrary.ServiceId)!;
+        library.Services.Save(service.Result.Value! with { Name = "Changed by hand" }, service.Stamp);
+
+        var problems = SampleLibrary.Write(library);
+
+        Assert.NotEmpty(problems);
+        Assert.Equal("Changed by hand", library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!.Name);
+    }
+}

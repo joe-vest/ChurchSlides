@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-11-29 (G0 done)
+Last updated: 2026-11-29 (C2.2a done)
 
 ## Chunks
 
@@ -19,7 +19,7 @@ Last updated: 2026-11-29 (G0 done)
 | C1.4 | Library watching and search | done: C1.4a watching, C1.4b search (131 storage tests, see docs/plans/C1.4.md) |
 | C1.5 | Navigation engine (review gate) | done: C1.5a sequence (324 domain tests), C1.5b session (35 engine tests, see docs/plans/C1.5.md) |
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
-| C2.2 | Output window and operator shell (G1) | planned 2026-11-29: split C2.2a headless wiring and sample Library, C2.2b Output window, C2.2c operator window (see docs/plans/C2.2.md) |
+| C2.2 | Output window and operator shell (G1) | in progress: C2.2a headless wiring and sample Library done (67 engine, 137 storage tests); C2.2b Output window, C2.2c operator window todo (see docs/plans/C2.2.md) |
 | C2.3 | Rich-text slide editor | todo |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
 | C2.5 | Service editor | todo |
