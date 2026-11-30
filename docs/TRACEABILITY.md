@@ -51,13 +51,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-008 | SHOULD | C2.1 | done (C2.1b: JPEG, PNG with transparency, BMP, GIF first frame; WebP through the Windows codec if installed, else Missing; ImageCacheTests.SLD_008_*) |
 | SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
 | SLD-020 | MUST | C2.3 | todo |
-| SLD-021 | MUST | C2.3 | todo |
+| SLD-021 | MUST | C2.3 | partial (C2.3a: RichTextEdit, FlowConverter, TextOffsets) |
 | SLD-022 | MUST | C2.3 | todo |
 | SLD-023 | SHOULD | C2.3 | todo |
 | SLD-024 | COULD | C2.3 | todo |
 | SLD-025 | COULD | backlog | todo |
 | SLD-026 | MUST | C2.3 | todo |
-| SLD-027 | MUST | C2.3 | todo |
+| SLD-027 | MUST | C2.3 | partial (C2.3a: tokens as tagged runs, markup read as tokens) |
 | SLD-028 | SHOULD | C2.3 | partial (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; editor indicator in C2.3) |
 | SLD-029 | COULD | backlog | todo |
 | TPL-001 | MUST | C1.2 | todo |
@@ -71,7 +71,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-021 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-022 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-023 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-024 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
+| TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste |
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-026 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-027 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -80,7 +80,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-004 | MUST | C1.2 | logic done (C1.2b); UI in a later chunk |
 | VAR-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| VAR-006 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
+| VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; editor UI in C2.3b |
 | VAR-007 | SHOULD | C3.2 | todo |
 | VAR-008 | MUST NOT | C1.2 | todo |
 | SVC-001 | MUST | C2.5 | todo |
@@ -129,7 +129,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TMR-006 | MUST | C5.1 | todo |
 | TMR-007 | MUST | C5.1 | todo |
 | TMR-008 | MUST | C5.1 | todo |
-| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem) |
+| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver) |
 | TMR-010 | MUST | C5.1 | partial (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; digits each second in C5.1) |
 | TMR-011 | MUST | C5.1 | todo |
 | TMR-012 | MUST | C5.1 | todo |
@@ -245,7 +245,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-004 | SHOULD | C6.2 | todo |
 | SAFE-001 | MUST | C1.3, C2.3 | partial (C1.3: draft store; editing UI in C2.3) |
 | SAFE-002 | MUST | C1.3, C2.3 | partial (C1.3: draft store, outside the Library; 30 s autosave timer in C2.3) |
-| SAFE-003 | MUST | C2.3 | todo |
+| SAFE-003 | MUST | C2.3 | partial (C2.3a: UndoHistory) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
 | SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself) |

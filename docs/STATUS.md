@@ -21,7 +21,7 @@ Last updated: 2026-11-30 (C2.2 done, G1 split: G1a layout review next)
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
 | C2.2 | Output window and operator shell (G1) | done: C2.2a headless wiring and sample Library (67 engine, 137 storage tests), C2.2b Output window, C2.2c operator window (83 rendering, 64 app tests). Development PC, Output 3840×2160: about 200 MB working set before Go Live, about 430 MB after presenting the sample Service, CPU 0% idle, 0 of 17 frames dropped per fade. See docs/plans/C2.2.md |
 | G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
-| C2.3 | Rich-text slide editor | planned and agreed 2026-11-30 (docs/plans/C2.3.md). Split C2.3a text model and converters, C2.3b editor control, C2.3c Show editor window |
+| C2.3 | Rich-text slide editor | in progress (docs/plans/C2.3.md): C2.3a text model and converters done (361 domain, 80 app tests). Next C2.3b editor control, then C2.3c Show editor window |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
 | C2.5 | Service editor | todo |
 | C2.6 | Settings screens (G2 follows) | todo |
@@ -99,6 +99,7 @@ Last updated: 2026-11-30 (C2.2 done, G1 split: G1a layout review next)
   - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
   - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background.
+- From C2.3a: `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` failed once while every test project ran at once, then passed alone and in two full runs. It looks timing-sensitive under load; make it wait on the event instead of a fixed time if it fails again.
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.

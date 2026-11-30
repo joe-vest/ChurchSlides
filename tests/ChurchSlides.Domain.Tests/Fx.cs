@@ -1,5 +1,6 @@
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Domain.Text;
 
 namespace ChurchSlides.Domain.Tests;
@@ -121,6 +122,10 @@ internal static class Fx
         Variables = [.. variables ?? []],
         Timers = [.. timers ?? []],
     };
+
+    /// <summary>Compares rich text by value (records compare their arrays by reference).</summary>
+    public static void AssertRich(RichText expected, RichText actual) =>
+        Assert.Equal(RichTextJson.Serialize(expected), RichTextJson.Serialize(actual));
 
     /// <summary>Joined text of every run in a render text box.</summary>
     public static string TextOf(RenderTextBox box) =>

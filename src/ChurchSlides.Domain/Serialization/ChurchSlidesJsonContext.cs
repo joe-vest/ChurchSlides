@@ -26,4 +26,5 @@ namespace ChurchSlides.Domain.Serialization;
 [JsonSerializable(typeof(Envelope<CategoryList>))]
 [JsonSerializable(typeof(Envelope<LibrarySettings>))]
 [JsonSerializable(typeof(Envelope<ServiceState>))]
+[JsonSerializable(typeof(Text.RichText))]
 internal sealed partial class ChurchSlidesJsonContext : JsonSerializerContext;

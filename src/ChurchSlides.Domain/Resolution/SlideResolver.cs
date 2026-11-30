@@ -63,17 +63,14 @@ public static class SlideResolver
             ResolveParagraphs(textBox.Content.Paragraphs, defaults, context, problems));
     }
 
-    /// <summary>TMR-009: a Timer token must be the only content of its Text Box (ignoring whitespace and empty paragraphs).</summary>
+    /// <summary>TMR-009: a Timer token must be the only content of its Text Box (<see cref="TokenRules.TimerIsAlone"/>).</summary>
     private static void ReportTimerTokensNotAlone(SlideTextBox textBox, List<RenderProblem> problems)
     {
-        var content = textBox.Content.Paragraphs
-            .SelectMany(p => p.Inlines)
-            .Where(i => i is not TextRun { Text: var text } || !string.IsNullOrWhiteSpace(text))
-            .ToList();
-        if (content is [TokenRun { Token: TimerToken }]) return;
+        if (TokenRules.TimerIsAlone(textBox.Content)) return;
 
-        foreach (var name in content.Select(i => (i as TokenRun)?.Token).OfType<TimerToken>().Select(t => t.Name))
-            problems.Add(new TimerTokenNotAlone(name, textBox.Id));
+        var timers = textBox.Content.Paragraphs.SelectMany(p => p.Inlines).Select(i => (i as TokenRun)?.Token).OfType<TimerToken>();
+        foreach (var timer in timers)
+            problems.Add(new TimerTokenNotAlone(timer.Name, textBox.Id));
     }
 
     /// <summary>Builds a render box. A null source means the generated copyright box.</summary>
