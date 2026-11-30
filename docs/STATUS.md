@@ -19,7 +19,7 @@ Last updated: 2026-11-29 (G0 done)
 | C1.4 | Library watching and search | done: C1.4a watching, C1.4b search (131 storage tests, see docs/plans/C1.4.md) |
 | C1.5 | Navigation engine (review gate) | done: C1.5a sequence (324 domain tests), C1.5b session (35 engine tests, see docs/plans/C1.5.md) |
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
-| C2.2 | Output window and operator shell (G1) | todo |
+| C2.2 | Output window and operator shell (G1) | planned 2026-11-29: split C2.2a headless wiring and sample Library, C2.2b Output window, C2.2c operator window (see docs/plans/C2.2.md) |
 | C2.3 | Rich-text slide editor | todo |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
 | C2.5 | Service editor | todo |
@@ -49,6 +49,7 @@ Last updated: 2026-11-29 (G0 done)
 - Owner, 2026-11-23: trim (AUD-003) is a nice-to-have. If spike S4 shows Trim Start can't seek accurately on the church's MP3s (all VBR), drop Trim Start at G0, and drop Trim End too if it turns out hard. The FRD stays unchanged until G0 decides. Seek accuracy still matters for the cue editor's click-to-seek (C4.2), where it is less critical because it isn't live.
 - Owner, 2026-11-24: Timer display drops leading zero parts: `h:mm:ss` while there are hours, then `mm:ss`, `m:ss` below 10 minutes, `:ss` below a minute, with the minus in front when negative (`-:05`). Digits keep their places (right-aligned in the fixed cells). Replaces TMR-009's `h:mm:ss` default. The spike shows it. FRD amended (TMR-009, TMR-005 example, TMR-015; section 26).
 - G0, 2026-11-29 (docs/SPIKE-RESULTS.md, ARCH v0.3): go. Pre-render on the render thread (required). Audio uses `Mp3FileReader` and the output's position minus a per-PC latency offset (+87 ms at the church, +1 ms here). Crossfade stays on the owner's eye check, although it drops about 6 of 18 frames per fade. Editor token chips are tagged runs. Trim (AUD-003) stays: Trim Start seeks exactly and Trim End stops within 10 ms, so the owner's 2026-11-23 condition for dropping it wasn't met.
+- C2.2 plan, 2026-11-29: no DI container; the app is wired by hand in one `Composition` class with a smoke test (replaces `Microsoft.Extensions.DependencyInjection` in ARCH 2, updated with C2.2). The Engine's `OutputDriver` decides what the Output and Previews show through `IOutputSurface`.
 - Owner, 2026-11-29: paste into the slide editor keeps **bold and italic only** (S3-1). Font, size and color come from the Template like typed text (TPL-024). `{{...}}` markup still becomes tokens. For C2.3.
 
 ## Open FRD questions
