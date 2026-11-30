@@ -8,8 +8,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | PLT-002 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church PC, which has an old GeForce 8400 GS, not integrated graphics; the product is checked again at C9.2) |
 | PLT-003 | MUST | C0.2-C0.4 | done (G0: .NET 10 and WPF confirmed on the target machine, docs/SPIKE-RESULTS.md) |
 | PLT-004 | MUST NOT | C0.2-C0.4 | todo |
-| PLT-005 | SHOULD | C9.2 | todo |
-| PLT-006 | SHOULD | C9.2 | todo |
+| PLT-005 | SHOULD | C9.2 | partial (C2.1b: byte-capped image and thumbnail caches, ImageCacheTests.PLT_005_*; measured with a real Service in C9.2) |
+| PLT-006 | SHOULD | C9.2 | partial (C2.1b: PreRenderWindow holds current, next and previous renders, made on the render thread; measured on the Output in C9.2) |
 | PLT-007 | MUST | C9.2 | todo |
 | PLT-008 | MUST | C0.2-C0.4 | done (G0, 2026-11-29: docs/SPIKE-RESULTS.md) |
 | PLT-009 | MUST | C0.2-C0.4 | todo |
@@ -23,7 +23,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
 | LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; prompt in C2.6/C9.1) |
-| LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1a: an image background with no decoded image renders dark gray and is reported Missing; decoding in C2.1b, check in C6.2) |
+| LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
 | CAT-001 | MUST | C2.4 | todo |
 | CAT-002 | MUST | C2.4 | todo |
@@ -47,9 +47,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-004 | SHOULD | C2.6 (after Q-012) | todo |
 | SLD-005 | MUST | C1.1 | done (C1.1 types and file format; C2.1a TextLayout sizes runs from canvas height, SlideRendererTests.SLD_005_*, golden images) |
 | SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); UI in a later chunk |
-| SLD-007 | MUST | C2.1 | todo |
-| SLD-008 | SHOULD | C2.1 | todo |
-| SLD-009 | MUST | C1.1 | partial (C1.1: types and file format; behavior in later chunks) |
+| SLD-007 | MUST | C2.1 | done (C2.1b: ImageCache decodes at canvas size, caches a downscaled copy keyed by content hash and size, keeps no originals; EXIF orientation; ImageCacheTests.SLD_007_*) |
+| SLD-008 | SHOULD | C2.1 | done (C2.1b: JPEG, PNG with transparency, BMP, GIF first frame; WebP through the Windows codec if installed, else Missing; ImageCacheTests.SLD_008_*) |
+| SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
 | SLD-020 | MUST | C2.3 | todo |
 | SLD-021 | MUST | C2.3 | todo |
 | SLD-022 | MUST | C2.3 | todo |
@@ -191,7 +191,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-001 | MUST | C2.2 | todo |
 | LIVE-002 | MUST | C2.2 | todo |
 | LIVE-003 | MUST | C2.2 | todo |
-| LIVE-004 | MUST | C2.2 | todo |
+| LIVE-004 | MUST | C2.2 | partial (C2.1b: Thumbnails at the canvas aspect in a byte-capped cache; the operator list in C2.2) |
 | LIVE-005 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
 | LIVE-006 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; list UI C2.2) |
 | LIVE-007 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
@@ -200,7 +200,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-016 | MUST | C1.5 | done (C1.5a sequence, C1.5b session) |
 | LIVE-010 | MUST | C2.2 | todo |
 | LIVE-011 | MUST | C2.2 | todo |
-| LIVE-012 | MUST | C2.2 | todo |
+| LIVE-012 | MUST | C2.2 | partial (C2.1b: LogoLayer fits the logo in the canvas on black, none set is black; switching in C2.2) |
 | LIVE-013 | MUST | C2.2 | partial (C1.5b toggle logic; buttons and rendering C2.2) |
 | LIVE-014 | MUST | C1.5 | done (C1.5b) |
 | LIVE-015 | MUST NOT | C2.2 | todo |

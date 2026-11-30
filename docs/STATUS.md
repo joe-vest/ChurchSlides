@@ -18,7 +18,7 @@ Last updated: 2026-11-29 (G0 done)
 | C1.3c | Model and storage changes from the document review | done: C1.3c-1 domain, C1.3c-2 storage (313 domain, 86 storage tests, see docs/plans/C1.3c.md) |
 | C1.4 | Library watching and search | done: C1.4a watching, C1.4b search (131 storage tests, see docs/plans/C1.4.md) |
 | C1.5 | Navigation engine (review gate) | done: C1.5a sequence (324 domain tests), C1.5b session (35 engine tests, see docs/plans/C1.5.md) |
-| C2.1 | Slide renderer and image pipeline | in progress: C2.1a renderer and PNG harness done (37 rendering tests, 10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC). C2.1b image pipeline next. See docs/plans/C2.1.md |
+| C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
 | C2.2 | Output window and operator shell (G1) | todo |
 | C2.3 | Rich-text slide editor | todo |
 | C2.4 | Shows, Catalog, categories, search UI | todo |
@@ -75,6 +75,10 @@ Last updated: 2026-11-29 (G0 done)
 - From C2.1a:
   - The renderer reserves a Timer's width with the placeholder `0:00:00` (`TextLayout.TimerPlaceholder`). C5.1 should check that the slot is wide enough for its fixed-cell digits (and the minus sign), and widen the placeholder if not.
   - An unreadable color in a resolved model falls back (text white, solid background black) rather than throwing. The pre-service check (C6.2) could report bad colors, if the editors can ever produce them.
+- From C2.1b:
+  - Nothing removes old copies from `cache\images\` (one per image and size, so they pile up when the output resolution changes or images are replaced). Add a size cap or an age sweep at startup, perhaps in C9.2.
+  - Content hashes are kept per run only, so each image is hashed once per start (about 10 ms for a 5 MB JPEG). Persist them if startup or the first pre-render feels slow at G1.
+  - C2.2: make a new `PreRenderWindow` and `Thumbnails` when the output size or canvas aspect changes, and pass the `ImageCache` the canvas size, not the screen size (the window does this).
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.
