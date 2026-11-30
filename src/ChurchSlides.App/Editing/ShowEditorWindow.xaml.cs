@@ -201,6 +201,24 @@ public partial class ShowEditorWindow : Window
             };
             Place(outline, r.X, r.Y);
 
+            // The outline itself (a band about 8 px wide, over the editor's edge): selects all the box's text.
+            var frame = new Rectangle
+            {
+                Width = r.Width + 8,
+                Height = r.Height + 8,
+                Stroke = Brushes.Transparent,
+                StrokeThickness = 8,
+                Cursor = Cursors.Hand,
+                ToolTip = "Click the outline to select all the text in this box",
+            };
+            Panel.SetZIndex(frame, 15);
+            frame.MouseLeftButtonDown += (_, e) =>
+            {
+                e.Handled = true;
+                Do(() => vm.SelectBox(id, allText: true));
+            };
+            Place(frame, r.X - 4, r.Y - 4);
+
             if (box.HasFlag)
                 Place(Badge("⚠ " + box.Flags, Color.FromRgb(0xC5, 0x22, 0x1F)), r.X, Math.Max(0, r.Y - 20));
             if (selected && box.IsDetached)

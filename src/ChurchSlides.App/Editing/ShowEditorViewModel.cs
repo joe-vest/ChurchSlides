@@ -204,12 +204,16 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     // ---- Selection ----
 
-    /// <summary>Selects a Text Box on the current slide (null: none, the canvas then shows all text).</summary>
-    public void SelectBox(Id<SlideTextBox>? id)
+    /// <summary>
+    /// Selects a Text Box on the current slide (null: none, the canvas then shows all text). With
+    /// <paramref name="allText"/> (a click on its outline) all its text is selected, so the toolbar formats every run.
+    /// </summary>
+    public void SelectBox(Id<SlideTextBox>? id, bool allText = false)
     {
-        if (id == selectedBoxId || (id is not null && CurrentSlide.TextBoxes.All(b => b.Id != id))) return;
+        if (id is not null && CurrentSlide.TextBoxes.All(b => b.Id != id)) return;
+        if (id == selectedBoxId && !allText) return;
         selectedBoxId = id;
-        caret = (0, 0);
+        caret = (0, allText && SelectedTextBox is { } box ? RichTextEdit.Length(box.Content) : 0);
         Refresh(reloadEditor: true);
     }
 

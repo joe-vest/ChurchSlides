@@ -79,6 +79,26 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SLD_021_selecting_a_box_by_its_outline_selects_all_its_text() => Run(vm =>
+    {
+        var reloads = new List<EditorCaret>();
+        vm.EditorReload += reloads.Add;
+        var box = vm.CurrentSlide.TextBoxes[0];
+        var length = RichTextEdit.Length(box.Content);
+
+        vm.SelectBox(box.Id, allText: true); // already the selected box: the caret becomes the whole text
+        Assert.Equal(new EditorCaret(0, box.Id, 0, length), reloads[^1]);
+
+        vm.AddTextBox();
+        vm.SelectBox(box.Id, allText: true); // another box
+        Assert.Equal(box.Id, vm.SelectedBox!.Id);
+        Assert.Equal(new EditorCaret(0, box.Id, 0, length), reloads[^1]);
+
+        vm.SelectBox(vm.CurrentSlide.TextBoxes[1].Id);
+        Assert.Equal(0, reloads[^1].End); // clicking inside a box: caret at the start
+    });
+
+    [Fact]
     public void SLD_020_a_new_text_box_is_detached_centered_at_60_by_20_percent_and_named_after_the_first_content_box() => Run(vm =>
     {
         vm.AddTextBox();

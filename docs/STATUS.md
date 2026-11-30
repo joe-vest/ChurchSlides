@@ -108,6 +108,8 @@ Last updated: 2026-11-30 (C2.3c done)
 - From C2.3c:
   - `check.ps1` once reported 115 of 140 app tests with exit code 1 and no failure named (a test host abort?). It didn't happen again in 8 full runs. If it comes back, run with `--blame` to see which test was running.
   - The editor window was checked by its smoke test and an off-screen render only; nobody has typed in it on screen yet. The checklist covers that.
+  - Owner, 2026-11-30 (C2.3 checklist): clicking a box's outline selects all its text, so the toolbar formats the whole box. The formatting goes on the runs, as for any selection; no box-level font, size or color overrides. Done in C2.3c.
+  - Choosing Templates: the Show default Template goes with C2.4's metadata form (SHOW-005), Category and Library defaults with C3.1 and C2.6. No chunk names a screen for the **slide** Template override (TPL-010): add it to C2.4 or C3.1 when planning them.
   - Opening a Show from a Service item (SVC-022) and a Variables list in the Insert menu are still C2.5 and C3.2.
 - C2.5: the editor must call `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference`/`FillPlaceholder` and `SkipRules` rather than reimplement them.
 - C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
