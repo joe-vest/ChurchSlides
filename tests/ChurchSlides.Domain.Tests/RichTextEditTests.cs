@@ -171,6 +171,54 @@ public class RichTextEditTests
         AssertRich(fragment, RichTextEdit.Splice(RichText.Empty, 0, 0, fragment));
     }
 
+    // ---- Format ----
+
+    private static RunFormat? MakeBold(RunFormat? f) => (f ?? RunFormat.None) with { Bold = true };
+
+    [Fact]
+    public void SLD_021_format_splits_runs_at_the_range_edges_and_changes_only_inside()
+    {
+        // "Amazing " 0-8, "grace" 8-13 (italic), " how sweet" 13-23. Bold 4..16.
+        var italic = new RunFormat { Italic = true };
+        var text = Doc(P(Run("Amazing "), Run("grace", italic), Run(" how sweet")));
+        AssertRich(
+            Doc(P(Run("Amaz"), Run("ing ", Bold), Run("grace", new RunFormat { Bold = true, Italic = true }), Run(" ho", Bold), Run("w sweet"))),
+            RichTextEdit.Format(text, 4, 16, MakeBold));
+    }
+
+    [Fact]
+    public void SLD_021_format_across_paragraphs_changes_each_part()
+    {
+        var text = Doc(P(Run("first line")), P(Run("second")));
+        AssertRich(
+            Doc(P(Run("first "), Run("line", Bold)), P(Run("sec", Bold), Run("ond"))),
+            RichTextEdit.Format(text, 6, 14, MakeBold));
+    }
+
+    [Fact]
+    public void VAR_006_format_touching_part_of_a_token_formats_the_whole_token()
+    {
+        // "Preacher: " 0-10, token 10-22. Recolor 12..16.
+        var text = Doc(P(Run("Preacher: "), Tok(Preacher)));
+        AssertRich(
+            Doc(P(Run("Preacher: "), Tok(Preacher, Red))),
+            RichTextEdit.Format(text, 12, 16, f => (f ?? RunFormat.None) with { ColorHex = "#FF0000" }));
+    }
+
+    [Fact]
+    public void TPL_025_format_to_nothing_clears_and_merges_with_the_neighbours()
+    {
+        var text = Doc(P(Run("a"), Run("b", Bold), Tok(Preacher, Red), Run("c")));
+        AssertRich(Doc(P(Run("ab"), Tok(Preacher), Run("c"))), RichTextEdit.Format(text, 0, 14, _ => null));
+    }
+
+    [Fact]
+    public void SLD_021_format_of_an_empty_range_changes_nothing()
+    {
+        var text = Doc(P(Run("abc")));
+        AssertRich(text, RichTextEdit.Format(text, 1, 1, MakeBold));
+    }
+
     // ---- KeepBoldItalic ----
 
     [Fact]

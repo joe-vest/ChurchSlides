@@ -97,6 +97,47 @@ public static class EditorSamples
         return RichTextEdit.Normalize(new RichText { Paragraphs = [.. paragraphs] });
     }
 
+    /// <summary>Made-up lines of hymn length, for the line-break agreement (S3-b).</summary>
+    private static readonly string[] LyricLines =
+    [
+        "Morning light upon the quiet hills",
+        "Calls the waking fields to sing",
+        "Every valley, every stream and every tree",
+        "Answers with a gentle ring of praise",
+        "Where the river bends its way past the willow",
+        "Rest a while beside the shore and see",
+        "Patient waters, steady, slow, keep their company",
+        "Lift high the lantern, bright along the road",
+        "Carry it through the evening, share the load",
+        "Sing it out across the land, hand in hand",
+        "When the night is long and the wind is cold",
+        "Hold the promise that the old ones told",
+        "Bright the stars above the plain tonight",
+        "Softly comes the evening rain upon the roof",
+        "Gather in, the table's set, the door is wide",
+        "No one waits alone outside, come in, come in",
+    ];
+
+    /// <summary>A few lyric lines with some words formatted at random (fonts, sizes, bold, italic), in normal form.</summary>
+    public static RichText RandomLyric(int seed)
+    {
+        var random = new Random(seed);
+        var paragraphs = new List<Paragraph>();
+        for (var p = random.Next(2, 6); p > 0; p--)
+        {
+            var words = LyricLines[random.Next(LyricLines.Length)].Split(' ');
+            var inlines = new List<Inline>();
+            for (var w = 0; w < words.Length; w++)
+            {
+                var format = random.NextDouble() < 0.75 ? null : RandomFormat(random);
+                inlines.Add(T(words[w], format));
+                if (w < words.Length - 1) inlines.Add(T(" ", format));
+            }
+            paragraphs.Add(new Paragraph { Inlines = [.. inlines] });
+        }
+        return RichTextEdit.Normalize(new RichText { Paragraphs = [.. paragraphs] });
+    }
+
     private static RunFormat? RandomFormat(Random random)
     {
         if (random.NextDouble() < 0.4) return null;

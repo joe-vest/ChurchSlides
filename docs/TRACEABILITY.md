@@ -51,13 +51,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-008 | SHOULD | C2.1 | done (C2.1b: JPEG, PNG with transparency, BMP, GIF first frame; WebP through the Windows codec if installed, else Missing; ImageCacheTests.SLD_008_*) |
 | SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
 | SLD-020 | MUST | C2.3 | todo |
-| SLD-021 | MUST | C2.3 | partial (C2.3a: RichTextEdit, FlowConverter, TextOffsets) |
+| SLD-021 | MUST | C2.3 | partial (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests) |
 | SLD-022 | MUST | C2.3 | todo |
-| SLD-023 | SHOULD | C2.3 | todo |
+| SLD-023 | SHOULD | C2.3 | partial (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; box overrides UI in C2.3c) |
 | SLD-024 | COULD | C2.3 | todo |
 | SLD-025 | COULD | backlog | todo |
-| SLD-026 | MUST | C2.3 | todo |
-| SLD-027 | MUST | C2.3 | partial (C2.3a: tokens as tagged runs, markup read as tokens) |
+| SLD-026 | MUST | C2.3 | partial (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; canvas in C2.3c) |
+| SLD-027 | MUST | C2.3 | partial (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; token menu in C2.3c) |
 | SLD-028 | SHOULD | C2.3 | partial (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; editor indicator in C2.3) |
 | SLD-029 | COULD | backlog | todo |
 | TPL-001 | MUST | C1.2 | todo |
@@ -71,8 +71,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-021 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-022 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-023 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste |
-| TPL-025 | SHOULD | C1.2 | logic done (C1.2a); UI in a later chunk |
+| TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
+| TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_* |
 | TPL-026 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | TPL-027 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c); UI in C3.2 |
@@ -80,7 +80,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-004 | MUST | C1.2 | logic done (C1.2b); UI in a later chunk |
 | VAR-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; editor UI in C2.3b |
+| VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; C2.3b: RichTextEdit.Format, SlideTextEditorTests.VAR_006_* |
 | VAR-007 | SHOULD | C3.2 | todo |
 | VAR-008 | MUST NOT | C1.2 | todo |
 | SVC-001 | MUST | C2.5 | todo |
@@ -245,7 +245,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-004 | SHOULD | C6.2 | todo |
 | SAFE-001 | MUST | C1.3, C2.3 | partial (C1.3: draft store; editing UI in C2.3) |
 | SAFE-002 | MUST | C1.3, C2.3 | partial (C1.3: draft store, outside the Library; 30 s autosave timer in C2.3) |
-| SAFE-003 | MUST | C2.3 | partial (C2.3a: UndoHistory) |
+| SAFE-003 | MUST | C2.3 | partial (C2.3a: UndoHistory; C2.3b: control undo off, Ctrl+Z/Y passed to the window, typing pause; window history in C2.3c) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
 | SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself) |

@@ -86,6 +86,22 @@ public static class RichTextEdit
         return Normalize(joined);
     }
 
+    /// <summary>
+    /// Changes the format of everything between two offsets (widened to whole tokens, VAR-006), splitting runs at the
+    /// edges, and normalizes. The editor's toolbar formats through this (C2.3b).
+    /// </summary>
+    public static RichText Format(RichText text, int start, int end, Func<RunFormat?, RunFormat?> change)
+    {
+        (start, end) = ExpandToTokens(text, start, end);
+        if (start == end) return text;
+        var middle = Slice(text, start, end);
+        middle = middle with
+        {
+            Paragraphs = [.. middle.Paragraphs.Select(p => p with { Inlines = [.. p.Inlines.Select(i => i with { Format = change(i.Format) })] })],
+        };
+        return Normalize(Concat(Concat(Slice(text, 0, start), middle), Slice(text, end, Length(text))));
+    }
+
     /// <summary>Only bold and italic kept on every run (S3-1, owner 2026-11-29): font, size and color come from the Template (TPL-024).</summary>
     public static RichText KeepBoldItalic(RichText text) => Normalize(text with
     {

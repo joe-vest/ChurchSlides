@@ -321,7 +321,8 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 
 - The slide editor shows a WPF `RichTextBox` per Text Box (inside the same WYSIWYG canvas the renderer draws). When a box is selected for typing, the control is overlaid on the box. Otherwise the renderer's output is shown, so what you see always matches the Output.
 - Converters `RichText ⇄ FlowDocument` are written once and unit-tested round-trip. Tokens appear as non-editable "chips": **tagged, shaded runs** that the editor keeps atomic (caret steps over, Backspace and Delete remove whole, a repair step after each change). Chosen at G0: inline UI containers change line heights, so the editor stops matching the Output, and they fail typing after a token. The C0.3 quirk list in `docs/STATUS.md` is C2.3's input.
-- The editor lays text out about 5 px narrower than the renderer at the same box width (both PCs). C2.3 decides between widening the editor by that allowance and drawing the editor's `FlowDocument` (D-4).
+- Line width (D-4, settled in C2.3b): the spike's "5 px narrower" was the control's own side padding on a new document (5 px each side), not a text difference. With the document's `PagePadding` sides set to 0, a `RichTextBox` exactly as wide as the box breaks lines where the renderer does: every sample and 100 random hymn-line documents agreed at three font sizes and three canvas scales. No widening and no second renderer.
+- Typing goes through the control. Toolbar formatting, paste and token insertion go through the model (`RichTextEdit.Format`/`Splice`) and reload the document, so the control's formatting quirks can't reach what is stored.
 - Range formatting is stored as run properties. Template defaults apply only where a run leaves a property unset (TPL-024). "Clear formatting" removes run properties (TPL-025).
 - Overflow detection uses `FormattedText` measurement against the box geometry (SLD-028).
 
