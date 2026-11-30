@@ -33,6 +33,8 @@ dotnet test                      # all tests
 ./scripts/check.ps1              # build + test, as run before every commit
 ```
 
+Run the app: `dotnet run --project src/ChurchSlides.App` (add `-- --no-resident-next` to turn off the resident next slide for the G1 comparison). With no Library folder in `%LOCALAPPDATA%\ChurchSlides\settings.json`, it offers **Choose folder** or **Create sample Library** (written into an empty folder you pick). The Output goes full screen on the first non-primary display (or `outputDisplay` in `settings.json`), else in a window. Log: `%LOCALAPPDATA%\ChurchSlides\logs\app.log`.
+
 Project slash commands live in `.claude/commands/` and are .NET versions of the user-level (Python) ones, named `dotnet-*` so they don't collide with them: `/dotnet-verify` (format, warnings-as-errors build, tests, project rules), `/dotnet-test`, `/dotnet-simplify`, `/dotnet-push`. Run `/dotnet-verify` and `/dotnet-simplify` before every code commit. Do not use the user-level `/verify` here (it runs ruff/mypy/pytest).
 
 ## Chunk routine (summary)

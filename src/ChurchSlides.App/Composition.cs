@@ -1,0 +1,222 @@
+using System.Globalization;
+using System.Windows.Threading;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Time;
+using ChurchSlides.Engine;
+using ChurchSlides.Rendering;
+using ChurchSlides.Storage;
+using ChurchSlides.Storage.Local;
+using ChurchSlides.Storage.Watching;
+
+namespace ChurchSlides.App;
+
+/// <summary>
+/// Builds the app's objects by hand, once, at startup (C2.2 decision 3: no DI container). Build it on the UI thread:
+/// Library changes and display changes are applied there. Windows are not made here, so a test can build the whole
+/// graph. <see cref="Dispose"/> stops things in order: the watcher, then the session and stages, then the render thread.
+/// </summary>
+public sealed class Composition : IDisposable
+{
+    private const long ImageCacheBytes = 48L << 20;
+    private const long ThumbnailBytes = 16L << 20;
+
+    private readonly FileLog log;
+    private readonly Dispatcher dispatcher;
+    private readonly string? outputDisplay;
+    private readonly SlideModels models;
+    private readonly PresentingPower power = new();
+    private OutputDriver? driver;
+    private ServiceStateRecorder? recorder;
+    private CanvasAspect aspect;
+
+    /// <param name="residentNext">Keep the next slide unseen in the Output (decision 9); off with <c>--no-resident-next</c>.</param>
+    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true)
+    {
+        this.log = log;
+        dispatcher = Dispatcher.CurrentDispatcher;
+        outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
+
+        Library = new FolderLibrary(libraryFolder);
+        Loaded = LoadedLibrary.Load(Library);
+        models = new SlideModels(Loaded);
+        Library.Monitor.Scan(); // the startup state, so the watcher reports only later changes (C1.4a)
+        Watcher = new FolderWatcher(Library.Monitor, clock);
+        Watcher.Updated += update => dispatcher.BeginInvoke(() => Guard("Library update", () => ApplyLibraryUpdate(update)));
+        Watcher.Unavailable += () => dispatcher.BeginInvoke(() => LibraryUnavailable?.Invoke());
+
+        RenderThread = new RenderThread();
+        Images = new ImageCache(paths.ImageCacheFolder, libraryFolder, ImageCacheBytes);
+        Placement = OutputPlacement.Choose(displays, outputDisplay);
+        Frames = new FrameCounter { RefreshHz = Placement.Display.RefreshHz };
+        aspect = Loaded.Settings.Canvas;
+        Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
+
+        var window = NewWindow();
+        OutputStage = new OutputStage(window, residentNext, Frames);
+        CurrentPreview = new OutputStage(window);
+        NextPreview = new OutputStage(window);
+        OutputStage.RenderFailed += e => log.Error("Output render failed", e);
+        CurrentPreview.RenderFailed += e => log.Error("Preview render failed", e);
+        NextPreview.RenderFailed += e => log.Error("Preview render failed", e);
+        OutputStage.Swapped += (_, time) => log.Write(string.Create(CultureInfo.InvariantCulture, $"Output swap {time.TotalMilliseconds:F0} ms after Show"));
+        RefreshLogo();
+
+        Watcher.Start();
+        if (Loaded.Services.Count > 0)
+            Open(Loaded.Services[0].Id); // newest first (decision 5)
+    }
+
+    /// <summary>A Service was opened (decision 5).</summary>
+    public event Action<PresentationSession>? SessionOpened;
+
+    /// <summary>The Library changed on disk and was reloaded (decision 11).</summary>
+    public event Action<LibraryChanges>? LibraryChanged;
+
+    /// <summary>The Library folder went away; what is in memory keeps presenting.</summary>
+    public event Action? LibraryUnavailable;
+
+    /// <summary>The Output moved to another display or size (LIVE-002, ARCH 7.5).</summary>
+    public event Action<OutputPlacement>? PlacementChanged;
+
+    public FolderLibrary Library { get; }
+    public LoadedLibrary Loaded { get; }
+    public RenderThread RenderThread { get; }
+    public ImageCache Images { get; }
+    public Thumbnails Thumbnails { get; private set; }
+    public FrameCounter Frames { get; }
+    public OutputStage OutputStage { get; }
+    public OutputStage CurrentPreview { get; }
+    public OutputStage NextPreview { get; }
+    public OutputPlacement Placement { get; private set; }
+
+    /// <summary>The open Service's session, or null when the Library has no Service.</summary>
+    public PresentationSession? Session { get; private set; }
+
+    internal FolderWatcher Watcher { get; }
+
+    /// <summary>Opens a Service (decision 5). The caller keeps this away from a session that is presenting.</summary>
+    public void Open(Id<Service> serviceId)
+    {
+        if (Loaded.FindService(serviceId) is not { } service)
+            return;
+        CloseSession();
+        var session = new PresentationSession(service, Loaded.FindShow, e => log.Error("Presentation listener failed", e));
+        Session = session;
+        driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
+        recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
+        session.StateChanged += OnState;
+        SessionOpened?.Invoke(session);
+    }
+
+    /// <summary>Re-chooses the Output display after a display change (ARCH 7.5). Nothing happens when the choice is the same.</summary>
+    public void SetDisplays(IReadOnlyList<DisplayInfo> displays)
+    {
+        var placement = OutputPlacement.Choose(displays, outputDisplay);
+        if (placement == Placement)
+            return;
+        var resize = placement.Size != Placement.Size;
+        Placement = placement;
+        Frames.RefreshHz = placement.Display.RefreshHz;
+        if (resize)
+            ReplaceWindow();
+        PlacementChanged?.Invoke(placement);
+    }
+
+    /// <summary>
+    /// Applies a watcher update on the UI thread (decision 11): reloads the files, drops every cached model, refreshes
+    /// the session and re-sends the current slide with a Cut (LIVE-040). A deleted current Service keeps presenting
+    /// from memory.
+    /// </summary>
+    internal void ApplyLibraryUpdate(LibraryUpdate update)
+    {
+        var changes = Loaded.Apply(update, Library);
+        if (changes.IsEmpty)
+            return;
+        models.Clear();
+        if (changes.Settings)
+        {
+            if (Loaded.Settings.Canvas != aspect)
+            {
+                aspect = Loaded.Settings.Canvas;
+                Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
+                ReplaceWindow();
+            }
+            else
+            {
+                RefreshLogo();
+            }
+        }
+        if (Session is { } session)
+        {
+            session.Refresh(Loaded.FindService(session.State.Service.Id) ?? session.State.Service);
+            driver?.RefreshCurrent();
+        }
+        LibraryChanged?.Invoke(changes);
+    }
+
+    public void Dispose()
+    {
+        Watcher.Dispose();
+        CloseSession();
+        power.Dispose();
+        RenderThread.Dispose();
+    }
+
+    /// <summary>A new pre-render window for the output size and canvas aspect (C2.1b follow-up), then everything re-sent.</summary>
+    private void ReplaceWindow()
+    {
+        var window = NewWindow();
+        OutputStage.Window = window;
+        CurrentPreview.Window = window;
+        NextPreview.Window = window;
+        RefreshLogo();
+        driver?.RefreshCurrent();
+    }
+
+    private PreRenderWindow NewWindow() => new(RenderThread, Images, Placement.Size, aspect);
+
+    private void RefreshLogo()
+    {
+        var window = OutputStage.Window;
+        LogoLayer.GetAsync(Images, Loaded.Settings.LogoPath, window.Output, window.Aspect).ContinueWith(task => dispatcher.BeginInvoke(() =>
+        {
+            if (!task.IsCompletedSuccessfully)
+            {
+                log.Error("Logo failed", task.Exception!.GetBaseException());
+                return;
+            }
+            if (!ReferenceEquals(window, OutputStage.Window))
+                return; // a newer size asked for its own
+            OutputStage.SetLogo(task.Result);
+            CurrentPreview.SetLogo(task.Result);
+        }), TaskScheduler.Default);
+    }
+
+    private void OnState(PresentationState state) => power.Set(state.IsPresenting);
+
+    private void CloseSession()
+    {
+        if (Session is null)
+            return;
+        Session.StateChanged -= OnState;
+        driver?.Dispose();
+        recorder?.Dispose();
+        power.Set(false);
+        Session = null;
+        driver = null;
+        recorder = null;
+    }
+
+    private void Guard(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            log.Error(what, e); // SAFE-006: a bad update never takes the Output down
+        }
+    }
+}

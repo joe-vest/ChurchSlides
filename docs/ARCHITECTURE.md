@@ -28,7 +28,7 @@ Ranked by how much they shape the design:
 | Runtime | **.NET 10 (LTS)**, x64 | .NET 8 reaches end of support in Nov 2026, so 10 is the current LTS. G0: .NET 10.0.15 runs on the church's Windows 10 22H2 (19045) with WPF hardware rendering (tier 2). |
 | UI + Output | **WPF** | Retained-mode, GPU-composited (falls back to software on weak hardware), mature `RichTextBox`/`FlowDocument` for editing (SLD-022), native multi-monitor control. No browser engine (PLT-004). |
 | MVVM | `CommunityToolkit.Mvvm` | Small source-generated library. No Prism, no Material/UI-kit packages (they cost RAM and startup time). |
-| DI / logging | `Microsoft.Extensions.DependencyInjection`, a small file logger | Keep it to the BCL where possible. |
+| DI / logging | No container: the app is wired by hand in one `Composition` class, with a smoke test (C2.2). A small rolling file logger (`FileLog`) | About 20 objects made once at startup; a container adds a package and indirection for nothing. |
 | Persistence | JSON files via `System.Text.Json` with **source generators** | Fast, low allocation, no reflection at startup. Plain files per LIB-002. |
 | Audio | **NAudio** | Suggested by the FRD. Behind an interface (AUD-020). |
 | Phone remote | ASP.NET Core **Kestrel** minimal API + Server-Sent Events | Only started if enabled (REM-002). Isolated in its own assembly so it costs nothing when off. |

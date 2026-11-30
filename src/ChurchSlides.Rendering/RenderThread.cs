@@ -31,5 +31,8 @@ public sealed class RenderThread : IDisposable
 
     public Task<T> InvokeAsync<T>(Func<T> work) => dispatcher.InvokeAsync(work).Task;
 
+    /// <summary>True once <see cref="Dispose"/> has stopped the thread's dispatcher.</summary>
+    public bool HasStopped => dispatcher.HasShutdownFinished;
+
     public void Dispose() => dispatcher.InvokeShutdown();
 }

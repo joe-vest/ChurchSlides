@@ -14,6 +14,10 @@ public sealed class PreRenderWindow(RenderThread thread, ImageCache images, Pixe
 {
     private readonly Dictionary<RenderModel, Task<RenderedSlide>> held = new(ReferenceEqualityComparer.Instance);
 
+    public PixelSize Output => output;
+
+    public CanvasAspect Aspect => aspect;
+
     public int HeldCount => held.Count;
 
     public bool Holds(RenderModel model) => held.ContainsKey(model);
