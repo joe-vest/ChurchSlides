@@ -1,6 +1,9 @@
 using System.Windows.Threading;
+using ChurchSlides.App.Catalog;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Tests.Editing;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
@@ -191,6 +194,47 @@ public sealed class CompositionTests : IDisposable
         Assert.Empty(composition.Search.Search(new SearchQuery("zebra")));
         Assert.Equal(2, changes.Count);
         Assert.All(changes, c => Assert.True(c.IsOwn));
+    });
+
+    [Fact]
+    public void LIVE_040_a_show_created_in_the_catalog_and_given_a_slide_in_the_editor_is_found_and_presented() => OnUiThread(() =>
+    {
+        var clock = new FakeClock();
+        using var composition = Build(clock);
+        var created = Assert.IsType<CatalogResult.Done>(composition.Catalog(_ => false).Create("Zebra Song", ShowKind.Song, composition.Loaded.Categories[0].Id));
+        var showId = created.ShowId!.Value;
+
+        var edit = composition.EditShow(showId, out var problem) ?? throw new InvalidOperationException(problem);
+        var vm = new ShowEditorViewModel(edit, composition.Loaded, new FakePrompts());
+        vm.AddSlide();
+        vm.SetText(new RichText { Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = "Striped and free" }] }] }, 16, 16);
+        Assert.True(vm.Save());
+
+        Assert.Equal(2, composition.Loaded.FindShow(showId)!.Slides.Length);
+        Assert.Equal(showId, Assert.Single(composition.Search.Search(new SearchQuery("striped"))).ShowId); // in lyrics
+        var catalogList = new ShowSearchViewModel(composition.Search, () => composition.Loaded.Categories) { Text = "zebra" };
+        Assert.Equal("Zebra Song", Assert.Single(catalogList.Results).Title);
+
+        var service = new Service
+        {
+            Id = Id<Service>.New(),
+            Name = "Zebra Service",
+            Date = new DateOnly(2026, 12, 13),
+            Items = [ShowItems.AddReference(composition.Loaded.FindShow(showId)!)],
+        };
+        Assert.True(new FolderLibrary(LibraryFolder).Services.Save(service, null).Succeeded); // as another PC would
+        Dispatching.Until(() =>
+        {
+            clock.Now = clock.Now.AddSeconds(1); // the watcher's quiet period runs on the clock
+            return composition.Loaded.FindService(service.Id) is not null;
+        });
+        composition.Open(service.Id);
+        var session = composition.Session!;
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.Next(CommandOrigin.Operator);
+        var current = session.State.Current!.Value;
+        var model = composition.ModelFor(current)!;
+        Assert.Contains(model.TextBoxes.SelectMany(b => b.Paragraphs).SelectMany(p => p.Runs).OfType<RenderTextRun>(), r => r.Text == "Striped and free");
     });
 
     [Fact]

@@ -26,23 +26,54 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Field" TargetType="FrameworkElement">
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Width" Value="360" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
         <DataTemplate x:Key="SlideTemplate" DataType="{x:Type editing:EditorSlideRow}">
-            <StackPanel Margin="4">
+            <StackPanel x:Name="Row" Margin="4">
                 <Border Background="Black" Width="160" Height="100">
                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
                 </Border>
                 <DockPanel Margin="2,2,2,0">
+                    <!-- SHOW-008: the catalog Skip mark; disabled with the reason for a Show with audio Cues (SVC-025). -->
+                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSkipped, Mode=OneWay}" Click="OnSkipClick" Focusable="False"
+                              VerticalAlignment="Center" Margin="0,0,4,0" ToolTipService.ShowOnDisabled="True"
+                              IsEnabled="{Binding DataContext.CanSkip, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox">
+                                <Setter Property="ToolTip" Value="Skip: Services that add this Show start with this slide skipped" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.CanSkip, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                        <Setter Property="ToolTip" Value="{Binding DataContext.SkipToolTip, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
                     <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="22" Foreground="#9AA0A6" />
                     <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="#F28B82" ToolTip="A box on this slide has a problem"
                                Visibility="{Binding HasFlag, Converter={StaticResource Visible}}" />
                     <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
             </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                    <Setter TargetName="Row" Property="Opacity" Value="0.45" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
-        <!-- Title row: Undo, Redo, Save (decision 13, 14). -->
+        <!-- Title row: Undo, Redo, Save (C2.3 decisions 13, 14). -->
         <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -53,55 +84,6 @@
                 </StackPanel>
                 <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>
-        </Border>
-
-        <!-- Formatting toolbar across the top (owner, 2026-11-30). -->
-        <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4">
-            <StackPanel Orientation="Horizontal">
-                <ComboBox x:Name="FontBox" Width="170" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Font"
-                          IsTextSearchEnabled="True" DropDownClosed="OnFontChosen" KeyDown="OnFontKey" />
-                <ComboBox x:Name="SizeBox" Width="64" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Size (points of a 1080-line screen)"
-                          DropDownClosed="OnSizeChosen" KeyDown="OnSizeKey" />
-                <ToggleButton x:Name="ColorButton" Style="{StaticResource ToolToggle}" ToolTip="Color">
-                    <StackPanel Orientation="Horizontal">
-                        <Border x:Name="ColorSwatch" Width="14" Height="14" BorderBrush="#9AA0A6" BorderThickness="1" Margin="0,0,4,0" />
-                        <TextBlock Text="▾" />
-                    </StackPanel>
-                </ToggleButton>
-                <Popup x:Name="ColorPopup" PlacementTarget="{Binding ElementName=ColorButton}" StaysOpen="False"
-                       IsOpen="{Binding IsChecked, ElementName=ColorButton}">
-                    <Border Background="#303134" BorderBrush="#5F6368" BorderThickness="1" Padding="8">
-                        <StackPanel Width="200">
-                            <WrapPanel x:Name="Swatches" />
-                            <DockPanel Margin="0,8,0,0">
-                                <Button DockPanel.Dock="Right" Content="Set" Click="OnHexColor" Style="{StaticResource ToolButton}" />
-                                <TextBox x:Name="HexBox" Text="#FFFFFF" KeyDown="OnHexKey" />
-                            </DockPanel>
-                            <Button Content="Template default" Click="OnDefaultColor" Margin="0,8,0,0" Focusable="False" />
-                        </StackPanel>
-                    </Border>
-                </Popup>
-                <ToggleButton x:Name="BoldButton" Content="B" FontWeight="Bold" Click="OnBold" Style="{StaticResource ToolToggle}" ToolTip="Bold (Ctrl+B)" />
-                <ToggleButton x:Name="ItalicButton" Content="I" FontStyle="Italic" Click="OnItalic" Style="{StaticResource ToolToggle}" ToolTip="Italic (Ctrl+I)" />
-                <Button Content="Clear formatting" Click="OnClearFormatting" Style="{StaticResource ToolButton}" />
-                <Border Width="1" Background="#5F6368" Margin="8,2" />
-                <ComboBox x:Name="HAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Horizontal alignment of the box" SelectionChanged="OnHAlign" />
-                <ComboBox x:Name="VAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Vertical alignment of the box" SelectionChanged="OnVAlign" />
-                <ComboBox x:Name="SpacingBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Line spacing of the box" SelectionChanged="OnSpacing" />
-                <Border Width="1" Background="#5F6368" Margin="8,2" />
-                <Menu Background="Transparent" VerticalAlignment="Center">
-                    <MenuItem Header="Insert ▾" Foreground="#E8EAED" SubmenuOpened="OnInsertOpened">
-                        <MenuItem Header="Variable…" Tag="Variable" Click="OnInsert" Foreground="Black" />
-                        <MenuItem x:Name="TimerItem" Header="Timer…" Tag="Timer" Click="OnInsert" Foreground="Black" />
-                        <Separator />
-                        <MenuItem Header="Show title" Tag="ShowTitle" Click="OnInsert" Foreground="Black" />
-                        <MenuItem Header="Authors" Tag="Authors" Click="OnInsert" Foreground="Black" />
-                        <MenuItem Header="Copyright" Tag="Copyright" Click="OnInsert" Foreground="Black" />
-                        <MenuItem Header="CCLI number" Tag="CcliNumber" Click="OnInsert" Foreground="Black" />
-                        <MenuItem Header="Church CCLI licence" Tag="ChurchLicense" Click="OnInsert" Foreground="Black" />
-                    </MenuItem>
-                </Menu>
-            </StackPanel>
         </Border>
 
         <!-- Notices: draft restored, file changed elsewhere. -->
@@ -120,31 +102,197 @@
             </ItemsControl>
         </Border>
 
-        <!-- Slides. -->
-        <ListBox x:Name="SlideList" DockPanel.Dock="Left" Width="196" ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}"
-                 SelectedIndex="{Binding SlideIndex, Mode=TwoWay}" Background="#202124" Foreground="#E8EAED" BorderThickness="0,0,1,0"
-                 BorderBrush="#3C4043" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+        <!-- C2.4 decision 11: Slides, Details, Audio, Actions. -->
+        <TabControl x:Name="Tabs" Background="#202124" BorderThickness="0" Padding="0">
+            <TabItem Header="Slides">
+                <DockPanel Background="#202124">
+                    <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
+                    <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4" IsEnabled="{Binding HasSlides}">
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox x:Name="FontBox" Width="170" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Font"
+                                      IsTextSearchEnabled="True" DropDownClosed="OnFontChosen" KeyDown="OnFontKey" />
+                            <ComboBox x:Name="SizeBox" Width="64" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Size (points of a 1080-line screen)"
+                                      DropDownClosed="OnSizeChosen" KeyDown="OnSizeKey" />
+                            <ToggleButton x:Name="ColorButton" Style="{StaticResource ToolToggle}" ToolTip="Color">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border x:Name="ColorSwatch" Width="14" Height="14" BorderBrush="#9AA0A6" BorderThickness="1" Margin="0,0,4,0" />
+                                    <TextBlock Text="▾" />
+                                </StackPanel>
+                            </ToggleButton>
+                            <Popup x:Name="ColorPopup" PlacementTarget="{Binding ElementName=ColorButton}" StaysOpen="False"
+                                   IsOpen="{Binding IsChecked, ElementName=ColorButton}">
+                                <Border Background="#303134" BorderBrush="#5F6368" BorderThickness="1" Padding="8">
+                                    <StackPanel Width="200">
+                                        <WrapPanel x:Name="Swatches" />
+                                        <DockPanel Margin="0,8,0,0">
+                                            <Button DockPanel.Dock="Right" Content="Set" Click="OnHexColor" Style="{StaticResource ToolButton}" />
+                                            <TextBox x:Name="HexBox" Text="#FFFFFF" KeyDown="OnHexKey" />
+                                        </DockPanel>
+                                        <Button Content="Template default" Click="OnDefaultColor" Margin="0,8,0,0" Focusable="False" />
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                            <ToggleButton x:Name="BoldButton" Content="B" FontWeight="Bold" Click="OnBold" Style="{StaticResource ToolToggle}" ToolTip="Bold (Ctrl+B)" />
+                            <ToggleButton x:Name="ItalicButton" Content="I" FontStyle="Italic" Click="OnItalic" Style="{StaticResource ToolToggle}" ToolTip="Italic (Ctrl+I)" />
+                            <Button Content="Clear formatting" Click="OnClearFormatting" Style="{StaticResource ToolButton}" />
+                            <Border Width="1" Background="#5F6368" Margin="8,2" />
+                            <ComboBox x:Name="HAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Horizontal alignment of the box" SelectionChanged="OnHAlign" />
+                            <ComboBox x:Name="VAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Vertical alignment of the box" SelectionChanged="OnVAlign" />
+                            <ComboBox x:Name="SpacingBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Line spacing of the box" SelectionChanged="OnSpacing" />
+                            <Border Width="1" Background="#5F6368" Margin="8,2" />
+                            <Menu Background="Transparent" VerticalAlignment="Center">
+                                <MenuItem Header="Insert ▾" Foreground="#E8EAED" SubmenuOpened="OnInsertOpened">
+                                    <MenuItem Header="Variable…" Tag="Variable" Click="OnInsert" Foreground="Black" />
+                                    <MenuItem x:Name="TimerItem" Header="Timer…" Tag="Timer" Click="OnInsert" Foreground="Black" />
+                                    <Separator />
+                                    <MenuItem Header="Show title" Tag="ShowTitle" Click="OnInsert" Foreground="Black" />
+                                    <MenuItem Header="Authors" Tag="Authors" Click="OnInsert" Foreground="Black" />
+                                    <MenuItem Header="Copyright" Tag="Copyright" Click="OnInsert" Foreground="Black" />
+                                    <MenuItem Header="CCLI number" Tag="CcliNumber" Click="OnInsert" Foreground="Black" />
+                                    <MenuItem Header="Church CCLI licence" Tag="ChurchLicense" Click="OnInsert" Foreground="Black" />
+                                </MenuItem>
+                            </Menu>
+                        </StackPanel>
+                    </Border>
 
-        <!-- Box commands (decision 7) and the selected box's flags (decision 12). -->
-        <Border DockPanel.Dock="Bottom" Padding="12,6">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="Add Text Box" Click="OnAddBox" Style="{StaticResource ToolButton}" />
-                    <Button Content="Delete Text Box" Click="OnDeleteBox" Style="{StaticResource ToolButton}" />
-                    <Button Content="Detach" Click="OnDetach" Style="{StaticResource ToolButton}" />
-                    <Button Content="Reattach" Click="OnReattach" Style="{StaticResource ToolButton}" />
-                </StackPanel>
-                <TextBlock Text="{Binding SelectedBox.Flags}" Foreground="#F28B82" Margin="16,0,0,0" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" />
-            </DockPanel>
-        </Border>
+                    <!-- Slides, with the list operations under them (C2.4 decision 12). -->
+                    <DockPanel DockPanel.Dock="Left" Width="196">
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="4">
+                            <Button Content="+" Click="OnAddSlide" Style="{StaticResource ToolButton}" ToolTip="Add slide (after this one)" />
+                            <Button Content="⧉" Click="OnDuplicateSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Duplicate slide" />
+                            <Button Content="🗑" Click="OnDeleteSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Delete slide" />
+                            <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
+                            <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
+                        </WrapPanel>
+                        <Grid>
+                            <ListBox x:Name="SlideList" ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}"
+                                     SelectedIndex="{Binding SlideIndex, Mode=TwoWay}" Background="#202124" Foreground="#E8EAED" BorderThickness="0,0,1,0"
+                                     BorderBrush="#3C4043" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True"
+                                     PreviewKeyDown="OnSlideListKey" PreviewMouseLeftButtonDown="OnSlideMouseDown" PreviewMouseMove="OnSlideMouseMove"
+                                     DragOver="OnSlideDragOver" DragLeave="OnSlideDragLeave" Drop="OnSlideDrop" />
+                            <!-- Where a dragged slide will land. -->
+                            <Canvas x:Name="DropLayer" IsHitTestVisible="False">
+                                <Rectangle x:Name="DropLine" Height="3" Fill="#8AB4F8" Visibility="Collapsed" />
+                            </Canvas>
+                        </Grid>
+                    </DockPanel>
 
-        <!-- The canvas: the rendered slide, box outlines and the editor over the selected box (decision 3). -->
-        <Grid x:Name="CanvasArea" Margin="12" SizeChanged="OnCanvasAreaSized" ClipToBounds="True">
-            <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
-                <Image x:Name="Picture" Stretch="Fill" />
-                <Canvas x:Name="Overlay" Background="Transparent" MouseLeftButtonDown="OnCanvasClick" />
-            </Grid>
-        </Grid>
+                    <!-- Box commands (C2.3 decision 7) and the selected box's flags (decision 12). -->
+                    <Border DockPanel.Dock="Bottom" Padding="12,6">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" IsEnabled="{Binding HasSlides}">
+                                <Button Content="Add Text Box" Click="OnAddBox" Style="{StaticResource ToolButton}" />
+                                <Button Content="Delete Text Box" Click="OnDeleteBox" Style="{StaticResource ToolButton}" />
+                                <Button Content="Detach" Click="OnDetach" Style="{StaticResource ToolButton}" />
+                                <Button Content="Reattach" Click="OnReattach" Style="{StaticResource ToolButton}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding SelectedBox.Flags}" Foreground="#F28B82" Margin="16,0,0,0" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Label and slide Template (C2.4 decision 15, SHOW-002, TPL-010). -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,8,12,0" IsEnabled="{Binding HasSlides}">
+                        <TextBlock Text="Label" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="LabelBox" Width="220" Text="{Binding SlideLabel, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey"
+                                 ToolTip="For the operator only; never shown on the screen" />
+                        <TextBlock Text="Template" Style="{StaticResource FieldLabel}" Margin="24,0,12,0" />
+                        <ComboBox Width="240" ItemsSource="{Binding SlideTemplateChoices}" SelectedItem="{Binding SelectedSlideTemplate}"
+                                  Style="{StaticResource ToolCombo}" ToolTip="This slide's Template" />
+                    </StackPanel>
+
+                    <!-- The canvas: the rendered slide, box outlines and the editor over the selected box (C2.3 decision 3). -->
+                    <Grid>
+                        <Grid x:Name="CanvasArea" Margin="12" SizeChanged="OnCanvasAreaSized" ClipToBounds="True">
+                            <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
+                                <Image x:Name="Picture" Stretch="Fill" />
+                                <Canvas x:Name="Overlay" Background="Transparent" MouseLeftButtonDown="OnCanvasClick" />
+                            </Grid>
+                        </Grid>
+                        <!-- A Show with no slides (decision 12). -->
+                        <StackPanel x:Name="NoSlides" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSlides}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="No slides." FontSize="16" HorizontalAlignment="Center" />
+                            <Button Content="Add slide" Click="OnAddSlide" Margin="0,8,0,0" Padding="12,4" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Details (C2.4 decision 14, SHOW-003..005). Text fields commit on Enter or on leaving them. -->
+            <TabItem Header="Details">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#202124">
+                    <Grid Margin="24" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Title" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="0" Grid.Column="1" x:Name="TitleBox" Text="{Binding ShowTitle, UpdateSourceTrigger=LostFocus}"
+                                 KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+
+                        <TextBlock Grid.Row="1" Text="Kind" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="KindBox" SelectedValuePath="Value" SelectedValue="{Binding Kind}"
+                                  Style="{StaticResource Field}" />
+
+                        <TextBlock Grid.Row="2" Text="Category" Style="{StaticResource FieldLabel}" />
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding CategoryChoices}" SelectedItem="{Binding SelectedCategory}" Style="{StaticResource Field}" />
+                            <TextBlock Text="Choose a Category: this Show's Category was deleted." Foreground="#FDD663" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding CategoryMissing, Converter={StaticResource Visible}}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="3" Text="Authors" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Authors, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+
+                        <TextBlock Grid.Row="4" Text="Copyright" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Copyright, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+
+                        <TextBlock Grid.Row="5" Text="CCLI Song Number" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding CcliNumber, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+
+                        <TextBlock Grid.Row="6" Text="Public Domain" Style="{StaticResource FieldLabel}" />
+                        <CheckBox Grid.Row="6" Grid.Column="1" IsChecked="{Binding IsPublicDomain}" Margin="0,6" VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Row="7" Text="Copyright placement" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Row="7" Grid.Column="1" x:Name="PlacementBox" SelectedValuePath="Value" SelectedValue="{Binding CopyrightPlacement}"
+                                  Style="{StaticResource Field}" />
+
+                        <TextBlock Grid.Row="8" Text="Default Template" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding DefaultTemplateChoices}" SelectedItem="{Binding SelectedDefaultTemplate}"
+                                  Style="{StaticResource Field}" />
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- SHOW-006, SHOW-007: empty until C4.2 and C5.2. -->
+            <TabItem Header="Audio">
+                <TextBlock Text="Audio comes in a later version." Margin="24" Foreground="#9AA0A6" />
+            </TabItem>
+            <TabItem Header="Actions">
+                <TextBlock Text="Actions come in a later version." Margin="24" Foreground="#9AA0A6" />
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>

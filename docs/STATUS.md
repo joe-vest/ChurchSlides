@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-12-01 (C2.4b done)
+Last updated: 2026-12-01 (C2.4 done)
 
 ## Chunks
 
@@ -22,7 +22,7 @@ Last updated: 2026-12-01 (C2.4b done)
 | C2.2 | Output window and operator shell (G1) | done: C2.2a headless wiring and sample Library (67 engine, 137 storage tests), C2.2b Output window, C2.2c operator window (83 rendering, 64 app tests). Development PC, Output 3840×2160: about 200 MB working set before Go Live, about 430 MB after presenting the sample Service, CPU 0% idle, 0 of 17 frames dropped per fade. See docs/plans/C2.2.md |
 | G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
 | C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
-| C2.4 | Shows, Catalog, categories, search UI | in progress (docs/plans/C2.4.md): C2.4a catalog operations done (397 domain, 98 engine, 144 app tests); C2.4b Catalog window done (181 app tests); C2.4c Show editor shell todo |
+| C2.4 | Shows, Catalog, categories, search UI | done (docs/plans/C2.4.md): C2.4a catalog operations (397 domain, 98 engine tests), C2.4b Catalog window, C2.4c Show editor shell (196 app tests). Owner runs docs/checklists/C2.4.md (search speed on the church PC at the next visit) |
 | C2.5 | Service editor | todo |
 | C2.6 | Settings screens (G2 follows) | todo |
 | C2.7 | Fix-ups from G2 | todo |
@@ -109,8 +109,12 @@ Last updated: 2026-12-01 (C2.4b done)
   - `check.ps1` once reported 115 of 140 app tests with exit code 1 and no failure named (a test host abort?). It didn't happen again in 8 full runs. If it comes back, run with `--blame` to see which test was running.
   - The editor window was checked by its smoke test and an off-screen render only; nobody has typed in it on screen yet. The checklist covers that.
   - Owner, 2026-11-30 (C2.3 checklist): clicking a box's outline selects all its text, so the toolbar formats the whole box. The formatting goes on the runs, as for any selection; no box-level font, size or color overrides. Done in C2.3c.
-  - Choosing Templates: the Show default Template goes with C2.4's metadata form (SHOW-005), Category and Library defaults with C3.1 and C2.6. No chunk names a screen for the **slide** Template override (TPL-010): add it to C2.4 or C3.1 when planning them.
+  - Choosing Templates: the Show default Template and the slide Template override are done in C2.4c; Category and Library defaults stay with C3.1 and C2.6.
   - Opening a Show from a Service item (SVC-022) and a Variables list in the Insert menu are still C2.5 and C3.2.
+- From C2.4c:
+  - Clicking a slide in the Show editor's list moves the keyboard focus to the text editor (since C2.3c), so Up/Down in the list go one step only. Ctrl+Up/Down give the focus back to the list after a move. Decide at the owner's checklist whether plain arrow navigation in the list matters.
+  - docs/checklists/C2.3.md still describes **Edit Show…** and the temporary picker, replaced by the Catalog in C2.4b.
+  - Nobody has dragged slides on screen yet; the drop logic is tested through the view-model, the window by its smoke test. The checklist covers it.
 - C2.5: the editor must call `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference`/`FillPlaceholder` and `SkipRules` rather than reimplement them.
 - C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.

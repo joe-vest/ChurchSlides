@@ -72,6 +72,38 @@ public sealed class ShowEditorWindowTests : IDisposable
         Assert.False(window.IsVisible);
     });
 
+    [Fact]
+    public void SHOW_001_SHOW_003_the_tabs_open_and_deleting_every_slide_shows_the_no_slides_canvas() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log)
+        {
+            Left = -20000,
+            Top = -20000,
+            ShowActivated = false,
+        };
+        window.Show();
+        var tabs = (TabControl)window.FindName("Tabs");
+        var noSlides = (FrameworkElement)window.FindName("NoSlides");
+        Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
+        Assert.Equal(["Slides", "Details", "Audio", "Actions"], tabs.Items.OfType<TabItem>().Select(t => (string)t.Header));
+        Assert.False(noSlides.IsVisible);
+
+        while (vm.HasSlides) vm.DeleteSlide();
+        Dispatching.Until(() => noSlides.IsVisible);
+        Assert.DoesNotContain(FindAll<SlideTextEditor>(window), e => e.IsVisible);
+
+        tabs.SelectedIndex = 1;
+        Dispatching.Until(() => window.FindName("TitleBox") is TextBox { IsVisible: true, Text: "Amazing Grace" });
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
     private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)

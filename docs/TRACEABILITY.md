@@ -26,21 +26,21 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
 | CAT-001 | MUST | C2.4 | done (C2.4b: Kind and Category filters in the Catalog, ShowSearchViewModelTests.CAT_001_*) |
-| CAT-002 | MUST | C2.4 | partial (C2.4a: CategoryEditing add/rename/remove with unique names, CatalogOperations.DeleteCategory moves Shows then saves the list, CatalogEditingTests.CAT_002_*, CatalogOperationsTests.CAT_002_*; C2.4b: Categories dialog, CategoriesViewModelTests.CAT_002_*, CatalogWindowTests.CAT_002_*) |
+| CAT-002 | MUST | C2.4 | done (C2.4a: CategoryEditing add/rename/remove with unique names, CatalogOperations.DeleteCategory moves Shows then saves the list, CatalogEditingTests.CAT_002_*, CatalogOperationsTests.CAT_002_*; C2.4b: Categories dialog, CategoriesViewModelTests.CAT_002_*, CatalogWindowTests.CAT_002_*) |
 | CAT-003 | MUST | C1.4 | done (C1.4b, storage level; C2.4b: results on every keystroke, ShowSearchViewModelTests.CAT_003_*, CatalogWindowTests.CAT_003_*) |
 | CAT-004 | SHOULD | C1.4 | done (C1.4b, storage level; C2.4b: "in lyrics" and "CCLI number" notes after title matches, ShowSearchViewModelTests.CAT_004_*) |
 | CAT-005 | MUST | C1.4 | done (C1.4b, storage level; C2.4a: Composition keeps the search in step with our own saves and watcher changes, CompositionTests.CAT_005_*; C2.4b: the Catalog list follows Library changes keeping the selection, ShowSearchViewModelTests.CAT_005_*) |
 | CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5 and C3.3) |
-| CAT-007 | MUST | C2.4 | partial (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
+| CAT-007 | MUST | C2.4 | done (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
 | CAT-008 | COULD | backlog | todo |
 | CAT-009 | COULD | backlog | todo |
-| SHOW-001 | MUST | C2.4 | partial (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; editor in C2.4c) |
-| SHOW-002 | MUST | C2.4 | partial (C2.4a: ShowSlides.SetLabel; editor in C2.4c) |
-| SHOW-003 | MUST | C2.4 | todo |
-| SHOW-004 | MUST | C2.4 | partial (C2.4a: ShowFactory gives the Kind's placement, CatalogEditingTests.SHOW_004_*; Details form in C2.4c) |
-| SHOW-005 | MUST | C2.4 | todo |
-| SHOW-006 | MUST | C2.4 | todo |
-| SHOW-007 | MUST | C2.4 | todo |
+| SHOW-001 | MUST | C2.4 | done (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; C2.4c: editor buttons, Ctrl+Up/Down, drag and drop, empty Shows, ShowEditorShellTests.SHOW_001_*, ShowEditorWindowTests.SHOW_001_*) |
+| SHOW-002 | MUST | C2.4 | done (C2.4a: ShowSlides.SetLabel; C2.4c: label field, never rendered, ShowEditorShellTests.SHOW_002_*) |
+| SHOW-003 | MUST | C2.4 | done (C2.4c: Details tab, Save refuses an empty title, ShowEditorShellTests.SHOW_003_*) |
+| SHOW-004 | MUST | C2.4 | done (C2.4a: ShowFactory gives the Kind's placement, CatalogEditingTests.SHOW_004_*; C2.4c: Copyright placement on the Details tab, ShowEditorShellTests.SHOW_004_*) |
+| SHOW-005 | MUST | C2.4 | done (C2.4c: Default Template on the Details tab, ShowEditorShellTests.SHOW_005_*) |
+| SHOW-006 | MUST | C2.4 | partial (C2.4c: empty Audio tab; contents in C4.2) |
+| SHOW-007 | MUST | C2.4 | partial (C2.4c: empty Actions tab; contents in C5.2) |
 | SLD-001 | MUST | C1.1 | partial (C1.1: types and file format; behavior in later chunks) |
 | SLD-002 | MUST | C2.1 | done (C2.1a: Placement.Canvas, SlideVisual; PlacementTests, golden pillarbox-16x9. The Output window shows it in C2.2) |
 | SLD-003 | MUST | C2.1 | done (C2.1a: Placement.Canvas at any size; PlacementTests.SLD_003_*) |
@@ -63,7 +63,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-001 | MUST | C1.2 | todo |
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; usage warning in C3.1) |
 | TPL-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-010 | MUST | C1.2 | logic done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template); UI in C2.4c |
+| TPL-010 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template; C2.4c: slide Template and Show Default Template drop-downs, ShowEditorShellTests.SHOW_005_TPL_010_*; Category defaults in C3.1) |
 | TPL-011 | COULD | backlog | todo |
 | TPL-012 | MUST | C3.1 | todo |
 | TPL-013 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -73,7 +73,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-023 | MUST | C1.2 | done (C1.2a logic; C2.3c: Detach/Reattach, Detached badge, ShowEditorViewModelTests.TPL_023_*) |
 | TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_* |
-| TPL-026 | MUST | C1.2 | logic done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*); UI in C2.4c |
+| TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*) |
 | TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*) |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c); UI in C3.2 |
 | VAR-002 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -258,7 +258,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | FUT-002 | MUST | C1.5, C2.1 | todo |
 | FUT-003 | MUST | C1.5, C2.1 | partial (C2.1a: RenderedSlide keeps background and text layers apart, SlideVisual composes them; the Output uses the same layering in C2.2) |
 | FUT-004 | SHOULD | C1.5, C2.1 | todo |
-| SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | logic done (C1.2b); UI in a later chunk |
+| SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | done (C1.2b; C2.4c: Skip check boxes, disabled with the reason for cued audio, ShowEditorShellTests.SHOW_008_*, ShowEditorShellTests.SVC_025_*) |
 | SVC-027 | MUST | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
 | SVC-028 | SHOULD | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |

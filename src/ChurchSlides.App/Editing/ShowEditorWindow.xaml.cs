@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -28,6 +29,9 @@ public partial class ShowEditorWindow : Window
     private static readonly double[] Sizes = [24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 90, 100, 110, 120, 140, 160];
     private static readonly double[] Spacings = [0.8, 1.0, 1.2, 1.5, 2.0];
 
+    /// <summary>The drag and drop format of a slide being moved in the list: its index.</summary>
+    private const string SlideFormat = "ChurchSlides.SlideIndex";
+
     private readonly ShowEditorViewModel vm;
     private readonly RenderThread thread;
     private readonly ImageCache images;
@@ -38,6 +42,8 @@ public partial class ShowEditorWindow : Window
     private Size canvas;
     private RenderModel? pictureModel;
     private bool syncing;
+    private Point? dragStart;
+    private int dragFrom = -1;
 
     public ShowEditorWindow(ShowEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log)
     {
@@ -53,6 +59,13 @@ public partial class ShowEditorWindow : Window
         HAlignBox.ItemsSource = new[] { "Align: Template", "Left", "Center", "Right" };
         VAlignBox.ItemsSource = new[] { "Vertical: Template", "Top", "Middle", "Bottom" };
         SpacingBox.ItemsSource = new[] { "Spacing: Template" }.Concat(Spacings.Select(s => s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
+        KindBox.ItemsSource = new[] { new EditorChoice<ShowKind>(ShowKind.Song, "Song"), new EditorChoice<ShowKind>(ShowKind.Presentation, "Presentation") };
+        PlacementBox.ItemsSource = new[]
+        {
+            new EditorChoice<CopyrightPlacement>(CopyrightPlacement.None, "None"),
+            new EditorChoice<CopyrightPlacement>(CopyrightPlacement.FirstSlide, "First slide"),
+            new EditorChoice<CopyrightPlacement>(CopyrightPlacement.LastSlide, "Last slide"),
+        };
         foreach (var hex in SwatchColors)
         {
             var swatch = new Button { Width = 28, Height = 28, Margin = new Thickness(2), Background = FlowConverter.BrushOf(hex), Tag = hex, Focusable = false, ToolTip = hex };
@@ -445,6 +458,114 @@ public partial class ShowEditorWindow : Window
     private void OnDetach(object sender, RoutedEventArgs e) => Do(vm.Detach);
 
     private void OnReattach(object sender, RoutedEventArgs e) => Do(vm.Reattach);
+
+    // ---- Slide list (C2.4 decision 12) ----
+
+    private void OnAddSlide(object sender, RoutedEventArgs e) => Do(vm.AddSlide);
+
+    private void OnDuplicateSlide(object sender, RoutedEventArgs e) => Do(vm.DuplicateSlide);
+
+    private void OnDeleteSlide(object sender, RoutedEventArgs e) => Do(vm.DeleteSlide);
+
+    private void OnMoveUp(object sender, RoutedEventArgs e) => Do(vm.MoveSlideUp);
+
+    private void OnMoveDown(object sender, RoutedEventArgs e) => Do(vm.MoveSlideDown);
+
+    private void OnSkipClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: EditorSlideRow row } box)
+            Do(() => vm.SetSkipped(row.Number - 1, box.IsChecked == true));
+    }
+
+    /// <summary>Ctrl+Up/Down moves the selected slide; the list keeps the focus so the keys can repeat.</summary>
+    private void OnSlideListKey(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.Control || e.Key is not (Key.Up or Key.Down)) return;
+        e.Handled = true;
+        Do(e.Key == Key.Up ? vm.MoveSlideUp : vm.MoveSlideDown);
+        SlideList.UpdateLayout();
+        (SlideList.ItemContainerGenerator.ContainerFromIndex(vm.SlideIndex) as ListBoxItem)?.Focus();
+    }
+
+    /// <summary>Commits a Details field or the label on Enter (decision 14); leaving the field commits too.</summary>
+    private void OnFieldKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not TextBox box) return;
+        e.Handled = true;
+        editor.FlushPause();
+        BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateSource();
+    }
+
+    // ---- Drag and drop in the slide list (decision 12) ----
+
+    private void OnSlideMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        var row = RowAt(e.OriginalSource);
+        dragFrom = row is null || IsInCheckBox(e.OriginalSource) ? -1 : SlideList.ItemContainerGenerator.IndexFromContainer(row);
+        dragStart = dragFrom < 0 ? null : e.GetPosition(SlideList);
+    }
+
+    private void OnSlideMouseMove(object sender, MouseEventArgs e)
+    {
+        if (dragStart is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+        var moved = e.GetPosition(SlideList) - start;
+        if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        dragStart = null;
+        DragDrop.DoDragDrop(SlideList, new DataObject(SlideFormat, dragFrom), DragDropEffects.Move);
+        DropLine.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnSlideDragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(SlideFormat))
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+        var (_, y) = GapAt(e);
+        e.Effects = DragDropEffects.Move;
+        e.Handled = true;
+        DropLine.Width = SlideList.ActualWidth;
+        Canvas.SetTop(DropLine, Math.Max(0, y - 1));
+        DropLine.Visibility = Visibility.Visible;
+    }
+
+    private void OnSlideDragLeave(object sender, DragEventArgs e) => DropLine.Visibility = Visibility.Collapsed;
+
+    private void OnSlideDrop(object sender, DragEventArgs e)
+    {
+        DropLine.Visibility = Visibility.Collapsed;
+        if (e.Data.GetData(SlideFormat) is not int from) return;
+        var (gap, _) = GapAt(e);
+        e.Handled = true;
+        Do(() => vm.DropSlide(from, gap));
+    }
+
+    /// <summary>The gap under the pointer (0 above the first slide, the count below the last) and its height in the list.</summary>
+    private (int Gap, double Y) GapAt(DragEventArgs e)
+    {
+        if (RowAt(e.OriginalSource) is { } row)
+        {
+            var index = SlideList.ItemContainerGenerator.IndexFromContainer(row);
+            var after = e.GetPosition(row).Y > row.ActualHeight / 2;
+            return (after ? index + 1 : index, row.TranslatePoint(new Point(0, after ? row.ActualHeight : 0), DropLayer).Y);
+        }
+        var last = SlideList.Items.Count > 0 ? SlideList.ItemContainerGenerator.ContainerFromIndex(SlideList.Items.Count - 1) as ListBoxItem : null;
+        return (SlideList.Items.Count, last?.TranslatePoint(new Point(0, last.ActualHeight), DropLayer).Y ?? 0);
+    }
+
+    private ListBoxItem? RowAt(object source) =>
+        source is DependencyObject element ? ItemsControl.ContainerFromElement(SlideList, element) as ListBoxItem : null;
+
+    private static bool IsInCheckBox(object source)
+    {
+        for (var element = source as DependencyObject; element is not null and not ListBoxItem; element = VisualTreeHelper.GetParent(element))
+        {
+            if (element is CheckBox) return true;
+        }
+        return false;
+    }
 
     /// <summary>For the editors list: whether this window edits the Show.</summary>
     public bool Edits(Id<Show> id) => vm.ShowId == id;

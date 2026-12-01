@@ -59,6 +59,7 @@ public sealed class EditorSlideRow(int number) : ObservableObject
 {
     private string label = "";
     private bool hasFlag;
+    private bool isSkipped;
     private ImageSource? thumbnail;
 
     public int Number { get; } = number;
@@ -76,6 +77,13 @@ public sealed class EditorSlideRow(int number) : ObservableObject
         internal set => SetProperty(ref hasFlag, value);
     }
 
+    /// <summary>Marked Skipped in the catalog (SHOW-008): dimmed in the list.</summary>
+    public bool IsSkipped
+    {
+        get => isSkipped;
+        internal set => SetProperty(ref isSkipped, value);
+    }
+
     public ImageSource? Thumbnail
     {
         get => thumbnail;
@@ -85,11 +93,19 @@ public sealed class EditorSlideRow(int number) : ObservableObject
     internal RenderModel? Model { get; set; }
 }
 
+/// <summary>An entry in one of the editor's drop-downs (Templates, Categories).</summary>
+public sealed record EditorChoice<T>(T Value, string Name)
+{
+    public override string ToString() => Name;
+}
+
 /// <summary>
 /// The Show editor (C2.3c): the slide list, the selected slide and Text Box, the canvas picture, box commands, undo
 /// and redo over whole-Show snapshots (D-2, SAFE-003), and the save and close flows through <see cref="IEditorPrompts"/>.
 /// Text editing itself happens in <see cref="SlideTextEditor"/>; its typing pauses arrive in <see cref="SetText"/>.
-/// The canvas shows the slide resolved with no Service, so Variables show as markup (VAR-003). Use on the UI thread.
+/// The canvas shows the slide resolved with no Service, so Variables show as markup (VAR-003). C2.4c adds the slide
+/// list operations, labels, Skipped marks, the slide Template and the Details fields, each one undo step. A Show may
+/// have no slides: the canvas is then empty and the text and box commands do nothing. Use on the UI thread.
 /// </summary>
 public sealed class ShowEditorViewModel : ObservableObject
 {
@@ -99,6 +115,14 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     /// <summary>Where a new Text Box goes: centered, 60% × 20% of the canvas (decision 7).</summary>
     public static readonly RectRelative NewBoxGeometry = new(0.2, 0.4, 0.6, 0.2);
+
+    /// <summary>Why the Skip check boxes are disabled (SVC-025).</summary>
+    public const string SkipReason = "Audio cues need every slide";
+
+    public const string EmptyTitleReason = "A Show needs a title. Type one on the Details tab.";
+
+    /// <summary>Stands in for the current slide while the Show has none.</summary>
+    private static readonly Slide NoSlide = new();
 
     private readonly ShowEditSession session;
     private readonly LoadedLibrary library;
@@ -112,6 +136,9 @@ public sealed class ShowEditorViewModel : ObservableObject
     private (int Start, int End) caret;
     private string? draftNotice;
     private string? elsewhereNotice;
+    private IReadOnlyList<EditorChoice<Id<Template>?>> defaultTemplateChoices = [];
+    private IReadOnlyList<EditorChoice<Id<Template>?>> slideTemplateChoices = [];
+    private IReadOnlyList<EditorChoice<Id<Category>>> categoryChoices = [];
 
     public ShowEditorViewModel(ShowEditSession session, LoadedLibrary library, IEditorPrompts prompts, Func<RenderModel, Task<ImageSource?>>? thumbnails = null)
     {
@@ -162,16 +189,22 @@ public sealed class ShowEditorViewModel : ObservableObject
         get => slideIndex;
         set
         {
+            if (value < 0) return; // the list passes -1 while its rows are replaced
             var index = Math.Clamp(value, 0, Math.Max(0, Show.Slides.Length - 1));
             if (index == slideIndex) return;
             slideIndex = index;
             selectedBoxId = CurrentSlide.TextBoxes.FirstOrDefault()?.Id;
             caret = (0, 0);
+            history.Record(Show, Caret); // so undoing the next change comes back here
             Refresh(reloadEditor: true);
         }
     }
 
-    public Slide CurrentSlide => Show.Slides[slideIndex];
+    /// <summary>The slide being edited; an empty stand-in while the Show has no slides.</summary>
+    public Slide CurrentSlide => HasSlides ? Show.Slides[slideIndex] : NoSlide;
+
+    /// <summary>False for a Show with no slides: the canvas says "No slides" and the text toolbar is disabled.</summary>
+    public bool HasSlides => !Show.Slides.IsEmpty;
 
     /// <summary>The current slide's Text Boxes (not the generated copyright box).</summary>
     public IReadOnlyList<EditorBox> Boxes { get; private set; } = [];
@@ -271,6 +304,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <summary>SLD-020: a detached box named after the Template's first content box, centered at 60% × 20%.</summary>
     public void AddTextBox()
     {
+        if (!HasSlides) return;
         var box = new SlideTextBox
         {
             Id = Id<SlideTextBox>.New(),
@@ -331,6 +365,174 @@ public sealed class ShowEditorViewModel : ObservableObject
             ChangeBox(box with { LineSpacing = spacing is { } s ? Math.Round(Math.Clamp(s, MinLineSpacing, MaxLineSpacing), 2) : null });
     }
 
+    // ---- Slide list (C2.4 decision 12, SHOW-001, SHOW-002) ----
+
+    /// <summary>TPL-026: a blank slide after the current one (or the first of an empty Show), boxes bound to its Template.</summary>
+    public void AddSlide()
+    {
+        var index = HasSlides ? slideIndex : -1;
+        var template = TemplateResolver.Resolve(NoSlide, Show, library.TemplateSet).Template;
+        ChangeShow(ShowSlides.AddAfter(Show, index, template), index + 1);
+    }
+
+    /// <summary>A copy after the current slide, with new Ids and no Cues (decision 13).</summary>
+    public void DuplicateSlide()
+    {
+        if (HasSlides) ChangeShow(ShowSlides.Duplicate(Show, slideIndex), slideIndex + 1);
+    }
+
+    /// <summary>Removes the current slide and its Cues (decision 13). The last slide may go too.</summary>
+    public void DeleteSlide()
+    {
+        if (HasSlides) ChangeShow(ShowSlides.Delete(Show, slideIndex), Math.Min(slideIndex, Show.Slides.Length - 2));
+    }
+
+    public void MoveSlideUp() => MoveSlide(slideIndex, slideIndex - 1);
+
+    public void MoveSlideDown() => MoveSlide(slideIndex, slideIndex + 1);
+
+    /// <summary>
+    /// Drag and drop: the slide at <paramref name="from"/> dropped into <paramref name="gap"/> (0 above the first
+    /// slide, the slide count below the last), through the same move as the buttons.
+    /// </summary>
+    public void DropSlide(int from, int gap) => MoveSlide(from, gap > from ? gap - 1 : gap);
+
+    private void MoveSlide(int from, int to)
+    {
+        if (from < 0 || from >= Show.Slides.Length || to < 0 || to >= Show.Slides.Length || to == from) return;
+        ChangeShow(ShowSlides.Move(Show, from, to), to);
+    }
+
+    /// <summary>The current slide's label (SHOW-002), never projected.</summary>
+    public string SlideLabel
+    {
+        get => CurrentSlide.Label;
+        set
+        {
+            if (HasSlides && value != CurrentSlide.Label) ChangeShow(ShowSlides.SetLabel(Show, slideIndex, value), slideIndex);
+        }
+    }
+
+    /// <summary>SHOW-008, SVC-025: Skipped marks are refused for a Show whose audio has Cues.</summary>
+    public bool CanSkip => SkipRules.CanSkip(Show);
+
+    /// <summary>The reason on the disabled check boxes, or null.</summary>
+    public string? SkipToolTip => CanSkip ? null : SkipReason;
+
+    /// <summary>The Skip check box of a row: the catalog default for new Service items (SHOW-008, SVC-027).</summary>
+    public void SetSkipped(int index, bool skipped)
+    {
+        if (index < 0 || index >= Show.Slides.Length) return;
+        ChangeDetails(SkipRules.SetSkippedByDefault(Show, Show.Slides[index].Id, skipped).Value);
+    }
+
+    /// <summary>The slide Template drop-down: "Show default (…)" first, then every Template by name (decision 15).</summary>
+    public IReadOnlyList<EditorChoice<Id<Template>?>> SlideTemplateChoices => slideTemplateChoices;
+
+    /// <summary>TPL-010: the current slide's override. Boxes stay bound by name; any the Template lacks are flagged (TPL-027).</summary>
+    public EditorChoice<Id<Template>?> SelectedSlideTemplate
+    {
+        get => Pick(slideTemplateChoices, CurrentSlide.TemplateOverrideId);
+        set
+        {
+            if (HasSlides && value is not null && value.Value != CurrentSlide.TemplateOverrideId)
+                ChangeShow(ShowSlides.SetTemplateOverride(Show, slideIndex, value.Value), slideIndex);
+        }
+    }
+
+    // ---- Details (decision 14, SHOW-003..005) ----
+
+    /// <summary>Required, but an empty title only stops Save (SHOW-003).</summary>
+    public string ShowTitle
+    {
+        get => Show.Title;
+        set => ChangeDetails(Show with { Title = value });
+    }
+
+    /// <summary>Changing Kind changes nothing else (decision 14).</summary>
+    public ShowKind Kind
+    {
+        get => Show.Kind;
+        set => ChangeDetails(Show with { Kind = value });
+    }
+
+    public string Authors
+    {
+        get => Show.Metadata?.Authors ?? "";
+        set => ChangeMetadata(m => m with { Authors = Blank(value) });
+    }
+
+    public string Copyright
+    {
+        get => Show.Metadata?.Copyright ?? "";
+        set => ChangeMetadata(m => m with { Copyright = Blank(value) });
+    }
+
+    public string CcliNumber
+    {
+        get => Show.Metadata?.CcliSongNumber ?? "";
+        set => ChangeMetadata(m => m with { CcliSongNumber = Blank(value) });
+    }
+
+    public bool IsPublicDomain
+    {
+        get => Show.Metadata?.IsPublicDomain ?? false;
+        set => ChangeMetadata(m => m with { IsPublicDomain = value });
+    }
+
+    /// <summary>SHOW-004: None, First slide or Last slide.</summary>
+    public CopyrightPlacement CopyrightPlacement
+    {
+        get => Show.CopyrightPlacement;
+        set => ChangeDetails(Show with { CopyrightPlacement = value });
+    }
+
+    /// <summary>The Categories by name.</summary>
+    public IReadOnlyList<EditorChoice<Id<Category>>> CategoryChoices => categoryChoices;
+
+    /// <summary>Null when the Show's Category was deleted (decision 10): the drop-down then asks for one.</summary>
+    public EditorChoice<Id<Category>>? SelectedCategory
+    {
+        get => categoryChoices.FirstOrDefault(c => c.Value == Show.CategoryId);
+        set
+        {
+            if (value is not null) ChangeDetails(Show with { CategoryId = value.Value });
+        }
+    }
+
+    public bool CategoryMissing => SelectedCategory is null;
+
+    /// <summary>"Category's default (…)" first, then every Template by name (SHOW-005).</summary>
+    public IReadOnlyList<EditorChoice<Id<Template>?>> DefaultTemplateChoices => defaultTemplateChoices;
+
+    public EditorChoice<Id<Template>?> SelectedDefaultTemplate
+    {
+        get => Pick(defaultTemplateChoices, Show.DefaultTemplateId);
+        set
+        {
+            if (value is not null) ChangeDetails(Show with { DefaultTemplateId = value.Value });
+        }
+    }
+
+    /// <summary>A Details field: one undo step when it changed anything.</summary>
+    private void ChangeDetails(Show show)
+    {
+        if (show != Show) ChangeShow(show, slideIndex);
+    }
+
+    private void ChangeMetadata(Func<SongMetadata, SongMetadata> change)
+    {
+        var before = Show.Metadata ?? new SongMetadata();
+        var after = change(before);
+        if (after != before) ChangeDetails(Show with { Metadata = after });
+    }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>The choice for an Id; a deleted Template falls back to the first ("default") entry, as resolution does.</summary>
+    private static EditorChoice<Id<Template>?> Pick(IReadOnlyList<EditorChoice<Id<Template>?>> choices, Id<Template>? id) =>
+        choices.FirstOrDefault(c => c.Value == id) ?? choices[0];
+
     // ---- Undo (D-2, SAFE-003) ----
 
     public void Undo() => Restore(history.Undo());
@@ -340,7 +542,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private void Restore(UndoSnapshot<Show, EditorCaret>? snapshot)
     {
         if (snapshot is null) return;
-        session.Change(snapshot.Value);
+        ChangeDraft(snapshot.Value);
         Select(snapshot.Caret);
         Refresh(reloadEditor: true);
     }
@@ -356,6 +558,11 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <summary>Saves through the overwrite check. True when the Show is saved (LIB-006).</summary>
     public bool Save()
     {
+        if (string.IsNullOrWhiteSpace(Show.Title))
+        {
+            prompts.ShowError(EmptyTitleReason);
+            return false;
+        }
         switch (session.Save())
         {
             case EditSaveResult.Saved:
@@ -440,18 +647,48 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     private void ChangeSlide(Slide slide, bool reloadEditor = true)
     {
+        if (!HasSlides) return;
         var show = Show with { Slides = Show.Slides.SetItem(slideIndex, slide) };
-        session.Change(show);
+        ChangeDraft(show);
         history.Record(show, Caret);
         Refresh(reloadEditor);
     }
+
+    /// <summary>A whole-Show change (slide list, label, Details) as one undo step, then shows slide <paramref name="index"/>.</summary>
+    private void ChangeShow(Show show, int index)
+    {
+        var sameSlide = HasSlides && index == slideIndex && index < show.Slides.Length && show.Slides[index].Id == CurrentSlide.Id;
+        ChangeDraft(show);
+        if (!sameSlide) Select(new EditorCaret(index, FirstBox(index), 0, 0));
+        history.Record(show, Caret);
+        Refresh(reloadEditor: !sameSlide);
+    }
+
+    /// <summary>
+    /// Puts the changed Show in the draft. Slides are resolved once and kept by reference; a change to the Show's own
+    /// fields (Template, Category, copyright, title) or to which slide is first or last re-resolves them all.
+    /// </summary>
+    private void ChangeDraft(Show show)
+    {
+        var old = Show;
+        if (show with { Slides = old.Slides } != old
+            || !ReferenceEquals(show.Slides.FirstOrDefault(), old.Slides.FirstOrDefault())
+            || !ReferenceEquals(show.Slides.LastOrDefault(), old.Slides.LastOrDefault()))
+        {
+            infos.Clear();
+        }
+        session.Change(show);
+    }
+
+    private Id<SlideTextBox>? FirstBox(int index) =>
+        index >= 0 && index < Show.Slides.Length ? Show.Slides[index].TextBoxes.FirstOrDefault()?.Id : null;
 
     /// <summary>A fresh start: after opening, Reload or Save as copy. The history starts again (its Show Ids may differ).</summary>
     private void StartOver()
     {
         infos.Clear();
         Slides = [.. Show.Slides.Select((_, n) => new EditorSlideRow(n + 1))];
-        Select(new EditorCaret(0, Show.Slides.FirstOrDefault()?.TextBoxes.FirstOrDefault()?.Id, 0, 0));
+        Select(new EditorCaret(0, FirstBox(0), 0, 0));
         history.Reset(Show, Caret);
         Refresh(reloadEditor: true);
     }
@@ -468,7 +705,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private void Refresh(bool reloadEditor)
     {
         if (Slides.Count != Show.Slides.Length)
-            Slides = [.. Show.Slides.Select((_, n) => new EditorSlideRow(n + 1))];
+            Slides = [.. Show.Slides.Select((_, n) => n < Slides.Count ? Slides[n] : new EditorSlideRow(n + 1))];
 
         var used = new HashSet<Slide>(ReferenceEqualityComparer.Instance);
         for (var i = 0; i < Show.Slides.Length; i++)
@@ -479,10 +716,12 @@ public sealed class ShowEditorViewModel : ObservableObject
             var row = Slides[i];
             row.Label = slide.Label;
             row.HasFlag = info.Boxes.Any(b => b.HasFlag);
+            row.IsSkipped = slide.SkippedByDefault;
             if (!ReferenceEquals(row.Model, info.Model)) LoadThumbnail(row, info.Model);
         }
         foreach (var stale in infos.Keys.Where(s => !used.Contains(s)).ToList())
             infos.Remove(stale);
+        RefreshChoices();
 
         var current = InfoFor(CurrentSlide);
         Boxes = current.Boxes;
@@ -498,12 +737,35 @@ public sealed class ShowEditorViewModel : ObservableObject
                  {
                      nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
                      nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer), nameof(CanUndo),
-                     nameof(CanRedo), nameof(Notices), nameof(Aspect),
+                     nameof(CanRedo), nameof(Notices), nameof(Aspect), nameof(CurrentSlide), nameof(HasSlides), nameof(SlideLabel),
+                     nameof(CanSkip), nameof(SkipToolTip), nameof(SelectedSlideTemplate), nameof(ShowTitle), nameof(Kind), nameof(Authors),
+                     nameof(Copyright), nameof(CcliNumber), nameof(IsPublicDomain), nameof(CopyrightPlacement), nameof(SelectedCategory),
+                     nameof(CategoryMissing), nameof(SelectedDefaultTemplate),
                  })
         {
             OnPropertyChanged(name);
         }
         if (reloadEditor) EditorReload?.Invoke(Caret);
+    }
+
+    /// <summary>Rebuilds the drop-down lists, raising a change only when one differs (a new list resets the drop-down).</summary>
+    private void RefreshChoices()
+    {
+        var templates = library.TemplateSet.Templates.Values.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        string NameOf(Show show) => TemplateResolver.Resolve(NoSlide, show, library.TemplateSet).Template.Name;
+        List<EditorChoice<Id<Template>?>> With(string first) =>
+            [new(null, first), .. templates.Select(t => new EditorChoice<Id<Template>?>(t.Id, t.Name))];
+
+        Update(ref defaultTemplateChoices, With($"Category's default ({NameOf(Show with { DefaultTemplateId = null })})"), nameof(DefaultTemplateChoices));
+        Update(ref slideTemplateChoices, With($"Show default ({NameOf(Show)})"), nameof(SlideTemplateChoices));
+        Update(ref categoryChoices, [.. library.Categories.Select(c => new EditorChoice<Id<Category>>(c.Id, c.Name))], nameof(CategoryChoices));
+    }
+
+    private void Update<T>(ref IReadOnlyList<T> field, IReadOnlyList<T> value, string name)
+    {
+        if (field.SequenceEqual(value)) return;
+        field = value;
+        OnPropertyChanged(name);
     }
 
     private TextDefaults DefaultsFor(SlideTextBox? box)
