@@ -53,6 +53,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-020 | MUST | C2.3 | done (C2.3c: Add/Delete Text Box, ShowEditorViewModelTests.SLD_020_*) |
 | SLD-021 | MUST | C2.3 | done (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests; C2.3c: Show editor window and toolbar, Edit Show…, OperatorViewModelTests.SLD_021_*) |
 | SLD-021a | SHOULD | C3.1L | done (C3.1La: RunFormat.Underline, RunStyle.Underline, drawn by TextLayout, ListAndUnderlineTests.SLD_021a_*, ListLayoutTests.SLD_021a_*, golden underline.png; C3.1Lb: converter, Ctrl+U and **U** button, paste keeps underline, ListEditorTests.SLD_021a_*, EditorClipboardTests.TPL_024_SLD_021a_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
+| SLD-021b | SHOULD | C3.2 | todo |
 | SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | SHOULD | C3.1L | done (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb: FlowConverter lists, toolbar buttons, Tab/Shift+Tab/Enter/Backspace, paste keeps lists, ListEditorTests.SLD_024_*, EditorClipboardTests.SLD_024_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
@@ -88,7 +89,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; C2.3b: RichTextEdit.Format, SlideTextEditorTests.VAR_006_* |
 | VAR-007 | SHOULD | C3.2 | partial (C2.5b: empty Variables tab in the Service editor); the form in C3.2 |
-| VAR-008 | MUST NOT | C1.2 | todo |
+| VAR-008 | MUST NOT | C1.2, C3.2 | todo (C3.2: the Library list never gives a value) |
+| VAR-009 | SHOULD | C3.2 | todo |
+| VAR-010 | SHOULD | C3.2 | todo |
 | SVC-001 | MUST | C2.5 | done (C2.5b: Services and Edit Service buttons, ServicesWindow, ServiceEditorWindow, OperatorViewModelTests.SVC_001_*, ServicesViewModelTests.SVC_001_*) |
 | SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders C3.3, Scripture C7.x |
 | SVC-003 | MUST | C2.5 | done (C1.2b duplicate logic; C2.5a ServiceOperations, ServiceDates; C2.5b Services window New/Duplicate/Delete and editor name/date, ServicesViewModelTests.SVC_003_*, ServiceEditorViewModelTests.SVC_003_*) |

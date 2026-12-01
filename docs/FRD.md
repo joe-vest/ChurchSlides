@@ -56,7 +56,7 @@ Target environment for reference: the church projector is 1440×900 (16:10). The
 | DEC-006 | A Service Item **references** a catalog Show until the Show is edited in the context of that Service. Then it becomes a Service-local copy (see SVC-020 to SVC-024). | Most Shows are never edited per Service. Liturgy and announcement slides sometimes are. |
 | DEC-007 | Changes to catalog Shows may change how old Services look. This is acceptable. Services aren't archived and have no long-term value. | The product owner explicitly doesn't care about historical fidelity. |
 | DEC-008 | There's **no text view** for editing a Song as plain text. Plain-text import, if built, is a one-time conversion into slides. | FreeShow's text view caused more problems than it solved. |
-| DEC-009 | Variables are **per Service**, not global. Slides contain variable tokens by name. | FreeShow's global variables were a pain point. |
+| DEC-009 | Variables are **per Service**, not global. Slides contain variable tokens by name. Values are always per Service; the Library keeps only a list of names with their kind and choices (VAR-009, owner 2026-12-01). | FreeShow's global variables were a pain point. |
 | DEC-010 | Rehearse mode and Live mode look and behave **identically**. The only difference is CCLI logging (Section 14). | Rehearsal must test the real thing. |
 | DEC-011 | CCLI logging rule: if a Service was marked Live, every Show in it with a CCLI number is logged when the Service is closed, whether or not it was displayed. Display activity isn't tracked. | Skipping a planned song almost never happens. Simplicity matters more. |
 | DEC-012 | The pre-service check is **advisory only**. It never blocks opening, presenting, or going Live. | Product owner requirement. |
@@ -323,6 +323,7 @@ Library/
 | SLD-020 | MUST | A Slide can have any number of Text Boxes. |
 | SLD-021 | MUST | Text Box content is rich text with formatting on **ranges** of characters, not only the whole box. Range formatting includes font family, size, color, bold, and italic. |
 | SLD-021a | SHOULD | Underline as range formatting, alongside bold and italic. |
+| SLD-021b | SHOULD | Shift+Enter makes a line break within a paragraph (no new list marker); Enter makes a new paragraph. |
 | SLD-022 | MUST | Rich text editing happens inside the app, using an existing rich-text editing component (for example WPF `RichTextBox`/`FlowDocument` or a mature third-party control). Don't build a text editor from scratch. |
 | SLD-023 | SHOULD | Text Boxes support horizontal and vertical alignment and line spacing. |
 | SLD-024 | SHOULD | Paragraphs can be bulleted or numbered lists and indented up to 4 levels, over ranges of paragraphs. Markers and indent follow the Text Box's Template defaults. |
@@ -377,8 +378,10 @@ Library/
 | VAR-004 | MUST | A Service Template defines Variable names with optional default values. New Services copy them. |
 | VAR-005 | MUST | A token whose Variable is undefined or empty renders as empty text on the Output, and the pre-service check flags it (CHK-001). |
 | VAR-006 | MUST | Formatting applied to a token range applies to its resolved value. |
-| VAR-007 | SHOULD | The Service editor shows one form listing every Variable used by any slide in the Service, so all values can be filled in one place. |
-| VAR-008 | MUST NOT | There are no global (Library-wide) Variables. CCLI license number and Show metadata tokens are separate (CCLI-003) and aren't Variables. |
+| VAR-007 | SHOULD | The Service editor shows one form listing every Variable used by any slide in the Service, so all values can be filled in one place. Tab moves between values. |
+| VAR-008 | MUST NOT | There are no Library-wide Variable values. The Library list (VAR-009) holds names, kinds and choices only. CCLI license number and Show metadata tokens are separate (CCLI-003) and aren't Variables. |
+| VAR-009 | SHOULD | The Library keeps a list of Variable names, each with a kind (Text or Long text) and, for Text, optional choices. In a Service, a Variable with choices is filled from a drop-down that also takes free text. Tokens whose name isn't on the list still work as Text. |
+| VAR-010 | SHOULD | A Long text Variable's value can have several lines. Each line break in the value is a line break on the slide, within the token's paragraph and with the token's formatting. |
 
 ---
 
@@ -743,7 +746,7 @@ Don't build any of the following unless asked:
 - A text view or round-trip plain-text editing of Songs.
 - Multiple outputs, stage or confidence displays, NDI, MIDI, or OSC.
 - Live Scripture lookup during presentation.
-- Global Variables.
+- Global Variable values (the Library list of names, kinds and choices is VAR-009).
 - Multi-stage Timer warnings.
 - Audio volume control, fades, crossfades, device selection, or multiple simultaneous tracks.
 - Service archiving or snapshot of past Services.
@@ -854,3 +857,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C3.1L (owner, plan agreed 2026-12-01): SLD-024 raised from COULD to SHOULD and reworded (lists and indent over ranges of paragraphs, look from the Template defaults). New SLD-021a SHOULD: underline as range formatting.
 - C3.1 (owner, plan agreed 2026-12-01): SLD-025 split. The drop shadow per Template Box is SLD-025 (raised to SHOULD, built in C3.1c); the text outline stays COULD as SLD-025a.
 - Owner, C2.7: a slide's label is called **Slide title**, as in the editors (DEC-002, glossary, section 4 sketch, SHOW-002, AUD-009, LIVE-004, REM-006, IMP-001, IMP-003). Meaning unchanged; the code and file name stays `Label`. Placeholder labels keep "label".
+- C3.2 (owner, plan agreed 2026-12-01): DEC-009 note and VAR-008 reworded: values stay per Service, the Library keeps a list of Variable names with a kind and choices (new VAR-009), section 22 "Global Variables" becomes "Global Variable values". New VAR-010 (Long text Variables with line breaks) and SLD-021b (Shift+Enter line break within a paragraph). VAR-007: Tab moves between values.

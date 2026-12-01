@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.1M done, checklist passed)
+Last updated: 2026-12-01 (C3.2 plan agreed)
 
 ## Chunks
 
@@ -30,7 +30,8 @@ Last updated: 2026-12-01 (C3.1M done, checklist passed)
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
-| C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C3.2 | Variables UI | planned (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a model, Library Variable list and line breaks (headless), C3.2b Settings Variables tab, Service Variables form, Insert menu, Shift+Enter |
+| C3.3 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -64,6 +65,8 @@ Last updated: 2026-12-01 (C3.1M done, checklist passed)
   - **Picture boxes** on slides (placed like a Text Box, occasional use such as the logo on the sermon title slide): very nice-to-have. FRD section 22 currently lists "arbitrary images on slides" as out of scope, so this needs an FRD amendment (new requirement, section 22 trimmed) when it's planned.
   - Owner, 2026-12-01: lists and underline are chunk **C3.1L**, right after C3.1, so their look (indent, bullet color, spacing) follows the Template box styling C3.1 settles. Picture boxes: proposed after C3.1 (Templates own the image pipeline questions), slot not yet confirmed.
   - Owner, 2026-12-01: Picture Boxes are chunk **C3.1M**, after C3.1L and before C3.2. FRD amended (section 7.4, SLD-030 to SLD-033; section 22 trimmed). Picture Boxes are always below Text Boxes (no z-order); Templates can have them too.
+- Owner, 2026-12-01 (C3.2 plan): Variable names, kinds (Text or Long text) and choices are kept once in the Library list (VAR-009); values stay per Service (DEC-009 note, VAR-008 reworded). Long text values have line breaks (VAR-010), and Shift+Enter makes a line break within a paragraph (SLD-021b), stored as `
+` in the text. Tab moves between values. The church's catechism question and answer are two Long text Variables, not Shows.
 
 ## Open FRD questions
 
@@ -100,7 +103,7 @@ Last updated: 2026-12-01 (C3.1M done, checklist passed)
 - From the owner's FreeShow screenshots (2026-11-30, local only in `temp/`):
   - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits are drawn by C5.1, which must draw the shadow on its live slot too.
   - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
-  - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
+  - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill. Planned in docs/plans/C3.2.md.
   - Done in C3.1M: the sermon title slide's logo is a Picture Box.
 - From C2.3a: `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` failed once while every test project ran at once, then passed alone and in two full runs. It looks timing-sensitive under load; make it wait on the event instead of a fixed time if it fails again.
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy). Done in C2.5a (`ServiceOperations.Delete`).
@@ -112,7 +115,7 @@ Last updated: 2026-12-01 (C3.1M done, checklist passed)
   - The editor window was checked by its smoke test and an off-screen render only; nobody has typed in it on screen yet. The checklist covers that.
   - Owner, 2026-11-30 (C2.3 checklist): clicking a box's outline selects all its text, so the toolbar formats the whole box. The formatting goes on the runs, as for any selection; no box-level font, size or color overrides. Done in C2.3c.
   - Choosing Templates: the Show default Template and the slide Template override are done in C2.4c; Category and Library defaults stay with C3.1 and C2.6.
-  - A Variables list in the Insert menu is still C3.2 (opening a Show from a Service item was done in C2.5c).
+  - A Variables list in the Insert menu is still C3.2, planned in docs/plans/C3.2.md (opening a Show from a Service item was done in C2.5c).
 - From C2.4c:
   - Clicking a slide in the Show editor's list moves the keyboard focus to the text editor (since C2.3c), so Up/Down in the list go one step only. Ctrl+Up/Down give the focus back to the list after a move. Owner, 2026-12-01: leave as is.
   - Owner, 2026-12-01: the Show editor calls a slide's label **Slide title** (FRD SHOW-002 says "label"). C2.5 follows it in the Service editor; the operator window shows titles without naming them. Done in C2.7: FRD v0.4 says "Slide title" (code and files keep `Label`).

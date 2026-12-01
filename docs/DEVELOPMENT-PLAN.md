@@ -224,9 +224,9 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **FRD:** SLD-030..033 (new in FRD 0.4), with SLD-007, SLD-008, SLD-026, CHK-001, SAFE-003.
 - **Do:** a Picture Box on a Slide (an Image placed like a Text Box, Fit/Fill/Stretch), through the model, Show file, resolver, renderer and image cache, and the Show editor (add, move, resize, remove, undo). Additive to the Show file (no schema bump expected). Owner, 2026-12-01: Picture Boxes are always below Text Boxes (no z-order), and Templates get them too (SLD-033, in the Template editor).
 
-#### C3.2: Variables UI. Size S
-- **FRD:** VAR-001..008.
-- **Do:** Service Variables form; token insertion in the editor; in-catalog display of token names (VAR-003); "all used variables in one form" (VAR-007).
+#### C3.2: Variables UI. Size M (owner, 2026-12-01: grown from S)
+- **FRD:** VAR-001..010, SLD-021b.
+- **Do:** Library Variable list (names, Text or Long text, choices) in Settings; Service Variables form (VAR-007) with drop-downs, Long text boxes, Tab between values, not-filled and overflow marks; Insert menu list of names; line breaks in the text model (Shift+Enter, Long text values). Split C3.2a headless, C3.2b editors.
 
 #### C3.3: Service Templates and Placeholders. Size M
 - **FRD:** SVC-005, SVC-030..035.
