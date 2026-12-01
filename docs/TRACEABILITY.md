@@ -65,6 +65,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-030 | SHOULD | C3.1M | todo (Picture Box on a Slide) |
 | SLD-031 | SHOULD | C3.1M | todo (Picture Box image rules) |
 | SLD-032 | SHOULD | C3.1M | todo (Picture Boxes in the editor) |
+| SLD-033 | SHOULD | C3.1M | todo (Picture Boxes on Templates) |
 | TPL-001 | MUST | C1.2, C3.1 | partial (C3.1a: TemplateEditing box rules, TemplateEditingTests.TPL_001_*; hand-edited files, SchemaAndValidationTests.TPL_001_*; C3.1b: the Template editor, TemplateEditorViewModelTests.TPL_001_*, TemplateWindowTests.TPL_001_*) |
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; C3.1a: create, duplicate, rename, delete and usage, TemplateEditingTests.TPL_002_*, TemplateUsageTests.TPL_002_*, TemplateOperationsTests.TPL_002_*; C3.1b: the Templates window, TemplatesViewModelTests.TPL_002_*) |
 | TPL-003 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: a Template save reaches the Output, CompositionTests.TPL_003_*, AS-05 TemplateChangeTests.AS_05_*; C3.1b: an editor save goes into the loaded Library, TemplateEditorViewModelTests.TPL_003_* |

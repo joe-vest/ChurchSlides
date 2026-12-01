@@ -28,8 +28,8 @@ Last updated: 2026-12-01 (C3.1Lb done)
 | G2 | Owner builds and presents a real Service (M2) | done 2026-12-01: looks good, no new fixes reported |
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
-| C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md not yet run |
-| C3.1M | Picture Boxes | todo (FRD 0.4 SLD-030 to SLD-032, owner 2026-12-01). Plan next |
+| C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
+| C3.1M | Picture Boxes | todo (FRD 0.4 SLD-030 to SLD-033, owner 2026-12-01). Plan next |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -63,7 +63,7 @@ Last updated: 2026-12-01 (C3.1Lb done)
   - **Underline:** nice-to-have, low priority. Could share the lists chunk, since both change `RichText` and the renderer.
   - **Picture boxes** on slides (placed like a Text Box, occasional use such as the logo on the sermon title slide): very nice-to-have. FRD section 22 currently lists "arbitrary images on slides" as out of scope, so this needs an FRD amendment (new requirement, section 22 trimmed) when it's planned.
   - Owner, 2026-12-01: lists and underline are chunk **C3.1L**, right after C3.1, so their look (indent, bullet color, spacing) follows the Template box styling C3.1 settles. Picture boxes: proposed after C3.1 (Templates own the image pipeline questions), slot not yet confirmed.
-  - Owner, 2026-12-01: Picture Boxes are chunk **C3.1M**, after C3.1L and before C3.2. FRD amended (section 7.4, SLD-030 to SLD-032; section 22 trimmed).
+  - Owner, 2026-12-01: Picture Boxes are chunk **C3.1M**, after C3.1L and before C3.2. FRD amended (section 7.4, SLD-030 to SLD-033; section 22 trimmed). Picture Boxes are always below Text Boxes (no z-order); Templates can have them too.
 
 ## Open FRD questions
 
@@ -135,9 +135,7 @@ Last updated: 2026-12-01 (C3.1Lb done)
   - A draft restored after a crash loses a chosen background image that wasn't saved yet (the draft holds the Template, not the outside file); the preview then shows the missing-image grey until an image is chosen again.
   - A background image copied at Save stays in `media/images/` when that Save then hits ChangedElsewhere and the operator picks Reload (as for the logo; LIB-012 clean-up comes later).
 - From C3.1Lb:
-  - Nobody has typed an outline on screen yet; the keys are tested through `SlideTextEditor.HandleKey` and one raised Tab key press (tests can't fake Shift held down). The checklist covers it.
   - Enter in a list paragraph with text is left to the control (decision 9). Until the next reload (any toolbar command, or reopening the slide), a later list at the same level that was split from this one by deeper items keeps its old start number in the editor; the Output and thumbnails are right.
-  - Pasting a list from Word was tested with XAML only (the list levels come from WPF's own RTF reader). The checklist has a real Word paste.
 - From C3.1c:
   - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
   - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots (C5.1) don't draw a shadow yet.

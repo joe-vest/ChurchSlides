@@ -221,8 +221,8 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Do:** bullets, numbering and indent levels over ranges of paragraphs, and underline, through `RichText`, the converters, the editor toolbar and the renderer. List look follows the Template box styling from C3.1. Additive to the Show file (no schema bump expected).
 
 #### C3.1M: Picture Boxes. Size M (owner, 2026-12-01)
-- **FRD:** SLD-030..032 (new in FRD 0.4), with SLD-007, SLD-008, SLD-026, CHK-001, SAFE-003.
-- **Do:** a Picture Box on a Slide (an Image placed like a Text Box, Fit/Fill/Stretch), through the model, Show file, resolver, renderer and image cache, and the Show editor (add, move, resize, remove, undo). Additive to the Show file (no schema bump expected). The plan settles the stacking order against Text Boxes and whether Templates get Picture Boxes too.
+- **FRD:** SLD-030..033 (new in FRD 0.4), with SLD-007, SLD-008, SLD-026, CHK-001, SAFE-003.
+- **Do:** a Picture Box on a Slide (an Image placed like a Text Box, Fit/Fill/Stretch), through the model, Show file, resolver, renderer and image cache, and the Show editor (add, move, resize, remove, undo). Additive to the Show file (no schema bump expected). Owner, 2026-12-01: Picture Boxes are always below Text Boxes (no z-order), and Templates get them too (SLD-033, in the Template editor).
 
 #### C3.2: Variables UI. Size S
 - **FRD:** VAR-001..008.
