@@ -1,0 +1,221 @@
+using ChurchSlides.App.Catalog;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Engine;
+using ChurchSlides.Storage.Samples;
+
+namespace ChurchSlides.App.Tests.Catalog;
+
+/// <summary>The Catalog window's buttons (C2.4b decisions 4-7; CAT-007, SHOW-004, TPL-026).</summary>
+public sealed class CatalogViewModelTests : IDisposable
+{
+    private readonly CatalogHarness h = new();
+
+    private CatalogViewModel Vm => h.ViewModel;
+
+    public void Dispose() => h.Dispose();
+
+    private void Select(string title) => Vm.Search.Selected = Vm.Search.Results.Single(r => r.Title == title);
+
+    [Fact]
+    public void CAT_007_new_song_creates_selects_and_opens_it_in_the_editor()
+    {
+        var worship = h.CategoryNamed("Worship");
+        h.Prompts.NewShows.Enqueue(new NewShowAnswer("Blessed Assurance", worship));
+        Vm.Search.Text = "zzz"; // a search that hides the new Show
+
+        Vm.NewSongCommand.Execute(null);
+
+        var show = h.ShowTitled("Blessed Assurance");
+        Assert.Equal(ShowKind.Song, show.Kind);
+        Assert.Equal(worship, show.CategoryId);
+        Assert.Equal(CopyrightPlacement.FirstSlide, show.CopyrightPlacement); // SHOW-004
+        Assert.Single(show.Slides); // TPL-026
+        Assert.NotNull(h.Library.Shows.Load(show.Id));
+        Assert.Equal(show.Id, Vm.Search.Selected?.ShowId);
+        Assert.Equal([show.Id], h.Opened);
+    }
+
+    [Fact]
+    public void CAT_007_new_presentation_presets_the_category_filter()
+    {
+        var welcome = h.CategoryNamed("Welcome");
+        Vm.Search.Category = Vm.Search.Categories.Single(c => c.Id == welcome);
+        h.Prompts.NewShows.Enqueue(new NewShowAnswer("Announcements", welcome));
+
+        Vm.NewPresentationCommand.Execute(null);
+
+        Assert.Equal(welcome, h.Prompts.LastPreset);
+        var show = h.ShowTitled("Announcements");
+        Assert.Equal(ShowKind.Presentation, show.Kind);
+        Assert.Equal(CopyrightPlacement.None, show.CopyrightPlacement);
+    }
+
+    [Fact]
+    public void CAT_007_new_without_a_category_filter_presets_the_first_category_by_name()
+    {
+        h.Prompts.NewShows.Enqueue(null);
+
+        Vm.NewSongCommand.Execute(null);
+
+        Assert.Equal(h.CategoryNamed("Hymns"), h.Prompts.LastPreset);
+        Assert.Empty(h.Opened);
+        Assert.Equal(6, h.Loaded.Shows.Count);
+    }
+
+    [Fact]
+    public void CAT_007_an_empty_title_is_refused_with_the_reason()
+    {
+        h.Prompts.NewShows.Enqueue(new NewShowAnswer("  ", h.CategoryNamed("Hymns")));
+
+        Vm.NewSongCommand.Execute(null);
+
+        Assert.Equal([CatalogOperations.EmptyTitleReason], h.Prompts.Errors);
+        Assert.Equal(6, h.Loaded.Shows.Count);
+    }
+
+    [Fact]
+    public void CAT_007_edit_opens_the_selected_show()
+    {
+        Select("Doxology");
+        Vm.EditCommand.Execute(null);
+        Assert.Equal([h.ShowTitled("Doxology").Id], h.Opened);
+    }
+
+    [Fact]
+    public void CAT_007_commands_that_need_a_show_are_off_with_nothing_selected()
+    {
+        Vm.Search.Text = "no such show";
+
+        Assert.False(Vm.EditCommand.CanExecute(null));
+        Assert.False(Vm.DuplicateCommand.CanExecute(null));
+        Assert.False(Vm.RenameCommand.CanExecute(null));
+        Assert.False(Vm.ChangeCategoryCommand.CanExecute(null));
+        Assert.False(Vm.DeleteCommand.CanExecute(null));
+        Assert.True(Vm.NewSongCommand.CanExecute(null));
+
+        Vm.Search.Text = "";
+        Assert.True(Vm.DeleteCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void DEC_005_duplicate_selects_the_copy_without_opening_it()
+    {
+        Select("Doxology");
+
+        Vm.DuplicateCommand.Execute(null);
+
+        var copy = h.ShowTitled("Doxology (copy)");
+        Assert.NotEqual(h.ShowTitled("Doxology").Id, copy.Id);
+        Assert.Equal(copy.Id, Vm.Search.Selected?.ShowId);
+        Assert.Empty(h.Opened);
+    }
+
+    [Fact]
+    public void CAT_007_rename_asks_for_the_title_and_saves_it()
+    {
+        Select("Doxology");
+        h.Prompts.Texts.Enqueue("Old Hundredth");
+
+        Vm.RenameCommand.Execute(null);
+
+        Assert.Equal("Old Hundredth", Vm.Search.Selected?.Title);
+        Assert.Equal("Old Hundredth", h.Library.Shows.Load(Vm.Search.Selected!.ShowId)!.Result.Value!.Title);
+    }
+
+    [Fact]
+    public void CAT_007_change_category_saves_the_chosen_category()
+    {
+        Select("Doxology");
+        var worship = h.CategoryNamed("Worship");
+        h.Prompts.Categories.Enqueue(worship);
+
+        Vm.ChangeCategoryCommand.Execute(null);
+
+        Assert.Equal(h.CategoryNamed("Hymns"), h.Prompts.LastPreset);
+        Assert.Equal(worship, h.ShowTitled("Doxology").CategoryId);
+        Assert.Equal("Worship", Vm.Search.Selected?.Category);
+    }
+
+    [Fact]
+    public void CAT_007_delete_lists_the_referring_services_and_does_nothing_on_cancel()
+    {
+        Select("Amazing Grace");
+        h.Prompts.Confirms.Enqueue(false);
+
+        Vm.DeleteCommand.Execute(null);
+
+        var message = Assert.Single(h.Prompts.Asked);
+        Assert.Contains("Amazing Grace", message);
+        Assert.Contains("Sunday Service", message);
+        Assert.NotNull(h.Library.Shows.Load(SampleLibrary.AmazingGraceId));
+        Assert.NotNull(h.Loaded.FindShow(SampleLibrary.AmazingGraceId));
+    }
+
+    [Fact]
+    public void CAT_007_delete_confirmed_removes_the_show_from_disk_and_the_list()
+    {
+        Select("Amazing Grace");
+        h.Prompts.Confirms.Enqueue(true);
+
+        Vm.DeleteCommand.Execute(null);
+
+        Assert.Null(h.Library.Shows.Load(SampleLibrary.AmazingGraceId));
+        Assert.DoesNotContain(Vm.Search.Results, r => r.ShowId == SampleLibrary.AmazingGraceId);
+    }
+
+    [Fact]
+    public void CAT_007_a_show_no_service_uses_is_deleted_after_a_plain_question()
+    {
+        h.Prompts.NewShows.Enqueue(new NewShowAnswer("Spare", h.CategoryNamed("Hymns")));
+        Vm.NewSongCommand.Execute(null);
+        h.Prompts.Confirms.Enqueue(true);
+
+        Vm.DeleteCommand.Execute(null);
+
+        Assert.DoesNotContain("refer", h.Prompts.Asked[^1]);
+        Assert.DoesNotContain(Vm.Search.Results, r => r.Title == "Spare");
+    }
+
+    [Theory]
+    [InlineData("rename")]
+    [InlineData("category")]
+    [InlineData("delete")]
+    public void Decision_6_a_show_open_in_an_editor_says_so_and_brings_the_editor_forward(string command)
+    {
+        Select("Amazing Grace");
+        h.OpenInEditor.Add(SampleLibrary.AmazingGraceId);
+
+        (command switch
+        {
+            "rename" => Vm.RenameCommand,
+            "category" => Vm.ChangeCategoryCommand,
+            _ => Vm.DeleteCommand,
+        }).Execute(null);
+
+        Assert.Equal([CatalogOperations.OpenInEditorReason], h.Prompts.Errors);
+        Assert.Empty(h.Prompts.Asked);
+        Assert.Equal([SampleLibrary.AmazingGraceId], h.Opened);
+    }
+
+    [Fact]
+    public void LIB_006_a_show_changed_elsewhere_is_reported()
+    {
+        Select("Doxology");
+        var id = Vm.Search.Selected!.ShowId;
+        File.Delete(Directory.GetFiles(h.Library.Layout.ShowsFolder, id.Value + "*").Single());
+        h.Prompts.Texts.Enqueue("New title");
+
+        Vm.RenameCommand.Execute(null);
+
+        Assert.Contains("changed or deleted elsewhere", Assert.Single(h.Prompts.Errors));
+    }
+
+    [Fact]
+    public void CAT_002_categories_asks_the_window_for_the_dialog()
+    {
+        var asked = 0;
+        Vm.CategoriesRequested += () => asked++;
+        Vm.CategoriesCommand.Execute(null);
+        Assert.Equal(1, asked);
+    }
+}

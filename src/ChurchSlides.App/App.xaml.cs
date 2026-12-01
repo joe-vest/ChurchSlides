@@ -64,7 +64,7 @@ public partial class App : Application
         MainWindow = main;
         KeyRouter.Attach(main, vm.Press);
         var shows = editors = new ShowEditors(composition, log);
-        vm.EditShowRequested += () => shows.Pick(main);
+        vm.CatalogRequested += shows.OpenCatalog;
         main.Closing += (_, a) => a.Cancel = !shows.CloseAll(); // each editor asks to save first (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();

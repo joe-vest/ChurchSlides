@@ -288,14 +288,14 @@ public sealed class OperatorViewModelTests : IDisposable
     });
 
     [Fact]
-    public void SLD_021_edit_show_asks_the_app_for_the_show_picker_even_while_presenting() => WithViewModel((vm, composition) =>
+    public void CAT_005_catalog_asks_the_app_for_the_catalog_window_even_while_presenting() => WithViewModel((vm, composition) =>
     {
         var asked = 0;
-        vm.EditShowRequested += () => asked++;
+        vm.CatalogRequested += () => asked++;
         composition.Session!.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
 
-        Assert.True(vm.EditShowCommand.CanExecute(null));
-        vm.EditShowCommand.Execute(null);
+        Assert.True(vm.CatalogCommand.CanExecute(null));
+        vm.CatalogCommand.Execute(null);
 
         Assert.Equal(1, asked);
     });

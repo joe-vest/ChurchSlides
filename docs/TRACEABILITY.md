@@ -25,13 +25,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; prompt in C2.2b, C2.6/C9.1) |
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
-| CAT-001 | MUST | C2.4 | todo |
-| CAT-002 | MUST | C2.4 | partial (C2.4a: CategoryEditing add/rename/remove with unique names, CatalogOperations.DeleteCategory moves Shows then saves the list, CatalogEditingTests.CAT_002_*, CatalogOperationsTests.CAT_002_*; dialog in C2.4b) |
-| CAT-003 | MUST | C1.4 | done (C1.4b, storage level; UI in C2.4) |
-| CAT-004 | SHOULD | C1.4 | done (C1.4b, storage level; UI in C2.4) |
-| CAT-005 | MUST | C1.4 | done (C1.4b, storage level; C2.4a: Composition keeps the search in step with our own saves and watcher changes, CompositionTests.CAT_005_*; UI in C2.4b) |
-| CAT-006 | MUST | C2.4 | todo |
-| CAT-007 | MUST | C2.4 | partial (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; buttons in C2.4b) |
+| CAT-001 | MUST | C2.4 | done (C2.4b: Kind and Category filters in the Catalog, ShowSearchViewModelTests.CAT_001_*) |
+| CAT-002 | MUST | C2.4 | partial (C2.4a: CategoryEditing add/rename/remove with unique names, CatalogOperations.DeleteCategory moves Shows then saves the list, CatalogEditingTests.CAT_002_*, CatalogOperationsTests.CAT_002_*; C2.4b: Categories dialog, CategoriesViewModelTests.CAT_002_*, CatalogWindowTests.CAT_002_*) |
+| CAT-003 | MUST | C1.4 | done (C1.4b, storage level; C2.4b: results on every keystroke, ShowSearchViewModelTests.CAT_003_*, CatalogWindowTests.CAT_003_*) |
+| CAT-004 | SHOULD | C1.4 | done (C1.4b, storage level; C2.4b: "in lyrics" and "CCLI number" notes after title matches, ShowSearchViewModelTests.CAT_004_*) |
+| CAT-005 | MUST | C1.4 | done (C1.4b, storage level; C2.4a: Composition keeps the search in step with our own saves and watcher changes, CompositionTests.CAT_005_*; C2.4b: the Catalog list follows Library changes keeping the selection, ShowSearchViewModelTests.CAT_005_*) |
+| CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5 and C3.3) |
+| CAT-007 | MUST | C2.4 | partial (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
 | CAT-008 | COULD | backlog | todo |
 | CAT-009 | COULD | backlog | todo |
 | SHOW-001 | MUST | C2.4 | partial (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; editor in C2.4c) |
@@ -264,7 +264,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
 | LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; Mode switch and CCLI flows later) |
-| CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; UI in C2.4b) |
+| CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
 | MODE-005 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; C2.2c: Go Live and Rehearse buttons, Mode badge, OperatorViewModelTests.MODE_005_*) |

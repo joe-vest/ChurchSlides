@@ -1,0 +1,38 @@
+using System.Windows;
+
+namespace ChurchSlides.App.Catalog;
+
+/// <summary>The Catalog (C2.4 decision 2): a normal window, one at a time, usable while presenting.</summary>
+public partial class CatalogWindow : Window
+{
+    private readonly CatalogViewModel vm;
+
+    public CatalogWindow(CatalogViewModel vm)
+    {
+        InitializeComponent();
+        this.vm = vm;
+        DataContext = vm;
+        SearchView.Chosen += () => vm.EditCommand.Execute(null);
+        vm.CategoriesRequested += OpenCategories;
+        Loaded += (_, _) => SearchView.FocusBox();
+        Closed += (_, _) => vm.CategoriesRequested -= OpenCategories;
+    }
+
+    public CatalogViewModel ViewModel => vm;
+
+    /// <summary>The Categories dialog, following Library changes while it is open.</summary>
+    private void OpenCategories()
+    {
+        var categories = vm.NewCategories();
+        void Refresh() => categories.Refresh();
+        vm.Refreshed += Refresh;
+        try
+        {
+            new CategoriesWindow(categories) { Owner = this }.ShowDialog();
+        }
+        finally
+        {
+            vm.Refreshed -= Refresh;
+        }
+    }
+}

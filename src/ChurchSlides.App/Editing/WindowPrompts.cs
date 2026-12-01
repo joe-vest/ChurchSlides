@@ -45,17 +45,26 @@ public sealed class WindowPrompts(Window? owner) : IEditorPrompts
     private int Choose(string message, params string[] buttons) => PromptDialog.Show(Owner, message, buttons, withText: false).Index;
 }
 
-/// <summary>A plain dialog: a message, an optional text field and a row of buttons. The first is the default, the last cancels.</summary>
+/// <summary>
+/// A plain dialog: a message, an optional text field, an optional drop-down and a row of buttons. The first button is
+/// the default, the last cancels.
+/// </summary>
 internal static class PromptDialog
 {
-    /// <returns>The button pressed (-1 when closed) and, with <paramref name="withText"/>, the text when the first button was pressed.</returns>
-    public static (int Index, string? Text) Show(Window? owner, string message, string[] buttons, bool withText)
+    /// <returns>
+    /// The button pressed (-1 when closed) and, when the first button was pressed, the text (with <paramref name="withText"/>)
+    /// and the drop-down's index (with <paramref name="choices"/>).
+    /// </returns>
+    public static (int Index, string? Text, int Choice) Show(
+        Window? owner, string message, string[] buttons, bool withText, string text = "", IReadOnlyList<string>? choices = null, int choice = -1)
     {
         var chosen = -1;
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, MaxWidth = 440, Margin = new Thickness(0, 0, 0, 12) });
-        var input = new TextBox { Margin = new Thickness(0, 0, 0, 12), MinWidth = 280 };
+        var input = new TextBox { Margin = new Thickness(0, 0, 0, 12), MinWidth = 280, Text = text };
         if (withText) panel.Children.Add(input);
+        var list = new ComboBox { Margin = new Thickness(0, 0, 0, 12), MinWidth = 280, ItemsSource = choices, SelectedIndex = choice };
+        if (choices is not null) panel.Children.Add(list);
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var dialog = new Window
@@ -90,9 +99,18 @@ internal static class PromptDialog
         panel.Children.Add(row);
         dialog.Loaded += (_, _) =>
         {
-            if (withText) Keyboard.Focus(input);
+            if (withText)
+            {
+                Keyboard.Focus(input);
+                input.SelectAll();
+            }
+            else if (choices is not null)
+            {
+                Keyboard.Focus(list);
+            }
         };
         dialog.ShowDialog();
-        return (chosen, withText && chosen == 0 ? input.Text : null);
+        var ok = chosen == 0;
+        return (chosen, withText && ok ? input.Text : null, ok ? list.SelectedIndex : -1);
     }
 }

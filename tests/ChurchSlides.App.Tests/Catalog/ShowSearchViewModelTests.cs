@@ -1,0 +1,147 @@
+using ChurchSlides.App.Catalog;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Engine;
+using ChurchSlides.Storage.Samples;
+
+namespace ChurchSlides.App.Tests.Catalog;
+
+/// <summary>The reusable search box, filters and list (C2.4b; CAT-001, CAT-003..006).</summary>
+public sealed class ShowSearchViewModelTests : IDisposable
+{
+    private readonly CatalogHarness h = new();
+
+    private ShowSearchViewModel Search => h.ViewModel.Search;
+
+    public void Dispose() => h.Dispose();
+
+    private string[] Titles() => [.. Search.Results.Select(r => r.Title)];
+
+    [Fact]
+    public void CAT_003_an_empty_search_lists_every_show_by_title_with_kind_and_category()
+    {
+        Assert.Equal(["Amazing Grace", "Benediction", "Doxology", "Morning Light", "River of Grace", "Welcome"], Titles());
+        var grace = Search.Results[0];
+        Assert.Equal("Song", grace.Kind);
+        Assert.Equal("Hymns", grace.Category);
+        Assert.Null(grace.MatchNote);
+        Assert.Equal("Presentation", Search.Results[1].Kind);
+    }
+
+    [Fact]
+    public void CAT_003_each_keystroke_updates_the_results_and_selects_the_first()
+    {
+        Search.Text = "g";
+        Assert.Contains("Amazing Grace", Titles());
+        Search.Text = "gr";
+        Assert.Equal("Amazing Grace", Search.Selected?.Title);
+        Search.Text = "grx";
+        Assert.Empty(Search.Results);
+        Assert.Null(Search.Selected);
+    }
+
+    [Fact]
+    public void CAT_004_a_lyric_match_says_in_lyrics_and_comes_after_title_matches()
+    {
+        Search.Text = "grace";
+
+        Assert.Equal(["Amazing Grace", "River of Grace"], Titles()[..2]);
+        Assert.All(Search.Results.Take(2), r => Assert.Null(r.MatchNote));
+        Assert.DoesNotContain("Morning Light", Titles());
+
+        Search.Text = "valley wakes";
+        var hit = Assert.Single(Search.Results);
+        Assert.Equal("Morning Light", hit.Title);
+        Assert.Equal(ShowSearchViewModel.InLyrics, hit.MatchNote);
+    }
+
+    [Fact]
+    public void CAT_004_a_ccli_number_match_says_so()
+    {
+        Search.Text = "7654321";
+
+        var hit = Assert.Single(Search.Results);
+        Assert.Equal(ShowSearchViewModel.CcliNumber, hit.MatchNote);
+    }
+
+    [Fact]
+    public void CAT_001_kind_and_category_filters_narrow_the_list()
+    {
+        Assert.Equal(["All", "Songs", "Presentations"], Search.Kinds.Select(k => k.Label));
+        Assert.Equal(["All", "Hymns", "Scripture", "Welcome", "Worship"], Search.Categories.Select(c => c.Label));
+
+        Search.Kind = Search.Kinds[2];
+        Assert.Equal(["Benediction", "Welcome"], Titles());
+
+        Search.Kind = Search.Kinds[0];
+        Search.Category = Search.Categories.Single(c => c.Label == "Hymns");
+        Assert.Equal(["Amazing Grace", "Doxology"], Titles());
+
+        Search.Kind = Search.Kinds[2];
+        Assert.Empty(Search.Results);
+    }
+
+    [Fact]
+    public void Decision_10_a_show_whose_category_is_missing_says_no_category_and_appears_under_all_only()
+    {
+        var orphan = h.ShowTitled("Doxology") with { CategoryId = new Id<Category>(Guid.NewGuid()) };
+        h.Loaded.Put(orphan);
+        h.Search.Upsert(orphan);
+        h.ViewModel.OnLibraryChanged();
+
+        Assert.Equal(ShowSearchViewModel.NoCategory, Search.Results.Single(r => r.Title == "Doxology").Category);
+        foreach (var category in Search.Categories.Skip(1))
+        {
+            Search.Category = category;
+            Assert.DoesNotContain("Doxology", Titles());
+        }
+    }
+
+    [Fact]
+    public void CAT_005_a_library_change_refreshes_the_list_and_keeps_the_selection()
+    {
+        Search.Selected = Search.Results.Single(r => r.ShowId == SampleLibrary.AmazingGraceId);
+
+        Assert.IsType<CatalogResult.Done>(h.Operations.Rename(h.ShowTitled("Doxology").Id, "Zion Doxology"));
+
+        Assert.Equal("Zion Doxology", Titles()[^1]);
+        Assert.Equal(SampleLibrary.AmazingGraceId, Search.Selected?.ShowId);
+    }
+
+    [Fact]
+    public void CAT_005_a_deleted_category_leaves_the_filter_on_all()
+    {
+        var welcome = h.CategoryNamed("Welcome");
+        Search.Category = Search.Categories.Single(c => c.Id == welcome);
+
+        Assert.IsType<CatalogResult.Done>(h.Operations.DeleteCategory(welcome, h.CategoryNamed("Hymns")));
+
+        Assert.Null(Search.Category.Id);
+        Assert.DoesNotContain(Search.Categories, c => c.Id == welcome);
+        Assert.Equal(6, Search.Results.Count);
+    }
+
+    [Fact]
+    public void CAT_006_filters_can_be_preset_and_locked_for_other_screens()
+    {
+        var worship = h.CategoryNamed("Worship");
+        Search.Lock(ShowKind.Song, worship);
+
+        Assert.False(Search.CanChangeFilters);
+        Assert.Equal(["Morning Light", "River of Grace"], Titles());
+        Search.Kind = Search.Kinds[0];
+        Search.Category = Search.Categories[0];
+        Assert.Equal(["Morning Light", "River of Grace"], Titles());
+    }
+
+    [Fact]
+    public void CAT_003_arrow_keys_move_the_selection_within_the_list()
+    {
+        Search.MoveSelection(1);
+        Assert.Equal("Benediction", Search.Selected?.Title);
+        Search.MoveSelection(-5);
+        Assert.Equal("Amazing Grace", Search.Selected?.Title);
+        Search.MoveSelection(50);
+        Assert.Equal("Welcome", Search.Selected?.Title);
+    }
+}

@@ -50,7 +50,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         LogoCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Logo, Operator), () => IsPresenting);
         ClickSlideCommand = new RelayCommand<SlideRow>(ClickSlide);
         ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
-        EditShowCommand = new RelayCommand(() => EditShowRequested?.Invoke());
+        CatalogCommand = new RelayCommand(() => CatalogRequested?.Invoke());
 
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
@@ -80,10 +80,10 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     /// <summary>The item's first displayable slide (LIVE-016); nothing for an item with none (LIVE-006).</summary>
     public IRelayCommand<ServiceItemRow> ClickItemCommand { get; }
 
-    /// <summary>Edit Show… (C2.3 decision 2): the app opens the Show picker. Allowed while presenting; a save updates the Output (LIVE-040).</summary>
-    public IRelayCommand EditShowCommand { get; }
+    /// <summary>Catalog (C2.4 decision 2): the app opens the Catalog window. Allowed while presenting; a save updates the Output (LIVE-040).</summary>
+    public IRelayCommand CatalogCommand { get; }
 
-    public event Action? EditShowRequested;
+    public event Action? CatalogRequested;
 
     public IReadOnlyList<ServiceChoice> Services
     {

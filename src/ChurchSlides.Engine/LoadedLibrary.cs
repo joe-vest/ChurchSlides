@@ -59,7 +59,7 @@ public sealed class LoadedLibrary
         return loaded;
     }
 
-    /// <summary>Every Show, by title (the temporary Show picker, C2.3 decision 2).</summary>
+    /// <summary>Every Show, by title.</summary>
     public IReadOnlyList<Show> Shows => [.. _shows.Values.OrderBy(s => s.Title, StringComparer.CurrentCultureIgnoreCase)];
 
     /// <summary>Every Category, by name (CAT-002). Scripture is always there (CAT-010).</summary>

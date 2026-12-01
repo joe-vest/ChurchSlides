@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using ChurchSlides.App.Catalog;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
@@ -8,14 +9,16 @@ using ChurchSlides.Engine;
 namespace ChurchSlides.App.Editing;
 
 /// <summary>
-/// The open Show editor windows: one per Show (opening it again brings it forward, C2.3 decision 15). Passes Library
-/// changes on to them (LIB-007) and runs every editor's close flow before the app exits.
+/// The Catalog window (one at a time, C2.4 decision 2) and the open Show editor windows: one per Show (opening it again
+/// brings it forward, C2.3 decision 15). Passes Library changes on to them (LIB-007) and runs every editor's close flow
+/// before the app exits.
 /// </summary>
 public sealed class ShowEditors : IDisposable
 {
     private readonly Composition composition;
     private readonly FileLog log;
     private readonly List<ShowEditorWindow> open = [];
+    private CatalogWindow? catalog;
 
     public ShowEditors(Composition composition, FileLog log)
     {
@@ -24,12 +27,27 @@ public sealed class ShowEditors : IDisposable
         composition.LibraryChanged += OnLibraryChanged;
     }
 
-    /// <summary>Edit Show… (decision 2): the Show picker, then the editor.</summary>
-    public void Pick(Window owner)
+    /// <summary>Catalog (C2.4 decision 2): opens the Catalog window, or brings it forward.</summary>
+    public void OpenCatalog()
     {
-        if (ShowPicker.Choose(owner, composition.Loaded.Shows) is { } id)
-            Open(id, owner);
+        if (catalog is not null)
+        {
+            catalog.Activate();
+            return;
+        }
+
+        var prompts = new CatalogPrompts();
+        CatalogWindow? window = null;
+        var vm = new CatalogViewModel(composition.Loaded, composition.Search, composition.Catalog(IsOpen), prompts, IsOpen, id => Open(id, window!));
+        window = new CatalogWindow(vm);
+        prompts.Owner = window;
+        window.Closed += (_, _) => catalog = null;
+        catalog = window;
+        window.Show();
     }
+
+    /// <summary>Whether an editor has the Show open (C2.4 decision 6).</summary>
+    public bool IsOpen(Id<Show> id) => open.Any(w => w.Edits(id));
 
     public void Open(Id<Show> id, Window owner)
     {
@@ -68,6 +86,7 @@ public sealed class ShowEditors : IDisposable
 
     private void OnLibraryChanged(LibraryChanges changes)
     {
+        catalog?.ViewModel.OnLibraryChanged();
         foreach (var window in open)
             window.ViewModel.OnLibraryChanged(changes);
     }
