@@ -3,6 +3,7 @@ using ChurchSlides.App.Editing;
 using ChurchSlides.App.Tests.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Time;
@@ -32,7 +33,8 @@ internal sealed class ServicesHarness : IDisposable
         Search.Load(Loaded.Shows);
         Drafts = new FileDraftStore(new LocalDataPaths(Path.Combine(root, "Local")));
         Operations = new ServiceOperations(Library, Loaded, Drafts, Presenting.Contains, OpenInEditor.Contains, OnChanged);
-        ViewModel = new ServicesViewModel(Loaded, Operations, Prompts, Clock, Presenting.Contains, OpenInEditor.Contains, Opened.Add);
+        Templates = new ServiceTemplateOperations(Library, Loaded, OnChanged);
+        ViewModel = new ServicesViewModel(Loaded, Operations, Templates, Prompts, Clock, Presenting.Contains, OpenInEditor.Contains, Opened.Add);
     }
 
     public FolderLibrary Library { get; }
@@ -40,6 +42,7 @@ internal sealed class ServicesHarness : IDisposable
     public CatalogSearch Search { get; } = new();
     public FileDraftStore Drafts { get; }
     public ServiceOperations Operations { get; }
+    public ServiceTemplateOperations Templates { get; }
     public ServicesViewModel ViewModel { get; }
     public FakeServicePrompts Prompts { get; } = new();
     public FakeClock Clock { get; } = new();
@@ -58,7 +61,7 @@ internal sealed class ServicesHarness : IDisposable
     {
         var session = ServiceEditSession.Open(Library, Drafts, id ?? SampleLibrary.ServiceId, Clock, Saved, out var problem)
                       ?? throw new InvalidOperationException(problem);
-        var editor = new ServiceEditorViewModel(session, Loaded, Search, Prompts, thumbnails);
+        var editor = new ServiceEditorViewModel(session, Loaded, Search, Prompts, thumbnails, Templates);
         editors.Add(editor);
         return editor;
     }
@@ -109,6 +112,10 @@ internal sealed class FakeClock : IClock
 internal sealed class FakeServicePrompts : IServicePrompts
 {
     public Queue<ServiceNameAnswer?> Names { get; } = new();
+    public Queue<NewServiceAnswer?> NewServices { get; } = new();
+    public Queue<string?> Texts { get; } = new();
+    public Queue<PlaceholderSpec?> Placeholders { get; } = new();
+    public Queue<string?> TemplateNames { get; } = new();
     public Queue<bool> Confirms { get; } = new();
     public Queue<CloseChoice> Close { get; } = new();
     public Queue<ConflictChoice> Conflicts { get; } = new();
@@ -119,6 +126,42 @@ internal sealed class FakeServicePrompts : IServicePrompts
 
     /// <summary>The preset name and date of the last New or Duplicate question.</summary>
     public (string Name, DateOnly Date)? LastPreset { get; private set; }
+
+    /// <summary>What the last New Service question offered: the templates, the start and the preset name and date.</summary>
+    public (IReadOnlyList<ServiceTemplate> Templates, Id<ServiceTemplate>? StartFrom, string Name, DateOnly Date)? LastNew { get; private set; }
+
+    /// <summary>The items the last Save as Service Template question said would be left out.</summary>
+    public IReadOnlyList<LeftOutItem> LastLeftOut { get; private set; } = [];
+
+    /// <summary>The name the last Save as Service Template question was preset to.</summary>
+    public string? LastTemplateNamePreset { get; private set; }
+
+    public NewServiceAnswer? AskNewService(IReadOnlyList<ServiceTemplate> templates, Id<ServiceTemplate>? startFrom, string name, DateOnly date)
+    {
+        Asked.Add("New Service");
+        LastNew = (templates, startFrom, name, date);
+        return NewServices.Dequeue();
+    }
+
+    public string? AskText(string heading, string message, string text)
+    {
+        Asked.Add(heading);
+        return Texts.Dequeue();
+    }
+
+    public PlaceholderSpec? AskPlaceholder(string heading, PlaceholderSpec? current, IReadOnlyList<Category> categories)
+    {
+        Asked.Add(heading);
+        return Placeholders.Dequeue();
+    }
+
+    public string? AskServiceTemplateName(string name, IReadOnlyList<LeftOutItem> leftOut)
+    {
+        Asked.Add("Save as Service Template");
+        LastTemplateNamePreset = name;
+        LastLeftOut = leftOut;
+        return TemplateNames.Dequeue();
+    }
 
     public ServiceNameAnswer? AskNameAndDate(string heading, string name, DateOnly date)
     {

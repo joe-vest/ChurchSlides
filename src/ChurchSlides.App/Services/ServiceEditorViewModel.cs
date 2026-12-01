@@ -17,7 +17,7 @@ using ChurchSlides.Storage.Search;
 namespace ChurchSlides.App.Services;
 
 /// <summary>An item in the Service editor's list (C2.5 decision 6).</summary>
-public sealed record ServiceEditorItemRow(int Number, Id<ServiceItem> ItemId, string Title, string Kind, string? Status, bool IsModified, int SkippedCount)
+public sealed record ServiceEditorItemRow(int Number, Id<ServiceItem> ItemId, string Title, string Kind, string? Status, bool IsModified, int SkippedCount, string? FillsNote = null)
 {
     /// <summary>"2 skipped", or null when no slide is skipped.</summary>
     public string? SkippedNote => SkippedCount > 0 ? $"{SkippedCount} skipped" : null;
@@ -71,6 +71,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private readonly LoadedLibrary library;
     private readonly IServicePrompts prompts;
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
+    private readonly ServiceTemplateOperations? templates;
     private readonly UndoHistory<Service, Id<ServiceItem>?> history = new(UndoSteps, VersionedFile.Serialize);
     private readonly List<ServiceShowCopyTarget> copies = [];
     private ServiceSequence sequence = null!;
@@ -82,14 +83,18 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private int itemIndex = -1;
     private string? draftNotice;
     private string? elsewhereNotice;
+    private string? templateNotice;
+    private (Id<ServiceItem> Id, PlaceholderSpec Spec)? filling;
 
     public ServiceEditorViewModel(
         ServiceEditSession session,
         LoadedLibrary library,
         ICatalogSearch search,
         IServicePrompts prompts,
-        Func<RenderModel, Task<ImageSource?>>? thumbnails = null)
+        Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
+        ServiceTemplateOperations? templates = null)
     {
+        this.templates = templates;
         this.session = session;
         this.library = library;
         this.prompts = prompts;
@@ -242,7 +247,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     }
 
     /// <summary>Draft restored, Service changed elsewhere.</summary>
-    public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice }.OfType<string>()];
+    public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice, templateNotice }.OfType<string>()];
 
     /// <summary>The selected item's Show: the catalog Show of a reference, a copy's own Show, or null.</summary>
     private Show? SelectedShow => SelectedItem is { } item ? sequence.Items.First(i => i.ItemId == item.Id).Show : null;
@@ -251,10 +256,117 @@ public sealed class ServiceEditorViewModel : ObservableObject
 
     // ---- Items (decision 7; SVC-002, SVC-020, SVC-027) ----
 
-    /// <summary>Enter, double-click or Add in the search.</summary>
+    /// <summary>Enter, double-click or Add in the search: fills the selected Placeholder, else adds after the selected item.</summary>
     public void AddSelectedShow()
     {
-        if (Search.Selected is { } row) AddShow(row.ShowId);
+        if (Search.Selected is not { } row) return;
+        if (SelectedItem is PlaceholderItem placeholder) FillPlaceholder(placeholder, row.ShowId);
+        else AddShow(row.ShowId);
+    }
+
+    /// <summary>The search is filling a Placeholder (SVC-031): the Add button reads Fill.</summary>
+    public bool IsFilling => SelectedItem is PlaceholderItem;
+
+    public string AddButtonText => IsFilling ? "Fill" : "Add";
+
+    public string SearchHeading => IsFilling ? "Fill from the Catalog" : "Add from the Catalog";
+
+    /// <summary>The Placeholder gets the Show in place, keeping its Id, Actions and Template override (SVC-031); one undo step.</summary>
+    private void FillPlaceholder(PlaceholderItem placeholder, Id<Show> id)
+    {
+        if (library.FindShow(id) is not { } show) return;
+        var filled = ShowItems.FillPlaceholder(placeholder, show);
+        Change(ServiceItems.Replace(Service, filled), filled.Id);
+    }
+
+    // ---- Placeholders (SVC-002, SVC-031, SVC-033; C3.3 decisions 8-10) ----
+
+    /// <summary>Add Placeholder…: asks for a label, Category and Kind, then inserts it after the selected item (one undo step).</summary>
+    public void AddPlaceholder()
+    {
+        if (prompts.AskPlaceholder("Add Placeholder", null, library.Categories) is not { } spec) return;
+        if (!TryPlaceholder(() => ServiceItems.NewPlaceholder(spec), out var item)) return;
+        Change(ServiceItems.Insert(Service, itemIndex + 1, item), item.Id);
+    }
+
+    /// <summary>Edit Placeholder…: the same dialog on the selected Placeholder.</summary>
+    public void EditPlaceholder()
+    {
+        if (SelectedItem is not PlaceholderItem current) return;
+        if (prompts.AskPlaceholder("Edit Placeholder", current.Placeholder, library.Categories) is not { } spec) return;
+        if (TryPlaceholder(() => ServiceItems.EditPlaceholder(current, spec), out var item)) ReplaceSelected(item);
+    }
+
+    private bool TryPlaceholder(Func<PlaceholderItem> make, out PlaceholderItem item)
+    {
+        try
+        {
+            item = make();
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            prompts.ShowError("A Placeholder needs a label.");
+            item = null!;
+            return false;
+        }
+    }
+
+    /// <summary>Clear to Placeholder: a filled item gives its slot back (SVC-033), not while open in a copy editor.</summary>
+    public bool CanClear => SelectedItem is ShowItem { FilledFrom: not null } && !SelectedIsOpen;
+
+    /// <summary>The item was filled from a Placeholder, so Clear to Placeholder is offered.</summary>
+    public bool IsFilled => SelectedItem is ShowItem { FilledFrom: not null };
+
+    public string? ClearToolTip => SelectedIsOpen ? CopyOpenReason : null;
+
+    /// <summary>A Show Copy asks first: its changes for this Service are lost.</summary>
+    public void ClearToPlaceholder()
+    {
+        if (!CanClear || SelectedItem is not ShowItem item) return;
+        if (item is ShowCopyItem && !prompts.Confirm("Your changes to this copy for this Service are lost.", "Clear")) return;
+        ReplaceSelected(ShowItems.ClearToPlaceholder(item));
+    }
+
+    // ---- Save as Service Template (SVC-005; C3.3 decisions 3-5) ----
+
+    /// <summary>
+    /// Asks a name (preset to the template this Service came from, else its own name) with the items that will be left out
+    /// listed, then saves the Service as it is now, maybe unsaved. A name in use asks to replace.
+    /// </summary>
+    public void SaveAsServiceTemplate()
+    {
+        if (templates is null) return;
+        var from = Service.CreatedFromServiceTemplateId is { } id ? library.FindServiceTemplate(id) : null;
+        var leftOut = ServiceCopying.ToTemplate(Service, "", library.FindShow).LeftOut;
+        if (prompts.AskServiceTemplateName(from?.Name ?? Service.Name, leftOut) is not { } name) return;
+
+        var result = templates.SaveFromService(Service, name, replace: false);
+        if (result is ServiceTemplateResult.NameInUse)
+        {
+            if (!prompts.Confirm($"Replace \"{name.Trim()}\"? Services already made from it do not change.", "Replace")) return;
+            result = templates.SaveFromService(Service, name, replace: true);
+        }
+
+        switch (result)
+        {
+            case ServiceTemplateResult.Done:
+                templateNotice = $"Saved as Service Template \"{name.Trim()}\".";
+                OnPropertyChanged(nameof(Notices));
+                break;
+            case ServiceTemplateResult.NameInUse:
+                prompts.ShowError("Another Service Template has that name.");
+                break;
+            case ServiceTemplateResult.ChangedElsewhere:
+                prompts.ShowError("The Service Template was changed elsewhere. Try again.");
+                break;
+            case ServiceTemplateResult.Refused refused:
+                prompts.ShowError(refused.Reason);
+                break;
+            case ServiceTemplateResult.Failed failed:
+                prompts.ShowError(failed.Message);
+                break;
+        }
     }
 
     /// <summary>A Show Reference after the selected item, or at the end, with the catalog's Skipped marks; then selected.</summary>
@@ -476,6 +588,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private void Change(Service service, Id<ServiceItem>? select = null)
     {
         if (service == Service) return;
+        templateNotice = null;
         var keep = select ?? SelectedItem?.Id;
         if (copies.Count > 0) history.Record(Service, SelectedItem?.Id); // a copy editor's changes so far become their own step
         session.Change(service);
@@ -509,8 +622,10 @@ public sealed class ServiceEditorViewModel : ObservableObject
         {
             var entry = sequence.Items[n];
             var (title, kind, status) = ServiceItemRow.Describe(item, entry);
-            return new ServiceEditorItemRow(n + 1, item.Id, title, kind, status, item is ShowCopyItem, entry.Slides.Count(s => s.IsSkipped));
+            var fills = item is ShowItem { FilledFrom: { } from } ? $"for {from.Label}" : null;
+            return new ServiceEditorItemRow(n + 1, item.Id, title, kind, status, item is ShowCopyItem, entry.Slides.Count(s => s.IsSkipped), fills);
         })];
+        UpdateFillMode();
         RefreshSlides();
         RefreshVariables();
 
@@ -520,10 +635,31 @@ public sealed class ServiceEditorViewModel : ObservableObject
                      nameof(ItemIndex), nameof(SelectedItem), nameof(HasSelection), nameof(CanSkip), nameof(SkipToolTip), nameof(CanReset),
                      nameof(CanRemove), nameof(CanEditSlides), nameof(IsCopy), nameof(CanRevert), nameof(RevertToolTip), nameof(CanUndo),
                      nameof(CanRedo), nameof(UndoToolTip), nameof(RedoToolTip), nameof(Notices), nameof(UnfilledCount),
-                     nameof(VariablesHeader), nameof(FirstUnfilledIndex),
+                     nameof(VariablesHeader), nameof(FirstUnfilledIndex), nameof(IsFilling), nameof(AddButtonText), nameof(SearchHeading),
+                     nameof(CanClear), nameof(IsFilled), nameof(ClearToolTip),
                  })
         {
             OnPropertyChanged(name);
+        }
+    }
+
+    /// <summary>
+    /// SVC-031, CAT-006: selecting a Placeholder puts the search in fill mode with its filters (a deleted Category counts
+    /// as Any); selecting anything else puts the search back as it was.
+    /// </summary>
+    private void UpdateFillMode()
+    {
+        if (SelectedItem is PlaceholderItem { Placeholder: var spec } placeholder)
+        {
+            if (filling is { } current && current.Id == placeholder.Id && current.Spec == spec) return;
+            filling = (placeholder.Id, spec);
+            var deleted = spec.CategoryFilter is { } category && library.Categories.All(c => c.Id != category);
+            Search.EnterFill(spec.Label, spec.KindFilter, spec.CategoryFilter, deleted);
+        }
+        else if (filling is not null)
+        {
+            filling = null;
+            Search.ExitFill();
         }
     }
 

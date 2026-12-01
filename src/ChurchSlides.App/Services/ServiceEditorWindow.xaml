@@ -26,6 +26,7 @@
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <WrapPanel>
                         <TextBlock Text="{Binding Kind}" Foreground="#5F6368" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding FillsNote}" Foreground="#5F6368" FontStyle="Italic" Margin="0,0,10,0" />
                         <TextBlock Text="{Binding Status}" Foreground="#C5221F" Margin="0,0,10,0" />
                         <TextBlock Text="Modified for this Service" Foreground="#1A73E8" Margin="0,0,10,0"
                                    Visibility="{Binding IsModified, Converter={StaticResource Visible}}" />
@@ -102,6 +103,9 @@
         <Border DockPanel.Dock="Top" Background="#F1F3F4" Padding="12,8" BorderBrush="#DADCE0" BorderThickness="0,0,0,1">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Save as Service Template…" Click="OnSaveAsTemplate" Style="{StaticResource ToolButton}"
+                            ToolTip="Keeps this Service's items and Variable names as the start of new Services" />
+                    <Border Width="12" />
                     <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True" />
                     <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="{Binding RedoToolTip}" ToolTipService.ShowOnDisabled="True" />
                     <Border Width="12" />
@@ -145,6 +149,8 @@
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
                         <TextBlock DockPanel.Dock="Top" Text="Items" Style="{StaticResource ColumnHeading}" />
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Add Placeholder…" Click="OnAddPlaceholder" Style="{StaticResource ToolButton}"
+                                    ToolTip="An empty slot to fill each week from the Catalog" />
                             <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding CanRemove}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
                             <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
                             <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
@@ -153,9 +159,11 @@
                             <ListBox x:Name="ItemList" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource ItemTemplate}"
                                      SelectedIndex="{Binding ItemIndex, Mode=TwoWay}" HorizontalContentAlignment="Stretch"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     PreviewKeyDown="OnItemListKey" PreviewMouseRightButtonDown="OnItemRightClick" ContextMenuOpening="OnItemMenuOpening">
+                                     PreviewKeyDown="OnItemListKey" PreviewMouseLeftButtonUp="OnItemClicked" PreviewMouseRightButtonDown="OnItemRightClick" ContextMenuOpening="OnItemMenuOpening">
                                 <ListBox.ContextMenu>
                                     <ContextMenu>
+                                        <MenuItem x:Name="EditPlaceholderItem" Header="Edit Placeholder…" Click="OnEditPlaceholder" />
+                                        <MenuItem x:Name="ClearItem" Header="Clear to Placeholder" Click="OnClear" ToolTipService.ShowOnDisabled="True" />
                                         <MenuItem x:Name="EditSlidesItem" Header="Edit slides…" Click="OnEditSlides" />
                                         <Separator />
                                         <MenuItem x:Name="ResetItem" Header="Reset to catalog defaults" Click="OnReset" ToolTipService.ShowOnDisabled="True"
@@ -191,10 +199,10 @@
 
                     <!-- The Catalog search to add from (decision 6): search, Enter, search, Enter. -->
                     <DockPanel Grid.Column="2">
-                        <TextBlock DockPanel.Dock="Top" Text="Add from the Catalog" Style="{StaticResource ColumnHeading}" />
+                        <TextBlock x:Name="SearchHeadingText" DockPanel.Dock="Top" Text="{Binding SearchHeading}" Style="{StaticResource ColumnHeading}" />
                         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
-                            <Button DockPanel.Dock="Right" Content="Add" Click="OnAdd" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0"
-                                    ToolTip="Adds the Show after the selected item (Enter or double-click)" />
+                            <Button x:Name="AddButton" DockPanel.Dock="Right" Content="{Binding AddButtonText}" Click="OnAdd" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0"
+                                    ToolTip="Adds the Show after the selected item, or fills the selected Placeholder (Enter or double-click)" />
                         </DockPanel>
                         <catalog:ShowSearchView x:Name="SearchView" DataContext="{Binding Search}" />
                     </DockPanel>

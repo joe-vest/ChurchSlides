@@ -153,6 +153,9 @@ public sealed class Composition : IDisposable
     public ServiceOperations Services(Func<Id<Service>, bool> isPresenting, Func<Id<Service>, bool> isOpenInEditor) =>
         new(Library, Loaded, Drafts, isPresenting, isOpenInEditor, ApplyChanges);
 
+    /// <summary>Save as Service Template and the Service Templates tab (C3.3 decisions 5 and 7).</summary>
+    public ServiceTemplateOperations ServiceTemplates() => new(Library, Loaded, ApplyChanges);
+
     /// <summary>The Settings window's Library tab (C2.6). Saves reach the Output as a change from elsewhere does (decision 8).</summary>
     public SettingsOperations Settings() => new(Library, Loaded, ApplyChanges);
 

@@ -30,7 +30,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-003 | MUST | C1.4 | done (C1.4b, storage level; C2.4b: results on every keystroke, ShowSearchViewModelTests.CAT_003_*, CatalogWindowTests.CAT_003_*) |
 | CAT-004 | SHOULD | C1.4 | done (C1.4b, storage level; C2.4b: "in lyrics" and "CCLI number" notes after title matches, ShowSearchViewModelTests.CAT_004_*) |
 | CAT-005 | MUST | C1.4 | done (C1.4b, storage level; C2.4a: Composition keeps the search in step with our own saves and watcher changes, CompositionTests.CAT_005_*; C2.4b: the Catalog list follows Library changes keeping the selection, ShowSearchViewModelTests.CAT_005_*) |
-| CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5 and C3.3) |
+| CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5; C3.3b fill mode presets and locks Kind and Category per Placeholder) |
 | CAT-007 | MUST | C2.4 | done (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
 | CAT-008 | COULD | backlog | todo |
 | CAT-009 | COULD | backlog | todo |
@@ -86,7 +86,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c; C3.2a: form rows match ignoring case, VariablesTests.VAR_001_*); C3.2b: Settings Add refuses bad and repeated names, SettingsViewModelTests.VAR_001_VAR_009_*, ShowEditorViewModelTests.SLD_027_VAR_001_* |
 | VAR-002 | MUST | C1.2, C3.2 | logic done (C1.2a); C3.2b: Insert ▸ Variable lists the names, ShowEditorViewModelTests.VAR_002_*; a value change redraws the Service editor's thumbnails, ServiceVariablesTabTests.VAR_002_* |
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| VAR-004 | MUST | C1.2, C3.3 | logic done (C1.2b); C3.3a: Save as Service Template keeps names and clears values (ServiceCopyingTests.VAR_004_*); the New dialog and Variables UI in C3.3b |
+| VAR-004 | MUST | C1.2, C3.3 | logic done (C1.2b); C3.3a: Save as Service Template keeps names and clears values (ServiceCopyingTests.VAR_004_*); C3.3b: the New dialog starts from a template (ServicesViewModelTests.SVC_003_*) |
 | VAR-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; C2.3b: RichTextEdit.Format, SlideTextEditorTests.VAR_006_* |
 | VAR-007 | SHOULD | C3.2 | partial (C2.5b: empty Variables tab in the Service editor; C3.2a: ServiceVariables rows, SetValue and Remove, VariablesTests.VAR_007_*); done in C3.2b: the Service editor's Variables tab (ServiceVariableRow, not-filled count, Tab between values, Remove on unused rows), ServiceVariablesTabTests.VAR_007_*, ServiceWindowTests.VAR_007_*, CompositionTests.LIVE_040_VAR_007_* |
@@ -94,10 +94,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-009 | SHOULD | C3.2 | partial (C3.2a: LibrarySettings.Variables in library.json, VariableListEditing, SaveValidation, sample list, VariablesTests.VAR_009_*, SchemaAndValidationTests.VAR_009_*, SampleLibraryTests.VAR_009_*); done in C3.2b: Settings ▸ Variables tab, editable drop-downs in the Service form, SettingsViewModelTests.VAR_009_*, ServiceVariablesTabTests.VAR_009_* |
 | VAR-010 | SHOULD | C3.2 | partial (C3.2a: values keep line breaks as newlines, resolved within the token's paragraph and formatting, VariablesTests.VAR_010_*, LineBreakTests.VAR_010_*, golden linebreak.png, sample Show "Catechism"); done in C3.2b: tall Long text boxes with a thumbnail, "too long for its box" mark, ServiceVariablesTabTests.VAR_010_*, ServiceVariablesTabTests.SLD_028_* |
 | SVC-001 | MUST | C2.5 | done (C2.5b: Services and Edit Service buttons, ServicesWindow, ServiceEditorWindow, OperatorViewModelTests.SVC_001_*, ServicesViewModelTests.SVC_001_*) |
-| SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders C3.3, Scripture C7.x |
+| SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders: Add and Edit Placeholder in C3.3b (ServicePlaceholderTests.SVC_002_*); Scripture C7.x |
 | SVC-003 | MUST | C2.5 | done (C1.2b duplicate logic; C2.5a ServiceOperations, ServiceDates; C2.5b Services window New/Duplicate/Delete and editor name/date, ServicesViewModelTests.SVC_003_*, ServiceEditorViewModelTests.SVC_003_*) |
 | SVC-004 | MUST | C2.5 | done (C2.5a newest first in LoadedLibrary; C2.5b Services window list, ServicesViewModelTests.SVC_004_*, ServiceWindowTests.SVC_004_*) |
-| SVC-005 | SHOULD | C3.3 | partial (C3.3a: ServiceCopying.ToTemplate, ServiceTemplateOperations, ServiceCopyingTests.SVC_005_*, ServiceTemplateOperationsTests.SVC_005_*; dialog in C3.3b) |
+| SVC-005 | SHOULD | C3.3 | partial (C3.3a: ServiceCopying.ToTemplate, ServiceTemplateOperations, ServiceCopyingTests.SVC_005_*, ServiceTemplateOperationsTests.SVC_005_*; C3.3b: Save as Service Template button and dialog, replace, left-out list, ServicePlaceholderTests.SVC_005_*) |
 | SVC-020 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b Add from the Catalog search, ServiceEditorViewModelTests.SVC_020_*) |
 | SVC-021 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b right-click Skip/Include per Service, ServiceEditorViewModelTests.SVC_021_*) |
 | SVC-022 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5c Edit slides…: Presentations fork on the first change, Songs ask (Q-002), copy editor on the Service draft, ServiceSlideEditingTests.AS_06_SVC_022_*, SVC_022_*, ShowEditorWindowTests.SVC_022_*, CompositionTests.LIVE_040_AS_06_*) |
@@ -105,10 +105,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-024 | SHOULD | C2.5 | done (C1.2b logic; C2.5c Revert to catalog version, confirmed, disabled when the catalog Show is gone, ServiceSlideEditingTests.SVC_024_*) |
 | SVC-025 | MUST | C1.2, C1.3c, C2.5 | done (C1.2b logic, C1.3c InForce; C2.4c catalog Skip disabled; C2.5b Service Skip/Include disabled with the reason, ServiceEditorViewModelTests.SVC_025_*) |
 | SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: Missing show, passed over; C2.5b: editor label, move and remove, ServiceEditorViewModelTests.SVC_026_*); pre-service check C6.2 |
-| SVC-030 | MUST | C3.3 | logic done (C1.2b instantiate; C3.3a ServiceOperations.CreateFromTemplate, sample "Sunday Morning", SundayBuildTests.AS_01_*); UI in C3.3b |
-| SVC-031 | MUST | C3.3 | partial (C3.3a: ServiceItems.NewPlaceholder/EditPlaceholder, fill through the search with the Placeholder filters, ServiceItemsTests.SVC_031_*, SundayBuildTests.AS_01_*); UI in C3.3b |
-| SVC-032 | MUST | C3.3 | partial (C3.3a: sample Category "Communion liturgy", SundayBuildTests.AS_01_*); UI in C3.3b |
-| SVC-033 | SHOULD | C3.3 | partial (C3.3a: ShowItems.ClearToPlaceholder, SkipRulesTests.SVC_033_*); UI in C3.3b |
+| SVC-030 | MUST | C3.3 | logic done (C1.2b instantiate; C3.3a ServiceOperations.CreateFromTemplate, sample "Sunday Morning", SundayBuildTests.AS_01_*); C3.3b: Services window New with Start from, ServicesViewModelTests.SVC_003_* |
+| SVC-031 | MUST | C3.3 | partial (C3.3a: ServiceItems.NewPlaceholder/EditPlaceholder, fill through the search with the Placeholder filters, ServiceItemsTests.SVC_031_*, SundayBuildTests.AS_01_*); C3.3b: fill mode in the Service editor, ShowSearchViewModel EnterFill/ExitFill, ServicePlaceholderTests.SVC_031_*, ServiceWindowTests.SVC_031_* |
+| SVC-032 | MUST | C3.3 | partial (C3.3a: sample Category "Communion liturgy", SundayBuildTests.AS_01_*); C3.3b: ServicePlaceholderTests.SVC_032_* |
+| SVC-033 | SHOULD | C3.3 | partial (C3.3a: ShowItems.ClearToPlaceholder, SkipRulesTests.SVC_033_*); C3.3b: Clear to Placeholder, ServicePlaceholderTests.SVC_033_* |
 | SVC-034 | MUST | C1.5, C3.3 | done (C1.5a: passed over in the sequence, ServiceSequenceTests.LIVE_006_SVC_034_*; checked in C3.3a) |
 | SVC-035 | MUST | C3.3 | done (C1.2b; C3.3a ServiceCopyingTests.SVC_035_*, ServiceTemplateOperationsTests.SVC_035_*) |
 | AUD-001 | MUST | C4.1 | todo |

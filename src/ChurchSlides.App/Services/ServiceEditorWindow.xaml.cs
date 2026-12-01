@@ -155,6 +155,24 @@ public partial class ServiceEditorWindow : Window
 
     private void OnReset(object sender, RoutedEventArgs e) => Do(vm.ResetToCatalog);
 
+    private void OnAddPlaceholder(object sender, RoutedEventArgs e) => Do(vm.AddPlaceholder);
+
+    private void OnEditPlaceholder(object sender, RoutedEventArgs e) => Do(vm.EditPlaceholder);
+
+    private void OnClear(object sender, RoutedEventArgs e) => Do(vm.ClearToPlaceholder);
+
+    private void OnSaveAsTemplate(object sender, RoutedEventArgs e) => Do(vm.SaveAsServiceTemplate);
+
+    /// <summary>Clicking a Placeholder puts the caret in the search box, ready to type (SVC-031). Arrow keys keep the list focus.</summary>
+    private void OnItemClicked(object sender, MouseButtonEventArgs e)
+    {
+        if (ListReorder.RowAt(ItemList, e.OriginalSource) is null) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (vm.IsFilling) SearchView.FocusBox();
+        }, DispatcherPriority.Input);
+    }
+
     /// <summary>Delete removes; Ctrl+Up/Down moves, and the list keeps the focus so the keys can repeat (decision 7).</summary>
     private void OnItemListKey(object sender, KeyEventArgs e)
     {
@@ -189,6 +207,12 @@ public partial class ServiceEditorWindow : Window
             e.Handled = true;
             return;
         }
+        var isPlaceholder = vm.SelectedItem is PlaceholderItem;
+        EditPlaceholderItem.Visibility = isPlaceholder ? Visibility.Visible : Visibility.Collapsed;
+        ClearItem.Visibility = vm.IsFilled ? Visibility.Visible : Visibility.Collapsed;
+        ClearItem.IsEnabled = vm.CanClear;
+        ClearItem.ToolTip = vm.ClearToolTip ?? "Gives the slot back as an empty Placeholder";
+        EditSlidesItem.Visibility = isPlaceholder ? Visibility.Collapsed : Visibility.Visible;
         EditSlidesItem.IsEnabled = vm.CanEditSlides;
         ResetItem.IsEnabled = vm.CanReset; // SVC-028: references only
         RevertItem.Visibility = vm.IsCopy ? Visibility.Visible : Visibility.Collapsed; // SVC-024: Show Copies only

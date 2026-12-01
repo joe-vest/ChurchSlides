@@ -4,12 +4,25 @@
              xmlns:catalog="clr-namespace:ChurchSlides.App.Catalog">
     <!-- DataContext: ShowSearchViewModel. The box, the filters and the results (CAT-003, CAT-006). -->
     <DockPanel>
+        <!-- SVC-031: the Placeholder being filled. -->
+        <TextBlock DockPanel.Dock="Top" Text="{Binding FillLine}" FontWeight="SemiBold" Margin="0,0,0,6" TextTrimming="CharacterEllipsis">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding FillLine}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <ComboBox DockPanel.Dock="Right" Width="150" Margin="6,0,0,0" ItemsSource="{Binding Categories}" DisplayMemberPath="Label"
-                      SelectedItem="{Binding Category}" IsEnabled="{Binding CanChangeFilters}" />
+            <ComboBox x:Name="CategoryBox" DockPanel.Dock="Right" Width="150" Margin="6,0,0,0" ItemsSource="{Binding Categories}" DisplayMemberPath="Label"
+                      SelectedItem="{Binding Category}" IsEnabled="{Binding CanChangeCategory}" />
             <TextBlock DockPanel.Dock="Right" Text="Category" Margin="12,0,0,0" VerticalAlignment="Center" />
             <ComboBox DockPanel.Dock="Right" Width="120" Margin="6,0,0,0" ItemsSource="{Binding Kinds}" DisplayMemberPath="Label"
-                      SelectedItem="{Binding Kind}" IsEnabled="{Binding CanChangeFilters}" />
+                      SelectedItem="{Binding Kind}" IsEnabled="{Binding CanChangeKind}" />
             <TextBlock DockPanel.Dock="Right" Text="Kind" Margin="12,0,0,0" VerticalAlignment="Center" />
             <TextBox x:Name="Box" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnBoxKey"
                      VerticalContentAlignment="Center" Padding="2,3" />

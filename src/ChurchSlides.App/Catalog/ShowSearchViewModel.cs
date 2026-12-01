@@ -33,6 +33,10 @@ public sealed class ShowSearchViewModel : ObservableObject
     private IReadOnlyList<CategoryFilter> categoryFilters = [];
     private IReadOnlyList<ShowSearchRow> results = [];
     private ShowSearchRow? selected;
+    private bool canChangeKind = true;
+    private bool canChangeCategory = true;
+    private string? fillLine;
+    private (string Text, KindFilter Kind, CategoryFilter Category, bool CanChangeKind, bool CanChangeCategory)? beforeFill;
 
     /// <param name="categories">The Library's Categories by name.</param>
     public ShowSearchViewModel(ICatalogSearch search, Func<IReadOnlyList<Category>> categories)
@@ -59,7 +63,7 @@ public sealed class ShowSearchViewModel : ObservableObject
         get => kind;
         set
         {
-            if (CanChangeFilters && value is not null && SetProperty(ref kind, value)) Run();
+            if (canChangeKind && value is not null && SetProperty(ref kind, value)) Run();
         }
     }
 
@@ -75,12 +79,25 @@ public sealed class ShowSearchViewModel : ObservableObject
         get => category;
         set
         {
-            if (CanChangeFilters && value is not null && SetProperty(ref category, value)) Run();
+            if (canChangeCategory && value is not null && SetProperty(ref category, value)) Run();
         }
     }
 
     /// <summary>False after <see cref="Lock"/> (CAT-006).</summary>
-    public bool CanChangeFilters { get; private set; } = true;
+    public bool CanChangeFilters => canChangeKind && canChangeCategory;
+
+    /// <summary>False while a Placeholder fixes the Kind (SVC-031).</summary>
+    public bool CanChangeKind => canChangeKind;
+
+    /// <summary>False while a Placeholder fixes the Category (SVC-031).</summary>
+    public bool CanChangeCategory => canChangeCategory;
+
+    /// <summary>"Fill "Opening song"" while the search picks a Show for a Placeholder (SVC-031), else null.</summary>
+    public string? FillLine
+    {
+        get => fillLine;
+        private set => SetProperty(ref fillLine, value);
+    }
 
     public IReadOnlyList<ShowSearchRow> Results
     {
@@ -97,10 +114,53 @@ public sealed class ShowSearchViewModel : ObservableObject
     /// <summary>Presets the filters and stops them changing, for a screen that only offers some Shows (CAT-006).</summary>
     public void Lock(ShowKind? kindFilter, Id<Category>? categoryFilter)
     {
-        CanChangeFilters = true;
-        Kind = Kinds.First(k => k.Kind == kindFilter);
-        Category = Categories.FirstOrDefault(c => c.Id == categoryFilter) ?? AllCategories;
-        CanChangeFilters = false;
+        SetFilters(kindFilter, categoryFilter);
+        SetLocks(false, false);
+    }
+
+    /// <summary>
+    /// Fill mode for a Placeholder (SVC-031, SVC-032, CAT-006): the text is cleared and the filters set to the
+    /// Placeholder's and locked; a filter it leaves at "Any" stays changeable. <see cref="ExitFill"/> puts the search
+    /// back as it was. Called again for another Placeholder, it keeps the first "before".
+    /// </summary>
+    /// <param name="categoryDeleted">The Placeholder's Category no longer exists: it counts as "Any" and the line says so.</param>
+    public void EnterFill(string label, ShowKind? kindFilter, Id<Category>? categoryFilter, bool categoryDeleted)
+    {
+        beforeFill ??= (text, kind, category, canChangeKind, canChangeCategory);
+        text = "";
+        OnPropertyChanged(nameof(Text));
+        SetFilters(kindFilter, categoryDeleted ? null : categoryFilter);
+        SetLocks(kindFilter is null, categoryFilter is null || categoryDeleted);
+        FillLine = $"Fill \"{label}\"" + (categoryDeleted ? " (its Category was deleted)" : "");
+    }
+
+    /// <summary>Leaves fill mode: the earlier text and filters come back. Does nothing when not filling.</summary>
+    public void ExitFill()
+    {
+        if (beforeFill is not { } before) return;
+        beforeFill = null;
+        FillLine = null;
+        text = before.Text;
+        OnPropertyChanged(nameof(Text));
+        SetFilters(before.Kind.Kind, before.Category.Id);
+        SetLocks(before.CanChangeKind, before.CanChangeCategory);
+    }
+
+    private void SetFilters(ShowKind? kindFilter, Id<Category>? categoryFilter)
+    {
+        kind = Kinds.First(k => k.Kind == kindFilter);
+        category = Categories.FirstOrDefault(c => c.Id == categoryFilter) ?? AllCategories;
+        OnPropertyChanged(nameof(Kind));
+        OnPropertyChanged(nameof(Category));
+        Run();
+    }
+
+    private void SetLocks(bool changeKind, bool changeCategory)
+    {
+        canChangeKind = changeKind;
+        canChangeCategory = changeCategory;
+        OnPropertyChanged(nameof(CanChangeKind));
+        OnPropertyChanged(nameof(CanChangeCategory));
         OnPropertyChanged(nameof(CanChangeFilters));
     }
 

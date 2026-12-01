@@ -38,7 +38,7 @@ public sealed class ServiceEditors : IDisposable
         var prompts = new ServicePrompts(null);
         ServicesWindow? window = null;
         var vm = new ServicesViewModel(
-            composition.Loaded, composition.Services(composition.IsPresenting, IsOpen), prompts, composition.Clock,
+            composition.Loaded, composition.Services(composition.IsPresenting, IsOpen), composition.ServiceTemplates(), prompts, composition.Clock,
             composition.IsPresenting, IsOpen, id => Open(id, window!));
         window = new ServicesWindow(vm);
         prompts.Owner = window;
@@ -65,7 +65,7 @@ public sealed class ServiceEditors : IDisposable
         }
 
         var prompts = new ServicePrompts(owner);
-        var vm = new ServiceEditorViewModel(session, composition.Loaded, composition.Search, prompts, composition.ThumbnailAsync);
+        var vm = new ServiceEditorViewModel(session, composition.Loaded, composition.Search, prompts, composition.ThumbnailAsync, composition.ServiceTemplates());
         var window = new ServiceEditorWindow(vm);
         prompts.Owner = window;
         window.SlideEditRequested += opening => OpenSlides(opening, window);

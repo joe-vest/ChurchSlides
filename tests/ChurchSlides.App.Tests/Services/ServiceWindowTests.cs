@@ -67,6 +67,41 @@ public sealed class ServiceWindowTests
         Assert.False(window.IsVisible);
     });
 
+    [Fact]
+    public void SVC_003_the_services_window_lists_the_service_templates_on_its_second_tab() => OnUiThread(h =>
+    {
+        var window = new ServicesWindow(h.ViewModel) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        Find<TabControl>(window, "Tabs").SelectedItem = Find<TabItem>(window, "TemplatesTab");
+        Dispatching.Until(() => TryFind<ListBox>(window, "TemplateList") is { IsLoaded: true });
+
+        var list = Find<ListBox>(window, "TemplateList");
+        Assert.Single(list.Items);
+        Assert.Same(h.ViewModel.SelectedTemplate, list.SelectedItem);
+
+        window.Close();
+    });
+
+    [Fact]
+    public void SVC_031_the_service_editor_shows_the_fill_line_and_a_fill_button_for_a_selected_placeholder() => OnUiThread(h =>
+    {
+        var vm = h.Edit();
+        var window = new ServiceEditorWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        vm.ItemIndex = 3; // the sample's "Response song" Placeholder
+        Dispatching.Until(() => TryFind<Button>(window, "AddButton") is { Content: "Fill" });
+
+        Assert.Equal("Fill from the Catalog", Find<TextBlock>(window, "SearchHeadingText").Text);
+        Assert.False(Find<ComboBox>(window, "CategoryBox").IsEnabled);
+
+        h.Prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
     private static void OnUiThread(Action<ServicesHarness> test) => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));

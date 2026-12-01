@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.3a done; C3.3b next)
+Last updated: 2026-12-01 (C3.3b done, owner checklist next; then C3.4)
 
 ## Chunks
 
@@ -31,7 +31,7 @@ Last updated: 2026-12-01 (C3.3a done; C3.3b next)
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
 | C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md passed 2026-12-01 (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
-| C3.3 | Service Templates and Placeholders | plan agreed 2026-12-01 (docs/plans/C3.3.md). C3.3a done: ServiceCopying.ToTemplate, ShowItems.ClearToPlaceholder, ServiceItems.NewPlaceholder/EditPlaceholder, LoadedLibrary Service Templates, ServiceTemplateOperations, ServiceOperations.CreateFromTemplate, sample "Sunday Morning" + Communion liturgy, acceptance AS-01 (547 domain, 171 storage, 145 engine, 379 app tests). C3.3b Services window and Service editor next. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
+| C3.3 | Service Templates and Placeholders | done, owner checklist pending: plan agreed 2026-12-01 (docs/plans/C3.3.md). C3.3a done: ServiceCopying.ToTemplate, ShowItems.ClearToPlaceholder, ServiceItems.NewPlaceholder/EditPlaceholder, LoadedLibrary Service Templates, ServiceTemplateOperations, ServiceOperations.CreateFromTemplate, sample "Sunday Morning" + Communion liturgy, acceptance AS-01 (547 domain, 171 storage, 145 engine, 379 app tests). C3.3b done: Services window New with Start from and a Service Templates tab (Rename, Delete), Service editor Add and Edit Placeholder, fill mode on the search (per-filter locks, restored on leaving), Clear to Placeholder, "for ..." note, Save as Service Template (547 domain, 171 storage, 145 engine, 400 app tests). Owner runs docs/checklists/C3.3.md. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
 | C3.4 | Operator right-click and font size steps | todo (owner, 2026-12-01: LIVE-042, LIVE-043, SLD-021c) |
 | C4.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -147,6 +147,11 @@ Last updated: 2026-12-01 (C3.3a done; C3.3b next)
   - Enter in a list paragraph with text is left to the control (decision 9). Until the next reload (any toolbar command, or reopening the slide), a later list at the same level that was split from this one by deeper items keeps its old start number in the editor; the Output and thumbnails are right.
 - From C3.1Ma:
   - `ListEditorTests.SLD_024_enter_in_a_list_paragraph_with_text_is_left_to_the_control_which_carries_the_list_on` failed once in a full `dotnet test` run and passed on every rerun. C3.2b saw it again (the Enter command needs keyboard focus, which windows in parallel tests take) and changed the list key tests to insert the break through the caret position instead of the command.
+- From C3.3b:
+  - The dialogs (New with Start from, Add Placeholder, Save as Service Template) are plain code-built windows (`Dialog` in `ServicePrompts.cs`); view-models are tested with fake prompts, nobody has used the dialogs on screen yet. The checklist covers them.
+  - Clicking a Placeholder moves the focus to the search box (arrow keys in the list keep it there); Ctrl+Up/Down and Delete work as before when the list has the focus.
+  - Save as Service Template shows a note in the Service editor's status bar until the next change.
+
 - From C3.2b:
   - The Variables tab and the Insert ▸ Variable submenu are covered by view-model tests, window smoke tests and the checklist; nobody has used them on screen yet.
   - A Variable value is committed when its box loses focus; the Service editor's Save, Undo, Redo, close and losing the window focus commit the box first. A value typed in Settings ▸ Variables ▸ Choices is taken on leaving the box or on closing the window.

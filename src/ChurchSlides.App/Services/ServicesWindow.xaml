@@ -9,15 +9,30 @@
             <Setter Property="Margin" Value="0,0,6,0" />
         </Style>
     </Window.Resources>
-    <!-- C2.5 decisions 3-5. DataContext: ServicesViewModel. -->
-    <DockPanel Margin="12">
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
-            <Button Content="New" Command="{Binding NewCommand}" />
-            <Button Content="Duplicate" Command="{Binding DuplicateCommand}" />
-            <Button Content="Edit" Command="{Binding EditCommand}" />
-            <Button Content="Delete" Command="{Binding DeleteCommand}" />
-        </StackPanel>
-        <ListBox x:Name="List" ItemsSource="{Binding Services}" SelectedItem="{Binding Selected}" DisplayMemberPath="Label"
-                 MouseDoubleClick="OnDoubleClick" KeyDown="OnListKey" />
-    </DockPanel>
+    <!-- C2.5 decisions 3-5, C3.3 decisions 6-7. DataContext: ServicesViewModel. -->
+    <TabControl x:Name="Tabs" Margin="8">
+        <TabItem Header="Services">
+            <DockPanel Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="New" Command="{Binding NewCommand}" />
+                    <Button Content="Duplicate" Command="{Binding DuplicateCommand}" />
+                    <Button Content="Edit" Command="{Binding EditCommand}" />
+                    <Button Content="Delete" Command="{Binding DeleteCommand}" />
+                </StackPanel>
+                <ListBox x:Name="List" ItemsSource="{Binding Services}" SelectedItem="{Binding Selected}" DisplayMemberPath="Label"
+                         MouseDoubleClick="OnDoubleClick" KeyDown="OnListKey" />
+            </DockPanel>
+        </TabItem>
+        <TabItem x:Name="TemplatesTab" Header="Service Templates">
+            <DockPanel Margin="8">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Rename…" Command="{Binding RenameTemplateCommand}" />
+                    <Button Content="Delete" Command="{Binding DeleteTemplateCommand}" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Foreground="#5F6368" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Make one with Save as Service Template in a Service. Saving under the same name replaces it." />
+                <ListBox x:Name="TemplateList" ItemsSource="{Binding ServiceTemplates}" SelectedItem="{Binding SelectedTemplate}" DisplayMemberPath="Name" />
+            </DockPanel>
+        </TabItem>
+    </TabControl>
 </Window>
