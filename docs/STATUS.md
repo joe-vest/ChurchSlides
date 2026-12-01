@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-12-01 (C2.6 done)
+Last updated: 2026-12-01 (C2.6 done, owner checklist passed)
 
 ## Chunks
 
@@ -24,7 +24,7 @@ Last updated: 2026-12-01 (C2.6 done)
 | C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
 | C2.4 | Shows, Catalog, categories, search UI | done (docs/plans/C2.4.md): C2.4a catalog operations (397 domain, 98 engine tests), C2.4b Catalog window, C2.4c Show editor shell (196 app tests). Owner runs docs/checklists/C2.4.md (search speed on the church PC at the next visit) |
 | C2.5 | Service editor | done (docs/plans/C2.5.md): C2.5a operations and edit session (418 domain, 111 engine tests), C2.5b Services window and Service editor, C2.5c editing slides from a Service (238 app tests). Owner runs docs/checklists/C2.5.md |
-| C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner runs docs/checklists/C2.6.md, then G2 |
+| C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner ran docs/checklists/C2.6.md 2026-12-01: all good. G2 next |
 | C2.7 | Fix-ups from G2 | todo |
 | C3.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -125,7 +125,7 @@ Last updated: 2026-12-01 (C2.6 done)
   - A copy editor's Save asks its questions (changed elsewhere, errors) over the Service editor window, not over the copy editor.
   - Double-click and **Edit slides…** opening the windows (`ServiceEditors`) are checked by the owner checklist only; the view-models, the copy editor window and the Composition path have tests.
 - From C2.6b:
-  - The Settings window was checked by tests and a smoke test only, not yet by eye; docs/checklists/C2.6.md covers it. The restart (closing the main window, then starting a new copy in `OnExit`) has no automated test.
+  - The Settings window passed the owner checklist (2026-12-01). The restart (closing the main window, then starting a new copy in `OnExit`) still has no automated test.
   - The **Settings** button sits after **Edit Service** (the plan says after Services; Edit Service was added next to Services in C2.5).
   - The Output display list is built when the window opens; a display plugged in while it's open shows after reopening it.
   - A logo copied at Save stays in `media/images/` when that Save then hits ChangedElsewhere (it's reused on the next Save; LIB-012 clean-up comes later).
