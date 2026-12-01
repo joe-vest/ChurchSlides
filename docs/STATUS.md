@@ -27,7 +27,7 @@ Last updated: 2026-12-01 (C3.1 done)
 | C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner ran docs/checklists/C2.6.md 2026-12-01: all good. G2 next |
 | G2 | Owner builds and presents a real Service (M2) | done 2026-12-01: looks good, no new fixes reported |
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
-| C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner runs docs/checklists/C3.1.md |
+| C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | todo, after C3.1 (owner, 2026-12-01) |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -134,7 +134,7 @@ Last updated: 2026-12-01 (C3.1 done)
   - A background image copied at Save stays in `media/images/` when that Save then hits ChangedElsewhere and the operator picks Reload (as for the logo; LIB-012 clean-up comes later).
 - From C3.1c:
   - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
-  - The shadow's cost on the church PC comes from the checklist (the log line). Timer slots (C5.1) don't draw a shadow yet.
+  - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots (C5.1) don't draw a shadow yet.
   - The Show editor's new slide background row is covered by view-model tests, the existing window smoke test and the checklist; nobody has clicked it on screen yet.
 - C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.
