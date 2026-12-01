@@ -13,7 +13,7 @@ namespace ChurchSlides.App.Editing;
 /// </summary>
 public static class TokenChips
 {
-    /// <summary>The five properties the model stores (TPL-025: Clear formatting clears only these).</summary>
+    /// <summary>The run formatting the model stores (SLD-021, SLD-021a): copied onto text typed beside a chip.</summary>
     public static readonly DependencyProperty[] FormattingProperties =
     [
         TextElement.FontFamilyProperty,
@@ -21,6 +21,7 @@ public static class TokenChips
         TextElement.ForegroundProperty,
         TextElement.FontWeightProperty,
         TextElement.FontStyleProperty,
+        System.Windows.Documents.Inline.TextDecorationsProperty,
     ];
 
     /// <summary>The chip a position is inside or at the edge of, if any.</summary>

@@ -8,8 +8,9 @@ namespace ChurchSlides.App.Editing;
 
 /// <summary>
 /// What the slide editor puts on the clipboard and what a paste becomes (C2.3 decision 11). Our own copies carry the
-/// model fragment as JSON and paste back exactly. Other rich text keeps bold and italic only (S3-1, owner 2026-11-29),
-/// so font, size and color come from the Template (TPL-024). <c>{{...}}</c> markup becomes tokens.
+/// model fragment as JSON and paste back exactly. Other rich text keeps bold, italic and underline only (S3-1, owner
+/// 2026-11-29; C3.1L decision 10), so font, size and color come from the Template (TPL-024); its lists and indent stay
+/// (SLD-024). <c>{{...}}</c> markup becomes tokens.
 /// </summary>
 public static class EditorClipboard
 {
@@ -38,7 +39,7 @@ public static class EditorClipboard
     }
 
     /// <summary>
-    /// Rich text loaded into a bare document and read back with bold and italic only. Only <c>true</c> survives: a
+    /// Rich text loaded into a bare document and read back with bold, italic and underline only. Only <c>true</c> survives: a
     /// pasted run that is merely not bold shouldn't override a bold Template (TPL-024).
     /// </summary>
     private static RichText? FromRich(string content, string format)
@@ -68,6 +69,7 @@ public static class EditorClipboard
     {
         Bold = f.Bold == true ? true : null,
         Italic = f.Italic == true ? true : null,
+        Underline = f.Underline == true ? true : null,
     };
 
     /// <summary>A copy from another program usually ends with an empty paragraph, which would add a line here.</summary>

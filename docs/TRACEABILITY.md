@@ -52,13 +52,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
 | SLD-020 | MUST | C2.3 | done (C2.3c: Add/Delete Text Box, ShowEditorViewModelTests.SLD_020_*) |
 | SLD-021 | MUST | C2.3 | done (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests; C2.3c: Show editor window and toolbar, Edit Show…, OperatorViewModelTests.SLD_021_*) |
-| SLD-021a | SHOULD | C3.1L | in progress (C3.1La: RunFormat.Underline, RunStyle.Underline, drawn by TextLayout, ListAndUnderlineTests.SLD_021a_*, ListLayoutTests.SLD_021a_*, golden underline.png; C3.1Lb editor todo) |
+| SLD-021a | SHOULD | C3.1L | done (C3.1La: RunFormat.Underline, RunStyle.Underline, drawn by TextLayout, ListAndUnderlineTests.SLD_021a_*, ListLayoutTests.SLD_021a_*, golden underline.png; C3.1Lb: converter, Ctrl+U and **U** button, paste keeps underline, ListEditorTests.SLD_021a_*, EditorClipboardTests.TPL_024_SLD_021a_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
 | SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
-| SLD-024 | SHOULD | C3.1L | in progress (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb editor todo) |
+| SLD-024 | SHOULD | C3.1L | in progress (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb: FlowConverter lists, toolbar buttons, Tab/Shift+Tab/Enter/Backspace, paste keeps lists, ListEditorTests.SLD_024_*, EditorClipboardTests.SLD_024_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
 | SLD-025 | SHOULD | C3.1 | done (C3.1c: the Template editor Shadow tick, TemplateEditorViewModelTests.SLD_025_*; drawn at pre-render, SlideRendererTests.SLD_025_*, golden shadow.png; pre-render time in the log, PreRenderTests.SLD_025_*). Owner checks the look and time on the church PC |
 | SLD-025a | COULD | backlog | todo (text outline) |
-| SLD-026 | MUST | C2.3 | done (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; C2.3c: canvas is the renderer's picture, ShowEditorViewModelTests.SLD_026_*, ShowEditorWindowTests.SLD_026_*) |
+| SLD-026 | MUST | C2.3 | done (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; C3.1Lb: list lines and their text start agree, EditorAgreementTests.SLD_026_list_*; C2.3c: canvas is the renderer's picture, ShowEditorViewModelTests.SLD_026_*, ShowEditorWindowTests.SLD_026_*) |
 | SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
 | SLD-028 | SHOULD | C2.3 | done (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; C2.3c: box and slide-row flag, ShowEditorViewModelTests.SLD_028_*) |
 | SLD-029 | COULD | backlog | todo |
@@ -74,7 +74,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-022 | MUST | C1.2 | done (C1.2a logic; C2.3c: detached boxes keep their geometry and the Template Box's defaults) |
 | TPL-023 | MUST | C1.2 | done (C1.2a logic; C2.3c: Detach/Reattach, Detached badge, ShowEditorViewModelTests.TPL_023_*) |
 | TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
-| TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_*; C3.1La: clears underline, keeps lists and indent, ListAndUnderlineTests.TPL_025_* |
+| TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_*; C3.1La: clears underline, keeps lists and indent, ListAndUnderlineTests.TPL_025_*; C3.1Lb: in the editor, ListEditorTests.TPL_025_* |
 | TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*) |
 | TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*; C3.1b: the rename and remove warnings, TemplateEditorViewModelTests.TPL_027_*) |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c); UI in C3.2 |

@@ -121,6 +121,14 @@
                             </Popup>
                             <ToggleButton x:Name="BoldButton" Content="B" FontWeight="Bold" Click="OnBold" Style="{StaticResource ToolToggle}" ToolTip="Bold (Ctrl+B)" />
                             <ToggleButton x:Name="ItalicButton" Content="I" FontStyle="Italic" Click="OnItalic" Style="{StaticResource ToolToggle}" ToolTip="Italic (Ctrl+I)" />
+                            <ToggleButton x:Name="UnderlineButton" Click="OnUnderline" Style="{StaticResource ToolToggle}" ToolTip="Underline (Ctrl+U)">
+                                <TextBlock Text="U" TextDecorations="Underline" />
+                            </ToggleButton>
+                            <!-- C3.1L decision 8: lists over every paragraph the selection touches. -->
+                            <ToggleButton x:Name="BulletsButton" Content="• Bullets" Click="OnBullets" Style="{StaticResource ToolToggle}" ToolTip="Bullets (Ctrl+Shift+L)" />
+                            <ToggleButton x:Name="NumberingButton" Content="1. Numbering" Click="OnNumbering" Style="{StaticResource ToolToggle}" ToolTip="Numbering (Ctrl+Shift+N)" />
+                            <Button x:Name="DecreaseIndentButton" Content="⇤" Click="OnDecreaseIndent" Style="{StaticResource ToolButton}" ToolTip="Decrease indent (Shift+Tab)" />
+                            <Button x:Name="IncreaseIndentButton" Content="⇥" Click="OnIncreaseIndent" Style="{StaticResource ToolButton}" ToolTip="Increase indent (Tab)" />
                             <Button Content="Clear formatting" Click="OnClearFormatting" Style="{StaticResource ToolButton}" />
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
                             <ComboBox x:Name="HAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Horizontal alignment of the box" SelectionChanged="OnHAlign" />

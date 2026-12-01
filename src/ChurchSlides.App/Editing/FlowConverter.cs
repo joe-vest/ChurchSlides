@@ -46,15 +46,44 @@ public static class FlowConverter
             doc.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         }
 
-        foreach (var p in text.Paragraphs.IsDefaultOrEmpty ? [new DomainParagraph()] : text.Paragraphs)
+        // Lists (SLD-024, C3.1L decisions 3 and 5): consecutive list paragraphs of one kind and level share a WPF List,
+        // whose padding holds the marker in the last level's space. Indent steps are 1.5 × the default size, as in
+        // the renderer, and WPF draws the markers in the document's font, size and color, as the renderer does.
+        var paragraphs = text.Paragraphs.IsDefaultOrEmpty ? [new DomainParagraph()] : text.Paragraphs;
+        var step = IndentStep(doc);
+        var numbers = ListNumbering.Numbers(paragraphs);
+        List? list = null;
+        for (var i = 0; i < paragraphs.Length; i++)
         {
-            var paragraph = new WpfParagraph { Margin = new Thickness(0) };
+            var p = paragraphs[i];
+            var level = p.ClampedIndent();
+            var paragraph = new WpfParagraph { Margin = new Thickness(p.List is null ? level * step : 0, 0, 0, 0) };
             foreach (var inline in p.Inlines)
             {
                 if (ToInline(inline, canvasHeight) is { } wpf)
                     paragraph.Inlines.Add(wpf);
             }
-            doc.Blocks.Add(paragraph);
+
+            if (p.List is not { } kind)
+            {
+                list = null;
+                doc.Blocks.Add(paragraph);
+                continue;
+            }
+            var marker = MarkerOf(kind, level);
+            var margin = (level - 1) * step;
+            if (list is null || list.MarkerStyle != marker || Math.Abs(list.Margin.Left - margin) > 0.01)
+            {
+                list = new List
+                {
+                    MarkerStyle = marker,
+                    Margin = new Thickness(margin, 0, 0, 0),
+                    Padding = new Thickness(step, 0, 0, 0),
+                    StartIndex = Math.Max(1, numbers[i]),
+                };
+                doc.Blocks.Add(list);
+            }
+            list.ListItems.Add(new ListItem(paragraph) { Margin = new Thickness(0) });
         }
         return doc;
     }
@@ -76,7 +105,29 @@ public static class FlowConverter
         if (format.ColorHex is { } color) element.Foreground = BrushOf(color);
         if (format.Bold is { } bold) element.FontWeight = bold ? FontWeights.Bold : FontWeights.Normal;
         if (format.Italic is { } italic) element.FontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
+        if (format.Underline is { } underline) element.SetValue(WpfInline.TextDecorationsProperty, Decorations(underline));
     }
+
+    /// <summary>Underline, or an empty collection for an explicit "not underlined" (SLD-021a).</summary>
+    public static TextDecorationCollection Decorations(bool underline) =>
+        underline ? TextDecorations.Underline : Frozen(new TextDecorationCollection());
+
+    /// <summary>One indent level: 1.5 × the document's (the Template's) font size, as the renderer's IndentStep.</summary>
+    private static double IndentStep(FlowDocument doc) => 1.5 * doc.FontSize;
+
+    /// <summary>WPF's own markers by kind and level (decision 3), the same as <see cref="ListNumbering"/> gives.</summary>
+    private static TextMarkerStyle MarkerOf(ListKind kind, int level) => kind switch
+    {
+        ListKind.Bullet => level switch { 1 => TextMarkerStyle.Disc, 2 => TextMarkerStyle.Circle, _ => TextMarkerStyle.Square },
+        _ => level switch { 2 => TextMarkerStyle.LowerLatin, 3 => TextMarkerStyle.LowerRoman, _ => TextMarkerStyle.Decimal },
+    };
+
+    private static ListKind? KindOf(TextMarkerStyle marker) => marker switch
+    {
+        TextMarkerStyle.None => null,
+        TextMarkerStyle.Disc or TextMarkerStyle.Circle or TextMarkerStyle.Square or TextMarkerStyle.Box => ListKind.Bullet,
+        _ => ListKind.Number,
+    };
 
     private static TextAlignment Alignment(HorizontalAlign align) => align switch
     {
@@ -102,20 +153,47 @@ public static class FlowConverter
 
     /// <summary>
     /// The document as normalized rich text. A LineBreak (Shift+Enter) splits the paragraph, since the model has no
-    /// soft breaks; lists and sections a paste brought in are flattened to their paragraphs; token markup is read as
-    /// tokens wherever it is (the control merges neighbouring chips and pastes lose the tag).
+    /// soft breaks; sections a paste brought in are flattened to their paragraphs; token markup is read as tokens
+    /// wherever it is (the control merges neighbouring chips and pastes lose the tag). Lists are read back as list
+    /// paragraphs (SLD-024): the kind from the marker, the level from the left margins plus one per enclosing list,
+    /// since a paste may nest lists. A list without a marker reads as indented plain paragraphs.
     /// </summary>
     public static RichText ToModel(FlowDocument doc, double canvasHeight)
     {
         var paragraphs = ImmutableArray.CreateBuilder<DomainParagraph>();
-        foreach (var block in AllParagraphs(doc.Blocks))
+        var step = IndentStep(doc);
+
+        int Levels(Thickness margin) =>
+            double.IsNaN(margin.Left) ? 0 : (int)Math.Max(0, Math.Round(margin.Left / step, MidpointRounding.AwayFromZero));
+
+        void Read(BlockCollection blocks, int level, ListKind? kind)
+        {
+            foreach (var block in blocks)
+            {
+                switch (block)
+                {
+                    case WpfParagraph p:
+                        ReadParagraph(p, kind, level + Levels(p.Margin));
+                        break;
+                    case Section s:
+                        Read(s.Blocks, level + Levels(s.Margin), kind);
+                        break;
+                    case List l:
+                        foreach (var item in l.ListItems)
+                            Read(item.Blocks, level + Levels(l.Margin) + 1, KindOf(l.MarkerStyle));
+                        break;
+                }
+            }
+        }
+
+        void ReadParagraph(WpfParagraph block, ListKind? kind, int indent)
         {
             var current = new List<DomainInline>();
             foreach (var leaf in TextOffsets.Leaves(block.Inlines))
             {
                 if (leaf is LineBreak)
                 {
-                    paragraphs.Add(new DomainParagraph { Inlines = [.. current] });
+                    paragraphs.Add(new DomainParagraph { Inlines = [.. current], List = kind, Indent = indent });
                     current = [];
                 }
                 else if (ReadInline(leaf, canvasHeight) is { } inline)
@@ -123,8 +201,10 @@ public static class FlowConverter
                     current.Add(inline);
                 }
             }
-            paragraphs.Add(new DomainParagraph { Inlines = [.. current] });
+            paragraphs.Add(new DomainParagraph { Inlines = [.. current], List = kind, Indent = indent });
         }
+
+        Read(doc.Blocks, 0, null);
         return RichTextEdit.Normalize(new RichText { Paragraphs = paragraphs.ToImmutable() });
     }
 
@@ -184,6 +264,7 @@ public static class FlowConverter
             ColorHex = Local(TextElement.ForegroundProperty) is SolidColorBrush brush ? HexOf(brush.Color) : null,
             Bold = Local(TextElement.FontWeightProperty) is FontWeight weight ? weight.ToOpenTypeWeight() >= 600 : null,
             Italic = Local(TextElement.FontStyleProperty) is FontStyle style ? style != FontStyles.Normal : null,
+            Underline = Local(WpfInline.TextDecorationsProperty) is TextDecorationCollection decorations ? decorations.Count > 0 : null,
         };
         return format == RunFormat.None ? null : format;
     }

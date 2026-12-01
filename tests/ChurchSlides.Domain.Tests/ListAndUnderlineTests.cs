@@ -193,6 +193,13 @@ public class ListAndUnderlineTests
     }
 
     [Fact]
+    public void SLD_024_numbers_give_the_count_for_the_editors_start_index_and_0_elsewhere()
+    {
+        Assert.Equal([1, 0, 2, 0], (IEnumerable<int>)ListNumbering.Numbers([
+            P("a", ListKind.Number, 1), P("x", ListKind.Bullet, 2), P("b", ListKind.Number, 1), P("plain")]));
+    }
+
+    [Fact]
     public void SLD_024_deeper_bullets_between_numbers_do_not_break_the_count()
     {
         Assert.Equal("1. ◦ ◦ 2.", Markers(

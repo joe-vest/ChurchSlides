@@ -19,7 +19,7 @@ public class EditorClipboardTests
         @"Second paragraph.\par}";
 
     [Fact]
-    public void TPL_024_paste_from_word_like_rtf_keeps_bold_and_italic_only() => Sta.Run(() =>
+    public void TPL_024_SLD_021a_paste_from_word_like_rtf_keeps_bold_italic_and_underline_only() => Sta.Run(() =>
     {
         var data = new DataObject();
         data.SetData(DataFormats.Rtf, WordLikeRtf);
@@ -31,7 +31,8 @@ public class EditorClipboardTests
                 Paragraphs =
                 [
                     P(T("Plain, "), T("bold", new RunFormat { Bold = true }), T(", "), T("italic", new RunFormat { Italic = true }),
-                      T(", big Georgia, red, underlined, highlighted and "), Tok("{{preacher}}"), T(".")),
+                      T(", big Georgia, red, "), T("underlined", new RunFormat { Underline = true }),
+                      T(", highlighted and "), Tok("{{preacher}}"), T(".")),
                     P(T("Second paragraph.")),
                 ],
             },
@@ -59,12 +60,12 @@ public class EditorClipboardTests
     });
 
     [Fact]
-    public void SLD_021_a_pasted_list_comes_in_as_plain_paragraphs() => Sta.Run(() =>
+    public void SLD_024_a_pasted_list_comes_in_as_a_list() => Sta.Run(() =>
     {
         const string xaml = "<Section xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><List><ListItem><Paragraph>one</Paragraph></ListItem>" +
             "<ListItem><Paragraph><Run FontWeight=\"Bold\">two</Run></Paragraph></ListItem></List></Section>";
         var data = new DataObject();
         data.SetData(DataFormats.Xaml, xaml);
-        AssertRich(new RichText { Paragraphs = [P(T("one")), P(T("two", new RunFormat { Bold = true }))] }, EditorClipboard.Read(data));
+        AssertRich(new RichText { Paragraphs = [L(ListKind.Bullet, 1, T("one")), L(ListKind.Bullet, 1, T("two", new RunFormat { Bold = true }))] }, EditorClipboard.Read(data));
     });
 }

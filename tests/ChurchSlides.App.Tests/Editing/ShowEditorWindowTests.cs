@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Editing;
@@ -43,6 +44,41 @@ public sealed class ShowEditorWindowTests : IDisposable
     {
         public DateTimeOffset Now { get; set; } = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);
     }
+
+    [Fact]
+    public void SLD_024_SLD_021a_the_list_and_underline_buttons_act_on_the_editor_and_show_the_selection() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        var editor = Assert.Single(FindAll<SlideTextEditor>(window));
+        Dispatching.Until(() => editor.IsVisible);
+
+        void Click(string name) => ((ButtonBase)window.FindName(name)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        bool? Checked(string name) => ((ToggleButton)window.FindName(name)).IsChecked;
+
+        editor.Select(0, 3);
+        Click("NumberingButton");
+        Click("IncreaseIndentButton");
+        Click("UnderlineButton");
+        var first = editor.Model.Paragraphs[0];
+        Assert.Equal((ListKind.Number, 2), (first.List, first.Indent));
+        Assert.Equal(true, first.Inlines[0].Format?.Underline);
+        Assert.True(vm.IsDirty);
+        Assert.Equal((true, false, true), (Checked("NumberingButton"), Checked("BulletsButton"), Checked("UnderlineButton")));
+
+        Click("DecreaseIndentButton");
+        Click("NumberingButton");
+        Assert.Equal((null, 1), (editor.Model.Paragraphs[0].List, editor.Model.Paragraphs[0].Indent));
+        Assert.Equal(false, Checked("NumberingButton"));
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
 
     [Fact]
     public void SLD_026_the_window_opens_with_the_editor_over_the_first_box_and_the_slide_drawn_and_closes_after_asking() => Sta.Run(() =>

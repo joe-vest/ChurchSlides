@@ -16,22 +16,28 @@ public static class ListNumbering
     /// <summary>One marker per paragraph, null for a paragraph that isn't in a list.</summary>
     public static ImmutableArray<string?> Markers(ImmutableArray<Paragraph> paragraphs)
     {
+        var numbers = Numbers(paragraphs);
+        return [.. paragraphs.Select((paragraph, i) => paragraph.List switch
+        {
+            ListKind.Bullet => Bullets[paragraph.ClampedIndent() - 1],
+            ListKind.Number => Number(numbers[i], paragraph.ClampedIndent()) + ".",
+            _ => null,
+        })];
+    }
+
+    /// <summary>Each numbered paragraph's count (1, 2, 3 ...), 0 for any other paragraph. The editor's list start index.</summary>
+    public static ImmutableArray<int> Numbers(ImmutableArray<Paragraph> paragraphs)
+    {
         var counts = new int[Paragraph.MaxIndent + 1];
-        var markers = ImmutableArray.CreateBuilder<string?>(paragraphs.Length);
+        var numbers = ImmutableArray.CreateBuilder<int>(paragraphs.Length);
         foreach (var paragraph in paragraphs)
         {
             var level = paragraph.ClampedIndent();
             Array.Clear(counts, level + 1, counts.Length - level - 1);
             if (paragraph.List != ListKind.Number) counts[level] = 0;
-
-            markers.Add(paragraph.List switch
-            {
-                ListKind.Bullet => Bullets[level - 1],
-                ListKind.Number => Number(++counts[level], level) + ".",
-                _ => null,
-            });
+            numbers.Add(paragraph.List == ListKind.Number ? ++counts[level] : 0);
         }
-        return markers.MoveToImmutable();
+        return numbers.MoveToImmutable();
     }
 
     private static string Number(int n, int level) => level switch

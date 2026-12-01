@@ -132,7 +132,7 @@ public class SlideTextEditorTests
     {
         var defaults = All[0].Defaults;
         editor.Select(0, 2);
-        Assert.Equal(new SelectionFormat(defaults.FontFamily, Math.Round(defaults.FontSizeRelative * 1080, 1), defaults.ColorHex, false, false), editor.SelectionFormat);
+        Assert.Equal(new SelectionFormat(defaults.FontFamily, Math.Round(defaults.FontSizeRelative * 1080, 1), defaults.ColorHex, false, false, false, null), editor.SelectionFormat);
 
         editor.Select(1, 3);
         var mixed = editor.SelectionFormat;
@@ -240,10 +240,10 @@ public class SlideTextEditorTests
     // ---- Keys (decisions 8, 13, 16) ----
 
     [Fact]
-    public void SLD_021_underline_alignment_and_size_keys_do_nothing() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
+    public void SLD_021_alignment_and_size_keys_do_nothing() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
     {
         editor.Select(0, 3);
-        foreach (var command in new[] { EditingCommands.ToggleUnderline, EditingCommands.AlignCenter, EditingCommands.AlignRight, EditingCommands.IncreaseFontSize, EditingCommands.ToggleBullets })
+        foreach (var command in new[] { EditingCommands.AlignCenter, EditingCommands.AlignRight, EditingCommands.IncreaseFontSize, EditingCommands.ToggleSubscript })
             command.Execute(null, editor);
         AssertRich(Doc(P(T("abc"))), editor.Model);
         Assert.Equal(TextAlignment.Center, editor.Document.TextAlignment);

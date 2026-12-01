@@ -10,6 +10,7 @@ using System.Windows.Threading;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Domain.Text;
 using ChurchSlides.Rendering;
 
 namespace ChurchSlides.App.Editing;
@@ -306,6 +307,9 @@ public partial class ShowEditorWindow : Window
             SizeBox.Text = format.FontSize?.ToString("0.#", CultureInfo.CurrentCulture) ?? "";
             BoldButton.IsChecked = format.Bold;
             ItalicButton.IsChecked = format.Italic;
+            UnderlineButton.IsChecked = format.Underline;
+            BulletsButton.IsChecked = format.List == ListKind.Bullet;
+            NumberingButton.IsChecked = format.List == ListKind.Number;
             ColorSwatch.Background = format.ColorHex is { } hex ? FlowConverter.BrushOf(hex) : Brushes.Transparent;
         }
         finally
@@ -389,6 +393,16 @@ public partial class ShowEditorWindow : Window
     private void OnBold(object sender, RoutedEventArgs e) => Do(editor.ToggleBold);
 
     private void OnItalic(object sender, RoutedEventArgs e) => Do(editor.ToggleItalic);
+
+    private void OnUnderline(object sender, RoutedEventArgs e) => Do(editor.ToggleUnderline);
+
+    private void OnBullets(object sender, RoutedEventArgs e) => Do(() => editor.ToggleList(ListKind.Bullet));
+
+    private void OnNumbering(object sender, RoutedEventArgs e) => Do(() => editor.ToggleList(ListKind.Number));
+
+    private void OnDecreaseIndent(object sender, RoutedEventArgs e) => Do(() => editor.ChangeIndent(-1));
+
+    private void OnIncreaseIndent(object sender, RoutedEventArgs e) => Do(() => editor.ChangeIndent(1));
 
     private void OnClearFormatting(object sender, RoutedEventArgs e) => Do(editor.ClearFormatting);
 

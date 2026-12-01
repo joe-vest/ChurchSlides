@@ -126,17 +126,6 @@ public class FlowConverterTests
     });
 
     [Fact]
-    public void SLD_021_lists_and_sections_flatten_to_plain_paragraphs() => Sta.Run(() =>
-    {
-        var list = new List();
-        list.ListItems.Add(new ListItem(new WpfParagraph(new Run("one"))));
-        list.ListItems.Add(new ListItem(new WpfParagraph(new Run("two"))));
-        var section = new Section(new WpfParagraph(new Run("three")));
-
-        AssertRich(new RichText { Paragraphs = [P(T("one")), P(T("two")), P(T("three"))] }, FlowConverter.ToModel(DocOf(list, section), CanvasHeight));
-    });
-
-    [Fact]
     public void SLD_027_two_neighbouring_tokens_merged_by_the_control_stay_two_tokens() => Sta.Run(() =>
     {
         var bold = new RunFormat { Bold = true };

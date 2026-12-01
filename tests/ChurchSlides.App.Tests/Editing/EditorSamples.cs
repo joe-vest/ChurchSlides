@@ -67,6 +67,26 @@ public static class EditorSamples
             P(T("Softly comes "), T("the evening", new RunFormat { FontFamily = "Another Missing Font", Bold = true }), T(" rain."))),
     ];
 
+    /// <summary>
+    /// The sample Library's "Sermon outline" (C3.1L decision 12) plus a deeper level, a plain indented note and a plain
+    /// line, so every list shape the editor builds is in one document.
+    /// </summary>
+    public static readonly RichText OutlineSample = new()
+    {
+        Paragraphs =
+        [
+            L(ListKind.Number, 1, T("Rejoice in the Lord "), T("always", new RunFormat { Underline = true })),
+            L(ListKind.Bullet, 2, T("not only when things go well")),
+            L(ListKind.Bullet, 2, T("the Lord is near")),
+            L(ListKind.Number, 1, T("Do not be anxious about anything, but in every situation, by prayer and petition, present your requests")),
+            L(ListKind.Number, 2, T("pray about everything")),
+            L(ListKind.Number, 3, T("with thanksgiving")),
+            Indented(2, T("a note under the point")),
+            L(ListKind.Number, 1, T("The peace of God will guard your hearts")),
+            P(T("Amen")),
+        ],
+    };
+
     private static readonly string[] Words =
         ["light", "river", "morning", "song", "field", "stone", "quiet", "bright", "  ", "!", ",", "é", "ü", "–", "'"];
 
@@ -156,6 +176,12 @@ public static class EditorSamples
         new(name, new RichText { Paragraphs = [.. paragraphs] }, defaults);
 
     public static Paragraph P(params Inline[] inlines) => new() { Inlines = [.. inlines] };
+
+    /// <summary>A list paragraph (SLD-024).</summary>
+    public static Paragraph L(ListKind kind, int indent, params Inline[] inlines) => new() { Inlines = [.. inlines], List = kind, Indent = indent };
+
+    /// <summary>An indented paragraph without a marker.</summary>
+    public static Paragraph Indented(int indent, params Inline[] inlines) => new() { Inlines = [.. inlines], Indent = indent };
 
     public static TextRun T(string text, RunFormat? format = null) => new() { Text = text, Format = format };
 

@@ -77,7 +77,11 @@ internal sealed class EditorHost : IDisposable
     /// Where each line starts in the renderer's layout of the same text (tokens as markup, as outside a Service,
     /// VAR-003). A highlight geometry per character: slow, for tests only.
     /// </summary>
-    public static List<int> RendererLineStarts(RichText text, TextDefaults defaults, SlideTextBox box, Size boxSize, double canvasHeight)
+    public static List<int> RendererLineStarts(RichText text, TextDefaults defaults, SlideTextBox box, Size boxSize, double canvasHeight) =>
+        RendererLayout(text, defaults, box, boxSize, canvasHeight).Starts;
+
+    /// <summary>The renderer's line starts and its laid-out box (indent and list markers as the resolver gives them, SLD-024).</summary>
+    public static (List<int> Starts, LaidOutBox Laid) RendererLayout(RichText text, TextDefaults defaults, SlideTextBox box, Size boxSize, double canvasHeight)
     {
         var canvasWidth = (int)Math.Ceiling(boxSize.Width);
         var canvas = new PixelSize(canvasWidth, (int)canvasHeight);
@@ -87,7 +91,13 @@ internal sealed class EditorHost : IDisposable
             HAlign = box.HAlign ?? defaults.HAlign,
             VAlign = box.VAlign ?? defaults.VAlign,
             LineSpacing = box.LineSpacing ?? defaults.LineSpacing,
-            Paragraphs = [.. text.Paragraphs.Select(p => new RenderParagraph { Runs = [.. p.Inlines.Select(i => Run(i, defaults))] })],
+            IndentStep = 1.5 * defaults.FontSizeRelative,
+            Paragraphs = [.. text.Paragraphs.Select((p, i) => new RenderParagraph
+            {
+                Runs = [.. p.Inlines.Select(inline => Run(inline, defaults))],
+                Indent = p.ClampedIndent(),
+                Marker = ListNumbering.Markers(text.Paragraphs)[i],
+            })],
         };
         var laid = TextLayout.Layout(render, canvas);
         var starts = new List<int>();
@@ -106,7 +116,14 @@ internal sealed class EditorHost : IDisposable
             }
             offset += lines[k].Length + 1;
         }
-        return starts;
+        return (starts, laid);
+    }
+
+    /// <summary>Where each paragraph's first character starts in the editor, in its pixels.</summary>
+    public List<double> EditorParagraphStarts()
+    {
+        Editor.UpdateLayout();
+        return [.. FlowConverter.AllParagraphs(Editor.Document.Blocks).Select(p => p.ContentStart.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward).X)];
     }
 
     private static RenderRun Run(Domain.Text.Inline inline, TextDefaults d) => new RenderTextRun

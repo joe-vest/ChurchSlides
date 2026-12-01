@@ -12,9 +12,10 @@ namespace ChurchSlides.App.Editing;
 
 /// <summary>
 /// The toolbar's view of the selection (C2.3 decision 5): effective values, null where the selection is mixed.
-/// <see cref="FontSize"/> is in points of a 1080-line screen.
+/// <see cref="FontSize"/> is in points of a 1080-line screen. <see cref="List"/> is the list kind of every paragraph
+/// the selection touches, null when they differ or aren't in a list (SLD-024).
 /// </summary>
-public sealed record SelectionFormat(string? FontFamily, double? FontSize, string? ColorHex, bool? Bold, bool? Italic);
+public sealed record SelectionFormat(string? FontFamily, double? FontSize, string? ColorHex, bool? Bold, bool? Italic, bool? Underline, ListKind? List);
 
 /// <summary>
 /// The rich-text editor for one Text Box (C2.3b, D-3): a <see cref="RichTextBox"/> laid out like the renderer
@@ -61,17 +62,25 @@ public sealed class SlideTextEditor : RichTextBox
         InputBindings.Add(new KeyBinding(ApplicationCommands.Redo, Key.Z, ModifierKeys.Control | ModifierKeys.Shift));
         Bind(EditingCommands.ToggleBold, ToggleBold);
         Bind(EditingCommands.ToggleItalic, ToggleItalic);
-        // Formatting the model can't store yet (decision 16), and per-paragraph alignment (decision 8).
+        Bind(EditingCommands.ToggleUnderline, ToggleUnderline);
+        Bind(EditingCommands.ToggleBullets, () => ToggleList(ListKind.Bullet));
+        Bind(EditingCommands.ToggleNumbering, () => ToggleList(ListKind.Number));
+        Bind(EditingCommands.IncreaseIndentation, () => ChangeIndent(1));
+        Bind(EditingCommands.DecreaseIndentation, () => ChangeIndent(-1));
+        // Formatting the model can't store (C2.3 decision 16), and per-paragraph alignment (decision 8).
         foreach (var blocked in new[]
                  {
-                     EditingCommands.ToggleUnderline, EditingCommands.AlignLeft, EditingCommands.AlignCenter, EditingCommands.AlignRight,
-                     EditingCommands.AlignJustify, EditingCommands.IncreaseFontSize, EditingCommands.DecreaseFontSize,
-                     EditingCommands.IncreaseIndentation, EditingCommands.DecreaseIndentation, EditingCommands.ToggleBullets,
-                     EditingCommands.ToggleNumbering, EditingCommands.ToggleSubscript, EditingCommands.ToggleSuperscript,
+                     EditingCommands.AlignLeft, EditingCommands.AlignCenter, EditingCommands.AlignRight, EditingCommands.AlignJustify,
+                     EditingCommands.IncreaseFontSize, EditingCommands.DecreaseFontSize, EditingCommands.ToggleSubscript,
+                     EditingCommands.ToggleSuperscript,
                  })
         {
             Bind(blocked, () => { });
         }
+        PreviewKeyDown += (_, e) =>
+        {
+            if (HandleKey(e.Key, Keyboard.Modifiers)) e.Handled = true;
+        };
 
         pause = new DispatcherTimer(TimeSpan.FromMilliseconds(300), DispatcherPriority.Background, (_, _) => CommitNow(), Dispatcher);
         TextChanged += (_, _) =>
@@ -157,7 +166,56 @@ public sealed class SlideTextEditor : RichTextBox
         FormatSelection(f => (f ?? RunFormat.None) with { Italic = italic }, TextElement.FontStyleProperty, italic ? FontStyles.Italic : FontStyles.Normal);
     }
 
-    /// <summary>Removes the five formatting properties from the selection, or from the whole box with no selection (TPL-025).</summary>
+    public void ToggleUnderline()
+    {
+        var underline = SelectionFormat.Underline != true;
+        FormatSelection(f => (f ?? RunFormat.None) with { Underline = underline }, System.Windows.Documents.Inline.TextDecorationsProperty, FlowConverter.Decorations(underline));
+    }
+
+    // ---- Lists and indent (SLD-024, C3.1L decisions 8 and 9) ----
+
+    /// <summary>Makes every paragraph the selection touches a list of this kind, or no list when they all already are one (the indent stays).</summary>
+    public void ToggleList(ListKind kind)
+    {
+        var (start, end) = Caret;
+        var model = Model;
+        var off = Touched(model, start, end).All(p => p.List == kind);
+        Replace(RichTextEdit.SetList(model, start, end, off ? null : kind), (start, end));
+    }
+
+    /// <summary>Indents every paragraph the selection touches by a number of levels.</summary>
+    public void ChangeIndent(int delta)
+    {
+        var (start, end) = Caret;
+        Replace(RichTextEdit.ChangeIndent(Model, start, end, delta), (start, end));
+    }
+
+    /// <summary>
+    /// The list keys (decision 9), true when handled: Tab and Shift+Tab indent; Enter on an empty list paragraph ends
+    /// the list; Backspace at the very start of a list paragraph removes its marker. Everything else (Enter in a list
+    /// paragraph with text carries the list on) is left to the control.
+    /// </summary>
+    public bool HandleKey(Key key, ModifierKeys modifiers)
+    {
+        if (key == Key.Tab && modifiers is ModifierKeys.None or ModifierKeys.Shift)
+        {
+            ChangeIndent(modifiers == ModifierKeys.Shift ? -1 : 1);
+            return true;
+        }
+        var (start, end) = Caret;
+        if (modifiers != ModifierKeys.None || key is not (Key.Enter or Key.Back) || start != end) return false;
+
+        var model = Model;
+        var paragraph = Touched(model, start, start).Single();
+        if (paragraph.List is null) return false;
+        var handled = key == Key.Enter
+            ? paragraph.Inlines.IsEmpty
+            : start == 0 || model.ToPlainText()[start - 1] == '\n';
+        if (handled) Replace(RichTextEdit.SetList(model, start, start, null), (start, start));
+        return handled;
+    }
+
+    /// <summary>Removes the run formatting from the selection, or from the whole box with no selection (TPL-025).</summary>
     public void ClearFormatting()
     {
         var (start, end) = Caret;
@@ -182,7 +240,9 @@ public sealed class SlideTextEditor : RichTextBox
                 Same<double?>(f => Math.Round((f.FontSize ?? defaults.FontSizeRelative) * ReferenceLines, 1)),
                 Same(f => f.ColorHex ?? defaults.ColorHex),
                 Same<bool?>(f => f.Bold ?? defaults.Bold),
-                Same<bool?>(f => f.Italic ?? defaults.Italic));
+                Same<bool?>(f => f.Italic ?? defaults.Italic),
+                Same<bool?>(f => f.Underline ?? false),
+                Touched(model, start, end).Select(p => p.List).Distinct().ToList() is [var list] ? list : null);
         }
     }
 
@@ -294,6 +354,14 @@ public sealed class SlideTextEditor : RichTextBox
         // lines break early and moved left-aligned text (the spike's "5 px allowance").
         if (Math.Abs(wanted - current) > 0.01 || doc.PagePadding.Left != 0 || doc.PagePadding.Right != 0)
             doc.PagePadding = new Thickness(0, wanted, 0, 0);
+    }
+
+    /// <summary>The paragraphs a range touches (an empty text has one).</summary>
+    private static IEnumerable<DomainParagraph> Touched(RichText text, int start, int end)
+    {
+        var (first, last) = RichTextEdit.ParagraphRange(text, start, end);
+        var paragraphs = text.Paragraphs.IsDefaultOrEmpty ? [new DomainParagraph()] : text.Paragraphs;
+        return paragraphs.Skip(first).Take(last - first + 1);
     }
 
     private static List<Domain.Text.Inline> Inlines(RichText text, int start, int end) =>
