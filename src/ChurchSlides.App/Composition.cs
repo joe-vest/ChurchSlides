@@ -156,6 +156,24 @@ public sealed class Composition : IDisposable
     /// <summary>The Settings window's Library tab (C2.6). Saves reach the Output as a change from elsewhere does (decision 8).</summary>
     public SettingsOperations Settings() => new(Library, Loaded, ApplyChanges);
 
+    /// <summary>
+    /// Opens a Template for editing (C3.1). Its saves reach every slide that resolves to it at once (TPL-003, decision
+    /// 14). Null, with <paramref name="problem"/> set, when the Template can't be edited.
+    /// </summary>
+    public TemplateEditSession? EditTemplate(Id<Template> id, out string? problem) =>
+        TemplateEditSession.Open(Library, Loaded, Drafts, id, clock, ApplySavedTemplate, out problem);
+
+    /// <summary>The Templates window's operations (C3.1 decisions 2, 9 and 10).</summary>
+    public TemplateOperations Templates(Func<Id<Template>, bool> isOpenInEditor) =>
+        new(Library, Loaded, Drafts, isOpenInEditor, ApplyChanges);
+
+    /// <summary>After a Template editor save: the Template goes into the loaded Library, then as for any own change.</summary>
+    internal void ApplySavedTemplate(Template template)
+    {
+        Loaded.Put(template);
+        ApplyChanges(LibraryChanges.OwnTemplates());
+    }
+
     /// <summary>After a Service editor save: the Service goes into the loaded Library, then as for any own change.</summary>
     internal void ApplySavedService(Service service)
     {

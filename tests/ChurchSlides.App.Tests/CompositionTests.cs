@@ -199,6 +199,31 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void TPL_003_saving_the_template_of_the_presenting_slide_resends_it_with_the_new_background() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var changes = new List<LibraryChanges>();
+        composition.LibraryChanged += changes.Add;
+        var session = composition.Session!;
+        var item = session.State.Sequence.Items.First(i => i.Show?.Id == SampleLibrary.AmazingGraceId);
+        var slide = new SlideRef(item.ItemId, item.Slides[0].SlideId);
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        var shown = composition.OutputStage.Showing.Slide;
+        var navy = new Background { Kind = MediaKind.SolidColor, ColorHex = "#0B2545" };
+
+        var edit = composition.EditTemplate(composition.ModelFor(slide)!.TemplateId, out var problem) ?? throw new InvalidOperationException(problem);
+        edit.Change(TemplateEditing.SetBackground(edit.Draft, navy).Template);
+        Assert.IsType<EditSaveResult.Saved>(edit.Save());
+
+        Assert.Equal(navy, composition.ModelFor(slide)!.Background);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+        Assert.True(Assert.Single(changes) is { IsOwn: true, Templates: true });
+        Assert.True(session.State.IsPresenting);
+    });
+
+    [Fact]
     public void LIVE_040_a_show_created_in_the_catalog_and_given_a_slide_in_the_editor_is_found_and_presented() => OnUiThread(() =>
     {
         var clock = new FakeClock();

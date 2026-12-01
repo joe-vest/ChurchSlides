@@ -14,8 +14,11 @@ public abstract record CatalogResult
     {
     }
 
-    /// <summary>Done. <see cref="ShowId"/> is the new Show (Create, Duplicate), <see cref="CategoryId"/> the new Category (AddCategory).</summary>
-    public sealed record Done(Id<Show>? ShowId = null, Id<Category>? CategoryId = null) : CatalogResult;
+    /// <summary>
+    /// Done. <see cref="ShowId"/> is the new Show (Create, Duplicate), <see cref="CategoryId"/> the new Category
+    /// (AddCategory), <see cref="TemplateId"/> the new Template (<see cref="TemplateOperations"/> Create, Duplicate).
+    /// </summary>
+    public sealed record Done(Id<Show>? ShowId = null, Id<Category>? CategoryId = null, Id<Template>? TemplateId = null) : CatalogResult;
 
     /// <summary>The file changed or was deleted elsewhere since it was loaded (LIB-006). Nothing more was written.</summary>
     public sealed record ChangedElsewhere : CatalogResult;
@@ -96,6 +99,10 @@ public sealed class CatalogOperations(
     public CatalogResult AddCategory(string name) => ChangeCategories(list => CategoryEditing.Add(list, name));
 
     public CatalogResult RenameCategory(Id<Category> id, string name) => ChangeCategories(list => CategoryEditing.Rename(list, id, name));
+
+    /// <summary>TPL-012, TPL-013: a Category's default Template, null for none (the Library default). Scripture too (SCR-013).</summary>
+    public CatalogResult SetCategoryTemplate(Id<Category> id, Id<Template>? templateId) =>
+        ChangeCategories(list => CategoryEditing.SetDefaultTemplate(list, id, templateId));
 
     /// <summary>
     /// CAT-002: moves the Category's Shows to <paramref name="moveTo"/>, saving each, then saves the list. A Show open in
@@ -187,7 +194,7 @@ public sealed class CatalogOperations(
         };
     }
 
-    private static CatalogResult Failure(SaveResult result) => result.Outcome == SaveOutcome.Conflict
+    internal static CatalogResult Failure(SaveResult result) => result.Outcome == SaveOutcome.Conflict
         ? new CatalogResult.ChangedElsewhere()
         : new CatalogResult.Failed(result.Problems is { Count: > 0 } problems ? string.Join(" ", problems) : result.Error ?? result.Outcome.ToString());
 }

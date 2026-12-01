@@ -46,7 +46,30 @@ public static class SaveValidation
         var problems = new List<string>();
         if (template.Id.IsEmpty) problems.Add("Template: the Id is empty.");
         if (string.IsNullOrWhiteSpace(template.Name)) problems.Add("Template: the name is empty.");
+        CheckBoxes(template.Boxes, problems);
         return problems;
+    }
+
+    /// <summary>
+    /// TPL-001, C3.1 decision 7: the editor can't produce these, so this guards hand-edited files. Names are required and
+    /// unique ignoring case (TPL-014), one copyright box at most, every box inside the canvas with a size.
+    /// </summary>
+    private static void CheckBoxes(ImmutableArray<TemplateBox> boxes, List<string> problems)
+    {
+        const double Slack = 1e-9; // fractions saved as decimals may land a hair past 1
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var box in boxes)
+        {
+            var name = box.Name.Trim();
+            if (name.Length == 0) problems.Add("Template: a box has no name.");
+            else if (!seen.Add(name)) problems.Add($"Template box \"{name}\": the name is used more than once.");
+
+            var g = box.Geometry;
+            if (g is null || g.Width <= 0 || g.Height <= 0 || g.X < 0 || g.Y < 0 || g.X + g.Width > 1 + Slack || g.Y + g.Height > 1 + Slack)
+                problems.Add($"Template box \"{name}\": it must have a size and lie inside the canvas.");
+        }
+
+        if (boxes.Count(b => b.IsCopyrightBox) > 1) problems.Add("Template: only one box can be the copyright box.");
     }
 
     public static IReadOnlyList<string> Validate(CategoryList list)

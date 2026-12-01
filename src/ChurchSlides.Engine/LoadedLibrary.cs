@@ -26,6 +26,10 @@ public sealed record LibraryChanges(
     public static LibraryChanges Own(Id<Service> service) =>
         new(new HashSet<Id<Service>> { service }, new HashSet<Id<Show>>(), false, false, false, IsOwn: true);
 
+    /// <summary>Our own change to a Template (C3.1a).</summary>
+    public static LibraryChanges OwnTemplates() =>
+        new(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), true, false, false, IsOwn: true);
+
     /// <summary>Our own change to library.json (C2.6a).</summary>
     public static LibraryChanges OwnSettings() =>
         new(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), false, false, true, IsOwn: true);
@@ -93,6 +97,22 @@ public sealed class LoadedLibrary
     public void Remove(Id<Service> id)
     {
         if (_services.Remove(id)) Rebuild();
+    }
+
+    /// <summary>Every Template, by name.</summary>
+    public IReadOnlyList<Template> Templates => [.. _templates.Values.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>Takes a Template the app itself just saved (C3.1a).</summary>
+    public void Put(Template template)
+    {
+        _templates[template.Id] = template;
+        Rebuild();
+    }
+
+    /// <summary>Drops a Template the app itself just deleted (C3.1a).</summary>
+    public void Remove(Id<Template> id)
+    {
+        if (_templates.Remove(id)) Rebuild();
     }
 
     /// <summary>Takes a Category list the app itself just saved (C2.4 decision 16).</summary>

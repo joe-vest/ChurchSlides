@@ -137,4 +137,21 @@ public class CatalogEditingTests
         Assert.False(usage.IsEmpty);
         Assert.True(ShowUsage.ReferencesTo(I<Show>(9), [Svc(1, reference)], []).IsEmpty);
     }
+
+    // ---- TPL-012: a Category's default Template (C3.1a) --------------------------------
+
+    [Fact]
+    public void TPL_012_set_default_template_sets_and_clears_it_scripture_included()
+    {
+        var set = CategoryEditing.SetDefaultTemplate(Hymns, BuiltInCategories.ScriptureId, I<Template>(4));
+        var cleared = CategoryEditing.SetDefaultTemplate(set.List, BuiltInCategories.ScriptureId, null);
+
+        Assert.True(set.Succeeded);
+        Assert.Equal(I<Template>(4), set.List.Categories.Single(c => c.Id == BuiltInCategories.ScriptureId).DefaultTemplateId);
+        Assert.Null(cleared.List.Categories.Single(c => c.Id == BuiltInCategories.ScriptureId).DefaultTemplateId);
+    }
+
+    [Fact]
+    public void TPL_012_set_default_template_on_an_unknown_category_is_refused() =>
+        Assert.False(CategoryEditing.SetDefaultTemplate(Hymns, I<Category>(99), I<Template>(4)).Succeeded);
 }

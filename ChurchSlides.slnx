@@ -10,6 +10,7 @@
     <Project Path="src/ChurchSlides.Storage/ChurchSlides.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ChurchSlides.Acceptance.Tests/ChurchSlides.Acceptance.Tests.csproj" />
     <Project Path="tests/ChurchSlides.App.Tests/ChurchSlides.App.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Architecture.Tests/ChurchSlides.Architecture.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Domain.Tests/ChurchSlides.Domain.Tests.csproj" />

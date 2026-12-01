@@ -47,6 +47,13 @@ public static class CategoryEditing
         return new(list with { Categories = [.. list.Categories.Where(c => c.Id != id)] }, id);
     }
 
+    /// <summary>TPL-012: the Category's default Template; null clears it, so the Library default applies.</summary>
+    public static CategoryEditResult SetDefaultTemplate(CategoryList list, Id<Category> id, Id<Template>? templateId)
+    {
+        if (list.Categories.FirstOrDefault(c => c.Id == id) is not { } category) return new(list, id, UnknownReason);
+        return new(list with { Categories = list.Categories.Replace(category, category with { DefaultTemplateId = templateId }) }, id);
+    }
+
     private static string? NameProblem(CategoryList list, Id<Category>? self, string name)
     {
         var trimmed = name.Trim();

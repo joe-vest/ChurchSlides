@@ -268,4 +268,33 @@ public class SchemaAndValidationTests
     [InlineData(1000)]
     public void LIVE_030_a_crossfade_of_100_or_1000_ms_passes(int ms) =>
         Assert.Empty(SaveValidation.Validate(new LibrarySettings { CrossfadeMilliseconds = ms }));
+
+    // ---- TPL-001: Template Box rules for hand-edited files (C3.1 decision 7) ----
+
+    private static TemplateBox Box(string name, double x = 0.1, double y = 0.1, double w = 0.5, double h = 0.5, bool copyright = false) =>
+        new() { Name = name, Geometry = new RectRelative(x, y, w, h), IsCopyrightBox = copyright };
+
+    [Fact]
+    public void TPL_001_two_copyright_boxes_are_refused() =>
+        Assert.Single(SaveValidation.Validate(Samples.Template() with
+        {
+            Boxes = [Box("body"), Box("a", copyright: true), Box("b", copyright: true)],
+        }));
+
+    [Fact]
+    public void TPL_001_box_names_used_twice_ignoring_case_or_empty_are_refused() =>
+        Assert.Equal(2, SaveValidation.Validate(Samples.Template() with { Boxes = [Box("body"), Box("BODY"), Box(" ")] }).Count);
+
+    [Theory]
+    [InlineData(-0.1, 0, 0.5, 0.5)]
+    [InlineData(0.6, 0, 0.5, 0.5)]
+    [InlineData(0, 0.7, 0.5, 0.5)]
+    [InlineData(0, 0, 0, 0.5)]
+    [InlineData(0, 0, 0.5, -0.1)]
+    public void TPL_001_a_box_outside_the_canvas_or_without_size_is_refused(double x, double y, double w, double h) =>
+        Assert.Single(SaveValidation.Validate(Samples.Template() with { Boxes = [Box("body", x, y, w, h)] }));
+
+    [Fact]
+    public void TPL_001_a_box_filling_the_canvas_passes() =>
+        Assert.Empty(SaveValidation.Validate(Samples.Template() with { Boxes = [Box("body", 0, 0, 1, 1), Box("c", 0, 0.9, 1, 0.1, copyright: true)] }));
 }
