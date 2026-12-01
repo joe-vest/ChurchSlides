@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-12-01 (C2.5 done)
+Last updated: 2026-12-01 (C2.6a done)
 
 ## Chunks
 
@@ -24,7 +24,7 @@ Last updated: 2026-12-01 (C2.5 done)
 | C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
 | C2.4 | Shows, Catalog, categories, search UI | done (docs/plans/C2.4.md): C2.4a catalog operations (397 domain, 98 engine tests), C2.4b Catalog window, C2.4c Show editor shell (196 app tests). Owner runs docs/checklists/C2.4.md (search speed on the church PC at the next visit) |
 | C2.5 | Service editor | done (docs/plans/C2.5.md): C2.5a operations and edit session (418 domain, 111 engine tests), C2.5b Services window and Service editor, C2.5c editing slides from a Service (238 app tests). Owner runs docs/checklists/C2.5.md |
-| C2.6 | Settings screens (G2 follows) | todo |
+| C2.6 | Settings screens (G2 follows) | in progress (docs/plans/C2.6.md, agreed 2026-12-01): C2.6a settings operations done (147 storage, 117 engine, 243 app tests); C2.6b Settings window todo |
 | C2.7 | Fix-ups from G2 | todo |
 | C3.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -104,7 +104,7 @@ Last updated: 2026-12-01 (C2.5 done)
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.
 - The doc comments on `Clear`, `Black`, `Logo` in `Actions.cs` cite ACT-030..032; they should cite ACT-026..028.
-- C2.3 onward: editor saves must update `LoadedLibrary` and call `Refresh` themselves (the watcher doesn't report our own saves). Done for Shows in C2.3c (`Composition.ApplySavedShow`); the Service and Template editors need the same.
+- C2.3 onward: editor saves must update `LoadedLibrary` and call `Refresh` themselves (the watcher doesn't report our own saves). Done for Shows in C2.3c (`Composition.ApplySavedShow`), Services in C2.5a, library.json in C2.6a (`SettingsOperations`); the Template editor needs the same.
 - From C2.3c:
   - `check.ps1` once reported 115 of 140 app tests with exit code 1 and no failure named (a test host abort?). It didn't happen again in 8 full runs. If it comes back, run with `--blame` to see which test was running.
   - The editor window was checked by its smoke test and an off-screen render only; nobody has typed in it on screen yet. The checklist covers that.

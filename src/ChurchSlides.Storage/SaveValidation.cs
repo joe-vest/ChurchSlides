@@ -61,7 +61,14 @@ public static class SaveValidation
         return problems;
     }
 
-    public static IReadOnlyList<string> Validate(LibrarySettings settings) => [];
+    /// <summary>LIVE-030: the form can't produce a bad value, so this only guards hand-edited files (C2.6 decision 13).</summary>
+    public static IReadOnlyList<string> Validate(LibrarySettings settings) =>
+        settings.CrossfadeMilliseconds is < MinCrossfadeMilliseconds or > MaxCrossfadeMilliseconds
+            ? [$"Library settings: the crossfade must be {MinCrossfadeMilliseconds} to {MaxCrossfadeMilliseconds} ms."]
+            : [];
+
+    public const int MinCrossfadeMilliseconds = 100;
+    public const int MaxCrossfadeMilliseconds = 1000;
 
     public static IReadOnlyList<string> Validate(ServiceState state) =>
         state.ServiceId.IsEmpty ? ["Service state: the Service Id is empty."] : [];

@@ -28,18 +28,20 @@ public sealed class Composition : IDisposable
     private readonly FileLog log;
     private readonly IClock clock;
     private readonly Dispatcher dispatcher;
-    private readonly string? outputDisplay;
     private readonly SlideModels models;
     private readonly PresentingPower power = new();
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
     private CanvasAspect aspect;
+    private string? outputDisplay;
+    private IReadOnlyList<DisplayInfo> displays;
 
     /// <param name="residentNext">Keep the next slide unseen in the Output (decision 9); off with <c>--no-resident-next</c>.</param>
     public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true)
     {
         this.log = log;
         this.clock = clock;
+        this.displays = displays;
         dispatcher = Dispatcher.CurrentDispatcher;
         Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
@@ -135,7 +137,7 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Catalog's operations (C2.4). <paramref name="isOpenInEditor"/> keeps them off Shows being edited (decision 6).</summary>
     public CatalogOperations Catalog(Func<Id<Show>, bool> isOpenInEditor) =>
-        new(Library, Loaded, Drafts, isOpenInEditor, ApplyOwnChanges);
+        new(Library, Loaded, Drafts, isOpenInEditor, ApplyChanges);
 
     /// <summary>
     /// Opens a Service for editing (C2.5). Its saves update the operator's list and a presenting session at once
@@ -146,30 +148,36 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Services window's operations (C2.5 decisions 4 and 5).</summary>
     public ServiceOperations Services(Func<Id<Service>, bool> isPresenting, Func<Id<Service>, bool> isOpenInEditor) =>
-        new(Library, Loaded, Drafts, isPresenting, isOpenInEditor, ApplyOwnChanges);
+        new(Library, Loaded, Drafts, isPresenting, isOpenInEditor, ApplyChanges);
+
+    /// <summary>The Settings window's Library tab (C2.6). Saves reach the Output as a change from elsewhere does (decision 8).</summary>
+    public SettingsOperations Settings() => new(Library, Loaded, ApplyChanges);
 
     /// <summary>After a Service editor save: the Service goes into the loaded Library, then as for any own change.</summary>
     internal void ApplySavedService(Service service)
     {
         Loaded.Put(service);
-        ApplyOwnChanges(LibraryChanges.Own(service.Id));
+        ApplyChanges(LibraryChanges.Own(service.Id));
     }
 
     /// <summary>After an editor save (the watcher doesn't report our own saves): the Show goes into the loaded Library.</summary>
     internal void ApplySavedShow(Show show)
     {
         Loaded.Put(show);
-        ApplyOwnChanges(LibraryChanges.Own([show.Id]));
+        ApplyChanges(LibraryChanges.Own([show.Id]));
     }
 
     /// <summary>
-    /// After our own change, already in <see cref="Loaded"/>: as for a change from elsewhere, the search is updated, every
-    /// cached model dropped and the current slide re-sent (LIVE-040), then <see cref="LibraryChanged"/> raised (decision 16).
+    /// After a change already in <see cref="Loaded"/>, our own or one from elsewhere: the search is updated, every cached
+    /// model dropped, settings applied and the current slide re-sent with a Cut (LIVE-040), then
+    /// <see cref="LibraryChanged"/> raised (C2.4 decision 16).
     /// </summary>
-    internal void ApplyOwnChanges(LibraryChanges changes)
+    internal void ApplyChanges(LibraryChanges changes)
     {
         SyncSearch(changes);
         models.Clear();
+        if (changes.Settings)
+            ApplySettingsChange();
         RefreshSession();
         LibraryChanged?.Invoke(changes);
     }
@@ -197,6 +205,22 @@ public sealed class Composition : IDisposable
     /// <summary>Re-chooses the Output display after a display change (ARCH 7.5). Nothing happens when the choice is the same.</summary>
     public void SetDisplays(IReadOnlyList<DisplayInfo> displays)
     {
+        this.displays = displays;
+        Place();
+    }
+
+    /// <summary>
+    /// The Output display chosen in Settings (LIVE-001, C2.6 decision 10), already written to settings.json by the
+    /// caller; null is automatic. The Output moves at once, as for a display change.
+    /// </summary>
+    public void SetOutputDisplay(string? deviceName)
+    {
+        outputDisplay = deviceName;
+        Place();
+    }
+
+    private void Place()
+    {
         var placement = OutputPlacement.Choose(displays, outputDisplay);
         if (placement == Placement)
             return;
@@ -216,25 +240,25 @@ public sealed class Composition : IDisposable
     internal void ApplyLibraryUpdate(LibraryUpdate update)
     {
         var changes = Loaded.Apply(update, Library);
-        if (changes.IsEmpty)
-            return;
-        SyncSearch(changes);
-        models.Clear();
-        if (changes.Settings)
+        if (!changes.IsEmpty)
+            ApplyChanges(changes);
+    }
+
+    /// <summary>
+    /// Settings changed here or elsewhere (C2.6 decision 8): a new canvas gets a new pre-render window and thumbnails
+    /// (SLD-004: nothing is rewritten, the slides stretch); otherwise the logo is fetched again (LIVE-012). The
+    /// transition and copyright settings are read at the next send.
+    /// </summary>
+    private void ApplySettingsChange()
+    {
+        if (Loaded.Settings.Canvas == aspect)
         {
-            if (Loaded.Settings.Canvas != aspect)
-            {
-                aspect = Loaded.Settings.Canvas;
-                Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
-                ReplaceWindow();
-            }
-            else
-            {
-                RefreshLogo();
-            }
+            RefreshLogo();
+            return;
         }
-        RefreshSession();
-        LibraryChanged?.Invoke(changes);
+        aspect = Loaded.Settings.Canvas;
+        Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
+        ReplaceWindow();
     }
 
     /// <summary>The search takes the changed Shows from <see cref="Loaded"/>, with no second file read (CAT-005).</summary>
@@ -292,6 +316,8 @@ public sealed class Composition : IDisposable
                 return; // a newer size asked for its own
             OutputStage.SetLogo(task.Result);
             CurrentPreview.SetLogo(task.Result);
+            if (Session?.State.Screen == ScreenState.Logo)
+                driver?.RefreshCurrent(); // the Logo screen is showing the old one
         }), TaskScheduler.Default);
     }
 

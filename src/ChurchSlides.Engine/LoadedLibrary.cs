@@ -26,6 +26,10 @@ public sealed record LibraryChanges(
     public static LibraryChanges Own(Id<Service> service) =>
         new(new HashSet<Id<Service>> { service }, new HashSet<Id<Show>>(), false, false, false, IsOwn: true);
 
+    /// <summary>Our own change to library.json (C2.6a).</summary>
+    public static LibraryChanges OwnSettings() =>
+        new(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), false, false, true, IsOwn: true);
+
     public bool IsEmpty => Services.Count == 0 && Shows.Count == 0 && !Templates && !Categories && !Settings;
 }
 
@@ -95,6 +99,13 @@ public sealed class LoadedLibrary
     public void PutCategories(CategoryList list)
     {
         _categories = list;
+        Rebuild();
+    }
+
+    /// <summary>Takes Library settings the app itself just saved; the Library default Template changes with them (C2.6a).</summary>
+    public void PutSettings(LibrarySettings settings)
+    {
+        Settings = settings;
         Rebuild();
     }
 

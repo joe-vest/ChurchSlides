@@ -328,4 +328,107 @@ public sealed class CompositionTests : IDisposable
         composition.SetDisplays([OneDisplay, projector]);
         Assert.Single(placements); // nothing changed, nothing re-done
     });
+
+    private static LibrarySettings SaveSettings(Composition composition, Func<LibrarySettings, LibrarySettings> change)
+    {
+        var settings = composition.Settings();
+        var current = settings.Load();
+        Assert.IsType<SettingsResult.Done>(settings.Save(change(current.Settings), current.Stamp));
+        return composition.Loaded.Settings;
+    }
+
+    private static void PresentFirstSlide(Composition composition)
+    {
+        composition.Session!.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+    }
+
+    [Fact]
+    public void SLD_004_a_saved_new_canvas_redraws_at_that_aspect_and_rewrites_no_show_or_template() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var changes = new List<LibraryChanges>();
+        composition.LibraryChanged += changes.Add;
+        PresentFirstSlide(composition);
+        var shown = composition.OutputStage.Showing.Slide;
+        var thumbnails = composition.Thumbnails;
+        var before = LibraryFiles();
+
+        SaveSettings(composition, s => s with { Canvas = CanvasAspect.Ratio4x3 });
+
+        Assert.Equal(CanvasAspect.Ratio4x3, composition.OutputStage.Window.Aspect);
+        Assert.Same(composition.OutputStage.Window, composition.CurrentPreview.Window);
+        Assert.NotSame(thumbnails, composition.Thumbnails);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+        Assert.True(composition.Session!.State.IsPresenting);
+        var written = LibraryFiles().Where(f => !before.TryGetValue(f.Key, out var t) || t != f.Value).Select(f => f.Key).ToList();
+        Assert.EndsWith("library.json", Assert.Single(written)); // Q-012: warning only, no file rewritten
+        Assert.True(Assert.Single(changes) is { IsOwn: true, Settings: true });
+    });
+
+    [Fact]
+    public void LIVE_012_a_saved_logo_reaches_the_output_logo_layer() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        PresentFirstSlide(composition);
+        composition.Session!.SetScreen(ScreenState.Logo, CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Logo is { Image: not null } && !composition.OutputStage.IsFading);
+
+        SaveSettings(composition, s => s with { LogoPath = null });
+        Dispatching.Until(() => composition.OutputStage.Showing.Logo is { Image: null, Missing: false }); // no logo set shows black (Q-004)
+
+        var import = MediaFiles.Import(composition.Library.Layout, Path.Combine(LibraryFolder, "media", "images", "background-16x9.jpg"), MediaFileKind.Image);
+        SaveSettings(composition, s => s with { LogoPath = import.Path });
+        Dispatching.Until(() => composition.OutputStage.Showing.Logo is { Image: not null, Missing: false });
+    });
+
+    [Fact]
+    public void LIVE_030_after_saving_cut_the_next_slide_change_is_a_cut() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        PresentFirstSlide(composition);
+        SaveSettings(composition, s => s with { Transition = TransitionKind.Cut });
+        Dispatching.Until(() => !composition.OutputStage.IsFading);
+        var shown = composition.OutputStage.Showing.Slide;
+
+        composition.Session!.Next(CommandOrigin.Operator);
+
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+        Assert.False(composition.OutputStage.IsFading);
+    });
+
+    [Fact]
+    public void TPL_010_a_saved_library_default_template_applies_to_a_show_with_no_other_template() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var session = composition.Session!;
+        var welcome = session.State.Sequence.Items.First(i => i.Show?.Title == "Welcome");
+        var slide = new SlideRef(welcome.ItemId, welcome.Slides[0].SlideId);
+        var plain = composition.ModelFor(slide)!.TemplateId; // the Welcome Category has no default Template
+        var other = composition.Loaded.TemplateSet.Templates.Keys.First(id => id != plain);
+
+        SaveSettings(composition, s => s with { DefaultTemplateId = other });
+
+        Assert.Equal(other, composition.ModelFor(slide)!.TemplateId);
+    });
+
+    [Fact]
+    public void LIVE_001_set_output_display_moves_the_placement_and_null_goes_back_to_automatic() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var placements = new List<OutputPlacement>();
+        composition.PlacementChanged += placements.Add;
+        var second = new DisplayInfo(@"\\.\DISPLAY2", new PixelRect(640, 0, 800, 600), IsPrimary: false, RefreshHz: 60);
+        var third = new DisplayInfo(@"\\.\DISPLAY3", new PixelRect(1440, 0, 1024, 768), IsPrimary: false, RefreshHz: 60);
+        composition.SetDisplays([OneDisplay, second, third]);
+        Assert.Equal(second, composition.Placement.Display); // automatic: the first that isn't the main one
+
+        composition.SetOutputDisplay(third.DeviceName);
+        Assert.Equal(third, composition.Placement.Display);
+        Assert.Equal(new PixelSize(1024, 768), composition.OutputStage.Window.Output);
+
+        composition.SetOutputDisplay(null);
+        Assert.Equal(second, composition.Placement.Display);
+        Assert.Equal(3, placements.Count);
+    });
 }

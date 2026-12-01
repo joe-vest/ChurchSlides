@@ -256,4 +256,16 @@ public class SchemaAndValidationTests
         Assert.Equal(1, SchemaVersions.Current<CategoryList>());
         Assert.Equal(1, SchemaVersions.Current<LibrarySettings>());
     }
+
+    [Theory]
+    [InlineData(50)]
+    [InlineData(1500)]
+    public void LIVE_030_a_crossfade_outside_100_to_1000_ms_is_refused(int ms) =>
+        Assert.Single(SaveValidation.Validate(new LibrarySettings { CrossfadeMilliseconds = ms }));
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(1000)]
+    public void LIVE_030_a_crossfade_of_100_or_1000_ms_passes(int ms) =>
+        Assert.Empty(SaveValidation.Validate(new LibrarySettings { CrossfadeMilliseconds = ms }));
 }
