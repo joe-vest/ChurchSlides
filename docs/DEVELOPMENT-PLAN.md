@@ -233,6 +233,10 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Do:** Save as Service Template; create from template (using `IdRemapper`); Placeholder add/fill/clear with Category/Kind-restricted search; unfilled Placeholders skipped in presentation.
 - **Tests:** AS-01 up to the Service build step.
 
+#### C3.4: Operator right-click and font size steps. Size S (owner, 2026-12-01)
+- **FRD:** LIVE-042, LIVE-043, SLD-021c, with SVC-021, SVC-022, SVC-025, LIVE-040.
+- **Do:** right-click a slide in the operator window's Service list: **Edit…** (the item's slides in the slide editor at that slide, SVC-022 rules, no Service editor in between) and **Skip** / **Include**; larger and smaller buttons beside the font size box in the text editors. Plan questions: editing an item's Show without an open Service editor (today `ServiceShowCopyTarget` needs one), whether Skip saves the Service at once, and what happens when that Service is open in an editor with unsaved changes.
+
 ---
 
 ### Phase 4: Audio (M4)
@@ -344,7 +348,7 @@ C0.1 ──► C1.1 ──► C1.2 ──► C1.3 ──► C1.3c ──► C1.4
   └──► C0.4 ─┘                                                                                     │
                                               ┌────────────────────────────────────────────────────┘
                                               ▼
-                          C3.1 ► C3.2 ► C3.3 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
+                          C3.1 ► C3.2 ► C3.3 ► C3.4 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
                                                                                           │
                                                        C7.1 ► C7.2 ► C8.1 ► C9.1..C9.4 ◄──┘
 ```

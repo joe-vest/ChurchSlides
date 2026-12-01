@@ -324,6 +324,7 @@ Library/
 | SLD-021 | MUST | Text Box content is rich text with formatting on **ranges** of characters, not only the whole box. Range formatting includes font family, size, color, bold, and italic. |
 | SLD-021a | SHOULD | Underline as range formatting, alongside bold and italic. |
 | SLD-021b | SHOULD | Shift+Enter makes a line break within a paragraph (no new list marker); Enter makes a new paragraph. |
+| SLD-021c | SHOULD | Beside the font size box in the text editors, two small buttons make the selected text larger or smaller by one step, as common editors do. |
 | SLD-022 | MUST | Rich text editing happens inside the app, using an existing rich-text editing component (for example WPF `RichTextBox`/`FlowDocument` or a mature third-party control). Don't build a text editor from scratch. |
 | SLD-023 | SHOULD | Text Boxes support horizontal and vertical alignment and line spacing. |
 | SLD-024 | SHOULD | Paragraphs can be bulleted or numbered lists and indented up to 4 levels, over ranges of paragraphs. Markers and indent follow the Text Box's Template defaults. |
@@ -643,6 +644,8 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 |---|---|---|
 | LIVE-040 | SHOULD | Edits saved during presentation (for example fixing a typo) appear on the Output the next time that slide is displayed. If the edited slide is current, it refreshes after the save. The refresh doesn't fire `SlideDisplayed`. |
 | LIVE-041 | MUST | If the current slide or item is removed while presenting, the Output keeps showing what it shows. Next goes to the slide that followed the removed one, and Previous to the one that preceded it. |
+| LIVE-042 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Edit…**, which opens that item's slides in the slide editor at that slide, without going through the Service editor. The SVC-022 rules apply (a Presentation is forked into a Show Copy; a Song asks catalog or copy). |
+| LIVE-043 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Skip** or **Include** for this Service (SVC-021), disabled with the reason for a Show with audio cues (SVC-025). |
 
 ---
 
@@ -858,3 +861,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C3.1 (owner, plan agreed 2026-12-01): SLD-025 split. The drop shadow per Template Box is SLD-025 (raised to SHOULD, built in C3.1c); the text outline stays COULD as SLD-025a.
 - Owner, C2.7: a slide's label is called **Slide title**, as in the editors (DEC-002, glossary, section 4 sketch, SHOW-002, AUD-009, LIVE-004, REM-006, IMP-001, IMP-003). Meaning unchanged; the code and file name stays `Label`. Placeholder labels keep "label".
 - C3.2 (owner, plan agreed 2026-12-01): DEC-009 note and VAR-008 reworded: values stay per Service, the Library keeps a list of Variable names with a kind and choices (new VAR-009), section 22 "Global Variables" becomes "Global Variable values". New VAR-010 (Long text Variables with line breaks) and SLD-021b (Shift+Enter line break within a paragraph). VAR-007: Tab moves between values.
+- Owner, 2026-12-01 (after C3.2b): new SHOULD requirements, not yet given a chunk: SLD-021c (larger and smaller buttons beside the font size), LIVE-042 (right-click a slide in the operator window: Edit…), LIVE-043 (right-click a slide in the operator window: Skip or Include). Planned as chunk C3.4, after C3.3.

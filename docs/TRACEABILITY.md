@@ -54,6 +54,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-021 | MUST | C2.3 | done (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests; C2.3c: Show editor window and toolbar, Edit Show…, OperatorViewModelTests.SLD_021_*) |
 | SLD-021a | SHOULD | C3.1L | done (C3.1La: RunFormat.Underline, RunStyle.Underline, drawn by TextLayout, ListAndUnderlineTests.SLD_021a_*, ListLayoutTests.SLD_021a_*, golden underline.png; C3.1Lb: converter, Ctrl+U and **U** button, paste keeps underline, ListEditorTests.SLD_021a_*, EditorClipboardTests.TPL_024_SLD_021a_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
 | SLD-021b | SHOULD | C3.2 | partial (C3.2a: a line break is a newline in a TextRun, kept by RichTextEdit and drawn by TextLayout with one marker, VariablesTests.SLD_021b_*, LineBreakTests.SLD_021b_*, golden linebreak.png); done in C3.2b: FlowConverter maps a WPF LineBreak to and from a newline, FlowConverterTests.SLD_021b_*, ListEditorTests.SLD_021b_* (Shift+Enter, Enter, Backspace after a line break keeps the marker) |
+| SLD-021c | SHOULD | C3.4 | todo (owner, 2026-12-01) |
 | SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | SHOULD | C3.1L | done (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb: FlowConverter lists, toolbar buttons, Tab/Shift+Tab/Enter/Backspace, paste keeps lists, ListEditorTests.SLD_024_*, EditorClipboardTests.SLD_024_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
@@ -276,6 +277,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
+| LIVE-042 | SHOULD | C3.4 | todo (owner, 2026-12-01) |
+| LIVE-043 | SHOULD | C3.4 | todo (owner, 2026-12-01) |
 | MODE-005 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; C2.2c: Go Live and Rehearse buttons, Mode badge, OperatorViewModelTests.MODE_005_*) |
 | ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
 | ACT-006 | MUST | C5.2 | todo |

@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.2b done, owner checklist next)
+Last updated: 2026-12-01 (C3.2 done, checklist passed; C3.3 next)
 
 ## Chunks
 
@@ -30,8 +30,10 @@ Last updated: 2026-12-01 (C3.2b done, owner checklist next)
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
-| C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md next (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
-| C3.3 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md passed 2026-12-01 (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
+| C3.3 | Service Templates and Placeholders | todo, next |
+| C3.4 | Operator right-click and font size steps | todo (owner, 2026-12-01: LIVE-042, LIVE-043, SLD-021c) |
+| C4.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -67,6 +69,11 @@ Last updated: 2026-12-01 (C3.2b done, owner checklist next)
   - Owner, 2026-12-01: Picture Boxes are chunk **C3.1M**, after C3.1L and before C3.2. FRD amended (section 7.4, SLD-030 to SLD-033; section 22 trimmed). Picture Boxes are always below Text Boxes (no z-order); Templates can have them too.
 - Owner, 2026-12-01 (C3.2 plan): Variable names, kinds (Text or Long text) and choices are kept once in the Library list (VAR-009); values stay per Service (DEC-009 note, VAR-008 reworded). Long text values have line breaks (VAR-010), and Shift+Enter makes a line break within a paragraph (SLD-021b), stored as `
 ` in the text. Tab moves between values. The church's catechism question and answer are two Long text Variables, not Shows.
+
+- Owner, 2026-12-01 (after C3.2b): wanted, added to the FRD as SHOULD, planned as chunk **C3.4** after C3.3:
+  - **LIVE-042:** right-click a slide in the operator window's Service list ▸ **Edit…** opens that item in the slide editor at that slide, skipping the Service editor (SVC-022 rules: Presentations fork, Songs ask). Plan note: today the copy editor hangs off an open `ServiceEditorViewModel` (`ServiceShowCopyTarget`), so this needs a way to edit a Service item's Show without that window, and a rule for when the Service is already open in an editor.
+  - **LIVE-043:** right-click a slide in the operator window ▸ **Skip** / **Include** for this Service (SVC-021, SVC-025). Plan note: decide whether it saves the Service at once and what happens when the Service is open in an editor with unsaved changes.
+  - **SLD-021c:** small larger / smaller buttons beside the font size box (Show editor; the Template editor's size box too, for the box default). Plan note: step through the size list as common editors do; WPF's own IncreaseFontSize / DecreaseFontSize (Ctrl+] / Ctrl+[) are blocked in `SlideTextEditor` today and could become the shortcuts.
 
 ## Open FRD questions
 
