@@ -26,8 +26,10 @@ Last updated: 2026-12-01 (C2.7 done)
 | C2.5 | Service editor | done (docs/plans/C2.5.md): C2.5a operations and edit session (418 domain, 111 engine tests), C2.5b Services window and Service editor, C2.5c editing slides from a Service (238 app tests). Owner runs docs/checklists/C2.5.md |
 | C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner ran docs/checklists/C2.6.md 2026-12-01: all good. G2 next |
 | G2 | Owner builds and presents a real Service (M2) | done 2026-12-01: looks good, no new fixes reported |
-| C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). Owner runs docs/checklists/C2.7.md |
-| C3.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
+| C3.1 | Template editor and Library defaults | todo: plan next |
+| C3.1L | Lists and underline | todo, after C3.1 (owner, 2026-12-01) |
+| C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -59,7 +61,7 @@ Last updated: 2026-12-01 (C2.7 done)
   - **Lists** over ranges of paragraphs (bullets, numbering, indent levels): very nice-to-have. FreeShow's lists were too poor to use, so outlines are typed as text today. Raise SLD-024 from COULD to SHOULD when its chunk is planned.
   - **Underline:** nice-to-have, low priority. Could share the lists chunk, since both change `RichText` and the renderer.
   - **Picture boxes** on slides (placed like a Text Box, occasional use such as the logo on the sermon title slide): very nice-to-have. FRD section 22 currently lists "arbitrary images on slides" as out of scope, so this needs an FRD amendment (new requirement, section 22 trimmed) when it's planned.
-  - Proposed slots, not yet confirmed by the owner: lists and underline as a new chunk after C2.7, picture boxes after C3.1 (Templates own the image pipeline questions).
+  - Owner, 2026-12-01: lists and underline are chunk **C3.1L**, right after C3.1, so their look (indent, bullet color, spacing) follows the Template box styling C3.1 settles. Picture boxes: proposed after C3.1 (Templates own the image pipeline questions), slot not yet confirmed.
 
 ## Open FRD questions
 

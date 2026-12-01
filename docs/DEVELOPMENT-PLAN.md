@@ -216,6 +216,10 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **FRD:** TPL-001..013, SLD-006, CCLI-004 (copyright format setting).
 - **Do:** Template list/editor (background, named boxes, defaults, copyright box); Category default Templates; Library default; delete-with-usage warning; **live propagation** check (TPL-003/013) including AS-05 end to end.
 
+#### C3.1L: Lists and underline. Size M (owner, 2026-12-01)
+- **FRD:** SLD-024 (raise from COULD to SHOULD when planned), plus an FRD line for underline.
+- **Do:** bullets, numbering and indent levels over ranges of paragraphs, and underline, through `RichText`, the converters, the editor toolbar and the renderer. List look follows the Template box styling from C3.1. Additive to the Show file (no schema bump expected).
+
 #### C3.2: Variables UI. Size S
 - **FRD:** VAR-001..008.
 - **Do:** Service Variables form; token insertion in the editor; in-catalog display of token names (VAR-003); "all used variables in one form" (VAR-007).
