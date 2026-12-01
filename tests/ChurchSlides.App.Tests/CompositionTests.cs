@@ -11,6 +11,7 @@ using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
 using ChurchSlides.Storage.Samples;
+using ChurchSlides.Storage.Search;
 
 namespace ChurchSlides.App.Tests;
 
@@ -171,6 +172,42 @@ public sealed class CompositionTests : IDisposable
         var written = LibraryFiles().Where(f => !before.TryGetValue(f.Key, out var t) || t != f.Value).Select(f => f.Key).ToList();
         Assert.EndsWith(SampleLibrary.AmazingGraceId + ".json", Assert.Single(written));
         Assert.Empty(composition.Drafts.List().Drafts);
+    });
+
+    [Fact]
+    public void CAT_005_the_search_finds_a_show_created_in_the_catalog_and_drops_a_deleted_one() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var changes = new List<LibraryChanges>();
+        composition.LibraryChanged += changes.Add;
+        var catalog = composition.Catalog(_ => false);
+        var category = composition.Loaded.Categories[0].Id;
+        Assert.NotEmpty(composition.Search.Search(new SearchQuery("amazing")));
+
+        var created = Assert.IsType<CatalogResult.Done>(catalog.Create("Zebra Song", ShowKind.Song, category));
+        Assert.Equal(created.ShowId, Assert.Single(composition.Search.Search(new SearchQuery("zebra"))).ShowId);
+
+        Assert.IsType<CatalogResult.Done>(catalog.Delete(created.ShowId!.Value));
+        Assert.Empty(composition.Search.Search(new SearchQuery("zebra")));
+        Assert.Equal(2, changes.Count);
+        Assert.All(changes, c => Assert.True(c.IsOwn));
+    });
+
+    [Fact]
+    public void CAT_005_an_editor_save_updates_the_search_title_and_raises_library_changed_as_our_own() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var changes = new List<LibraryChanges>();
+        composition.LibraryChanged += changes.Add;
+        var edit = composition.EditShow(SampleLibrary.AmazingGraceId, out var problem) ?? throw new InvalidOperationException(problem);
+
+        edit.Change(edit.Draft with { Title = "Wondrous Grace" });
+        Assert.IsType<EditSaveResult.Saved>(edit.Save());
+
+        Assert.Equal("Wondrous Grace", Assert.Single(composition.Search.Search(new SearchQuery("wondrous"))).Title);
+        var change = Assert.Single(changes);
+        Assert.True(change.IsOwn);
+        Assert.Contains(SampleLibrary.AmazingGraceId, change.Shows);
     });
 
     [Fact]

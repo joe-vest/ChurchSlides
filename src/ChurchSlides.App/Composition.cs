@@ -9,6 +9,7 @@ using ChurchSlides.Engine;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
+using ChurchSlides.Storage.Search;
 using ChurchSlides.Storage.Watching;
 
 namespace ChurchSlides.App;
@@ -45,6 +46,7 @@ public sealed class Composition : IDisposable
         Library = new FolderLibrary(libraryFolder);
         Loaded = LoadedLibrary.Load(Library);
         models = new SlideModels(Loaded);
+        Search.Load(Loaded.Shows);
         Library.Monitor.Scan(); // the startup state, so the watcher reports only later changes (C1.4a)
         Watcher = new FolderWatcher(Library.Monitor, clock);
         Watcher.Updated += update => dispatcher.BeginInvoke(() => Guard("Library update", () => ApplyLibraryUpdate(update)));
@@ -75,7 +77,7 @@ public sealed class Composition : IDisposable
     /// <summary>A Service was opened (decision 5).</summary>
     public event Action<PresentationSession>? SessionOpened;
 
-    /// <summary>The Library changed on disk and was reloaded (decision 11).</summary>
+    /// <summary>The Library changed on disk and was reloaded (decision 11), or we saved something (<c>IsOwn</c>, C2.4 decision 16).</summary>
     public event Action<LibraryChanges>? LibraryChanged;
 
     /// <summary>The Library folder went away; what is in memory keeps presenting.</summary>
@@ -86,6 +88,9 @@ public sealed class Composition : IDisposable
 
     public FolderLibrary Library { get; }
     public LoadedLibrary Loaded { get; }
+
+    /// <summary>The Catalog index (CAT-003..005), kept in step with <see cref="Loaded"/>.</summary>
+    public CatalogSearch Search { get; } = new();
 
     /// <summary>The editors' autosaved drafts, machine-local (SAFE-001).</summary>
     public IDraftStore Drafts { get; }
@@ -124,15 +129,27 @@ public sealed class Composition : IDisposable
     public ShowEditSession? EditShow(Id<Show> id, out string? problem) =>
         ShowEditSession.Open(Library, Drafts, id, clock, ApplySavedShow, out problem);
 
-    /// <summary>
-    /// After our own save (the watcher doesn't report those): the Show goes into the loaded Library, every cached model
-    /// is dropped and the current slide re-sent, as for a change from elsewhere (LIVE-040).
-    /// </summary>
+    /// <summary>The Catalog's operations (C2.4). <paramref name="isOpenInEditor"/> keeps them off Shows being edited (decision 6).</summary>
+    public CatalogOperations Catalog(Func<Id<Show>, bool> isOpenInEditor) =>
+        new(Library, Loaded, Drafts, isOpenInEditor, ApplyOwnChanges);
+
+    /// <summary>After an editor save (the watcher doesn't report our own saves): the Show goes into the loaded Library.</summary>
     internal void ApplySavedShow(Show show)
     {
         Loaded.Put(show);
+        ApplyOwnChanges(LibraryChanges.Own([show.Id]));
+    }
+
+    /// <summary>
+    /// After our own change, already in <see cref="Loaded"/>: as for a change from elsewhere, the search is updated, every
+    /// cached model dropped and the current slide re-sent (LIVE-040), then <see cref="LibraryChanged"/> raised (decision 16).
+    /// </summary>
+    internal void ApplyOwnChanges(LibraryChanges changes)
+    {
+        SyncSearch(changes);
         models.Clear();
         RefreshSession();
+        LibraryChanged?.Invoke(changes);
     }
 
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
@@ -162,6 +179,7 @@ public sealed class Composition : IDisposable
         var changes = Loaded.Apply(update, Library);
         if (changes.IsEmpty)
             return;
+        SyncSearch(changes);
         models.Clear();
         if (changes.Settings)
         {
@@ -178,6 +196,18 @@ public sealed class Composition : IDisposable
         }
         RefreshSession();
         LibraryChanged?.Invoke(changes);
+    }
+
+    /// <summary>The search takes the changed Shows from <see cref="Loaded"/>, with no second file read (CAT-005).</summary>
+    private void SyncSearch(LibraryChanges changes)
+    {
+        foreach (var id in changes.Shows)
+        {
+            if (Loaded.FindShow(id) is { } show)
+                Search.Upsert(show);
+            else
+                Search.Remove(id);
+        }
     }
 
     private void RefreshSession()

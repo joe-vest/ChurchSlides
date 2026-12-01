@@ -373,6 +373,16 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void Decision_16_our_own_save_of_the_open_show_is_not_reported_as_changed_elsewhere() => Run(vm =>
+    {
+        vm.SetText(Text("Mine"), 0, 0);
+
+        vm.OnLibraryChanged(LibraryChanges.Own([SongId]));
+
+        Assert.DoesNotContain(vm.Notices, n => n.Contains("changed elsewhere", StringComparison.OrdinalIgnoreCase));
+    });
+
+    [Fact]
     public void LIB_006_save_after_a_change_elsewhere_offers_reload_or_save_as_copy() => Run(vm =>
     {
         vm.SetText(Text("Mine"), 0, 0);

@@ -6,14 +6,22 @@ using ChurchSlides.Storage.Watching;
 
 namespace ChurchSlides.Engine;
 
-/// <summary>What <see cref="LoadedLibrary.Apply"/> reloaded. Removed objects are listed too.</summary>
+/// <summary>
+/// What <see cref="LoadedLibrary.Apply"/> reloaded, or what one of our own saves changed (<see cref="IsOwn"/>, C2.4
+/// decision 16). Removed objects are listed too.
+/// </summary>
 public sealed record LibraryChanges(
     IReadOnlySet<Id<Service>> Services,
     IReadOnlySet<Id<Show>> Shows,
     bool Templates,
     bool Categories,
-    bool Settings)
+    bool Settings,
+    bool IsOwn = false)
 {
+    /// <summary>Our own change to some Shows and, when <paramref name="categories"/>, to the Category list.</summary>
+    public static LibraryChanges Own(IEnumerable<Id<Show>> shows, bool categories = false) =>
+        new(new HashSet<Id<Service>>(), shows.ToHashSet(), false, categories, false, IsOwn: true);
+
     public bool IsEmpty => Services.Count == 0 && Shows.Count == 0 && !Templates && !Categories && !Settings;
 }
 
@@ -54,11 +62,24 @@ public sealed class LoadedLibrary
     /// <summary>Every Show, by title (the temporary Show picker, C2.3 decision 2).</summary>
     public IReadOnlyList<Show> Shows => [.. _shows.Values.OrderBy(s => s.Title, StringComparer.CurrentCultureIgnoreCase)];
 
+    /// <summary>Every Category, by name (CAT-002). Scripture is always there (CAT-010).</summary>
+    public IReadOnlyList<Category> Categories { get; private set; } = [];
+
     /// <summary>
     /// Takes a Show the app itself just saved. The watcher doesn't report our own saves, so editors call this
     /// (C2.3 decision 15).
     /// </summary>
     public void Put(Show show) => _shows[show.Id] = show;
+
+    /// <summary>Drops a Show the app itself just deleted (C2.4 decision 16).</summary>
+    public void Remove(Id<Show> id) => _shows.Remove(id);
+
+    /// <summary>Takes a Category list the app itself just saved (C2.4 decision 16).</summary>
+    public void PutCategories(CategoryList list)
+    {
+        _categories = list;
+        Rebuild();
+    }
 
     /// <summary>Backs the session's <c>findShow</c>. Null means missing (SVC-026).</summary>
     public Show? FindShow(Id<Show> id) => _shows.GetValueOrDefault(id);
@@ -118,6 +139,7 @@ public sealed class LoadedLibrary
     private void Rebuild()
     {
         Services = [.. _services.Values.OrderByDescending(s => s.Date).ThenBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)];
+        Categories = [.. _categories.Categories.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)];
         TemplateSet = new TemplateSet(_templates.Values, _categories.Categories, Settings.DefaultTemplateId);
     }
 }

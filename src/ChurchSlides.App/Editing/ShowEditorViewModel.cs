@@ -421,12 +421,12 @@ public sealed class ShowEditorViewModel : ObservableObject
     }
 
     /// <summary>
-    /// LIB-007: a change to this Show from elsewhere is not loaded under the editor, only noted. Template, Category and
-    /// settings changes re-resolve the slides.
+    /// LIB-007: a change to this Show from elsewhere is not loaded under the editor, only noted; our own saves aren't
+    /// (C2.4 decision 16). Template, Category and settings changes re-resolve the slides.
     /// </summary>
     public void OnLibraryChanged(LibraryChanges changes)
     {
-        if (changes.Shows.Contains(ShowId))
+        if (!changes.IsOwn && changes.Shows.Contains(ShowId))
             elsewhereNotice = "This Show was changed elsewhere. Your edits are kept; Save offers Reload or Save as copy.";
         if (changes.Templates || changes.Categories || changes.Settings)
             infos.Clear();
