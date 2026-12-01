@@ -1,7 +1,7 @@
 # Functional Requirements: Church Presentation App
 
-Version: 0.3 (draft)
-Date: 2026-11-24
+Version: 0.4 (draft)
+Date: 2026-12-01
 Changes since 0.1: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -49,7 +49,7 @@ Target environment for reference: the church projector is 1440×900 (16:10). The
 | ID | Decision | Rationale |
 |---|---|---|
 | DEC-001 | The object that holds one Sunday's run order is a **Service**. Don't call it "Project". | Product owner preference. |
-| DEC-002 | A Show is a flat ordered list of Slides. There are **no Sections or groups** inside a Show. Slides carry a free-text label such as "Verse 1a". | Labels are enough. Sections add complexity for no gain. |
+| DEC-002 | A Show is a flat ordered list of Slides. There are **no Sections or groups** inside a Show. Slides carry a free-text Slide title such as "Verse 1a". | Slide titles are enough. Sections add complexity for no gain. |
 | DEC-003 | Repeated choruses are **duplicated slides**. There's no arrangement or reorder model, and no slide is shown more than once by reference. | Keeps playback a simple linear walk. |
 | DEC-004 | The hierarchy depth is fixed: Service → Service Item → Slide. | Fixed depth is enough. |
 | DEC-005 | A slide copied between Shows is a **copy**, never a shared reference. Duplicating a Show in the Catalog creates an independent copy. | Prevents edits from showing up in unexpected places. |
@@ -82,7 +82,7 @@ Use these names exactly.
 | Catalog | `Catalog` | The browsable, searchable collection of all Shows in the Library. |
 | Show | `Show` | A reusable catalog item. It is an ordered list of Slides plus metadata, an optional default Template, optional audio with cues, and actions. Every Show has a `Kind`. |
 | Show Kind | `ShowKind` | `Song` or `Presentation`. It affects editing prompts (SVC-022), metadata expectations, and CCLI handling. It doesn't change the data structure. |
-| Slide | `Slide` | The smallest displayable unit. It has a label, a background, one or more Text Boxes, an optional Template override, and actions. |
+| Slide | `Slide` | The smallest displayable unit. It has a Slide title, a background, one or more Text Boxes, an optional Template override, and actions. |
 | Text Box | `TextBox` | A positioned rich-text region on a Slide. It is either bound to a Template Box or detached. |
 | Template | `Template` | A reusable layout: a background, named Template Boxes, and default text formatting. |
 | Template Box | `TemplateBox` | A named, positioned text region inside a Template, with default formatting. |
@@ -116,6 +116,8 @@ Use these names exactly.
 | Timer | `CountdownTimer` | `System.Threading.Timer` |
 | Trigger | `ActionTrigger` | `System.Windows.Trigger` |
 | Text Box | `SlideTextBox` | `System.Windows.Controls.TextBox` |
+
+The Slide title is `Label` in code and files.
 
 ### 3.1 Hierarchy
 
@@ -168,7 +170,7 @@ record SongMetadata(
   string? Authors, string? Copyright, string? CcliSongNumber, bool IsPublicDomain);
 
 record Slide(
-  Guid Id, string Label, bool SkippedByDefault, Guid? TemplateOverrideId, Background? BackgroundOverride,
+  Guid Id, string Label /* Slide title */, bool SkippedByDefault, Guid? TemplateOverrideId, Background? BackgroundOverride,
   List<TextBox> TextBoxes, List<Action> Actions);
 
 record Background(MediaKind Kind, string? MediaPath, string? ColorHex, BackgroundFit Fit);
@@ -290,7 +292,7 @@ Library/
 | ID | Priority | Requirement |
 |---|---|---|
 | SHOW-001 | MUST | A Show is an ordered list of Slides. Slides can be added, duplicated, deleted, and moved up or down within the list. |
-| SHOW-002 | MUST | Each Slide has a free-text label (for example "Verse 1a", "Chorus", "Bridge"). The label shows in the operator UI and on the phone remote. It is never projected. |
+| SHOW-002 | MUST | Each Slide has a free-text Slide title (for example "Verse 1a", "Chorus", "Bridge"). The Slide title shows in the operator UI and on the phone remote. It is never projected. |
 | SHOW-003 | MUST | Song metadata fields: Title (required), Authors, Copyright, CCLI Song Number, Is Public Domain. All except Title are optional. These fields are available on Presentations too, but are normally empty. |
 | SHOW-004 | MUST | Each Show has a Copyright Placement setting: None, First Slide, or Last Slide. The default for Songs is First Slide (ASSUMPTION), and the default for Presentations is None. |
 | SHOW-005 | MUST | A Show may have a default Template (see TPL-010). |
@@ -418,7 +420,7 @@ Library/
 | AUD-006 | MUST | Cues go to a **specific slide**, not "next slide". If the operator advances manually by mistake, the next Cue still lands on the correct slide (it self-corrects). |
 | AUD-007 | MUST | The first slide of a Show is displayed when the Show starts. Typically it has no Cue. Each later slide may have a Cue. |
 | AUD-008 | MUST | Cue editor, tap mode: play the audio and press a key (for example Space) to record the next slide's Cue at the current position, in slide order. |
-| AUD-009 | MUST | Cue editor, timeline: a horizontal timeline of the trimmed audio with one draggable marker per Cue, labeled with the slide label. Trim Start and Trim End are also draggable markers. |
+| AUD-009 | MUST | Cue editor, timeline: a horizontal timeline of the trimmed audio with one draggable marker per Cue, labeled with the Slide title. Trim Start and Trim End are also draggable markers. |
 | AUD-010 | MUST | Cue editor, seek and test: click anywhere on the timeline to play from that point. The slide preview follows the Cues. Typical use is jumping a few seconds before a Cue to check it. |
 | AUD-011 | MUST | Cue editor: the current playback position shows with at least 0.1 s precision. Cue positions can be nudged by fixed increments (for example ±0.1 s, ±0.5 s) and typed in directly. |
 | AUD-012 | COULD | Waveform display on the timeline. |
@@ -575,7 +577,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | LIVE-001 | MUST | The Output is a borderless full-screen window on a display chosen in local settings. The choice is remembered per machine. |
 | LIVE-002 | MUST | If the chosen display isn't connected, fall back to a resizable window on the primary display and show a notice. |
 | LIVE-003 | MUST | The operator UI shows a Preview of the **current** slide (exactly as on the Output, including Black/Logo/Clear state) and the **next** slide. |
-| LIVE-004 | MUST | The operator UI shows the entire Service as one scrollable list of items and their slides (labels and thumbnails or text), with the current slide highlighted. While presenting, clicking any slide displays it immediately. While not presenting, clicking a slide only selects it (DEC-021). |
+| LIVE-004 | MUST | The operator UI shows the entire Service as one scrollable list of items and their slides (Slide titles and thumbnails or text), with the current slide highlighted. While presenting, clicking any slide displays it immediately. While not presenting, clicking a slide only selects it (DEC-021). |
 
 ### 15.2 Navigation flow
 
@@ -637,7 +639,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | REM-003 | SHOULD | Access requires a random token. The operator UI shows the remote URL with the token, and a QR code to scan. Settings include "Regenerate token", which invalidates old links. |
 | REM-004 | SHOULD | The server only accepts connections from the local network (private IP ranges). It doesn't need internet exposure. |
 | REM-005 | SHOULD | Controls: Next, Previous, Black, Logo, Clear. These behave exactly like the operator controls. |
-| REM-006 | SHOULD | Display: current item title, current slide label and text, next slide label and text (text only, no images), Mode indicator (read-only, DEC-019), and the active screen state (Black, Clear, Logo). |
+| REM-006 | SHOULD | Display: current item title, current Slide title and text, next Slide title and text (text only, no images), Mode indicator (read-only, DEC-019), and the active screen state (Black, Clear, Logo). |
 | REM-007 | SHOULD | State updates are pushed to the phone (WebSocket or server-sent events) within 300 ms of a change. |
 | REM-008 | SHOULD | Large touch targets usable one-handed. |
 | REM-009 | MUST NOT | The remote can't edit content, change Mode, or open Services. |
@@ -697,9 +699,9 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| IMP-001 | COULD | One-time batch import of FreeShow shows into the Catalog: slide text, slide labels, and metadata (title, authors, CCLI number) where present. FreeShow's file format must be inspected first. |
+| IMP-001 | COULD | One-time batch import of FreeShow shows into the Catalog: slide text, Slide titles, and metadata (title, authors, CCLI number) where present. FreeShow's file format must be inspected first. |
 | IMP-002 | COULD | During FreeShow import, strip inline formatting by default so imported Songs follow Templates (TPL-024). Offer an option to keep formatting. |
-| IMP-003 | COULD | One-time plain-text lyric import: paste text, split into slides at blank lines, use bracketed or first-line labels where present ("[Verse 1]"). The result is ordinary slides. There's no round-trip back to text (DEC-008). |
+| IMP-003 | COULD | One-time plain-text lyric import: paste text, split into slides at blank lines, use bracketed or first-line Slide titles where present ("[Verse 1]"). The result is ordinary slides. There's no round-trip back to text (DEC-008). |
 | IMP-004 | COULD | Import of audio, Cues, and Templates from FreeShow. Expected to be done manually instead. |
 
 ---
@@ -833,3 +835,6 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Owner, 2026-11-24 (during C0.4b): TMR-009's default Timer format drops leading zero parts (`1:05:09`, `12:00`, `9:59`, `:59`), with digits keeping their places. TMR-005 example and TMR-015 options updated to match.
 - Owner, 2026-12-01 (C2.5 plan): Q-002 resolved, SVC-022 unchanged (prompt, catalog edit the default).
 - Owner, 2026-12-01 (C2.6 plan): Q-012 resolved, SLD-004 is a warning only (no rescaling of box fractions).
+
+**0.4 (2026-12-01)**
+- Owner, C2.7: a slide's label is called **Slide title**, as in the editors (DEC-002, glossary, section 4 sketch, SHOW-002, AUD-009, LIVE-004, REM-006, IMP-001, IMP-003). Meaning unchanged; the code and file name stays `Label`. Placeholder labels keep "label".

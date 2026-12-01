@@ -410,6 +410,9 @@ public sealed class ShowEditorViewModel : ObservableObject
         }
     }
 
+    /// <summary>The Skip menu entry and "Skipped" dimming show: not in a Service item's copy editor (SVC-027).</summary>
+    public bool ShowsSkipMarks => target.HasSkipMarks;
+
     /// <summary>SHOW-008, SVC-025: Skipped marks are refused for a Show whose audio has Cues.</summary>
     public bool CanSkip => SkipRules.CanSkip(Show);
 
@@ -419,7 +422,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <summary>The Skip check box of a row: the catalog default for new Service items (SHOW-008, SVC-027).</summary>
     public void SetSkipped(int index, bool skipped)
     {
-        if (index < 0 || index >= Show.Slides.Length) return;
+        if (!ShowsSkipMarks || index < 0 || index >= Show.Slides.Length) return;
         ChangeDetails(SkipRules.SetSkippedByDefault(Show, Show.Slides[index].Id, skipped).Value);
     }
 
@@ -672,7 +675,7 @@ public sealed class ShowEditorViewModel : ObservableObject
             var row = Slides[i];
             row.Label = slide.Label;
             row.HasFlag = info.Boxes.Any(b => b.HasFlag);
-            row.IsSkipped = slide.SkippedByDefault;
+            row.IsSkipped = ShowsSkipMarks && slide.SkippedByDefault;
             if (!ReferenceEquals(row.Model, info.Model)) LoadThumbnail(row, info.Model);
         }
         foreach (var stale in infos.Keys.Where(s => !used.Contains(s)).ToList())

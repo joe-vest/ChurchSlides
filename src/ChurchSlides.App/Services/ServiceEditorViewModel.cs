@@ -361,15 +361,19 @@ public sealed class ServiceEditorViewModel : ObservableObject
     /// <summary>Saves through the overwrite check. True when the Service is saved (LIB-006).</summary>
     public bool Save() => SaveService() is SaveEnd.Saved or SaveEnd.SavedAsCopy;
 
-    /// <summary>Save, also for a copy editor's Save (decision 12). Reload and Save as copy close the copy editors.</summary>
-    internal SaveEnd SaveService()
+    /// <summary>
+    /// Save, also for a copy editor's Save (decision 12), which passes its own prompts in <paramref name="over"/> so the
+    /// questions appear over its window (SAFE-001). Reload and Save as copy close the copy editors.
+    /// </summary>
+    internal SaveEnd SaveService(IEditorPrompts? over = null)
     {
+        var asking = over ?? prompts;
         if (string.IsNullOrWhiteSpace(Service.Name))
         {
-            prompts.ShowError(EmptyNameReason);
+            asking.ShowError(EmptyNameReason);
             return SaveEnd.NotSaved;
         }
-        var end = EditorFlows.Save(session, prompts, Service.Name);
+        var end = EditorFlows.Save(session, asking, Service.Name);
         switch (end)
         {
             case SaveEnd.Saved:

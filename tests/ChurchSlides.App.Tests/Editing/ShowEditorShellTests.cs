@@ -204,8 +204,9 @@ public sealed class ShowEditorShellTests : IDisposable
     // ---- Skipped marks (SHOW-008, SVC-025) ----
 
     [Fact]
-    public void SHOW_008_the_skip_check_box_sets_the_catalog_mark_as_one_undo_step() => Run(vm =>
+    public void SHOW_008_a_catalog_editor_shows_Skipped_marks_and_can_set_them_as_one_undo_step() => Run(vm =>
     {
+        Assert.True(vm.ShowsSkipMarks);
         Assert.True(vm.CanSkip);
         Assert.True(vm.Slides[2].IsSkipped); // Verse 3 in the sample
 

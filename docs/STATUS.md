@@ -1,7 +1,7 @@
 # Status
 
-Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-12-01 (G2 done)
+Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
+Last updated: 2026-12-01 (C2.7 done)
 
 ## Chunks
 
@@ -20,13 +20,13 @@ Last updated: 2026-12-01 (G2 done)
 | C1.5 | Navigation engine (review gate) | done: C1.5a sequence (324 domain tests), C1.5b session (35 engine tests, see docs/plans/C1.5.md) |
 | C2.1 | Slide renderer and image pipeline | done: C2.1a renderer and PNG harness (10 golden PNGs; text layer 3.6 ms avg at 1440×900 on the development PC), C2.1b image cache, render thread, pre-render window, thumbnails, logo (66 rendering tests; see deviations in docs/plans/C2.1.md) |
 | C2.2 | Output window and operator shell (G1) | done: C2.2a headless wiring and sample Library (67 engine, 137 storage tests), C2.2b Output window, C2.2c operator window (83 rendering, 64 app tests). Development PC, Output 3840×2160: about 200 MB working set before Go Live, about 430 MB after presenting the sample Service, CPU 0% idle, 0 of 17 frames dropped per fade. See docs/plans/C2.2.md |
-| G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
+| G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size); its findings feed C9.2 or a later fix-up |
 | C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
 | C2.4 | Shows, Catalog, categories, search UI | done (docs/plans/C2.4.md): C2.4a catalog operations (397 domain, 98 engine tests), C2.4b Catalog window, C2.4c Show editor shell (196 app tests). Owner runs docs/checklists/C2.4.md (search speed on the church PC at the next visit) |
 | C2.5 | Service editor | done (docs/plans/C2.5.md): C2.5a operations and edit session (418 domain, 111 engine tests), C2.5b Services window and Service editor, C2.5c editing slides from a Service (238 app tests). Owner runs docs/checklists/C2.5.md |
 | C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner ran docs/checklists/C2.6.md 2026-12-01: all good. G2 next |
 | G2 | Owner builds and presents a real Service (M2) | done 2026-12-01: looks good, no new fixes reported |
-| C2.7 | Fix-ups from G2 | planned (docs/plans/C2.7.md), agreed by the owner 2026-12-01 |
+| C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). Owner runs docs/checklists/C2.7.md |
 | C3.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -53,7 +53,7 @@ Last updated: 2026-12-01 (G2 done)
 - G0, 2026-11-29 (docs/SPIKE-RESULTS.md, ARCH v0.3): go. Pre-render on the render thread (required). Audio uses `Mp3FileReader` and the output's position minus a per-PC latency offset (+87 ms at the church, +1 ms here). Crossfade stays on the owner's eye check, although it drops about 6 of 18 frames per fade. Editor token chips are tagged runs. Trim (AUD-003) stays: Trim Start seeks exactly and Trim End stops within 10 ms, so the owner's 2026-11-23 condition for dropping it wasn't met.
 - C2.2 plan, 2026-11-29: no DI container; the app is wired by hand in one `Composition` class with a smoke test (replaces `Microsoft.Extensions.DependencyInjection` in ARCH 2, updated with C2.2). The Engine's `OutputDriver` decides what the Output and Previews show through `IOutputSurface`.
 - Owner, 2026-11-29: paste into the slide editor keeps **bold and italic only** (S3-1). Font, size and color come from the Template like typed text (TPL-024). `{{...}}` markup still becomes tokens. For C2.3.
-- Owner, 2026-11-30: G1 is split. G1a (the Service view layout against the item/slide mental model, status labels, highlights, hotkeys, Library changes) runs on the development PC and gates C2.3. G1b (projector checks) runs at the church on the next visit, alongside C2.3 work. Its findings feed C2.7 and C9.2, so they don't block the editors. Any layout change G1a asks for lands in C2.5 unless it's small.
+- Owner, 2026-11-30: G1 is split. G1a (the Service view layout against the item/slide mental model, status labels, highlights, hotkeys, Library changes) runs on the development PC and gates C2.3. G1b (projector checks) runs at the church on the next visit, alongside C2.3 work. Its findings feed C9.2 (or a later fix-up; C2.7 went ahead without them), so they don't block the editors. Any layout change G1a asks for lands in C2.5 unless it's small.
 
 - Owner, 2026-11-30 (C2.3 plan review, after FreeShow screenshots): C2.3 plan agreed, formatting toolbar across the top. Wanted later, none in C2.3:
   - **Lists** over ranges of paragraphs (bullets, numbering, indent levels): very nice-to-have. FreeShow's lists were too poor to use, so outlines are typed as text today. Raise SLD-024 from COULD to SHOULD when its chunk is planned.
@@ -79,7 +79,6 @@ Last updated: 2026-12-01 (G2 done)
   - C2.2: try keeping the next slide's layers resident (opacity 0) to cut dropped frames per fade.
   - C4.1: latency offset per PC (measured with loopback, or a local setting calibrated by ear); WaveOut 100 ms or `WasapiPlayer` 50 ms; prime `Mp3FileReader` after a seek; test a device change on the development PC (the church PC has one output).
   - C9.3: ReadyToRun for x86-64-v1, composite with the framework (the church CPU rejects most of the default code). Check the startup method count, imitating the old CPU on the development PC first.
-  - C0.2 decision 1 deletes `spike/` after G0 (it stays in git history). Not yet done: waiting for the owner's go-ahead.
 
 - From C2.1a:
   - The renderer reserves a Timer's width with the placeholder `0:00:00` (`TextLayout.TimerPlaceholder`). C5.1 should check that the slot is wide enough for its fixed-cell digits (and the minus sign), and widen the placeholder if not.
@@ -103,7 +102,6 @@ Last updated: 2026-12-01 (G2 done)
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy). Done in C2.5a (`ServiceOperations.Delete`).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.
-- The doc comments on `Clear`, `Black`, `Logo` in `Actions.cs` cite ACT-030..032; they should cite ACT-026..028.
 - C2.3 onward: editor saves must update `LoadedLibrary` and call `Refresh` themselves (the watcher doesn't report our own saves). Done for Shows in C2.3c (`Composition.ApplySavedShow`), Services in C2.5a, library.json in C2.6a (`SettingsOperations`); the Template editor needs the same.
 - From C2.3c:
   - `check.ps1` once reported 115 of 140 app tests with exit code 1 and no failure named (a test host abort?). It didn't happen again in 8 full runs. If it comes back, run with `--blame` to see which test was running.
@@ -112,9 +110,8 @@ Last updated: 2026-12-01 (G2 done)
   - Choosing Templates: the Show default Template and the slide Template override are done in C2.4c; Category and Library defaults stay with C3.1 and C2.6.
   - A Variables list in the Insert menu is still C3.2 (opening a Show from a Service item was done in C2.5c).
 - From C2.4c:
-  - Clicking a slide in the Show editor's list moves the keyboard focus to the text editor (since C2.3c), so Up/Down in the list go one step only. Ctrl+Up/Down give the focus back to the list after a move. Decide at the owner's checklist whether plain arrow navigation in the list matters.
-  - Owner, 2026-12-01: the Show editor calls a slide's label **Slide title** (FRD SHOW-002 says "label"). C2.5 follows it in the Service editor; the operator window shows titles without naming them. The phone remote (REM-006) and cue editor (AUD-009) decide in their chunks, and whether the FRD wording changes in C2.7.
-  - docs/checklists/C2.3.md still describes **Edit Show…** and the temporary picker, replaced by the Catalog in C2.4b.
+  - Clicking a slide in the Show editor's list moves the keyboard focus to the text editor (since C2.3c), so Up/Down in the list go one step only. Ctrl+Up/Down give the focus back to the list after a move. Owner, 2026-12-01: leave as is.
+  - Owner, 2026-12-01: the Show editor calls a slide's label **Slide title** (FRD SHOW-002 says "label"). C2.5 follows it in the Service editor; the operator window shows titles without naming them. Done in C2.7: FRD v0.4 says "Slide title" (code and files keep `Label`).
   - Nobody has dragged slides on screen yet; the drop logic is tested through the view-model, the window by its smoke test. The checklist covers it.
 - From C2.5b:
   - The Service editor window and Services window were checked by tests and smoke tests only, not yet by eye; docs/checklists/C2.5.md covers them.
@@ -122,8 +119,7 @@ Last updated: 2026-12-01 (G2 done)
 - C3.3: the Placeholder fill must call `ShowItems.FillPlaceholder` (C2.5 uses `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference` and `SkipRules`).
 - From C2.5c:
   - Each change in a copy editor rebuilds the Service editor's slide thumbnails for that item (render-thread work on every typing pause). Fine on the development PC; watch it on the church PC with the checklist, and keep unchanged slides' thumbnails if it lags.
-  - A copy editor still offers the Show's own Skip marks (right-click Skip), which do nothing in a Service (its skips are on the item). C2.7: hide Skip in a copy editor, or point to the Service editor.
-  - A copy editor's Save asks its questions (changed elsewhere, errors) over the Service editor window, not over the copy editor.
+  - Done in C2.7: a copy editor hides Skip and the Skipped marks, and its Save asks over its own window.
   - Double-click and **Edit slides…** opening the windows (`ServiceEditors`) are checked by the owner checklist only; the view-models, the copy editor window and the Composition path have tests.
 - From C2.6b:
   - The Settings window passed the owner checklist (2026-12-01). The restart (closing the main window, then starting a new copy in `OnExit`) still has no automated test.

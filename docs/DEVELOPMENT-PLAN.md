@@ -30,7 +30,7 @@ This plan breaks the build into **work chunks** sized to fit one focused Claude 
     ChurchSlides.Domain/ .Storage/ .Scripture/ .Engine/ .Audio/ .Rendering/ .Remote/ .App/
   tests/
     ChurchSlides.Domain.Tests/ ... (one per assembly), ChurchSlides.Acceptance.Tests/
-  spike/                throwaway spike app (deleted after M0)
+  spike/                throwaway spike app (deleted in C2.7)
   docs/
     FRD.md              the requirements (v0.2 after C0.1)
     ARCHITECTURE.md

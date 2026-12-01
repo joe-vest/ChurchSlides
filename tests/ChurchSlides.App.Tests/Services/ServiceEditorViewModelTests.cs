@@ -309,6 +309,20 @@ public sealed class ServiceEditorViewModelTests : IDisposable
     }
 
     [Fact]
+    public void SAFE_001_the_Service_editor_Save_still_uses_its_own_prompts()
+    {
+        var vm = h.Edit();
+        vm.Name = "Mine";
+        h.ChangedElsewhere(h.OnDisk(SampleLibrary.ServiceId) with { Name = "Theirs" });
+
+        h.Prompts.Conflicts.Enqueue(ConflictChoice.Cancel);
+        Assert.False(vm.Save());
+
+        Assert.Equal(["conflict"], h.Prompts.Asked);
+        Assert.Equal("Mine", vm.Name);
+    }
+
+    [Fact]
     public void LIB_006_our_own_save_does_not_reload_another_editor_or_note_a_change()
     {
         var vm = h.Edit();

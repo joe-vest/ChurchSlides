@@ -1,7 +1,7 @@
 # Spike results (G0)
 
 Date: 2026-11-29
-Source: the spike program (C0.2 to C0.4) run by the owner on the church PC on 2026-11-29. Raw files: `spike/spike-results-2026-11-29.md` (ReadyToRun build: every automatic figure and the checklist) and `spike/spike-results-2026-11-29-plain.md` (plain build: startup only). Both are git-ignored, so they're only on the development PC. The figures that matter are copied below. Pass criteria are the ones proposed in docs/plans/C0.2.md, C0.3.md and C0.4.md.
+Source: the spike program (C0.2 to C0.4) run by the owner on the church PC on 2026-11-29. Raw files: `spike/spike-results-2026-11-29.md` (ReadyToRun build: every automatic figure and the checklist) and `spike/spike-results-2026-11-29-plain.md` (plain build: startup only). They were git-ignored and were deleted with `spike/` in C2.7 (owner, 2026-12-01). The figures that matter are copied below. Pass criteria are the ones proposed in docs/plans/C0.2.md, C0.3.md and C0.4.md.
 
 ## Verdict
 

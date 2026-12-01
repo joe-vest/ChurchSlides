@@ -40,7 +40,7 @@ public sealed record TimerExpired : ActionTrigger
 /// <summary>Where GoToSlide goes. A null ItemId means "a slide within the current Show" (FRD ACT-022).</summary>
 public sealed record SlideTarget(Id<Slide> SlideId, Id<ServiceItem>? ItemId = null);
 
-/// <summary>One operation an Action performs (ACT-020..032).</summary>
+/// <summary>One operation an Action performs (ACT-020..033).</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(NextSlide), "nextSlide")]
 [JsonDerivedType(typeof(PreviousSlide), "previousSlide")]
@@ -64,13 +64,13 @@ public sealed record NextItem : Command;
 public sealed record PreviousItem : Command;
 public sealed record StartAudio : Command;
 public sealed record StopAudio : Command;
-/// <summary>Hides all text. Sets the screen state, it doesn't toggle it (ACT-030).</summary>
+/// <summary>Hides all text. Sets the screen state, it doesn't toggle it (ACT-026).</summary>
 public sealed record Clear : Command;
 
-/// <summary>Shows black. Sets the screen state, it doesn't toggle it (ACT-031).</summary>
+/// <summary>Shows black. Sets the screen state, it doesn't toggle it (ACT-027).</summary>
 public sealed record Black : Command;
 
-/// <summary>Shows the logo. Sets the screen state, it doesn't toggle it (ACT-032).</summary>
+/// <summary>Shows the logo. Sets the screen state, it doesn't toggle it (ACT-028).</summary>
 public sealed record Logo : Command;
 
 /// <summary>Returns the screen to showing the current slide normally (ACT-033).</summary>

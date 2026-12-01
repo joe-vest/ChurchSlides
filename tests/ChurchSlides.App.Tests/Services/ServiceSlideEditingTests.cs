@@ -1,5 +1,6 @@
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Services;
+using ChurchSlides.App.Tests.Editing;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
@@ -222,6 +223,54 @@ public sealed class ServiceSlideEditingTests : IDisposable
         copy.SetText(Text("Hi again"), 8, 8);
         Assert.True(copy.ConfirmClose());
         Assert.Empty(h.Prompts.Asked);
+    }
+
+    [Fact]
+    public void SVC_027_a_copy_editor_shows_no_Skipped_marks()
+    {
+        Assert.Contains(h.ShowTitled("Amazing Grace").Slides, s => s.SkippedByDefault); // Verse 3 in the catalog
+        var vm = h.Edit();
+        h.Prompts.SongEdits.Enqueue(SongEditChoice.Copy);
+
+        var copy = h.EditCopy(vm, AmazingGrace);
+
+        Assert.False(copy.ShowsSkipMarks);
+        Assert.All(copy.Slides, row => Assert.False(row.IsSkipped));
+    }
+
+    [Fact]
+    public void SVC_027_SetSkipped_in_a_copy_editor_changes_nothing()
+    {
+        var vm = h.Edit();
+        var copy = h.EditCopy(vm, WelcomeCopy);
+        var before = vm.Service;
+
+        copy.SetSkipped(0, true);
+
+        Assert.Same(before, vm.Service);
+        Assert.False(vm.IsDirty);
+        Assert.False(copy.CanUndo);
+        Assert.False(copy.Show.Slides[0].SkippedByDefault);
+    }
+
+    [Fact]
+    public void SAFE_001_a_copy_editor_Save_asks_over_the_copy_editor()
+    {
+        var vm = h.Edit();
+        var copyPrompts = new FakePrompts();
+        var copy = h.EditCopy(vm, Welcome, prompts: copyPrompts);
+        copy.SetText(Text("Mine"), 4, 4);
+        h.ChangedElsewhere(h.OnDisk(SampleLibrary.ServiceId) with { Name = "Theirs" });
+
+        copyPrompts.Conflicts.Enqueue(ConflictChoice.Cancel);
+        Assert.False(copy.Save());
+        Assert.Equal(["conflict"], copyPrompts.Asked);
+        Assert.Empty(h.Prompts.Asked);
+
+        vm.Name = " ";
+        Assert.False(copy.Save());
+        Assert.Equal([ServiceEditorViewModel.EmptyNameReason], copyPrompts.Errors);
+        Assert.Empty(h.Prompts.Errors);
     }
 
     [Fact]

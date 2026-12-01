@@ -161,7 +161,7 @@
                                     <ContextMenu Foreground="Black">
                                         <MenuItem x:Name="SkipItem" Header="Skip" IsCheckable="True" Click="OnSkipItem" ToolTipService.ShowOnDisabled="True"
                                                   ToolTip="Services that add this Show start with this slide skipped" />
-                                        <Separator />
+                                        <Separator x:Name="SkipSeparator" />
                                         <MenuItem Header="Duplicate slide" Click="OnDuplicateSlide" />
                                         <MenuItem Header="Delete slide" Click="OnDeleteSlide" />
                                     </ContextMenu>

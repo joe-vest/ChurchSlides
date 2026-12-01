@@ -63,11 +63,11 @@ internal sealed class ServicesHarness : IDisposable
 
     /// <summary>A change from elsewhere, as the watcher reports it after reloading.</summary>
     /// <summary>Edit slides… on item <paramref name="index"/>, opened in a Show editor as the window layer opens a copy.</summary>
-    public ShowEditorViewModel EditCopy(ServiceEditorViewModel editor, int index, int slideIndex = 0)
+    public ShowEditorViewModel EditCopy(ServiceEditorViewModel editor, int index, int slideIndex = 0, FakePrompts? prompts = null)
     {
         editor.ItemIndex = index;
         var opening = Assert.IsType<SlideEditOpening.ServiceCopy>(editor.EditSlides(slideIndex));
-        return new ShowEditorViewModel(opening.Target, Loaded, new FakePrompts(), slideIndex: slideIndex);
+        return new ShowEditorViewModel(opening.Target, Loaded, prompts ?? new FakePrompts(), slideIndex: slideIndex);
     }
 
     public void ChangedElsewhere(Service service)

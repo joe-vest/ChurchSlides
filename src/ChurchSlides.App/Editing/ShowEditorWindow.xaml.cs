@@ -485,6 +485,8 @@ public partial class ShowEditorWindow : Window
             e.Handled = true;
             return;
         }
+        // SVC-027: a Service item's skips are set in the Service editor, not here.
+        SkipItem.Visibility = SkipSeparator.Visibility = vm.ShowsSkipMarks ? Visibility.Visible : Visibility.Collapsed;
         SkipItem.IsChecked = vm.Slides[menuSlide].IsSkipped;
         SkipItem.IsEnabled = vm.CanSkip; // SVC-025
         SkipItem.ToolTip = vm.SkipToolTip ?? "Services that add this Show start with this slide skipped";

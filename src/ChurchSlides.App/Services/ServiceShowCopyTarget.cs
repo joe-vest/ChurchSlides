@@ -45,6 +45,9 @@ public sealed class ServiceShowCopyTarget : IShowEditTarget
 
     public string SaveToolTip => "Saves the whole Service, with any other unsaved changes to it (Ctrl+S)";
 
+    /// <summary>The item's skips are set in the Service editor (SVC-027).</summary>
+    public bool HasSkipMarks => false;
+
     private ServiceItem? Item => editor.Service.Items.FirstOrDefault(i => i.Id == ItemId);
 
     public void Change(Show show)
@@ -62,7 +65,8 @@ public sealed class ServiceShowCopyTarget : IShowEditTarget
     /// <summary>The Service editor offered the Service's draft when it opened.</summary>
     public string? OfferDraft(IEditorPrompts prompts) => null;
 
-    public SaveEnd Save(IEditorPrompts prompts) => editor.SaveService();
+    /// <summary>Saves the whole Service, asking over the copy editor's window (SAFE-001).</summary>
+    public SaveEnd Save(IEditorPrompts prompts) => editor.SaveService(prompts);
 
     /// <summary>Never prompts: the changes are already in the Service editor, which prompts on close (decision 12).</summary>
     public bool ConfirmClose(IEditorPrompts prompts, Func<bool> save) => true;

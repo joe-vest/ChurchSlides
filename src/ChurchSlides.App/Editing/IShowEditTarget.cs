@@ -22,6 +22,12 @@ public interface IShowEditTarget
     /// <summary>The Save button's tooltip.</summary>
     string SaveToolTip { get; }
 
+    /// <summary>
+    /// The Show's own Skipped marks count here (SHOW-008): true for a catalog Show. A Service item's copy has its own
+    /// skips in the Service editor, so the marks are hidden (SVC-027).
+    /// </summary>
+    bool HasSkipMarks { get; }
+
     void Change(Show show);
 
     /// <summary>Offers a draft found when opening. The notice to show, or null.</summary>
@@ -50,6 +56,8 @@ public sealed class CatalogShowTarget(ShowEditSession session) : IShowEditTarget
     public string Title => Show.Title + (IsDirty ? " ●" : "");
 
     public string SaveToolTip => "Ctrl+S";
+
+    public bool HasSkipMarks => true;
 
     public void Change(Show show) => session.Change(show);
 

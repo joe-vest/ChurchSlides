@@ -35,7 +35,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-008 | COULD | backlog | todo |
 | CAT-009 | COULD | backlog | todo |
 | SHOW-001 | MUST | C2.4 | done (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; C2.4c: editor buttons, Ctrl+Up/Down, drag and drop, empty Shows, ShowEditorShellTests.SHOW_001_*, ShowEditorWindowTests.SHOW_001_*) |
-| SHOW-002 | MUST | C2.4 | done (C2.4a: ShowSlides.SetLabel; C2.4c: label field, never rendered, ShowEditorShellTests.SHOW_002_*) |
+| SHOW-002 | MUST | C2.4 | done (C2.4a: ShowSlides.SetLabel; C2.4c: label field, never rendered, ShowEditorShellTests.SHOW_002_*; C2.7: FRD wording "Slide title") |
 | SHOW-003 | MUST | C2.4 | done (C2.4c: Details tab, Save refuses an empty title, ShowEditorShellTests.SHOW_003_*) |
 | SHOW-004 | MUST | C2.4 | done (C2.4a: ShowFactory gives the Kind's placement, CatalogEditingTests.SHOW_004_*; C2.4c: Copyright placement on the Details tab, ShowEditorShellTests.SHOW_004_*) |
 | SHOW-005 | MUST | C2.4 | done (C2.4c: Default Template on the Details tab, ShowEditorShellTests.SHOW_005_*) |
@@ -243,7 +243,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-002 | MUST | C6.2 | todo |
 | CHK-003 | SHOULD | C6.2 | todo |
 | CHK-004 | SHOULD | C6.2 | todo |
-| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
+| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*; C2.7: a copy editor's Save asks over the copy editor, ServiceSlideEditingTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
 | SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_002_*) |
 | SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*) |
 | SAFE-004 | SHOULD | C9.1 | todo |
@@ -258,8 +258,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | FUT-002 | MUST | C1.5, C2.1 | todo |
 | FUT-003 | MUST | C1.5, C2.1 | partial (C2.1a: RenderedSlide keeps background and text layers apart, SlideVisual composes them; the Output uses the same layering in C2.2) |
 | FUT-004 | SHOULD | C1.5, C2.1 | todo |
-| SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | done (C1.2b; C2.4c: Skip check boxes, disabled with the reason for cued audio, ShowEditorShellTests.SHOW_008_*, ShowEditorShellTests.SVC_025_*) |
-| SVC-027 | MUST | C1.2b, C2.5 | done (C1.2b logic; C2.5b Add copies the catalog Skipped marks, ServiceEditorViewModelTests.SVC_020_SVC_027_*) |
+| SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | done (C1.2b; C2.4c: Skip check boxes, disabled with the reason for cued audio, ShowEditorShellTests.SHOW_008_*, ShowEditorShellTests.SVC_025_*; C2.7: right-click Skip, catalog editor only) |
+| SVC-027 | MUST | C1.2b, C2.5 | done (C1.2b logic; C2.5b Add copies the catalog Skipped marks, ServiceEditorViewModelTests.SVC_020_SVC_027_*; C2.7: no Skipped marks in a copy editor, ServiceSlideEditingTests.SVC_027_*) |
 | SVC-028 | SHOULD | C1.2b, C2.5 | done (C1.2b logic; C2.5b Reset to catalog defaults, ServiceEditorViewModelTests.SVC_028_*) |
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
