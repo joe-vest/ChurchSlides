@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 
@@ -60,6 +61,10 @@ public static class ShowSlides
     /// <summary>The slide's own background (SLD-006); null uses its Template's.</summary>
     public static Show SetBackgroundOverride(Show show, int index, Background? background) =>
         Replace(show, index, s => s with { BackgroundOverride = background });
+
+    /// <summary>The slide's own Picture Boxes (SLD-030), changed through <see cref="PictureBoxEditing"/>.</summary>
+    public static Show SetPictureBoxes(Show show, int index, ImmutableArray<SlidePictureBox> boxes) =>
+        Replace(show, index, s => s with { PictureBoxes = boxes });
 
     private static Show Replace(Show show, int index, Func<Slide, Slide> change) =>
         show with { Slides = show.Slides.SetItem(index, change(SlideAt(show, index))) };

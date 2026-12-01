@@ -67,6 +67,23 @@ internal static class Models
 
     public const string Verse = "Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found;\nWas blind, but now I see.";
 
+    /// <summary>A square logo made in code: a white ring with a gold cross on a transparent ground (SLD-031 keeps the transparency).</summary>
+    public static BitmapSource TestLogo(int size = 200)
+    {
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            var c = size / 2.0;
+            dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0xB0, 0x10, 0x20, 0x40)), new Pen(Brushes.White, size * 0.06), new Point(c, c), c * 0.9, c * 0.9);
+            dc.DrawRectangle(Brushes.Gold, null, new Rect(c - (size * 0.06), size * 0.2, size * 0.12, size * 0.6));
+            dc.DrawRectangle(Brushes.Gold, null, new Rect(size * 0.3, size * 0.35, size * 0.4, size * 0.12));
+        }
+        var bitmap = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        return bitmap;
+    }
+
     /// <summary>A 4:3 test image made in code: a checker of colored quarters with a white border and a cross, so crops and stretches show.</summary>
     public static BitmapSource TestImage4x3(int width = 400, int height = 300)
     {

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 
@@ -103,6 +104,10 @@ public static class TemplateEditing
 
     public static TemplateEditResult SetBackground(Template template, Background background) =>
         new(template with { Background = background });
+
+    /// <summary>The Template's Picture Boxes (SLD-033), changed through <see cref="PictureBoxEditing"/>. Nothing binds to a picture, so this never refuses.</summary>
+    public static Template SetPictureBoxes(Template template, ImmutableArray<SlidePictureBox> boxes) =>
+        template with { PictureBoxes = boxes };
 
     /// <summary>Any box (copyright included) by name, ignoring case.</summary>
     public static TemplateBox? Find(Template template, string boxName) =>

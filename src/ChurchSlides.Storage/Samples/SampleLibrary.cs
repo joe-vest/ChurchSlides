@@ -165,7 +165,7 @@ public static class SampleLibrary
 
     /// <summary>
     /// An outline as the church types it: numbered points with "◦" sub-items in a left-aligned box, and one underlined
-    /// word (SLD-024, SLD-021a; C3.1L decision 12).
+    /// word (SLD-024, SLD-021a; C3.1L decision 12). The title slide has the logo in its top-right corner (SLD-030; C3.1M decision 12).
     /// </summary>
     private static Show SermonOutline()
     {
@@ -187,10 +187,18 @@ public static class SampleLibrary
                 Item(ListKind.Number, 1, Text("The peace of God will guard your hearts")),
             ],
         };
+        var title = show.Slides[0] with
+        {
+            PictureBoxes = [new SlidePictureBox
+            {
+                Geometry = new RectRelative(0.78, 0.04, 0.18, 0.18),
+                MediaPath = LibraryRelativePath.Create(ImagesFolder + Logo),
+            }],
+        };
         var slide = show.Slides[1];
         return show with
         {
-            Slides = [show.Slides[0], slide with { TextBoxes = [slide.TextBoxes[0] with { Content = points, HAlign = HorizontalAlign.Left }] }],
+            Slides = [title, slide with { TextBoxes = [slide.TextBoxes[0] with { Content = points, HAlign = HorizontalAlign.Left }] }],
         };
     }
 

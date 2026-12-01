@@ -157,7 +157,7 @@ public partial class TemplateEditorWindow : Window
                 background = (await images.GetAsync(path, output)).Image;
             else if (model.Background.Kind == MediaKind.Image && pending is not null)
                 background = await Task.Run(() => Decode(pending, output));
-            var slide = await thread.InvokeAsync(() => SlideRenderer.Render(model, output, aspect, background));
+            var slide = await thread.InvokeAsync(() => SlideRenderer.Render(model, output, aspect, SlideImages.None with { Background = background }));
             if (!ReferenceEquals(pictureModel, model)) return;
             var image = new DrawingImage(SlideVisual.Create(slide, output).Drawing);
             image.Freeze();

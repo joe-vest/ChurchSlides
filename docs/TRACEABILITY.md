@@ -62,10 +62,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
 | SLD-028 | SHOULD | C2.3 | done (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; C2.3c: box and slide-row flag, ShowEditorViewModelTests.SLD_028_*) |
 | SLD-029 | COULD | backlog | todo |
-| SLD-030 | SHOULD | C3.1M | todo (Picture Box on a Slide) |
-| SLD-031 | SHOULD | C3.1M | todo (Picture Box image rules) |
-| SLD-032 | SHOULD | C3.1M | todo (Picture Boxes in the editor) |
-| SLD-033 | SHOULD | C3.1M | todo (Picture Boxes on Templates) |
+| SLD-030 | SHOULD | C3.1M | partial (C3.1Ma: SlidePictureBox, Slide.PictureBoxes written only when set, RenderModel.Pictures, drawn into the text layer under the Text Boxes with Fit/Fill/Stretch clipped to the box and grey when missing, SaveValidation, sample logo on "Sermon outline", PictureBoxTests.SLD_030_*, PictureBoxRenderTests.SLD_030_*, SchemaAndValidationTests.SLD_030_*, SampleLibraryTests.SLD_030_*, golden picture.png; editors in C3.1Mb) |
+| SLD-031 | SHOULD | C3.1M | done (C3.1Ma: SlideImages.LoadAsync decodes each picture through ImageCache at its box's pixel size, transparency kept, PictureBoxRenderTests.SLD_031_*) |
+| SLD-032 | SHOULD | C3.1M | partial (C3.1Ma: PictureBoxEditing Add/Move/SetFit/Remove/NewGeometry, ShowSlides.SetPictureBoxes, PictureBoxTests.SLD_032_*; the Show editor in C3.1Mb) |
+| SLD-033 | SHOULD | C3.1M | partial (C3.1Ma: Template.PictureBoxes drawn before the Slide's, TemplateEditing.SetPictureBoxes, PictureBoxTests.SLD_033_*; the Template editor in C3.1Mb) |
 | TPL-001 | MUST | C1.2, C3.1 | partial (C3.1a: TemplateEditing box rules, TemplateEditingTests.TPL_001_*; hand-edited files, SchemaAndValidationTests.TPL_001_*; C3.1b: the Template editor, TemplateEditorViewModelTests.TPL_001_*, TemplateWindowTests.TPL_001_*) |
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; C3.1a: create, duplicate, rename, delete and usage, TemplateEditingTests.TPL_002_*, TemplateUsageTests.TPL_002_*, TemplateOperationsTests.TPL_002_*; C3.1b: the Templates window, TemplatesViewModelTests.TPL_002_*) |
 | TPL-003 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: a Template save reaches the Output, CompositionTests.TPL_003_*, AS-05 TemplateChangeTests.AS_05_*; C3.1b: an editor save goes into the loaded Library, TemplateEditorViewModelTests.TPL_003_* |

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows.Media.Imaging;
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using static ChurchSlides.Rendering.Tests.Models;
@@ -14,8 +15,9 @@ public class GoldenRenderTests
 {
     private static readonly PixelSize Small = new(480, 300);
 
-    private static void Check(string name, RenderModel model, PixelSize? output = null, Func<BitmapSource>? background = null) =>
-        Sta.Run(() => GoldenImage.Assert(name, RenderHarness.Render(model, output ?? Small, CanvasAspect.Ratio16x10, background?.Invoke())));
+    private static void Check(string name, RenderModel model, PixelSize? output = null, Func<BitmapSource>? background = null, Func<BitmapSource>? picture = null) =>
+        Sta.Run(() => GoldenImage.Assert(name, RenderHarness.Render(
+            model, output ?? Small, CanvasAspect.Ratio16x10, new SlideImages(background?.Invoke(), picture is null ? [] : [picture()]))));
 
     [Fact]
     public void SLD_005_hymn_verse_centered_over_a_solid_color() =>
@@ -95,12 +97,22 @@ public class GoldenRenderTests
         ])));
 
     [Fact]
+    public void SLD_030_a_logo_picture_in_the_top_right_corner_over_a_background_with_text_over_part_of_it() =>
+        Check("picture", Slide(Image(BackgroundFit.Fill), Box(Main, Lines("The peace of God,\nwhich transcends all understanding", Style(0.075, bold: true))),
+            Box(new RectRelative(0.55, 0.3, 0.42, 0.08), Lines("Sunday worship", Style(0.06, "#FFD54F", bold: true)), HorizontalAlign.Right)) with
+        {
+            Pictures = [new RenderPicture(new RectRelative(0.72, 0.04, 0.24, 0.36), LibraryRelativePath.Create("media/images/logo.png"), BackgroundFit.Fit)],
+        },
+        background: () => TestImage4x3(),
+        picture: () => TestLogo());
+
+    [Fact]
     public void Harness_writes_a_png_of_a_sample_slide_at_1440x900()
     {
         var path = Path.Combine(Path.GetTempPath(), $"churchslides-harness-{Guid.NewGuid():N}.png");
         try
         {
-            Sta.Run(() => RenderHarness.RenderToPng(Slide(Solid("#1B2A49"), Box(Main, Lines(Verse))), new PixelSize(1440, 900), CanvasAspect.Ratio16x10, null, path));
+            Sta.Run(() => RenderHarness.RenderToPng(Slide(Solid("#1B2A49"), Box(Main, Lines(Verse))), new PixelSize(1440, 900), CanvasAspect.Ratio16x10, SlideImages.None, path));
             var png = Sta.Run(() => Png.Load(path));
             Assert.Equal(1440, png.PixelWidth);
             Assert.Equal(900, png.PixelHeight);

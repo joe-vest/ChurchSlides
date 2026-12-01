@@ -77,3 +77,16 @@ public sealed record SlideTextBox
     public VerticalAlign? VAlign { get; init; }
     public double? LineSpacing { get; init; }
 }
+
+/// <summary>
+/// An image placed on a Slide or a Template like a Text Box (SLD-030, SLD-033). Always drawn below the Text Boxes;
+/// in a list, a later one is drawn on top of an earlier one. No Id: editors select it by its position in the list.
+/// </summary>
+public sealed record SlidePictureBox
+{
+    [JsonRequired] public RectRelative Geometry { get; init; } = null!;
+    [JsonRequired] public LibraryRelativePath MediaPath { get; init; }
+
+    /// <summary>How the image sits inside the box, the same three ways as a background (SLD-030).</summary>
+    [JsonRequired] public BackgroundFit Fit { get; init; } = BackgroundFit.Fit;
+}

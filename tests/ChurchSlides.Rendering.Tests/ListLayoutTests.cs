@@ -113,8 +113,8 @@ public class ListLayoutTests
     {
         var area = new RectRelative(0.1, 0.1, 0.8, 0.3);
         var (plain, underlined) = Sta.Run(() => (
-            SlideRenderer.Render(Slide(Solid("#000000"), Box(area, [Para(Text("mmmm", Style(0.2)))])), Canvas, CanvasAspect.Ratio16x10, null),
-            SlideRenderer.Render(Slide(Solid("#000000"), Box(area, [Para(Text("mmmm", Style(0.2, underline: true)))])), Canvas, CanvasAspect.Ratio16x10, null)));
+            SlideRenderer.Render(Slide(Solid("#000000"), Box(area, [Para(Text("mmmm", Style(0.2)))])), Canvas, CanvasAspect.Ratio16x10, SlideImages.None),
+            SlideRenderer.Render(Slide(Solid("#000000"), Box(area, [Para(Text("mmmm", Style(0.2, underline: true)))])), Canvas, CanvasAspect.Ratio16x10, SlideImages.None)));
 
         Assert.True(Ink(underlined.Text) > Ink(plain.Text) * 1.05, "the underline is drawn");
     }

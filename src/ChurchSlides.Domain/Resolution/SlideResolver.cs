@@ -29,6 +29,7 @@ public static class SlideResolver
             TemplateId = template.Id,
             Background = slide.BackgroundOverride ?? template.Background,
             TextBoxes = boxes.ToImmutable(),
+            Pictures = [.. template.PictureBoxes.Concat(slide.PictureBoxes).Select(p => new RenderPicture(p.Geometry, p.MediaPath, p.Fit))],
             Problems = [.. problems.Distinct()],
         };
     }

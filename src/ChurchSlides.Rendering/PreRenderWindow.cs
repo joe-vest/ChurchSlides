@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Windows.Media.Imaging;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 
@@ -44,17 +43,15 @@ public sealed class PreRenderWindow(RenderThread thread, ImageCache images, Pixe
             GetAsync(model);
     }
 
-    /// <summary>Loads the background through the image cache at canvas size, then renders on the render thread.</summary>
+    /// <summary>Loads the background and pictures through the image cache (<see cref="SlideImages"/>), then renders on the render thread.</summary>
     internal static async Task<RenderedSlide> RenderAsync(
         RenderThread thread, ImageCache images, RenderModel model, PixelSize output, CanvasAspect aspect, Action<RenderModel, TimeSpan>? timed = null)
     {
-        BitmapSource? background = null;
-        if (model.Background is { Kind: MediaKind.Image, MediaPath: { } path })
-            background = (await images.GetAsync(path, Placement.CanvasSize(output, aspect)).ConfigureAwait(false)).Image;
+        var loaded = await SlideImages.LoadAsync(images, model, output, aspect).ConfigureAwait(false);
         return await thread.InvokeAsync(() =>
         {
             var started = Stopwatch.GetTimestamp();
-            var slide = SlideRenderer.Render(model, output, aspect, background);
+            var slide = SlideRenderer.Render(model, output, aspect, loaded);
             timed?.Invoke(model, Stopwatch.GetElapsedTime(started));
             return slide;
         }).ConfigureAwait(false);

@@ -13,9 +13,15 @@ public sealed record RenderModel
     public required Background Background { get; init; }
     public ImmutableArray<RenderTextBox> TextBoxes { get; init; } = [];
 
+    /// <summary>Pictures in drawing order, the Template's first and then the Slide's, all below the text (SLD-030, SLD-033).</summary>
+    public ImmutableArray<RenderPicture> Pictures { get; init; } = [];
+
     /// <summary>Things that look wrong but were handled. The pre-service check reads this list.</summary>
     public ImmutableArray<RenderProblem> Problems { get; init; } = [];
 }
+
+/// <summary>A picture placed in its box (SLD-030). The pre-service check reads <see cref="MediaPath"/> as it does the background's.</summary>
+public sealed record RenderPicture(RectRelative Geometry, LibraryRelativePath MediaPath, BackgroundFit Fit);
 
 public sealed record RenderTextBox
 {

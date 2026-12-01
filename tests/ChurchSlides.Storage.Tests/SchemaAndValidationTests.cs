@@ -1,3 +1,4 @@
+using ChurchSlides.Domain;
 using System.Text.Json.Nodes;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
@@ -297,4 +298,43 @@ public class SchemaAndValidationTests
     [Fact]
     public void TPL_001_a_box_filling_the_canvas_passes() =>
         Assert.Empty(SaveValidation.Validate(Samples.Template() with { Boxes = [Box("body", 0, 0, 1, 1), Box("c", 0, 0.9, 1, 0.1, copyright: true)] }));
+    // ---- SLD-030, SLD-033: Picture Box rules for hand-edited files (C3.1M) ----
+
+    private static SlidePictureBox Picture(double x = 0.7, double y = 0.05, double w = 0.2, double h = 0.2, string? file = "media/images/logo.png") => new()
+    {
+        Geometry = new RectRelative(x, y, w, h),
+        MediaPath = file is null ? default : LibraryRelativePath.Create(file),
+    };
+
+    private static Show ShowWithPicture(SlidePictureBox picture)
+    {
+        var show = Samples.Show();
+        return show with { Slides = [show.Slides[0] with { PictureBoxes = [picture] }, .. show.Slides.Skip(1)] };
+    }
+
+    [Theory]
+    [InlineData(-0.1, 0, 0.5, 0.5)]
+    [InlineData(0.6, 0, 0.5, 0.5)]
+    [InlineData(0, 0.7, 0.5, 0.5)]
+    [InlineData(0, 0, 0, 0.5)]
+    [InlineData(0, 0, 0.5, -0.1)]
+    public void SLD_030_a_picture_outside_the_canvas_or_without_size_is_refused(double x, double y, double w, double h)
+    {
+        Assert.Single(SaveValidation.Validate(ShowWithPicture(Picture(x, y, w, h))));
+        Assert.Single(SaveValidation.Validate(Samples.Template() with { PictureBoxes = [Picture(x, y, w, h)] }));
+    }
+
+    [Fact]
+    public void SLD_030_a_picture_without_a_media_path_is_refused()
+    {
+        Assert.Single(SaveValidation.Validate(ShowWithPicture(Picture(file: null))));
+        Assert.Single(SaveValidation.Validate(Samples.Template() with { PictureBoxes = [Picture(file: null)] }));
+    }
+
+    [Fact]
+    public void SLD_030_a_good_picture_passes_on_a_show_and_a_template()
+    {
+        Assert.Empty(SaveValidation.Validate(ShowWithPicture(Picture(0, 0, 1, 1))));
+        Assert.Empty(SaveValidation.Validate(Samples.Template() with { PictureBoxes = [Picture()] }));
+    }
 }

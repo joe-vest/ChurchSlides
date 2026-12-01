@@ -45,6 +45,23 @@ public class SampleLibraryTests
     }
 
     [Fact]
+    public void SLD_030_the_sermon_outline_title_slide_has_the_sample_logo_as_a_picture_in_the_top_right_corner()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var outline = library.Shows.Load(SampleLibrary.SermonOutlineId)!.Result.Value!;
+        var picture = Assert.Single(outline.Slides[0].PictureBoxes);
+
+        Assert.Equal(library.Settings.Load().Result.Value!.LogoPath, picture.MediaPath);
+        Assert.True(File.Exists(picture.MediaPath.ResolveUnder(temp.Path)));
+        Assert.True(picture.Geometry.X > 0.5 && picture.Geometry.Y < 0.2, picture.Geometry.ToString());
+        Assert.Equal(BackgroundFit.Fit, picture.Fit);
+        Assert.Empty(outline.Slides[1].PictureBoxes);
+    }
+
+    [Fact]
     public void LIB_003_every_media_path_in_the_sample_library_exists_inside_the_library()
     {
         using var temp = new TempFolder();

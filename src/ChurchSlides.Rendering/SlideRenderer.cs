@@ -50,13 +50,17 @@ public sealed record RenderedSlide(
 /// <summary>Turns a resolved <see cref="RenderModel"/> into a <see cref="RenderedSlide"/>. Call on an STA thread (the render thread, ARCH 4.1).</summary>
 public static class SlideRenderer
 {
-    public static RenderedSlide Render(RenderModel model, PixelSize output, CanvasAspect aspect, BitmapSource? backgroundImage)
+    private static readonly Brush MissingBrush = Paint.Frozen(new SolidColorBrush(BackgroundLayer.MissingFill));
+
+    public static RenderedSlide Render(RenderModel model, PixelSize output, CanvasAspect aspect, SlideImages images)
     {
         var canvasRect = Placement.Canvas(output, aspect);
         var canvas = new PixelSize((int)canvasRect.Width, (int)canvasRect.Height);
         var boxes = model.TextBoxes.Select(b => TextLayout.Layout(b, canvas)).ToList();
 
         var visual = new ContainerVisual();
+        if (!model.Pictures.IsEmpty)
+            visual.Children.Add(Pictures(model.Pictures, images, canvas));
         foreach (var box in boxes)
         {
             var boxVisual = new DrawingVisual { Effect = ShadowEffect(box.Box.Shadow, canvas.Height) };
@@ -76,10 +80,38 @@ public static class SlideRenderer
 
         return new RenderedSlide(
             canvasRect,
-            BackgroundLayer.For(model.Background, backgroundImage, canvasRect),
+            BackgroundLayer.For(model.Background, images.Background, canvasRect),
             text,
             [.. boxes.SelectMany(b => b.LiveSlots)],
             [.. boxes.Where(b => b.Overflows).Select(b => b.Box.SourceId)]);
+    }
+
+    /// <summary>
+    /// SLD-030, decisions 2 and 5: pictures go into the text layer under every Text Box (so Clear hides them too), each
+    /// placed in its box as a background is in the canvas and clipped to the box. A missing one is the missing grey.
+    /// </summary>
+    private static DrawingVisual Pictures(ImmutableArray<RenderPicture> pictures, SlideImages images, PixelSize canvas)
+    {
+        var visual = new DrawingVisual();
+        using var dc = visual.RenderOpen();
+        for (var i = 0; i < pictures.Length; i++)
+        {
+            var g = pictures[i].Geometry;
+            var size = SlideImages.BoxSize(g, canvas);
+            var box = new Rect(Math.Round(g.X * canvas.Width), Math.Round(g.Y * canvas.Height), size.Width, size.Height);
+            if (images.Picture(i) is not { } image)
+            {
+                dc.DrawRectangle(MissingBrush, null, box);
+                continue;
+            }
+
+            var rect = Placement.Background(new PixelSize(image.PixelWidth, image.PixelHeight), size, pictures[i].Fit);
+            rect.Offset(box.X, box.Y);
+            dc.PushClip(new RectangleGeometry(box));
+            dc.DrawImage(image, rect);
+            dc.Pop();
+        }
+        return visual;
     }
 
     /// <summary>

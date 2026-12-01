@@ -16,7 +16,7 @@ public class SlideRendererTests(ITestOutputHelper output)
     [Fact]
     public void SLD_002_text_layer_is_canvas_sized_and_placed_in_the_letterboxed_canvas()
     {
-        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#000080"), Box(Main, Lines(Verse))), new PixelSize(1920, 1080), CanvasAspect.Ratio16x10, null));
+        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#000080"), Box(Main, Lines(Verse))), new PixelSize(1920, 1080), CanvasAspect.Ratio16x10, SlideImages.None));
 
         Assert.Equal(new Rect(96, 0, 1728, 1080), slide.Canvas);
         Assert.Equal(1728, slide.Text.PixelWidth);
@@ -44,8 +44,8 @@ public class SlideRendererTests(ITestOutputHelper output)
         var shadow = new Shadow("#FF000000", 0.01, 0.01, 0);
         var box = new RectRelative(0.1, 0.1, 0.8, 0.8);
         var (plain, shadowed) = Sta.Run(() => (
-            SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(box, Lines("I", Style(0.5, bold: true)))), Output1440, CanvasAspect.Ratio16x10, null),
-            SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(box, Lines("I", Style(0.5, bold: true)), shadow: shadow)), Output1440, CanvasAspect.Ratio16x10, null)));
+            SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(box, Lines("I", Style(0.5, bold: true)))), Output1440, CanvasAspect.Ratio16x10, SlideImages.None),
+            SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(box, Lines("I", Style(0.5, bold: true)), shadow: shadow)), Output1440, CanvasAspect.Ratio16x10, SlideImages.None)));
 
         var (plainInk, plainDark) = Ink(plain.Text);
         var (shadowInk, shadowDark) = Ink(shadowed.Text);
@@ -75,7 +75,7 @@ public class SlideRendererTests(ITestOutputHelper output)
         var fits = Box(Main, Lines("Short"));
         var tooMuch = Box(new RectRelative(0.1, 0.1, 0.3, 0.1), Lines(Verse), id: id);
 
-        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#000000"), fits, tooMuch), Output1440, CanvasAspect.Ratio16x10, null));
+        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#000000"), fits, tooMuch), Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
 
         Assert.Equal(id, Assert.Single(slide.Overflowing));
     }
@@ -86,7 +86,7 @@ public class SlideRendererTests(ITestOutputHelper output)
         var timer = new RenderTimerRun { TimerName = "countdown", Style = Style(0.15), WarningThresholdSeconds = 60, WarningColorHex = "#FF0000" };
         var box = Box(new RectRelative(0.25, 0.3, 0.5, 0.4), [Para(timer)]);
 
-        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#000000"), box), Output1440, CanvasAspect.Ratio16x10, null));
+        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#000000"), box), Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
 
         var live = Assert.Single(slide.LiveSlots);
         Assert.Same(timer, live.Timer);
@@ -101,7 +101,7 @@ public class SlideRendererTests(ITestOutputHelper output)
     [Fact]
     public void SLD_006_solid_color_background_is_just_the_color()
     {
-        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#336699")), Output1440, CanvasAspect.Ratio16x10, null));
+        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#336699")), Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
 
         Assert.Equal(Color.FromRgb(0x33, 0x66, 0x99), slide.Background.Fill);
         Assert.Null(slide.Background.Image);
@@ -114,7 +114,7 @@ public class SlideRendererTests(ITestOutputHelper output)
         var slide = Sta.Run(() =>
         {
             var image = TestImage4x3(800, 600);
-            return (SlideRenderer.Render(Slide(Image(BackgroundFit.Fit)), new PixelSize(1920, 1080), CanvasAspect.Ratio16x10, image), image);
+            return (SlideRenderer.Render(Slide(Image(BackgroundFit.Fit)), new PixelSize(1920, 1080), CanvasAspect.Ratio16x10, SlideImages.None with { Background = image }), image);
         });
 
         Assert.Same(slide.image, slide.Item1.Background.Image);
@@ -125,7 +125,7 @@ public class SlideRendererTests(ITestOutputHelper output)
     [Fact]
     public void LIB_011_image_background_with_no_decoded_image_is_reported_missing_and_dark_gray()
     {
-        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Image(BackgroundFit.Fill)), Output1440, CanvasAspect.Ratio16x10, null));
+        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Image(BackgroundFit.Fill)), Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
 
         Assert.True(slide.Background.Missing);
         Assert.Equal(Color.FromRgb(0x20, 0x20, 0x20), slide.Background.Fill);
@@ -136,7 +136,7 @@ public class SlideRendererTests(ITestOutputHelper output)
     public void LIB_011_unreadable_colors_never_throw()
     {
         var box = Box(Main, Lines("Text", Style(color: "not a color")));
-        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#12"), box), Output1440, CanvasAspect.Ratio16x10, null));
+        var slide = Sta.Run(() => SlideRenderer.Render(Slide(Solid("#12"), box), Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
 
         Assert.Equal(Colors.Black, slide.Background.Fill);
         Assert.True(Pixels.AnyInk(slide.Text, new Int32Rect(0, 0, 1440, 900)), "the text falls back to white");
@@ -148,12 +148,12 @@ public class SlideRendererTests(ITestOutputHelper output)
         var model = Slide(Solid("#000040"), Box(Main, Lines(Verse)), Box(CopyrightArea, Lines("Amazing Grace — John Newton · Public domain", Style(0.025)), copyright: true));
         var times = Sta.Run(() =>
         {
-            SlideRenderer.Render(model, Output1440, CanvasAspect.Ratio16x10, null); // warm up fonts
+            SlideRenderer.Render(model, Output1440, CanvasAspect.Ratio16x10, SlideImages.None); // warm up fonts
             var list = new List<double>();
             for (var i = 0; i < 10; i++)
             {
                 var watch = Stopwatch.StartNew();
-                SlideRenderer.Render(model, Output1440, CanvasAspect.Ratio16x10, null);
+                SlideRenderer.Render(model, Output1440, CanvasAspect.Ratio16x10, SlideImages.None);
                 list.Add(watch.Elapsed.TotalMilliseconds);
             }
             return list;

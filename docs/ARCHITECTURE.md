@@ -252,12 +252,12 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 OutputWindow
  └─ CanvasHost (letterboxed to canvas aspect, SLD-002)
      ├─ Layer 0: Background    (image or solid color, + future: video)
-     ├─ Layer 1: Text          (static text, pre-rendered)
+     ├─ Layer 1: Text          (static text, pre-rendered; Picture Boxes drawn first, under the text)
      ├─ Layer 2: Live text     (timer digits; small, updated per tick)
      └─ Layer 3: Screen state  (Black / Logo overlay)
 ```
 
-Clear (LIVE-011) hides layers 1 and 2 and keeps layer 0, so the background must be available on its own (see §7.2). Logo with no logo set is the Black overlay (LIVE-012). When not presenting, the Output shows the Black overlay (LIVE-018).
+Picture Boxes (SLD-030, SLD-033) are drawn into layer 1 below every Text Box, each decoded at its box's size, so Clear hides them with the text (C3.1M decision 2). Clear (LIVE-011) hides layers 1 and 2 and keeps layer 0, so the background must be available on its own (see §7.2). Logo with no logo set is the Black overlay (LIVE-012). When not presenting, the Output shows the Black overlay (LIVE-018).
 
 The same `SlideRenderer` builds this visual for the Output, the editor canvas, the operator Preview, and thumbnails, each at its own scale. This is the "one renderer" rule (SLD-026).
 

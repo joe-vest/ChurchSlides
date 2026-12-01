@@ -47,6 +47,18 @@ public sealed record Slide
     public Id<Template>? TemplateOverrideId { get; init; }
     public Background? BackgroundOverride { get; init; }
     [JsonRequired] public ImmutableArray<SlideTextBox> TextBoxes { get; init; } = [];
+
+    /// <summary>The slide's own pictures, drawn above its Template's and below every Text Box (SLD-030).</summary>
+    [JsonIgnore] public ImmutableArray<SlidePictureBox> PictureBoxes { get; init; } = [];
+
+    /// <summary>Written only when there are pictures, so files without them don't change (C3.1M decision 3).</summary>
+    [JsonInclude, JsonPropertyName("pictureBoxes")]
+    internal ImmutableArray<SlidePictureBox>? PictureBoxesInFile
+    {
+        get => PictureBoxes.IsDefaultOrEmpty ? null : PictureBoxes;
+        init => PictureBoxes = value ?? [];
+    }
+
     [JsonRequired] public ImmutableArray<TriggeredAction> Actions { get; init; } = [];
 }
 

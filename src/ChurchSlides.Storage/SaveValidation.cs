@@ -16,6 +16,7 @@ public static class SaveValidation
         if (string.IsNullOrWhiteSpace(show.Title)) problems.Add("Show: the title is empty.");
         CheckShowIds(show, "Show", problems);
         CheckShowActions(show, "Show", problems);
+        CheckShowPictures(show, "Show", problems);
         return problems;
     }
 
@@ -47,6 +48,7 @@ public static class SaveValidation
         if (template.Id.IsEmpty) problems.Add("Template: the Id is empty.");
         if (string.IsNullOrWhiteSpace(template.Name)) problems.Add("Template: the name is empty.");
         CheckBoxes(template.Boxes, problems);
+        CheckPictures(template.PictureBoxes, "Template", problems);
         return problems;
     }
 
@@ -56,7 +58,6 @@ public static class SaveValidation
     /// </summary>
     private static void CheckBoxes(ImmutableArray<TemplateBox> boxes, List<string> problems)
     {
-        const double Slack = 1e-9; // fractions saved as decimals may land a hair past 1
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var box in boxes)
         {
@@ -64,12 +65,33 @@ public static class SaveValidation
             if (name.Length == 0) problems.Add("Template: a box has no name.");
             else if (!seen.Add(name)) problems.Add($"Template box \"{name}\": the name is used more than once.");
 
-            var g = box.Geometry;
-            if (g is null || g.Width <= 0 || g.Height <= 0 || g.X < 0 || g.Y < 0 || g.X + g.Width > 1 + Slack || g.Y + g.Height > 1 + Slack)
+            if (!InsideCanvas(box.Geometry))
                 problems.Add($"Template box \"{name}\": it must have a size and lie inside the canvas.");
         }
 
         if (boxes.Count(b => b.IsCopyrightBox) > 1) problems.Add("Template: only one box can be the copyright box.");
+    }
+
+    /// <summary>SLD-030, SLD-033: as Template Boxes, a picture has a size and lies inside the canvas; it also needs its file.</summary>
+    private static void CheckPictures(ImmutableArray<SlidePictureBox> pictures, string where, List<string> problems)
+    {
+        for (var i = 0; i < pictures.Length; i++)
+        {
+            if (pictures[i].MediaPath.Value is null) problems.Add($"{where}, picture {i + 1}: it has no image file.");
+            if (!InsideCanvas(pictures[i].Geometry)) problems.Add($"{where}, picture {i + 1}: it must have a size and lie inside the canvas.");
+        }
+    }
+
+    private static void CheckShowPictures(Show show, string where, List<string> problems)
+    {
+        for (var i = 0; i < show.Slides.Length; i++)
+            CheckPictures(show.Slides[i].PictureBoxes, $"{where}, slide {i + 1}", problems);
+    }
+
+    private static bool InsideCanvas(RectRelative? g)
+    {
+        const double Slack = 1e-9; // fractions saved as decimals may land a hair past 1
+        return g is not null && g.Width > 0 && g.Height > 0 && g.X >= 0 && g.Y >= 0 && g.X + g.Width <= 1 + Slack && g.Y + g.Height <= 1 + Slack;
     }
 
     public static IReadOnlyList<string> Validate(CategoryList list)
@@ -159,6 +181,7 @@ public static class SaveValidation
                 case ShowCopyItem copy:
                     CheckShowIds(copy.LocalShow, $"{where} (local Show)", problems);
                     CheckShowActions(copy.LocalShow, $"{where} (local Show)", problems);
+                    CheckShowPictures(copy.LocalShow, $"{where} (local Show)", problems);
                     break;
                 case ScriptureItem { Generated: { } generated }:
                     CheckShowIds(generated, $"{where} (generated Show)", problems);
