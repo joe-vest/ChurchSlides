@@ -1,0 +1,53 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using ChurchSlides.App.Settings;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Rendering.Tests;
+
+namespace ChurchSlides.App.Tests.Settings;
+
+/// <summary>Smoke test of the Settings window (XAML, bindings) on the sample Library (C2.6b).</summary>
+public sealed class SettingsWindowTests
+{
+    [Fact]
+    public void LIB_001_SLD_004_the_settings_window_opens_on_the_sample_library_switches_tabs_and_closes() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        using var h = new SettingsHarness();
+        var window = new SettingsWindow(h.Vm) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        Assert.Equal("Settings", window.Title);
+        Assert.NotNull(Find<Image>(window, "LogoPreview").Source); // the sample logo, decoded small
+        Assert.Equal(Visibility.Collapsed, Find<Border>(window, "ElsewhereBar").Visibility);
+
+        h.Vm.Canvas = CanvasAspect.Ratio4x3; // the radio buttons and the warning follow
+        Dispatching.Until(() => window.Title == "Settings ●");
+        Assert.True(Find<Button>(window, "SaveButton").IsEnabled);
+        h.Vm.Canvas = CanvasAspect.Ratio16x10;
+
+        var tabs = Find<TabControl>(window, "Tabs");
+        tabs.SelectedIndex = 1;
+        Dispatching.Until(() => ((TabItem)tabs.SelectedItem).IsSelected);
+
+        window.Close();
+        Assert.False(window.IsVisible);
+    });
+
+    private static T Find<T>(DependencyObject root, string name)
+        where T : FrameworkElement => TryFind<T>(root, name) ?? throw new InvalidOperationException($"No {typeof(T).Name} {name}");
+
+    private static T? TryFind<T>(DependencyObject root, string name)
+        where T : FrameworkElement
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if ((child is T element && element.Name == name ? element : TryFind<T>(child, name)) is { } found) return found;
+        }
+        return null;
+    }
+}

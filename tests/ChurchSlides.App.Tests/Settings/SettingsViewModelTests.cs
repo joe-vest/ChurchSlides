@@ -1,0 +1,345 @@
+using ChurchSlides.App.Editing;
+using ChurchSlides.App.Settings;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Storage;
+
+namespace ChurchSlides.App.Tests.Settings;
+
+/// <summary>The Settings window's two tabs, Save and Close (C2.6b decisions 2-11).</summary>
+public sealed class SettingsViewModelTests : IDisposable
+{
+    private readonly SettingsHarness h = new();
+
+    private SettingsViewModel Vm => h.Vm;
+
+    public void Dispose() => h.Dispose();
+
+    [Fact]
+    public void CCLI_001_LIB_001_the_form_opens_with_the_current_values_and_save_is_off_until_something_changes()
+    {
+        Assert.Equal(CanvasAspect.Ratio16x10, Vm.Canvas);
+        Assert.Equal(TransitionKind.Crossfade, Vm.Transition);
+        Assert.Equal(300, Vm.CrossfadeMilliseconds);
+        Assert.Equal("123456", Vm.CcliLicense);
+        Assert.Equal(LibrarySettings.DefaultCopyrightFormat, Vm.CopyrightFormat);
+        Assert.Equal("logo.png", Vm.LogoName);
+        Assert.Equal("Plain", Vm.DefaultTemplate?.Name);
+        Assert.Equal(h.LibraryFolder, Vm.LibraryFolder);
+        Assert.Null(Vm.OutputDisplay?.Value);
+        Assert.False(Vm.IsDirty);
+        Assert.False(Vm.SaveCommand.CanExecute(null));
+        Assert.Equal("Settings", Vm.Title);
+
+        Vm.CcliLicense = "7654321";
+
+        Assert.True(Vm.SaveCommand.CanExecute(null));
+        Assert.Equal("Settings ●", Vm.Title);
+        Vm.CcliLicense = "123456";
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void CCLI_001_CCLI_004_save_writes_the_library_tab_trims_the_licence_and_an_empty_licence_means_none()
+    {
+        Vm.CcliLicense = "  ";
+        Vm.CopyrightFormat = "{{show.title}}";
+
+        Assert.True(Vm.Save());
+
+        Assert.Null(h.OnDisk().CcliLicenseNumber);
+        Assert.Equal("{{show.title}}", h.OnDisk().CopyrightFormat);
+        Assert.Equal(h.OnDisk(), h.Loaded.Settings);
+        Assert.False(Vm.IsDirty);
+
+        Vm.CcliLicense = " 99 ";
+        Assert.True(Vm.Save()); // the new stamp lets the form save again
+        Assert.Equal("99", h.OnDisk().CcliLicenseNumber);
+    }
+
+    [Fact]
+    public void CCLI_004_reset_to_default_restores_the_copyright_format()
+    {
+        Vm.CopyrightFormat = "x";
+
+        Vm.ResetCopyrightCommand.Execute(null);
+
+        Assert.Equal(LibrarySettings.DefaultCopyrightFormat, Vm.CopyrightFormat);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIVE_030_the_duration_slider_is_off_for_cut_and_cut_is_saved()
+    {
+        Assert.True(Vm.IsDurationEnabled);
+
+        Vm.Transition = TransitionKind.Cut;
+
+        Assert.False(Vm.IsDurationEnabled);
+        Assert.True(Vm.Save());
+        Assert.Equal(TransitionKind.Cut, h.OnDisk().Transition);
+    }
+
+    [Fact]
+    public void SLD_004_Q_012_a_new_canvas_shows_the_warning_and_save_asks_first_declining_saves_nothing()
+    {
+        Vm.CcliLicense = "1";
+        Vm.Canvas = CanvasAspect.Ratio4x3;
+        Assert.Equal(SettingsViewModel.CanvasWarningText, Vm.CanvasWarning);
+        h.Prompts.Confirms.Enqueue(false);
+
+        Assert.False(Vm.Save());
+
+        Assert.Single(h.Prompts.Asked);
+        Assert.Equal(CanvasAspect.Ratio16x10, h.OnDisk().Canvas);
+        Assert.Equal("123456", h.OnDisk().CcliLicenseNumber);
+        Assert.True(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void SLD_004_a_confirmed_canvas_is_saved_and_no_show_or_template_file_changes()
+    {
+        var before = Directory.EnumerateFiles(h.LibraryFolder, "*.json", SearchOption.AllDirectories)
+            .Where(f => !f.EndsWith("library.json", StringComparison.Ordinal))
+            .ToDictionary(f => f, File.ReadAllText);
+        Vm.Canvas = CanvasAspect.Ratio16x9;
+        h.Prompts.Confirms.Enqueue(true);
+
+        Assert.True(Vm.Save());
+
+        Assert.Equal(CanvasAspect.Ratio16x9, h.OnDisk().Canvas);
+        Assert.Null(Vm.CanvasWarning);
+        Assert.All(before, f => Assert.Equal(f.Value, File.ReadAllText(f.Key)));
+
+        Vm.Canvas = CanvasAspect.Ratio16x10; // switching back asks again
+        h.Prompts.Confirms.Enqueue(true);
+        Assert.True(Vm.Save());
+        Assert.Equal(2, h.Prompts.Asked.Count);
+    }
+
+    [Fact]
+    public void LIB_003_a_chosen_logo_copies_nothing_until_save_and_discard_leaves_media_unchanged()
+    {
+        var media = h.MediaFiles();
+        h.Prompts.Images.Enqueue(h.Picture("church.png"));
+
+        Vm.ChooseLogoCommand.Execute(null);
+
+        Assert.Equal("church.png", Vm.LogoName);
+        Assert.Equal(Path.Combine(h.Outside, "church.png"), Vm.LogoPreviewFile);
+        Assert.Equal(media, h.MediaFiles());
+        h.Prompts.Close.Enqueue(CloseChoice.Discard);
+        Assert.True(Vm.ConfirmClose());
+        Assert.Equal(media, h.MediaFiles());
+        Assert.Equal("media/images/logo.png", h.OnDisk().LogoPath?.Value);
+    }
+
+    [Fact]
+    public void LIB_003_LIVE_012_save_copies_the_logo_into_the_library_and_stores_a_relative_path()
+    {
+        h.Prompts.Images.Enqueue(h.Picture("church.png"));
+        Vm.ChooseLogoCommand.Execute(null);
+
+        Assert.True(Vm.Save());
+
+        Assert.Equal("media/images/church.png", h.OnDisk().LogoPath?.Value);
+        Assert.True(File.Exists(Path.Combine(h.LibraryFolder, "media", "images", "church.png")));
+        Assert.Equal(Path.Combine(h.LibraryFolder, "media", "images", "church.png"), Path.GetFullPath(Vm.LogoPreviewFile!));
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIB_003_choosing_a_second_logo_with_the_same_name_and_other_content_is_named_dash_2()
+    {
+        h.Prompts.Images.Enqueue(h.Picture("church.png", 1));
+        Vm.ChooseLogoCommand.Execute(null);
+        Assert.True(Vm.Save());
+        Directory.CreateDirectory(Path.Combine(h.Outside, "new"));
+        var other = Path.Combine(h.Outside, "new", "church.png");
+        File.WriteAllBytes(other, [9, 9, 9]);
+        h.Prompts.Images.Enqueue(other);
+        Vm.ChooseLogoCommand.Execute(null);
+
+        Assert.True(Vm.Save());
+
+        Assert.Equal("media/images/church-2.png", h.OnDisk().LogoPath?.Value);
+    }
+
+    [Fact]
+    public void LIVE_012_remove_clears_the_logo_and_leaves_the_file()
+    {
+        var media = h.MediaFiles();
+
+        Vm.RemoveLogoCommand.Execute(null);
+
+        Assert.Equal("None", Vm.LogoName);
+        Assert.False(Vm.RemoveLogoCommand.CanExecute(null));
+        Assert.True(Vm.Save());
+        Assert.Null(h.OnDisk().LogoPath);
+        Assert.Equal(media, h.MediaFiles());
+    }
+
+    [Fact]
+    public void TPL_010_the_default_template_lists_built_in_plain_then_the_templates_by_name_and_is_saved()
+    {
+        Assert.Equal([SettingsViewModel.BuiltInName, "Hymns", "Plain", "Worship"], Vm.TemplateChoices.Select(c => c.Name));
+
+        Vm.DefaultTemplate = Vm.TemplateChoices.Single(c => c.Name == "Hymns");
+        Assert.True(Vm.Save());
+        Assert.Equal(Vm.TemplateChoices.Single(c => c.Name == "Hymns").Value, h.OnDisk().DefaultTemplateId);
+
+        Vm.DefaultTemplate = Vm.TemplateChoices[0];
+        Assert.True(Vm.Save());
+        Assert.Null(h.OnDisk().DefaultTemplateId);
+    }
+
+    [Fact]
+    public void LIB_006_changed_elsewhere_offers_reload_and_reload_shows_the_disk_values()
+    {
+        _ = Vm;
+        var file = h.Library.Settings.Load();
+        Assert.True(new FolderLibrary(h.LibraryFolder).Settings.Save(file.Result.Value! with { CcliLicenseNumber = "999" }, file.Stamp).Succeeded);
+        Vm.CcliLicense = "111";
+        h.Prompts.Reloads.Enqueue(true);
+
+        Assert.False(Vm.Save());
+
+        Assert.Equal(["reload"], h.Prompts.Asked);
+        Assert.Equal("999", h.OnDisk().CcliLicenseNumber);
+        Assert.Equal("999", Vm.CcliLicense);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIB_006_changed_elsewhere_and_cancel_keeps_our_values_and_writes_nothing()
+    {
+        _ = Vm;
+        var file = h.Library.Settings.Load();
+        Assert.True(new FolderLibrary(h.LibraryFolder).Settings.Save(file.Result.Value! with { CcliLicenseNumber = "999" }, file.Stamp).Succeeded);
+        Vm.CcliLicense = "111";
+        h.Prompts.Reloads.Enqueue(false);
+
+        Assert.False(Vm.Save());
+
+        Assert.Equal("999", h.OnDisk().CcliLicenseNumber);
+        Assert.Equal("111", Vm.CcliLicense);
+        Assert.True(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIB_007_a_change_from_elsewhere_reloads_a_clean_form_quietly()
+    {
+        h.ChangedElsewhere(s => s with { CcliLicenseNumber = "555", Transition = TransitionKind.Cut });
+
+        Assert.Equal("555", Vm.CcliLicense);
+        Assert.Equal(TransitionKind.Cut, Vm.Transition);
+        Assert.Null(Vm.ElsewhereNotice);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIB_007_a_change_from_elsewhere_shows_the_bar_on_a_dirty_form_and_keeps_our_values()
+    {
+        Vm.CopyrightFormat = "ours";
+
+        h.ChangedElsewhere(s => s with { CcliLicenseNumber = "555" });
+
+        Assert.Equal(SettingsViewModel.ElsewhereText, Vm.ElsewhereNotice);
+        Assert.Equal("ours", Vm.CopyrightFormat);
+        Assert.Equal("123456", Vm.CcliLicense);
+    }
+
+    [Fact]
+    public void LIVE_001_the_display_list_names_automatic_each_display_and_the_main_one()
+    {
+        Assert.Equal(
+            ["Automatic: the first display that isn't the main one", "Display 1 · 1920×1080 (main)", "Display 2 · 1280×800"],
+            Vm.DisplayChoices.Select(c => c.Name));
+    }
+
+    [Fact]
+    public void LIVE_001_a_saved_display_that_is_not_connected_is_listed_and_chosen()
+    {
+        Assert.Equal(SaveOutcome.Saved, h.LocalStore.Save(h.LocalStore.Load() with { OutputDisplay = @"\\.\DISPLAY3" }).Outcome);
+
+        Assert.Equal("Display 3 (not connected)", Vm.DisplayChoices[^1].Name);
+        Assert.Same(Vm.DisplayChoices[^1], Vm.OutputDisplay);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIVE_001_save_writes_the_output_display_and_moves_the_output()
+    {
+        Vm.OutputDisplay = Vm.DisplayChoices[1];
+
+        Assert.True(Vm.Save());
+
+        Assert.Equal(@"\\.\DISPLAY1", h.LocalStore.Load().OutputDisplay);
+        Assert.Equal(h.LibraryFolder, h.LocalStore.Load().LibraryPath);
+        Assert.Equal([@"\\.\DISPLAY1"], h.Moves);
+        Assert.Empty(h.Prompts.Asked);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIB_001_LIB_010_a_new_library_folder_is_saved_and_asks_to_restart()
+    {
+        var other = Path.Combine(h.Outside, "Other Library");
+        h.Prompts.Folders.Enqueue(other);
+        Vm.ChooseFolderCommand.Execute(null);
+        Assert.Equal(other, Vm.LibraryFolder);
+        h.Prompts.Restarts.Enqueue(true);
+
+        Assert.True(Vm.Save());
+
+        Assert.Equal(other, h.LocalStore.Load().LibraryPath);
+        Assert.Equal([true], h.Prompts.RestartOffers);
+        Assert.Equal(1, h.Restarts);
+        Assert.Empty(h.Moves);
+    }
+
+    [Fact]
+    public void LIB_010_while_presenting_only_later_is_offered()
+    {
+        h.Presenting = true;
+        h.Prompts.Folders.Enqueue(h.Outside);
+        Vm.ChooseFolderCommand.Execute(null);
+        h.Prompts.Restarts.Enqueue(true);
+
+        Assert.True(Vm.Save());
+
+        Assert.Equal(h.Outside, h.LocalStore.Load().LibraryPath);
+        Assert.Equal([false], h.Prompts.RestartOffers);
+        Assert.Equal(0, h.Restarts);
+    }
+
+    [Fact]
+    public void LIB_010_later_saves_the_folder_without_restarting_and_cancelling_the_picker_changes_nothing()
+    {
+        h.Prompts.Folders.Enqueue(null);
+        Vm.ChooseFolderCommand.Execute(null);
+        Assert.False(Vm.IsDirty);
+
+        h.Prompts.Folders.Enqueue(h.Outside);
+        Vm.ChooseFolderCommand.Execute(null);
+        h.Prompts.Restarts.Enqueue(false);
+        Assert.True(Vm.Save());
+
+        Assert.Equal(0, h.Restarts);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void LIB_006_close_with_changes_asks_and_save_saves_and_cancel_keeps_the_window()
+    {
+        Vm.CcliLicense = "42";
+        h.Prompts.Close.Enqueue(CloseChoice.Cancel);
+        Assert.False(Vm.ConfirmClose());
+
+        h.Prompts.Close.Enqueue(CloseChoice.Save);
+        Assert.True(Vm.ConfirmClose());
+
+        Assert.Equal("42", h.OnDisk().CcliLicenseNumber);
+        Assert.True(Vm.ConfirmClose()); // clean: no question
+        Assert.Equal(["close", "close"], h.Prompts.Asked);
+    }
+}

@@ -203,7 +203,7 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Tests:** AS-06 (per-Service edit) at view-model level.
 
 #### C2.6: Settings screens. Size M
-- **FRD:** LIB-001, LIB-010 (choose another folder), SLD-001, SLD-004 (after Q-012), LIVE-001 (output display), LIVE-012 (logo), LIVE-030/031 (transition), CCLI-001, CCLI-004 (copyright format), TPL-012 (Library default Template).
+- **FRD:** LIB-001, LIB-010 (choose another folder), SLD-001, SLD-004 (after Q-012), LIVE-001 (output display), LIVE-012 (logo), LIVE-030/031 (transition), CCLI-001, CCLI-004 (copyright format), TPL-010 (the Library default Template level; TPL-012 Category defaults stay with C3.1).
 - **Do:** Library settings screen (synced: canvas aspect, logo, transition, CCLI licence, copyright format, Library default Template) and machine settings screen (local: Library folder, output display, remote on/off placeholder). Changes apply without restart where the FRD expects it.
 
 **M2 / G2 (owner):** build a real Sunday service at home, sync via Drive, present at church. Collect UX fixes into a short fix-up chunk **C2.7** before moving on.

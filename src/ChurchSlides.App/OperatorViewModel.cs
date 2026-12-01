@@ -53,6 +53,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
         CatalogCommand = new RelayCommand(() => CatalogRequested?.Invoke());
         ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
+        SettingsCommand = new RelayCommand(() => SettingsRequested?.Invoke());
         EditServiceCommand = new RelayCommand(() => EditServiceRequested?.Invoke(selectedService!.Id), () => selectedService is not null);
 
         composition.SessionOpened += Attach;
@@ -97,6 +98,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public event Action? ServicesRequested;
 
     public event Action<Id<Service>>? EditServiceRequested;
+
+    /// <summary>Settings (C2.6 decision 2): the app opens the Settings window. Allowed while presenting.</summary>
+    public IRelayCommand SettingsCommand { get; }
+
+    public event Action? SettingsRequested;
 
     public IReadOnlyList<ServiceChoice> Services
     {

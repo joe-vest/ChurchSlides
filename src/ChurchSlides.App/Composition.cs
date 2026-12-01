@@ -106,6 +106,9 @@ public sealed class Composition : IDisposable
     public OutputStage NextPreview { get; }
     public OutputPlacement Placement { get; private set; }
 
+    /// <summary>The connected displays, for the Settings window's Output display list (LIVE-001).</summary>
+    public IReadOnlyList<DisplayInfo> Displays => displays;
+
     /// <summary>Today and now, for presets such as the coming Sunday (CLAUDE.md rule 10).</summary>
     public IClock Clock => clock;
 

@@ -195,6 +195,7 @@
                     <Button Content="Services" Command="{Binding ServicesCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="Edit Service" Command="{Binding EditServiceCommand}" Style="{StaticResource ToolButton}"
                             ToolTip="Edit the Service chosen in the drop-down" />
+                    <Button Content="Settings" Command="{Binding SettingsCommand}" Style="{StaticResource ToolButton}" />
                 </StackPanel>
             </DockPanel>
         </Border>

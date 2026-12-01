@@ -343,7 +343,7 @@ As in the FRD §5. One additional rule: IDs are in the file contents and the fil
 Machine-local, never synced (LIB-008), under `%LOCALAPPDATA%\ChurchSlides\`:
 
 ```
-settings.json        library path, output display, remote on/off, port, token
+settings.json        library path, output display (C2.6); remote on/off, port, token come with C8.1
 cache\images\        downscaled backgrounds and thumbnails
 cache\bibles\        parsed Bible indexes
 cache\search.idx     search index snapshot

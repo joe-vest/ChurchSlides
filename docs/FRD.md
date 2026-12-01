@@ -758,7 +758,7 @@ Ask the product owner before implementing these.
 | Q-009 | RESOLVED by DEC-021 and MODE-005: Go Live and Rehearse buttons start presenting and set the Mode. The rest of the mode indicator's look is UI design. | n/a |
 | Q-010 | RESOLVED: the product name is ChurchSlides. | n/a |
 | Q-011 | Phone remote slide text (REM-006): show Variables and metadata tokens resolved? And Timer tokens as the live value, or as the Timer's name? | Resolved values; Timers as their name. Ask before C8.1. |
-| Q-012 | Changing the canvas aspect ratio (SLD-004): geometry is stored as fractions, so boxes already stretch with the canvas. What should "rescale" do: nothing beyond the warning, or keep boxes' shapes by adjusting their fractions? | Warning only. Ask before the settings chunk. |
+| Q-012 | RESOLVED (owner, 2026-12-01, C2.6 plan): changing the canvas (SLD-004) is a warning only. Boxes stretch with the canvas, no file is rewritten, and switching back restores the old look. | n/a |
 
 ---
 
@@ -832,3 +832,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Plan review (2026-11-23): the Service state file moves to its own folder `service-state/` (LIB-013). TMR-009: Timer tokens not standing alone are reported. TMR-006: no warning color means no change, new Timers default to red.
 - Owner, 2026-11-24 (during C0.4b): TMR-009's default Timer format drops leading zero parts (`1:05:09`, `12:00`, `9:59`, `:59`), with digits keeping their places. TMR-005 example and TMR-015 options updated to match.
 - Owner, 2026-12-01 (C2.5 plan): Q-002 resolved, SVC-022 unchanged (prompt, catalog edit the default).
+- Owner, 2026-12-01 (C2.6 plan): Q-012 resolved, SLD-004 is a warning only (no rescaling of box fractions).

@@ -13,16 +13,16 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | PLT-007 | MUST | C9.2 | todo |
 | PLT-008 | MUST | C0.2-C0.4 | done (G0, 2026-11-29: docs/SPIKE-RESULTS.md) |
 | PLT-009 | MUST | C0.2-C0.4 | todo |
-| LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath) |
+| LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath; C2.6b: Settings, This computer tab, SettingsViewModelTests.LIB_001_*) |
 | LIB-002 | MUST | C1.3 | done |
-| LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; the logo choice in C2.6b) |
+| LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*) |
 | LIB-004 | MUST | C1.3 | partial (read-only newer files, migration chain with fake steps; end-to-end migration test comes with the first schema bump) |
 | LIB-005 | MUST | C1.3 | done |
-| LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; C2.6a: library.json through SettingsOperations, SettingsOperationsTests.LIB_006_*; Templates in their editor |
-| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*) |
+| LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; C2.6a: library.json through SettingsOperations, SettingsOperationsTests.LIB_006_*; C2.6b: Reload or Cancel in the Settings window, SettingsViewModelTests.LIB_006_*; Templates in their editor |
+| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*; C2.6b: the Settings window does the same, SettingsViewModelTests.LIB_007_*) |
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
-| LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; prompt in C2.2b, C2.6/C9.1) |
+| LIB-010 | MUST | C1.4 | done (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; C2.2b: startup prompt; C2.6b: Choose another folder… and restart, SettingsViewModelTests.LIB_010_*) |
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
 | CAT-001 | MUST | C2.4 | done (C2.4b: Kind and Category filters in the Catalog, ShowSearchViewModelTests.CAT_001_*) |
@@ -41,10 +41,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SHOW-005 | MUST | C2.4 | done (C2.4c: Default Template on the Details tab, ShowEditorShellTests.SHOW_005_*) |
 | SHOW-006 | MUST | C2.4 | partial (C2.4c: empty Audio tab; contents in C4.2) |
 | SHOW-007 | MUST | C2.4 | partial (C2.4c: empty Actions tab; contents in C5.2) |
-| SLD-001 | MUST | C1.1 | partial (C1.1: types and file format; behavior in later chunks) |
+| SLD-001 | MUST | C1.1 | done (C1.1: types and file format; C2.6b: Canvas setting 16:10, 16:9, 4:3, SettingsViewModelTests.SLD_004_*) |
 | SLD-002 | MUST | C2.1 | done (C2.1a: Placement.Canvas, SlideVisual; PlacementTests, golden pillarbox-16x9. The Output window shows it in C2.2) |
 | SLD-003 | MUST | C2.1 | done (C2.1a: Placement.Canvas at any size; PlacementTests.SLD_003_*) |
-| SLD-004 | SHOULD | C2.6 (after Q-012) | partial (C2.6a: a saved canvas redraws at the new aspect, no file rewritten, CompositionTests.SLD_004_*; warning in C2.6b) |
+| SLD-004 | SHOULD | C2.6 | done (Q-012: warning only. C2.6a: a saved canvas redraws at the new aspect, no file rewritten, CompositionTests.SLD_004_*; C2.6b: the warning and the confirmation, SettingsViewModelTests.SLD_004_*) |
 | SLD-005 | MUST | C1.1 | done (C1.1 types and file format; C2.1a TextLayout sizes runs from canvas height, SlideRendererTests.SLD_005_*, golden images) |
 | SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); UI in a later chunk |
 | SLD-007 | MUST | C2.1 | done (C2.1b: ImageCache decodes at canvas size, caches a downscaled copy keyed by content hash and size, keeps no originals; EXIF orientation; ImageCacheTests.SLD_007_*) |
@@ -63,7 +63,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-001 | MUST | C1.2 | todo |
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; usage warning in C3.1) |
 | TPL-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| TPL-010 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template; C2.4c: slide Template and Show Default Template drop-downs, ShowEditorShellTests.SHOW_005_TPL_010_*; C2.6a: a saved Library default Template, SettingsOperationsTests.TPL_010_*, CompositionTests.TPL_010_*; choosing it in C2.6b; Category defaults in C3.1) |
+| TPL-010 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template; C2.4c: slide Template and Show Default Template drop-downs, ShowEditorShellTests.SHOW_005_TPL_010_*; C2.6a: a saved Library default Template, SettingsOperationsTests.TPL_010_*, CompositionTests.TPL_010_*; C2.6b: the Default Template drop-down, SettingsViewModelTests.TPL_010_*; Category defaults in C3.1) |
 | TPL-011 | COULD | backlog | todo |
 | TPL-012 | MUST | C3.1 | todo |
 | TPL-013 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -170,10 +170,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | MODE-002 | MUST | C6.1 | todo |
 | MODE-003 | MUST | C6.1 | todo |
 | MODE-004 | MUST | C6.1 | todo |
-| CCLI-001 | MUST | C6.1 | partial (C2.6a: the licence number saves through SettingsOperations, SettingsOperationsTests.CCLI_001_*; field in C2.6b) |
+| CCLI-001 | MUST | C6.1 | partial (C2.6a: the licence number saves through SettingsOperations, SettingsOperationsTests.CCLI_001_*; C2.6b: the CCLI licence field, SettingsViewModelTests.CCLI_001_*; the reporting period in C6.x) |
 | CCLI-002 | MUST | C6.1 | todo |
 | CCLI-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| CCLI-004 | MUST | C1.2, C1.3c | logic done (C1.2a; cued Shows ignore stale skips C1.3c); UI in a later chunk |
+| CCLI-004 | MUST | C1.2, C1.3c, C2.6 | logic done (C1.2a; cued Shows ignore stale skips C1.3c); C2.6b: Copyright format setting and Reset to default, SettingsViewModelTests.CCLI_004_*; the Template copyright box in C3.1 |
 | CCLI-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | CCLI-010 | MUST | C6.1 | todo |
 | CCLI-011 | MUST | C6.1 | todo |
@@ -188,7 +188,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-022 | SHOULD | C6.3 | todo |
 | CCLI-023 | SHOULD | C6.3 | todo |
 | CCLI-024 | MUST NOT | C6.1 | todo |
-| LIVE-001 | MUST | C2.2 | partial (C2.2b: OutputPlacement picks the chosen or first non-primary display, OutputWindow borderless topmost at exact pixels, OutputPlacementTests.LIVE_001_*; C2.6a: Composition.SetOutputDisplay, CompositionTests.LIVE_001_*; choosing in the UI C2.6b) |
+| LIVE-001 | MUST | C2.2 | done (C2.2b: OutputPlacement picks the chosen or first non-primary display, OutputWindow borderless topmost at exact pixels, OutputPlacementTests.LIVE_001_*; C2.6a: Composition.SetOutputDisplay, CompositionTests.LIVE_001_*; C2.6b: the Output display list, SettingsViewModelTests.LIVE_001_*) |
 | LIVE-002 | MUST | C2.2 | done (C2.2b: windowed fallback on the primary with a notice, re-checked on display changes, OutputPlacementTests.LIVE_002_*, CompositionTests.LIVE_002_*; C2.2c: notice in the status bar, OperatorViewModelTests.LIVE_002_*) |
 | LIVE-003 | MUST | C2.2 | done (C2.2a: OutputDriver feeds both Previews the Output's models, Cut; OutputDriverTests. C2.2b: Preview stages share the Output's pre-render window; C2.2c: Current and Next Previews in the operator window) |
 | LIVE-004 | MUST | C2.2 | done (C2.1b: Thumbnails at the canvas aspect in a byte-capped cache; C2.2c: virtualized Service list of items and slides, thumbnails loaded when shown, click displays or selects, OperatorViewModelTests.LIVE_004_*, DEC_021_*) |
@@ -200,7 +200,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-016 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; C2.2c: item buttons and header click, two-level list, OperatorViewModelTests.LIVE_016_*) |
 | LIVE-010 | MUST | C2.2 | done (C2.2b: OutputStageTests.LIVE_010_*; C2.2c: Black button and B / `.` hotkeys) |
 | LIVE-011 | MUST | C2.2 | done (C2.2b: Clear keeps the background, OutputStageTests.LIVE_011_*; C2.2c: Clear button and Esc / C hotkeys) |
-| LIVE-012 | MUST | C2.2 | done (C2.1b: LogoLayer fits the logo in the canvas on black, none set is black; C2.2b: OutputStageTests.LIVE_012_*; C2.2c: Logo button and L hotkey; C2.6a: a saved logo reaches the Logo screen at once, CompositionTests.LIVE_012_*) |
+| LIVE-012 | MUST | C2.2 | done (C2.1b: LogoLayer fits the logo in the canvas on black, none set is black; C2.2b: OutputStageTests.LIVE_012_*; C2.2c: Logo button and L hotkey; C2.6a: a saved logo reaches the Logo screen at once, CompositionTests.LIVE_012_*; C2.6b: Choose… and Remove, SettingsViewModelTests.LIVE_012_*) |
 | LIVE-013 | MUST | C2.2 | done (C1.5b toggle logic; C2.2b: screen states are exclusive frames, OutputStageTests.LIVE_013_*; C2.2c: the active button is highlighted, OperatorViewModelTests.LIVE_013_*) |
 | LIVE-014 | MUST | C1.5 | done (C1.5b) |
 | LIVE-015 | MUST NOT | C2.2 | done (C2.2c: no Freeze control or hotkey) |
@@ -208,8 +208,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-021 | MUST | C2.2 | done (C2.2c: KeyRouter on the operator and Output windows, skipped in text fields, HotkeyMapTests.LIVE_021_*) |
 | LIVE-022 | MUST | C2.2 | done (C2.2c: Page Up/Down, `.` (main and number pad) and B, HotkeyMapTests.LIVE_022_*) |
 | LIVE-023 | COULD | C2.2 | todo |
-| LIVE-030 | MUST | C2.2 | partial (C2.2a: crossfade clamped to 100-1000 ms, OutputDriverTests.LIVE_030_*; C2.2b: two-group crossfade, OutputStageTests.LIVE_030_*; C2.6a: library.json refuses a crossfade outside 100-1000 ms, SchemaAndValidationTests.LIVE_030_*, saved Cut applies at the next change, CompositionTests.LIVE_030_*; the setting in C2.6b) |
-| LIVE-031 | MUST | C2.2 | partial (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*) |
+| LIVE-030 | MUST | C2.2 | done (C2.2a: crossfade clamped to 100-1000 ms, OutputDriverTests.LIVE_030_*; C2.2b: two-group crossfade, OutputStageTests.LIVE_030_*; C2.6a: library.json refuses a crossfade outside 100-1000 ms, SchemaAndValidationTests.LIVE_030_*, saved Cut applies at the next change, CompositionTests.LIVE_030_*; C2.6b: Cut / Crossfade and the duration slider, SettingsViewModelTests.LIVE_030_*) |
+| LIVE-031 | MUST | C2.2 | done (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*; G0 kept the crossfade; C2.6b: the setting stays visible) |
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
 | LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*; C2.5c: a fork saved while presenting stays on its slide, CompositionTests.LIVE_040_AS_06_*) |

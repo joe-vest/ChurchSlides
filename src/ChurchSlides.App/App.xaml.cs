@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Windows;
 using Microsoft.Win32;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Services;
+using ChurchSlides.App.Settings;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Storage.Local;
 
@@ -11,6 +13,8 @@ namespace ChurchSlides.App;
 /// Startup and shutdown (ARCH 4.3): one instance, the log and exception guards (SAFE-006), the Library folder
 /// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window, with hotkeys on both.
 /// Start switch: <c>--no-resident-next</c> turns off the resident next slide for the G1 comparison (decision 9).
+/// A new Library folder saved in Settings restarts the app (C2.6 decision 11): the new copy starts once the
+/// single-instance lock is released.
 /// </summary>
 public partial class App : Application
 {
@@ -22,6 +26,9 @@ public partial class App : Application
     private SystemReadout? readout;
     private ShowEditors? editors;
     private ServiceEditors? serviceEditors;
+    private SettingsWindow? settings;
+    private string[] args = [];
+    private bool restart;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -35,6 +42,7 @@ public partial class App : Application
             return;
         }
 
+        args = e.Args;
         var paths = LocalDataPaths.Default();
         log = new FileLog(paths.LogFile);
         DispatcherUnhandledException += (_, a) =>
@@ -70,7 +78,8 @@ public partial class App : Application
         var services = serviceEditors = new ServiceEditors(composition, shows);
         vm.ServicesRequested += services.OpenServices;
         vm.EditServiceRequested += id => services.Open(id, main);
-        main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll(); // each editor asks to save first (SAFE-001)
+        vm.SettingsRequested += () => OpenSettings(paths);
+        main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll() || !CloseSettings(); // each editor asks to save first (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
 
@@ -99,7 +108,52 @@ public partial class App : Application
         log?.Write("Exited");
         single?.ReleaseMutex();
         single?.Dispose();
+        if (restart && Environment.ProcessPath is { } exe)
+            Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false });
         base.OnExit(e);
+    }
+
+    /// <summary>Settings (C2.6 decision 2): opens the one Settings window, or brings it forward.</summary>
+    private void OpenSettings(LocalDataPaths paths)
+    {
+        if (settings is not null)
+        {
+            settings.Activate();
+            return;
+        }
+        var c = composition!;
+        var prompts = new SettingsPrompts(null);
+        var model = new SettingsViewModel(
+            c.Settings(), c.Loaded, c.Library.Layout, new LocalSettingsStore(paths), c.Library.Layout.Root, () => c.Displays,
+            c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts);
+        var window = new SettingsWindow(model);
+        prompts.Owner = window;
+        c.LibraryChanged += model.OnLibraryChanged;
+        model.RestartRequested += () => Dispatcher.BeginInvoke(Restart); // after the Save (or the close) that asked has finished
+        window.Closed += (_, _) =>
+        {
+            c.LibraryChanged -= model.OnLibraryChanged;
+            settings = null;
+        };
+        settings = window;
+        window.Show();
+    }
+
+    /// <summary>Asks the Settings window to close (it asks to save first). False when cancelled.</summary>
+    private bool CloseSettings()
+    {
+        settings?.Close();
+        return settings is null;
+    }
+
+    /// <summary>Closes the main window, so each editor asks to save first; when it closes, <see cref="OnExit"/> starts the new copy.</summary>
+    private void Restart()
+    {
+        log?.Write("Restarting to open another Library");
+        restart = true;
+        MainWindow?.Close();
+        if (MainWindow is { IsVisible: true })
+            restart = false; // an editor's Cancel kept the app open
     }
 
     /// <summary>Raised on a system thread: re-check the displays on the UI thread (ARCH 7.5).</summary>

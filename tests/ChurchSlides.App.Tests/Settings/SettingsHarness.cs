@@ -1,0 +1,140 @@
+using ChurchSlides.App.Editing;
+using ChurchSlides.App.Settings;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Engine;
+using ChurchSlides.Storage;
+using ChurchSlides.Storage.Local;
+using ChurchSlides.Storage.Samples;
+
+namespace ChurchSlides.App.Tests.Settings;
+
+/// <summary>
+/// The Settings window's view-model against a temp sample Library and temp local settings, wired as Composition wires it
+/// (our own saves go into the loaded Library, then back to the view-model), without windows. Two displays: the main
+/// one (<c>\\.\DISPLAY1</c>) and a projector (<c>\\.\DISPLAY2</c>).
+/// </summary>
+internal sealed class SettingsHarness : IDisposable
+{
+    public static readonly DisplayInfo Main = new(@"\\.\DISPLAY1", new PixelRect(0, 0, 1920, 1080), IsPrimary: true, RefreshHz: 60);
+    public static readonly DisplayInfo Projector = new(@"\\.\DISPLAY2", new PixelRect(1920, 0, 1280, 800), IsPrimary: false, RefreshHz: 60);
+
+    private readonly string root = Path.Combine(Path.GetTempPath(), "churchslides-settings-" + Guid.NewGuid().ToString("N"));
+    private SettingsViewModel? vm;
+
+    public SettingsHarness()
+    {
+        LibraryFolder = Path.Combine(root, "Library");
+        Library = new FolderLibrary(LibraryFolder);
+        Assert.Empty(SampleLibrary.Write(Library));
+        Loaded = LoadedLibrary.Load(Library);
+        LocalStore = new LocalSettingsStore(new LocalDataPaths(Path.Combine(root, "Local")));
+        Assert.Equal(SaveOutcome.Saved, LocalStore.Save(new LocalSettings { LibraryPath = LibraryFolder }).Outcome);
+        Directory.CreateDirectory(Outside);
+    }
+
+    public string LibraryFolder { get; }
+    public FolderLibrary Library { get; }
+    public LoadedLibrary Loaded { get; }
+    public LocalSettingsStore LocalStore { get; }
+    public FakeSettingsPrompts Prompts { get; } = new();
+    public List<DisplayInfo> Displays { get; } = [Main, Projector];
+    public bool Presenting { get; set; }
+
+    /// <summary>The Output displays the view-model asked the Output to move to.</summary>
+    public List<string?> Moves { get; } = [];
+    public int Restarts { get; private set; }
+
+    /// <summary>A folder outside the Library, for files the operator picks.</summary>
+    public string Outside => Path.Combine(root, "Outside");
+
+    /// <summary>Made on first use, so a test can change the files first.</summary>
+    public SettingsViewModel Vm => vm ??= Create();
+
+    public LibrarySettings OnDisk() => Library.Settings.Load().Result.Value!;
+
+    public string[] MediaFiles() =>
+        [.. Directory.EnumerateFiles(Path.Combine(LibraryFolder, "media"), "*", SearchOption.AllDirectories).Order()];
+
+    /// <summary>A picture file outside the Library, with some bytes.</summary>
+    public string Picture(string name, byte fill = 1)
+    {
+        var path = Path.Combine(Outside, name);
+        File.WriteAllBytes(path, Enumerable.Repeat(fill, 64).ToArray());
+        return path;
+    }
+
+    /// <summary>library.json changed on another computer, as the watcher reports it after reloading.</summary>
+    public void ChangedElsewhere(Func<LibrarySettings, LibrarySettings> change)
+    {
+        var file = Library.Settings.Load();
+        var changed = change(file.Result.Value!);
+        Assert.True(new FolderLibrary(LibraryFolder).Settings.Save(changed, file.Stamp).Succeeded);
+        Loaded.PutSettings(changed);
+        Vm.OnLibraryChanged(new LibraryChanges(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), false, false, true));
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(root, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    private SettingsViewModel Create()
+    {
+        SettingsViewModel? created = null;
+        var operations = new SettingsOperations(Library, Loaded, changes => created?.OnLibraryChanged(changes));
+        created = new SettingsViewModel(
+            operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts);
+        created.RestartRequested += () => Restarts++;
+        return created;
+    }
+}
+
+/// <summary>Answers the Settings window's questions from queues and records what was asked.</summary>
+internal sealed class FakeSettingsPrompts : ISettingsPrompts
+{
+    public Queue<CloseChoice> Close { get; } = new();
+    public Queue<bool> Confirms { get; } = new();
+    public Queue<bool> Reloads { get; } = new();
+    public Queue<bool> Restarts { get; } = new();
+    public Queue<string?> Images { get; } = new();
+    public Queue<string?> Folders { get; } = new();
+    public List<string> Asked { get; } = [];
+    public List<string> Errors { get; } = [];
+
+    /// <summary>The <c>canRestartNow</c> of each restart question.</summary>
+    public List<bool> RestartOffers { get; } = [];
+
+    public CloseChoice AskSaveChanges(string title)
+    {
+        Asked.Add("close");
+        return Close.Dequeue();
+    }
+
+    public bool Confirm(string message, string action)
+    {
+        Asked.Add(message);
+        return Confirms.Dequeue();
+    }
+
+    public bool AskReload()
+    {
+        Asked.Add("reload");
+        return Reloads.Dequeue();
+    }
+
+    public bool AskRestart(bool canRestartNow)
+    {
+        Asked.Add("restart");
+        RestartOffers.Add(canRestartNow);
+        var answer = Restarts.Dequeue();
+        return canRestartNow && answer;
+    }
+
+    public string? ChooseImage() => Images.Dequeue();
+
+    public string? ChooseFolder() => Folders.Dequeue();
+
+    public void ShowError(string message) => Errors.Add(message);
+}
