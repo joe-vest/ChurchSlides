@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
@@ -103,6 +104,9 @@ public sealed class Composition : IDisposable
     public OutputStage NextPreview { get; }
     public OutputPlacement Placement { get; private set; }
 
+    /// <summary>Today and now, for presets such as the coming Sunday (CLAUDE.md rule 10).</summary>
+    public IClock Clock => clock;
+
     /// <summary>The open Service's session, or null when the Library has no Service.</summary>
     public PresentationSession? Session { get; private set; }
 
@@ -168,6 +172,23 @@ public sealed class Composition : IDisposable
         models.Clear();
         RefreshSession();
         LibraryChanged?.Invoke(changes);
+    }
+
+    /// <summary>Whether this Service is open in the operator window and presenting (C2.5 decision 5).</summary>
+    public bool IsPresenting(Id<Service> id) => Session?.State is { IsPresenting: true } state && state.Service.Id == id;
+
+    /// <summary>An editor's thumbnail of a resolved slide. Null, logged, when it fails: a missing thumbnail is cosmetic.</summary>
+    public async Task<ImageSource?> ThumbnailAsync(RenderModel model)
+    {
+        try
+        {
+            return await Thumbnails.GetAsync(model);
+        }
+        catch (Exception e)
+        {
+            log.Error("Editor thumbnail failed", e);
+            return null;
+        }
     }
 
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>

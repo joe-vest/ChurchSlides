@@ -42,8 +42,6 @@ public partial class ShowEditorWindow : Window
     private Size canvas;
     private RenderModel? pictureModel;
     private bool syncing;
-    private Point? dragStart;
-    private int dragFrom = -1;
     private int menuSlide = -1;
 
     public ShowEditorWindow(ShowEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log)
@@ -90,6 +88,7 @@ public partial class ShowEditorWindow : Window
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, _) => Do(vm.Redo)));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Save, (_, _) => Do(() => vm.Save())));
 
+        _ = new ListReorder(SlideList, DropLayer, DropLine, SlideFormat, (from, gap) => Do(() => vm.DropSlide(from, gap))); // decision 12
         vm.EditorReload += LoadEditor;
         vm.PropertyChanged += OnChanged;
 
@@ -475,7 +474,7 @@ public partial class ShowEditorWindow : Window
     /// <summary>A right-click selects the slide under the pointer, so the menu acts on it; elsewhere in the list no menu opens.</summary>
     private void OnSlideRightClick(object sender, MouseButtonEventArgs e)
     {
-        menuSlide = RowAt(e.OriginalSource) is { } row ? SlideList.ItemContainerGenerator.IndexFromContainer(row) : -1;
+        menuSlide = ListReorder.RowAt(SlideList, e.OriginalSource) is { } row ? SlideList.ItemContainerGenerator.IndexFromContainer(row) : -1;
         if (menuSlide >= 0) vm.SlideIndex = menuSlide;
     }
 
@@ -511,68 +510,6 @@ public partial class ShowEditorWindow : Window
         editor.FlushPause();
         BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateSource();
     }
-
-    // ---- Drag and drop in the slide list (decision 12) ----
-
-    private void OnSlideMouseDown(object sender, MouseButtonEventArgs e)
-    {
-        var row = RowAt(e.OriginalSource);
-        dragFrom = row is null ? -1 : SlideList.ItemContainerGenerator.IndexFromContainer(row);
-        dragStart = dragFrom < 0 ? null : e.GetPosition(SlideList);
-    }
-
-    private void OnSlideMouseMove(object sender, MouseEventArgs e)
-    {
-        if (dragStart is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
-        var moved = e.GetPosition(SlideList) - start;
-        if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance) return;
-        dragStart = null;
-        DragDrop.DoDragDrop(SlideList, new DataObject(SlideFormat, dragFrom), DragDropEffects.Move);
-        DropLine.Visibility = Visibility.Collapsed;
-    }
-
-    private void OnSlideDragOver(object sender, DragEventArgs e)
-    {
-        if (!e.Data.GetDataPresent(SlideFormat))
-        {
-            e.Effects = DragDropEffects.None;
-            e.Handled = true;
-            return;
-        }
-        var (_, y) = GapAt(e);
-        e.Effects = DragDropEffects.Move;
-        e.Handled = true;
-        DropLine.Width = SlideList.ActualWidth;
-        Canvas.SetTop(DropLine, Math.Max(0, y - 1));
-        DropLine.Visibility = Visibility.Visible;
-    }
-
-    private void OnSlideDragLeave(object sender, DragEventArgs e) => DropLine.Visibility = Visibility.Collapsed;
-
-    private void OnSlideDrop(object sender, DragEventArgs e)
-    {
-        DropLine.Visibility = Visibility.Collapsed;
-        if (e.Data.GetData(SlideFormat) is not int from) return;
-        var (gap, _) = GapAt(e);
-        e.Handled = true;
-        Do(() => vm.DropSlide(from, gap));
-    }
-
-    /// <summary>The gap under the pointer (0 above the first slide, the count below the last) and its height in the list.</summary>
-    private (int Gap, double Y) GapAt(DragEventArgs e)
-    {
-        if (RowAt(e.OriginalSource) is { } row)
-        {
-            var index = SlideList.ItemContainerGenerator.IndexFromContainer(row);
-            var after = e.GetPosition(row).Y > row.ActualHeight / 2;
-            return (after ? index + 1 : index, row.TranslatePoint(new Point(0, after ? row.ActualHeight : 0), DropLayer).Y);
-        }
-        var last = SlideList.Items.Count > 0 ? SlideList.ItemContainerGenerator.ContainerFromIndex(SlideList.Items.Count - 1) as ListBoxItem : null;
-        return (SlideList.Items.Count, last?.TranslatePoint(new Point(0, last.ActualHeight), DropLayer).Y ?? 0);
-    }
-
-    private ListBoxItem? RowAt(object source) =>
-        source is DependencyObject element ? ItemsControl.ContainerFromElement(SlideList, element) as ListBoxItem : null;
 
     /// <summary>For the editors list: whether this window edits the Show.</summary>
     public bool Edits(Id<Show> id) => vm.ShowId == id;

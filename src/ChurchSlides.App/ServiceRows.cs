@@ -19,21 +19,27 @@ public sealed class ServiceItemRow : ObservableObject
         Number = number;
         ItemId = item.Id;
         IsModified = item is ShowCopyItem;
-        (Title, Kind, Status) = (item, sequence.Status) switch
-        {
-            (PlaceholderItem p, _) => (p.Placeholder.Label, "", "Empty Placeholder"),
-            (ScriptureItem s, SequenceItemStatus.NotGenerated) => (s.Scripture.Reference, "Scripture", "Not generated"),
-            (ScriptureItem s, _) => (s.Scripture.Reference, "Scripture", (string?)null),
-            (_, SequenceItemStatus.MissingShow) => ("Unknown Show", "", "Missing show"),
-            _ => (sequence.Show!.Title, sequence.Show.Kind.ToString(), null),
-        };
+        (Title, Kind, Status) = Describe(item, sequence);
         var slides = sequence.Show?.Slides ?? [];
         Slides = [.. sequence.Slides.Select((s, n) => new SlideRow(
             new SlideRef(item.Id, s.SlideId),
-            slides.FirstOrDefault(x => x.Id == s.SlideId)?.Label is { Length: > 0 } label ? label : $"Slide {n + 1}",
+            SlideText(slides.FirstOrDefault(x => x.Id == s.SlideId), n),
             s.IsSkipped,
             thumbnail))];
     }
+
+    /// <summary>An item's title, Kind and status, as the operator window and the Service editor show them (LIVE-006, SVC-026).</summary>
+    public static (string Title, string Kind, string? Status) Describe(ServiceItem item, SequenceItem sequence) => (item, sequence.Status) switch
+    {
+        (PlaceholderItem p, _) => (p.Placeholder.Label, "", "Empty Placeholder"),
+        (ScriptureItem s, SequenceItemStatus.NotGenerated) => (s.Scripture.Reference, "Scripture", "Not generated"),
+        (ScriptureItem s, _) => (s.Scripture.Reference, "Scripture", null),
+        (_, SequenceItemStatus.MissingShow) => ("Unknown Show", "", "Missing show"),
+        _ => (sequence.Show!.Title, sequence.Show.Kind.ToString(), null),
+    };
+
+    /// <summary>A slide's title, or "Slide 3" when it has none (<paramref name="index"/> counts from 0).</summary>
+    public static string SlideText(Slide? slide, int index) => slide?.Label is { Length: > 0 } label ? label : $"Slide {index + 1}";
 
     public int Number { get; }
     public Id<ServiceItem> ItemId { get; }

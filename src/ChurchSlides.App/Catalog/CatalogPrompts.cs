@@ -12,7 +12,7 @@ public sealed class CatalogPrompts : ICatalogPrompts
 
     public NewShowAnswer? AskNewShow(string heading, IReadOnlyList<Category> categories, Id<Category> preset)
     {
-        var (index, text, choice) = PromptDialog.Show(
+        var (index, text, choice, _) = PromptDialog.Show(
             Owner, $"{heading}: type a title and choose a Category.", [heading, "Cancel"], withText: true,
             choices: Names(categories), choice: IndexOf(categories, preset));
         return index == 0 && choice >= 0 ? new NewShowAnswer(text ?? "", categories[choice].Id) : null;
@@ -23,7 +23,7 @@ public sealed class CatalogPrompts : ICatalogPrompts
 
     public Id<Category>? AskCategory(string message, IReadOnlyList<Category> categories, Id<Category>? preset)
     {
-        var (_, _, choice) = PromptDialog.Show(Owner, message, ["OK", "Cancel"], withText: false, choices: Names(categories), choice: IndexOf(categories, preset));
+        var (_, _, choice, _) = PromptDialog.Show(Owner, message, ["OK", "Cancel"], withText: false, choices: Names(categories), choice: IndexOf(categories, preset));
         return choice >= 0 ? categories[choice].Id : null;
     }
 

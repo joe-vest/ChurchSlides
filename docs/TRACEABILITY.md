@@ -19,7 +19,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-004 | MUST | C1.3 | partial (read-only newer files, migration chain with fake steps; end-to-end migration test comes with the first schema bump) |
 | LIB-005 | MUST | C1.3 | done |
 | LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; Templates in their editor |
-| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*) |
+| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*) |
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
 | LIB-010 | MUST | C1.4 | partial (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; prompt in C2.2b, C2.6/C9.1) |
@@ -83,18 +83,18 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; C2.3b: RichTextEdit.Format, SlideTextEditorTests.VAR_006_* |
 | VAR-007 | SHOULD | C3.2 | todo |
 | VAR-008 | MUST NOT | C1.2 | todo |
-| SVC-001 | MUST | C2.5 | todo |
-| SVC-002 | MUST | C2.5 | partial (C2.5a: ServiceItems insert, remove, move, replace, ServiceItemsTests.SVC_002_*; editor in C2.5b) |
-| SVC-003 | MUST | C2.5 | partial (C1.2b: duplicate logic; C2.5a: ServiceOperations create, duplicate, delete with refusals, ServiceDates presets, ServiceOperationsTests.SVC_003_*, ServiceDatesTests.SVC_003_*; Services window in C2.5b) |
-| SVC-004 | MUST | C2.5 | partial (C2.5a: LoadedLibrary.Put/Remove keep Services newest first, ServiceOperationsTests.SVC_004_*; list in C2.5b) |
+| SVC-001 | MUST | C2.5 | done (C2.5b: Services and Edit Service buttons, ServicesWindow, ServiceEditorWindow, OperatorViewModelTests.SVC_001_*, ServicesViewModelTests.SVC_001_*) |
+| SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders C3.3, Scripture C7.x |
+| SVC-003 | MUST | C2.5 | done (C1.2b duplicate logic; C2.5a ServiceOperations, ServiceDates; C2.5b Services window New/Duplicate/Delete and editor name/date, ServicesViewModelTests.SVC_003_*, ServiceEditorViewModelTests.SVC_003_*) |
+| SVC-004 | MUST | C2.5 | done (C2.5a newest first in LoadedLibrary; C2.5b Services window list, ServicesViewModelTests.SVC_004_*, ServiceWindowTests.SVC_004_*) |
 | SVC-005 | SHOULD | C3.3 | todo |
-| SVC-020 | MUST | C1.2, C2.5 | logic done (C1.2b); UI in a later chunk |
-| SVC-021 | MUST | C1.2, C2.5 | logic done (C1.2b); UI in a later chunk |
+| SVC-020 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b Add from the Catalog search, ServiceEditorViewModelTests.SVC_020_*) |
+| SVC-021 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b right-click Skip/Include per Service, ServiceEditorViewModelTests.SVC_021_*) |
 | SVC-022 | MUST | C1.2, C2.5 | logic done (C1.2b); UI in a later chunk |
 | SVC-023 | MUST | C1.2, C2.5 | partial (C1.2b: data kept; marker UI in C2.5) |
 | SVC-024 | SHOULD | C2.5 | logic done (C1.2b); UI in a later chunk |
-| SVC-025 | MUST | C1.2, C1.3c, C2.5 | logic done (C1.2b; shared `SkipRules.InForce` C1.3c); UI in a later chunk |
-| SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: listed as Missing show, passed over); UI and check later |
+| SVC-025 | MUST | C1.2, C1.3c, C2.5 | done (C1.2b logic, C1.3c InForce; C2.4c catalog Skip disabled; C2.5b Service Skip/Include disabled with the reason, ServiceEditorViewModelTests.SVC_025_*) |
+| SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: Missing show, passed over; C2.5b: editor label, move and remove, ServiceEditorViewModelTests.SVC_026_*); pre-service check C6.2 |
 | SVC-030 | MUST | C3.3 | partial (C1.2b: instantiate logic; UI in C3.3) |
 | SVC-031 | MUST | C3.3 | todo |
 | SVC-032 | MUST | C3.3 | todo |
@@ -243,9 +243,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-002 | MUST | C6.2 | todo |
 | CHK-003 | SHOULD | C6.2 | todo |
 | CHK-004 | SHOULD | C6.2 | todo |
-| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
+| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
 | SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_002_*) |
-| SAFE-003 | MUST | C2.3 | done for Shows (C2.3a: UndoHistory; C2.3b: control undo off, Ctrl+Z/Y passed to the window, typing pause; C2.3c: whole-Show history with caret, ShowEditorViewModelTests.SAFE_003_*) |
+| SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
 | SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself) |
@@ -259,8 +259,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | FUT-003 | MUST | C1.5, C2.1 | partial (C2.1a: RenderedSlide keeps background and text layers apart, SlideVisual composes them; the Output uses the same layering in C2.2) |
 | FUT-004 | SHOULD | C1.5, C2.1 | todo |
 | SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | done (C1.2b; C2.4c: Skip check boxes, disabled with the reason for cued audio, ShowEditorShellTests.SHOW_008_*, ShowEditorShellTests.SVC_025_*) |
-| SVC-027 | MUST | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
-| SVC-028 | SHOULD | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
+| SVC-027 | MUST | C1.2b, C2.5 | done (C1.2b logic; C2.5b Add copies the catalog Skipped marks, ServiceEditorViewModelTests.SVC_020_SVC_027_*) |
+| SVC-028 | SHOULD | C1.2b, C2.5 | done (C1.2b logic; C2.5b Reset to catalog defaults, ServiceEditorViewModelTests.SVC_028_*) |
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
 | LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; Mode switch and CCLI flows later) |

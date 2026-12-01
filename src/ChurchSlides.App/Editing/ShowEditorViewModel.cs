@@ -147,21 +147,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         this.prompts = prompts;
         this.thumbnails = thumbnails;
 
-        if (session.FoundDraft is not null)
-        {
-            var stale = session.DraftIsStale;
-            if (prompts.AskRestoreDraft(session.Draft.Title, stale))
-            {
-                session.RestoreDraft();
-                draftNotice = stale
-                    ? "Unsaved changes were restored from a draft. The Show was changed elsewhere since; Save offers Reload or Save as copy."
-                    : "Unsaved changes were restored from a draft.";
-            }
-            else
-            {
-                session.Discard();
-            }
-        }
+        draftNotice = EditorFlows.OfferDraft(session, prompts, session.Draft.Title, "Show");
         StartOver();
     }
 
@@ -563,44 +549,19 @@ public sealed class ShowEditorViewModel : ObservableObject
             prompts.ShowError(EmptyTitleReason);
             return false;
         }
-        switch (session.Save())
+        var end = EditorFlows.Save(session, prompts, Show.Title);
+        switch (end)
         {
-            case EditSaveResult.Saved:
+            case SaveEnd.Saved:
                 elsewhereNotice = null;
                 draftNotice = null;
                 Refresh(reloadEditor: false);
                 return true;
 
-            case EditSaveResult.ChangedElsewhere:
-                switch (prompts.AskChangedElsewhere(Show.Title))
-                {
-                    case ConflictChoice.Reload:
-                        if (session.Reload() is { } problem)
-                        {
-                            prompts.ShowError(problem);
-                            return false;
-                        }
-                        elsewhereNotice = null;
-                        StartOver();
-                        return false;
-
-                    case ConflictChoice.SaveAsCopy:
-                        if (session.SaveAsCopy() is EditSaveResult.Failed copyFailed)
-                        {
-                            prompts.ShowError(copyFailed.Message);
-                            return false;
-                        }
-                        elsewhereNotice = null;
-                        StartOver();
-                        return true;
-
-                    default:
-                        return false;
-                }
-
-            case EditSaveResult.Failed failed:
-                prompts.ShowError(failed.Message);
-                return false;
+            case SaveEnd.Reloaded or SaveEnd.SavedAsCopy:
+                elsewhereNotice = null;
+                StartOver();
+                return end == SaveEnd.SavedAsCopy;
 
             default:
                 return false;
@@ -608,24 +569,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     }
 
     /// <summary>True when the window may close: no changes, saved, or discarded (SAFE-001).</summary>
-    public bool ConfirmClose()
-    {
-        if (!session.IsDirty)
-        {
-            session.Discard();
-            return true;
-        }
-        switch (prompts.AskSaveChanges(Show.Title))
-        {
-            case CloseChoice.Save:
-                return Save();
-            case CloseChoice.Discard:
-                session.Discard();
-                return true;
-            default:
-                return false;
-        }
-    }
+    public bool ConfirmClose() => EditorFlows.ConfirmClose(session, prompts, Show.Title, Save);
 
     /// <summary>
     /// LIB-007: a change to this Show from elsewhere is not loaded under the editor, only noted; our own saves aren't

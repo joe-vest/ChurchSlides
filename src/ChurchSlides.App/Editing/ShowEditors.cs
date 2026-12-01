@@ -1,9 +1,7 @@
 using System.Windows;
-using System.Windows.Media;
 using ChurchSlides.App.Catalog;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
-using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Engine;
 
 namespace ChurchSlides.App.Editing;
@@ -63,7 +61,7 @@ public sealed class ShowEditors : IDisposable
         }
 
         var prompts = new WindowPrompts(owner);
-        var vm = new ShowEditorViewModel(session, composition.Loaded, prompts, ThumbnailAsync);
+        var vm = new ShowEditorViewModel(session, composition.Loaded, prompts, composition.ThumbnailAsync);
         var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log);
         prompts.Owner = window;
         window.Closed += (_, _) => open.Remove(window);
@@ -89,18 +87,5 @@ public sealed class ShowEditors : IDisposable
         catalog?.ViewModel.OnLibraryChanged();
         foreach (var window in open)
             window.ViewModel.OnLibraryChanged(changes);
-    }
-
-    private async Task<ImageSource?> ThumbnailAsync(RenderModel model)
-    {
-        try
-        {
-            return await composition.Thumbnails.GetAsync(model);
-        }
-        catch (Exception e)
-        {
-            log.Error("Editor thumbnail failed", e);
-            return null;
-        }
     }
 }

@@ -299,4 +299,21 @@ public sealed class OperatorViewModelTests : IDisposable
 
         Assert.Equal(1, asked);
     });
+
+    [Fact]
+    public void SVC_001_services_and_edit_service_ask_the_app_for_their_windows_even_while_presenting() => WithViewModel((vm, composition) =>
+    {
+        var services = 0;
+        var edited = new List<Domain.Id<Service>>();
+        vm.ServicesRequested += () => services++;
+        vm.EditServiceRequested += edited.Add;
+        composition.Session!.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+
+        vm.ServicesCommand.Execute(null);
+        Assert.True(vm.EditServiceCommand.CanExecute(null));
+        vm.EditServiceCommand.Execute(null);
+
+        Assert.Equal(1, services);
+        Assert.Equal([SampleLibrary.ServiceId], edited);
+    });
 }

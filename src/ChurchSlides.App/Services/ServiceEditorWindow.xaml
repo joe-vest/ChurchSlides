@@ -1,0 +1,163 @@
+<Window x:Class="ChurchSlides.App.Services.ServiceEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:catalog="clr-namespace:ChurchSlides.App.Catalog"
+        xmlns:services="clr-namespace:ChurchSlides.App.Services"
+        Title="{Binding Title}" Height="760" Width="1280" MinWidth="900" MinHeight="420" FontSize="13">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <Style x:Key="ToolButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="MinWidth" Value="32" />
+        </Style>
+
+        <Style x:Key="ColumnHeading" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <DataTemplate x:Key="ItemTemplate" DataType="{x:Type services:ServiceEditorItemRow}">
+            <DockPanel Margin="2,3">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="26" Foreground="#5F6368" />
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <WrapPanel>
+                        <TextBlock Text="{Binding Kind}" Foreground="#5F6368" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding Status}" Foreground="#C5221F" Margin="0,0,10,0" />
+                        <TextBlock Text="Modified for this Service" Foreground="#1A73E8" Margin="0,0,10,0"
+                                   Visibility="{Binding IsModified, Converter={StaticResource Visible}}" />
+                        <TextBlock Text="{Binding SkippedNote}" Foreground="#5F6368" FontStyle="Italic" />
+                    </WrapPanel>
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SlideTemplate" DataType="{x:Type services:ServiceEditorSlideRow}">
+            <StackPanel x:Name="Row" Margin="4">
+                <Border Background="Black" Width="176" Height="110">
+                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                </Border>
+                <DockPanel Margin="2,2,2,0">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="22" Foreground="#5F6368" />
+                    <TextBlock DockPanel.Dock="Right" Text="Skipped" FontStyle="Italic" Foreground="#5F6368" Margin="4,0,0,0"
+                               Visibility="{Binding IsSkipped, Converter={StaticResource Visible}}" />
+                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                    <Setter TargetName="Row" Property="Opacity" Value="0.45" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <!-- C2.5 decisions 6-9. DataContext: ServiceEditorViewModel. -->
+    <DockPanel>
+        <!-- Top row: Name, Date, Undo, Redo, Save. -->
+        <Border DockPanel.Dock="Top" Background="#F1F3F4" Padding="12,8" BorderBrush="#DADCE0" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
+                    <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Y" />
+                    <Border Width="12" />
+                    <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0" ToolTip="Ctrl+S" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="NameBox" Text="{Binding Name}" Width="280" VerticalContentAlignment="Center" Padding="2,3" KeyDown="OnNameKey" />
+                    <TextBlock Text="Date" VerticalAlignment="Center" Margin="20,0,8,0" />
+                    <DatePicker SelectedDate="{Binding PickerDate}" Width="150" VerticalContentAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Notices: draft restored, Service changed elsewhere. -->
+        <Border DockPanel.Dock="Bottom" Background="#F1F3F4" Padding="12,4" MinHeight="24" BorderBrush="#DADCE0" BorderThickness="0,1,0,0">
+            <ItemsControl ItemsSource="{Binding Notices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="#B06000" Margin="0,0,16,0" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
+
+        <TabControl Margin="8" Padding="8">
+            <TabItem Header="Items">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="260" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" MinWidth="320" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- The item list (decision 7): remove, move, drag and drop; right-click for item commands. -->
+                    <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock DockPanel.Dock="Top" Text="Items" Style="{StaticResource ColumnHeading}" />
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
+                            <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
+                            <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
+                        </StackPanel>
+                        <Grid>
+                            <ListBox x:Name="ItemList" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource ItemTemplate}"
+                                     SelectedIndex="{Binding ItemIndex, Mode=TwoWay}" HorizontalContentAlignment="Stretch"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     PreviewKeyDown="OnItemListKey" PreviewMouseRightButtonDown="OnItemRightClick" ContextMenuOpening="OnItemMenuOpening">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem x:Name="ResetItem" Header="Reset to catalog defaults" Click="OnReset" ToolTipService.ShowOnDisabled="True"
+                                                  ToolTip="Skip the slides the Catalog marks Skipped, and no others" />
+                                        <Separator />
+                                        <MenuItem Header="Remove" Click="OnRemove" InputGestureText="Delete" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                            </ListBox>
+                            <!-- Where a dragged item will land. -->
+                            <Canvas x:Name="DropLayer" IsHitTestVisible="False">
+                                <Rectangle x:Name="DropLine" Height="3" Fill="#1A73E8" Visibility="Collapsed" />
+                            </Canvas>
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- The slides of the selected item (decision 8): right-click to Skip or Include. -->
+                    <DockPanel Grid.Column="1" Width="220" Margin="0,0,12,0">
+                        <TextBlock DockPanel.Dock="Top" Text="Slides" Style="{StaticResource ColumnHeading}" />
+                        <ListBox x:Name="SlideList" ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 PreviewMouseRightButtonDown="OnSlideRightClick" ContextMenuOpening="OnSlideMenuOpening">
+                            <ListBox.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem x:Name="SkipItem" Header="Skip" Click="OnSkip" ToolTipService.ShowOnDisabled="True" />
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                        </ListBox>
+                    </DockPanel>
+
+                    <!-- The Catalog search to add from (decision 6): search, Enter, search, Enter. -->
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="Add from the Catalog" Style="{StaticResource ColumnHeading}" />
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
+                            <Button DockPanel.Dock="Right" Content="Add" Click="OnAdd" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0"
+                                    ToolTip="Adds the Show after the selected item (Enter or double-click)" />
+                        </DockPanel>
+                        <catalog:ShowSearchView x:Name="SearchView" DataContext="{Binding Search}" />
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Variables">
+                <!-- VAR-007 shell; the form comes with C3.2. -->
+                <TextBlock Text="Variables come in a later version." Foreground="#5F6368" Margin="8" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

@@ -154,10 +154,8 @@
                         <Grid>
                             <ListBox x:Name="SlideList" ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}"
                                      SelectedIndex="{Binding SlideIndex, Mode=TwoWay}" Background="#202124" Foreground="#E8EAED" BorderThickness="0,0,1,0"
-                                     BorderBrush="#3C4043" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True"
-                                     PreviewKeyDown="OnSlideListKey" PreviewMouseLeftButtonDown="OnSlideMouseDown" PreviewMouseMove="OnSlideMouseMove"
-                                     DragOver="OnSlideDragOver" DragLeave="OnSlideDragLeave" Drop="OnSlideDrop"
-                                     PreviewMouseRightButtonDown="OnSlideRightClick" ContextMenuOpening="OnSlideMenuOpening">
+                                     BorderBrush="#3C4043" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     PreviewKeyDown="OnSlideListKey" PreviewMouseRightButtonDown="OnSlideRightClick" ContextMenuOpening="OnSlideMenuOpening">
                                 <!-- Right-click a slide (owner, 2026-12-01: Skip as a right-click action, SHOW-008). -->
                                 <ListBox.ContextMenu>
                                     <ContextMenu Foreground="Black">

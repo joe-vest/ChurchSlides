@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Win32;
 using ChurchSlides.App.Editing;
+using ChurchSlides.App.Services;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Storage.Local;
 
@@ -20,6 +21,7 @@ public partial class App : Application
     private OperatorViewModel? vm;
     private SystemReadout? readout;
     private ShowEditors? editors;
+    private ServiceEditors? serviceEditors;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -65,7 +67,10 @@ public partial class App : Application
         KeyRouter.Attach(main, vm.Press);
         var shows = editors = new ShowEditors(composition, log);
         vm.CatalogRequested += shows.OpenCatalog;
-        main.Closing += (_, a) => a.Cancel = !shows.CloseAll(); // each editor asks to save first (SAFE-001)
+        var services = serviceEditors = new ServiceEditors(composition);
+        vm.ServicesRequested += services.OpenServices;
+        vm.EditServiceRequested += id => services.Open(id, main);
+        main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll(); // each editor asks to save first (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
 
@@ -88,6 +93,7 @@ public partial class App : Application
         }
         readout?.Dispose();
         editors?.Dispose();
+        serviceEditors?.Dispose();
         vm?.Dispose();
         composition?.Dispose();
         log?.Write("Exited");

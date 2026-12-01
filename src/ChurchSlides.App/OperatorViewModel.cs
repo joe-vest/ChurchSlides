@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -51,6 +52,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         ClickSlideCommand = new RelayCommand<SlideRow>(ClickSlide);
         ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
         CatalogCommand = new RelayCommand(() => CatalogRequested?.Invoke());
+        ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
+        EditServiceCommand = new RelayCommand(() => EditServiceRequested?.Invoke(selectedService!.Id), () => selectedService is not null);
 
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
@@ -84,6 +87,16 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand CatalogCommand { get; }
 
     public event Action? CatalogRequested;
+
+    /// <summary>Services (C2.5 decision 2): the app opens the Services window.</summary>
+    public IRelayCommand ServicesCommand { get; }
+
+    /// <summary>Edit Service: the app opens the editor for the Service chosen in the drop-down. Allowed while presenting (LIVE-040).</summary>
+    public IRelayCommand EditServiceCommand { get; }
+
+    public event Action? ServicesRequested;
+
+    public event Action<Id<Service>>? EditServiceRequested;
 
     public IReadOnlyList<ServiceChoice> Services
     {
@@ -155,6 +168,12 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IReadOnlyList<string> Notices => [.. new[] { placementNotice, unavailableNotice, deletedNotice }.OfType<string>()];
 
     private PresentationState? State => session?.State;
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(SelectedService)) EditServiceCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>A hotkey runs the same command as its button (LIVE-020).</summary>
     public void Press(Hotkey hotkey)
