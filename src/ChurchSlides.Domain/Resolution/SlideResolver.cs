@@ -85,6 +85,15 @@ public static class SlideResolver
             LineSpacing = source?.LineSpacing ?? defaults.LineSpacing,
             Outline = defaults.Outline,
             Shadow = defaults.Shadow,
+            MarkerStyle = new RunStyle
+            {
+                FontFamily = defaults.FontFamily,
+                FontSize = defaults.FontSizeRelative,
+                ColorHex = defaults.ColorHex,
+                Bold = defaults.Bold,
+                Italic = defaults.Italic,
+            },
+            IndentStep = 1.5 * defaults.FontSizeRelative,
             Paragraphs = paragraphs,
         };
 
@@ -110,11 +119,16 @@ public static class SlideResolver
     }
 
     private static ImmutableArray<RenderParagraph> ResolveParagraphs(
-        ImmutableArray<Paragraph> paragraphs, TextDefaults defaults, ResolutionContext context, List<RenderProblem> problems) =>
-        [.. paragraphs.Select(p => new RenderParagraph
+        ImmutableArray<Paragraph> paragraphs, TextDefaults defaults, ResolutionContext context, List<RenderProblem> problems)
+    {
+        var markers = ListNumbering.Markers(paragraphs);
+        return [.. paragraphs.Select((p, i) => new RenderParagraph
         {
             Runs = [.. p.Inlines.Select(inline => ResolveInline(inline, defaults, context, problems))],
+            Indent = p.ClampedIndent(),
+            Marker = markers[i],
         })];
+    }
 
     private static RenderRun ResolveInline(Inline inline, TextDefaults defaults, ResolutionContext context, List<RenderProblem> problems)
     {
@@ -127,6 +141,7 @@ public static class SlideResolver
             ColorHex = format?.ColorHex ?? defaults.ColorHex,
             Bold = format?.Bold ?? defaults.Bold,
             Italic = format?.Italic ?? defaults.Italic,
+            Underline = format?.Underline ?? false,
         };
 
         if (inline is not TokenRun { Token: var token })

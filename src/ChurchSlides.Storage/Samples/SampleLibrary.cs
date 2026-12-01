@@ -6,7 +6,7 @@ using ChurchSlides.Domain.Text;
 namespace ChurchSlides.Storage.Samples;
 
 /// <summary>
-/// A realistic Library for trying the app before the editors exist (C2.2 decision 4): three Templates, six Shows and one
+/// A realistic Library for trying the app before the editors exist (C2.2 decision 4): three Templates, seven Shows and one
 /// Service with every item status the Service view shows. Song texts are public domain or made up. Ids are fixed, so
 /// tests can find things. The audio file of the cued song is not included (audio arrives in C4.1).
 /// </summary>
@@ -16,6 +16,9 @@ public static class SampleLibrary
 
     /// <summary>The Song "Amazing Grace" (four verses, Hymns Template, the third verse skipped by default).</summary>
     public static Id<Show> AmazingGraceId { get; } = Fixed<Show>(30);
+
+    /// <summary>The Presentation "Sermon outline": numbered points with bullet sub-items, left-aligned (SLD-024).</summary>
+    public static Id<Show> SermonOutlineId { get; } = Fixed<Show>(37);
 
     private static readonly Id<Category> Hymns = Fixed<Category>(10);
     private static readonly Id<Category> Worship = Fixed<Category>(11);
@@ -157,7 +160,39 @@ public static class SampleLibrary
         Presentation(35, "Benediction",
             ("Blessing", ["Go in peace"]),
             ("Goodbye", ["See you next week"])),
+        SermonOutline(),
     ];
+
+    /// <summary>
+    /// An outline as the church types it: numbered points with "◦" sub-items in a left-aligned box, and one underlined
+    /// word (SLD-024, SLD-021a; C3.1L decision 12).
+    /// </summary>
+    private static Show SermonOutline()
+    {
+        var show = Presentation(37, "Sermon outline",
+            ("Title", ["Light for the Path", "Philippians 4:4-7"]),
+            ("Points", []));
+        static Paragraph Item(ListKind kind, int indent, params Inline[] inlines) => new() { Inlines = [.. inlines], List = kind, Indent = indent };
+        static TextRun Text(string text, RunFormat? format = null) => new() { Text = text, Format = format };
+        var points = new RichText
+        {
+            Paragraphs =
+            [
+                Item(ListKind.Number, 1, Text("Rejoice in the Lord "), Text("always", new RunFormat { Underline = true })),
+                Item(ListKind.Bullet, 2, Text("not only when things go well")),
+                Item(ListKind.Bullet, 2, Text("the Lord is near")),
+                Item(ListKind.Number, 1, Text("Do not be anxious about anything")),
+                Item(ListKind.Bullet, 2, Text("pray about everything")),
+                Item(ListKind.Bullet, 2, Text("with thanksgiving")),
+                Item(ListKind.Number, 1, Text("The peace of God will guard your hearts")),
+            ],
+        };
+        var slide = show.Slides[1];
+        return show with
+        {
+            Slides = [show.Slides[0], slide with { TextBoxes = [slide.TextBoxes[0] with { Content = points, HAlign = HorizontalAlign.Left }] }],
+        };
+    }
 
     /// <summary>A song with Cues: Next passes over nothing (SVC-025). Its audio file is not part of the sample.</summary>
     private static Show CuedSong()

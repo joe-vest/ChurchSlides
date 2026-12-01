@@ -90,21 +90,21 @@ internal sealed class EditorHost : IDisposable
             Paragraphs = [.. text.Paragraphs.Select(p => new RenderParagraph { Runs = [.. p.Inlines.Select(i => Run(i, defaults))] })],
         };
         var laid = TextLayout.Layout(render, canvas);
-        var plain = text.ToPlainText();
-        var starts = new List<int> { 0 };
-        Rect? previous = null;
-        for (var i = 0; i < plain.Length; i++)
+        var starts = new List<int>();
+        var offset = 0;
+        var lines = text.ToPlainText().Split('\n');
+        for (var k = 0; k < lines.Length; k++)
         {
-            if (plain[i] == '\n')
+            starts.Add(offset);
+            Rect? previous = null;
+            for (var i = 0; i < lines[k].Length; i++)
             {
-                starts.Add(i + 1);
-                previous = null;
-                continue;
+                if (laid.Paragraphs[k].Text.BuildHighlightGeometry(default, i, 1) is not { } geometry) continue;
+                var bounds = geometry.Bounds;
+                if (previous is { } p && bounds.Top >= p.Bottom - 1 && starts[^1] != offset + i) starts.Add(offset + i);
+                previous = bounds;
             }
-            if (laid.Text.BuildHighlightGeometry(default, i, 1) is not { } geometry) continue;
-            var bounds = geometry.Bounds;
-            if (previous is { } p && bounds.Top >= p.Bottom - 1 && starts[^1] != i) starts.Add(i);
-            previous = bounds;
+            offset += lines[k].Length + 1;
         }
         return starts;
     }

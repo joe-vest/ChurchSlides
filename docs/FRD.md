@@ -320,9 +320,10 @@ Library/
 |---|---|---|
 | SLD-020 | MUST | A Slide can have any number of Text Boxes. |
 | SLD-021 | MUST | Text Box content is rich text with formatting on **ranges** of characters, not only the whole box. Range formatting includes font family, size, color, bold, and italic. |
+| SLD-021a | SHOULD | Underline as range formatting, alongside bold and italic. |
 | SLD-022 | MUST | Rich text editing happens inside the app, using an existing rich-text editing component (for example WPF `RichTextBox`/`FlowDocument` or a mature third-party control). Don't build a text editor from scratch. |
 | SLD-023 | SHOULD | Text Boxes support horizontal and vertical alignment and line spacing. |
-| SLD-024 | COULD | Bullets and numbered lists, if the chosen component supports them. |
+| SLD-024 | SHOULD | Paragraphs can be bulleted or numbered lists and indented up to 4 levels, over ranges of paragraphs. Markers and indent follow the Text Box's Template defaults. |
 | SLD-025 | SHOULD | A drop shadow per Template Box (a **Shadow** tick with a color; fixed offset and blur scaled to the canvas), drawn when the slide is pre-rendered. Only kept if it renders well on integrated graphics (PLT-002). |
 | SLD-025a | COULD | Text outline, per Text Box or per range. Only build it if it renders well on integrated graphics (PLT-002). |
 | SLD-026 | MUST | The editor shows the slide as it will appear on the Output (WYSIWYG at reduced scale), using the same renderer as the Output. |
@@ -838,5 +839,6 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Owner, 2026-12-01 (C2.6 plan): Q-012 resolved, SLD-004 is a warning only (no rescaling of box fractions).
 
 **0.4 (2026-12-01)**
+- C3.1L (owner, plan agreed 2026-12-01): SLD-024 raised from COULD to SHOULD and reworded (lists and indent over ranges of paragraphs, look from the Template defaults). New SLD-021a SHOULD: underline as range formatting.
 - C3.1 (owner, plan agreed 2026-12-01): SLD-025 split. The drop shadow per Template Box is SLD-025 (raised to SHOULD, built in C3.1c); the text outline stays COULD as SLD-025a.
 - Owner, C2.7: a slide's label is called **Slide title**, as in the editors (DEC-002, glossary, section 4 sketch, SHOW-002, AUD-009, LIVE-004, REM-006, IMP-001, IMP-003). Meaning unchanged; the code and file name stays `Label`. Placeholder labels keep "label".

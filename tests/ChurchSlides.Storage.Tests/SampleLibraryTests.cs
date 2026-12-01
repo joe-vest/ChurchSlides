@@ -1,6 +1,7 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
+using ChurchSlides.Domain.Text;
 using ChurchSlides.Storage.Samples;
 
 namespace ChurchSlides.Storage.Tests;
@@ -19,11 +20,28 @@ public class SampleLibraryTests
         var scan = library.Monitor.Scan();
         Assert.Empty(scan.Problems);
         Assert.All(library.Shows.LoadAll(), f => Assert.Equal(LoadStatus.Ok, f.Result.Status));
-        Assert.Equal(6, library.Shows.LoadAll().Count);
+        Assert.Equal(7, library.Shows.LoadAll().Count);
         Assert.Equal(3, library.Templates.LoadAll().Count);
         var service = Assert.Single(library.Services.LoadAll()).Result.Value!;
         Assert.Equal(SampleLibrary.ServiceId, service.Id);
         Assert.Contains(library.Categories.Load().Result.Value!.Categories, c => c.Id == BuiltInCategories.ScriptureId);
+    }
+
+    [Fact]
+    public void SLD_024_the_sample_library_has_a_left_aligned_sermon_outline_with_a_numbered_list_bullets_and_an_underline()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var outline = library.Shows.Load(SampleLibrary.SermonOutlineId)!.Result.Value!;
+        var box = outline.Slides[1].TextBoxes[0];
+        var paragraphs = box.Content.Paragraphs;
+
+        Assert.Equal(HorizontalAlign.Left, box.HAlign);
+        Assert.Contains(paragraphs, p => p is { List: ListKind.Number, Indent: 1 });
+        Assert.Contains(paragraphs, p => p is { List: ListKind.Bullet, Indent: 2 });
+        Assert.Contains(paragraphs.SelectMany(p => p.Inlines), i => i.Format?.Underline == true);
     }
 
     [Fact]

@@ -75,6 +75,26 @@ public class GoldenRenderTests
         Check("shadow", Slide(Solid("#1A3A6B"), Box(Main, Lines(Verse, Style(0.07)), shadow: new Shadow("#CC000000", 0.008, 0.008, 0.01))));
 
     [Fact]
+    public void SLD_024_sermon_outline_numbered_points_with_bullet_sub_items_left_aligned() =>
+        Check("outline", Slide(Solid("#1B2A49"), Box(Main,
+        [
+            Item(1, "1.", "Rejoice in the Lord always"),
+            Item(2, "◦", "not only when things go well"),
+            Item(2, "◦", "the Lord is near", Style(color: "#FF5252")), // the bullet keeps the box's white
+            Item(1, "2.", "Do not be anxious about anything, but in every situation present your requests to God"),
+            Item(2, "a.", "with thanksgiving"),
+            Para(Text("Philippians 4:4-7", Style(0.05, italic: true))),
+        ], HorizontalAlign.Left)));
+
+    [Fact]
+    public void SLD_021a_underlined_words_among_plain_bold_and_italic() =>
+        Check("underline", Slide(Solid("#202830"), Box(Main,
+        [
+            Para(Text("Rejoice ", Style(underline: true)), Text("in the Lord "), Text("always", Style(bold: true, underline: true))),
+            Para(Text("again I will say, ", Style(italic: true)), Text("rejoice", Style(italic: true, underline: true))),
+        ])));
+
+    [Fact]
     public void Harness_writes_a_png_of_a_sample_slide_at_1440x900()
     {
         var path = Path.Combine(Path.GetTempPath(), $"churchslides-harness-{Guid.NewGuid():N}.png");

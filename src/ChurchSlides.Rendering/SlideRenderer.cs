@@ -61,7 +61,13 @@ public static class SlideRenderer
         {
             var boxVisual = new DrawingVisual { Effect = ShadowEffect(box.Box.Shadow, canvas.Height) };
             using (var dc = boxVisual.RenderOpen())
-                dc.DrawText(box.Text, box.Origin);
+            {
+                foreach (var paragraph in box.Paragraphs)
+                {
+                    if (paragraph.Marker is { } marker) dc.DrawText(marker, paragraph.MarkerOrigin);
+                    dc.DrawText(paragraph.Text, paragraph.Origin);
+                }
+            }
             visual.Children.Add(boxVisual);
         }
         var text = new RenderTargetBitmap(Math.Max(1, canvas.Width), Math.Max(1, canvas.Height), 96, 96, PixelFormats.Pbgra32);

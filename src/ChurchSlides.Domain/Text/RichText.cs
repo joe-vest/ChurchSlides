@@ -34,16 +34,35 @@ public sealed record RichText
         return sb.ToString();
     }
 
-    /// <summary>Removes all inline formatting so Template defaults apply again (TPL-025).</summary>
+    /// <summary>
+    /// Removes all inline formatting so Template defaults apply again (TPL-025). Lists and indent are paragraph
+    /// structure, not formatting, so they stay (C3.1L decision 11).
+    /// </summary>
     public RichText WithoutFormatting() => this with
     {
         Paragraphs = [.. Paragraphs.Select(p => p with { Inlines = [.. p.Inlines.Select(i => i with { Format = null })] })],
     };
 }
 
+/// <summary>A paragraph's list marker kind (SLD-024). The marker for each level comes from <see cref="ListNumbering"/>.</summary>
+public enum ListKind { Bullet, Number }
+
 public sealed record Paragraph
 {
+    /// <summary>The deepest indent level (SLD-024).</summary>
+    public const int MaxIndent = 4;
+
     [JsonRequired] public ImmutableArray<Inline> Inlines { get; init; } = [];
+
+    /// <summary>Null: not a list paragraph. A list paragraph has <see cref="Indent"/> of at least 1 (its marker sits in the last level's space).</summary>
+    public ListKind? List { get; init; }
+
+    /// <summary>Indent level, 0 to <see cref="MaxIndent"/>. Written only when set, so files without lists don't change.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Indent { get; init; }
+
+    /// <summary><see cref="Indent"/> within 0..4, and at least 1 for a list paragraph (a hand-edited file may be out of range).</summary>
+    public int ClampedIndent() => Math.Clamp(Indent, List is null ? 0 : 1, MaxIndent);
 }
 
 /// <summary>
@@ -59,6 +78,7 @@ public sealed record RunFormat
     public string? ColorHex { get; init; }
     public bool? Bold { get; init; }
     public bool? Italic { get; init; }
+    public bool? Underline { get; init; }
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]

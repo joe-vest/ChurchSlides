@@ -33,9 +33,9 @@ public class SlideRendererTests(ITestOutputHelper output)
             TextLayout.Layout(model.TextBoxes[0], new PixelSize(1280, 800)),
             TextLayout.Layout(model.TextBoxes[0], new PixelSize(1920, 1200))));
 
-        Assert.Equal(small.Text.Height / 800, large.Text.Height / 1200, 2);
-        Assert.Equal(small.Text.Width / 1280, large.Text.Width / 1920, 2);
-        Assert.True(large.Text.Height > 4 * 0.07 * 1200, "more lines than paragraphs: the long line wrapped");
+        Assert.Equal(small.Height / 800, large.Height / 1200, 2);
+        Assert.Equal(small.Width / 1280, large.Width / 1920, 2);
+        Assert.True(large.Height > 4 * 0.07 * 1200, "more lines than paragraphs: the long line wrapped");
     }
 
     [Fact]

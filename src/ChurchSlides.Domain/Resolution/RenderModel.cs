@@ -29,12 +29,25 @@ public sealed record RenderTextBox
     public required double LineSpacing { get; init; }
     public Outline? Outline { get; init; }
     public Shadow? Shadow { get; init; }
+
+    /// <summary>List markers' style: the box's defaults, so a bullet takes the Template's color, not a red word's (SLD-024). Null: the first run's style.</summary>
+    public RunStyle? MarkerStyle { get; init; }
+
+    /// <summary>One indent level as a fraction of canvas height: 1.5 × the box's default font size (SLD-024).</summary>
+    public double IndentStep { get; init; }
+
     public ImmutableArray<RenderParagraph> Paragraphs { get; init; } = [];
 }
 
 public sealed record RenderParagraph
 {
     public ImmutableArray<RenderRun> Runs { get; init; } = [];
+
+    /// <summary>Indent level, 0 to 4 (SLD-024).</summary>
+    public int Indent { get; init; }
+
+    /// <summary>The list marker, for example "1." or "•"; null when the paragraph isn't in a list.</summary>
+    public string? Marker { get; init; }
 }
 
 /// <summary>Fully resolved text style. Font size is a fraction of canvas height (SLD-005).</summary>
@@ -45,6 +58,7 @@ public sealed record RunStyle
     public required string ColorHex { get; init; }
     public required bool Bold { get; init; }
     public required bool Italic { get; init; }
+    public bool Underline { get; init; }
 }
 
 public abstract record RenderRun

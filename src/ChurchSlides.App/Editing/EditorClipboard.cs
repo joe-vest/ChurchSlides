@@ -53,7 +53,7 @@ public static class EditorClipboard
         {
             return null;
         }
-        var text = RichTextEdit.KeepBoldItalic(FlowConverter.ToModel(doc, 1));
+        var text = RichTextEdit.KeepEmphasis(FlowConverter.ToModel(doc, 1));
         var trimmed = TrimTrailingEmpty(text);
         return RichTextEdit.Normalize(trimmed with
         {

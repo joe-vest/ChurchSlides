@@ -219,10 +219,10 @@ public class RichTextEditTests
         AssertRich(text, RichTextEdit.Format(text, 1, 1, MakeBold));
     }
 
-    // ---- KeepBoldItalic ----
+    // ---- KeepEmphasis ----
 
     [Fact]
-    public void TPL_024_keep_bold_italic_drops_font_size_and_color_and_keeps_unset_as_unset()
+    public void TPL_024_keep_emphasis_drops_font_size_and_color_and_keeps_unset_as_unset()
     {
         var full = new RunFormat { FontFamily = "Calibri", FontSize = 0.042, ColorHex = "#000000", Bold = true };
         var text = Doc(
@@ -230,7 +230,7 @@ public class RichTextEditTests
             P(Run("b", new RunFormat { FontSize = 0.05 }), Run("c")));
         AssertRich(
             Doc(P(Run("a", Bold), Tok(Preacher, new RunFormat { Italic = false })), P(Run("bc"))),
-            RichTextEdit.KeepBoldItalic(text));
+            RichTextEdit.KeepEmphasis(text));
     }
 
     // ---- FromPlainText ----

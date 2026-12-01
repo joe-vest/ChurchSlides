@@ -12,13 +12,18 @@ public static class RichTextEdit
 {
     /// <summary>
     /// The model's normal form: token markup in text runs read as tokens, empty runs dropped, neighbouring text runs
-    /// with equal formatting merged, a format with nothing set stored as none, and a lone empty paragraph as
-    /// <see cref="RichText.Empty"/>. Tokens are never merged.
+    /// with equal formatting merged, a format with nothing set stored as none, indent clamped to 0..4 with a list
+    /// paragraph at 1 or more (SLD-024), and a lone empty plain paragraph as <see cref="RichText.Empty"/>. Tokens are
+    /// never merged.
     /// </summary>
     public static RichText Normalize(RichText text)
     {
-        var paragraphs = text.Paragraphs.Select(p => new Paragraph { Inlines = NormalizeInlines(p.Inlines) }).ToImmutableArray();
-        return paragraphs is [{ Inlines.Length: 0 }] or [] ? RichText.Empty : new RichText { Paragraphs = paragraphs };
+        var paragraphs = text.Paragraphs.Select(p => p with
+        {
+            Inlines = NormalizeInlines(p.Inlines),
+            Indent = p.ClampedIndent(),
+        }).ToImmutableArray();
+        return paragraphs is [{ Inlines.Length: 0, List: null, Indent: 0 }] or [] ? RichText.Empty : new RichText { Paragraphs = paragraphs };
     }
 
     public static int Length(RichText text)
@@ -49,7 +54,7 @@ public static class RichTextEdit
                         inlines.Add(inline is TextRun run ? run with { Text = run.Text[from..to] } : inline);
                     at += inlineLength;
                 }
-                paragraphs.Add(new Paragraph { Inlines = inlines.ToImmutable() });
+                paragraphs.Add(paragraph with { Inlines = inlines.ToImmutable() });
             }
             position += length + 1;
         }
@@ -78,10 +83,20 @@ public static class RichTextEdit
         return (start, end);
     }
 
-    /// <summary>Replaces the text between two offsets (widened to whole tokens) with a fragment, and normalizes.</summary>
+    /// <summary>
+    /// Replaces the text between two offsets (widened to whole tokens) with a fragment, and normalizes. The first line
+    /// keeps the target paragraph's list and indent; the fragment's other lines keep theirs, except that plain lines
+    /// (no list, no indent) take the target's, so splitting a list paragraph or pasting plain lines into one carries
+    /// the list on (SLD-024).
+    /// </summary>
     public static RichText Splice(RichText text, int start, int end, RichText fragment)
     {
         (start, end) = ExpandToTokens(text, start, end);
+        var target = ParagraphsOf(text)[ParagraphRange(text, start, start).First];
+        fragment = fragment with
+        {
+            Paragraphs = [.. ParagraphsOf(fragment).Select(p => p is { List: null, Indent: 0 } ? p with { List = target.List, Indent = target.Indent } : p)],
+        };
         var joined = Concat(Concat(Slice(text, 0, start), fragment), Slice(text, end, Length(text)));
         return Normalize(joined);
     }
@@ -102,17 +117,58 @@ public static class RichTextEdit
         return Normalize(Concat(Concat(Slice(text, 0, start), middle), Slice(text, end, Length(text))));
     }
 
-    /// <summary>Only bold and italic kept on every run (S3-1, owner 2026-11-29): font, size and color come from the Template (TPL-024).</summary>
-    public static RichText KeepBoldItalic(RichText text) => Normalize(text with
+    /// <summary>
+    /// Only bold, italic and underline kept on every run (S3-1, owner 2026-11-29; C3.1L decision 10): font, size and
+    /// color come from the Template (TPL-024). Lists and indent stay.
+    /// </summary>
+    public static RichText KeepEmphasis(RichText text) => Normalize(text with
     {
         Paragraphs = [.. text.Paragraphs.Select(p => p with
         {
             Inlines = [.. p.Inlines.Select(i => i with
             {
-                Format = i.Format is { } f ? new RunFormat { Bold = f.Bold, Italic = f.Italic } : null,
+                Format = i.Format is { } f ? new RunFormat { Bold = f.Bold, Italic = f.Italic, Underline = f.Underline } : null,
             })],
         })],
     });
+
+    /// <summary>
+    /// The first and last paragraph (by index) a range touches. A selection that ends at the very start of a paragraph
+    /// doesn't touch it. Offsets as in <see cref="Slice"/>; an empty text has one paragraph.
+    /// </summary>
+    public static (int First, int Last) ParagraphRange(RichText text, int start, int end)
+    {
+        (start, end) = Clamp(text, start, end);
+        var paragraphs = ParagraphsOf(text);
+        int first = -1, last = 0, position = 0;
+        for (var i = 0; i < paragraphs.Length; i++)
+        {
+            var length = ParagraphLength(paragraphs[i]);
+            if (first < 0 && start <= position + length) first = i;
+            if (end >= position && (end > position || end == start)) last = i;
+            position += length + 1;
+        }
+        return (first, Math.Max(first, last));
+    }
+
+    /// <summary>
+    /// Makes every paragraph the range touches a list of one kind, or no list (null), keeping the indent. A paragraph
+    /// at indent 0 joining a list moves to 1 (SLD-024).
+    /// </summary>
+    public static RichText SetList(RichText text, int start, int end, ListKind? kind) =>
+        ChangeParagraphs(text, start, end, p => p with { List = kind });
+
+    /// <summary>Indents every paragraph the range touches by a number of levels, within 0..4 and never below 1 for a list (SLD-024).</summary>
+    public static RichText ChangeIndent(RichText text, int start, int end, int delta) =>
+        ChangeParagraphs(text, start, end, p => p with { Indent = p.Indent + delta });
+
+    /// <summary>Changes the touched paragraphs; <see cref="Normalize"/> then clamps their indent.</summary>
+    private static RichText ChangeParagraphs(RichText text, int start, int end, Func<Paragraph, Paragraph> change)
+    {
+        var (first, last) = ParagraphRange(text, start, end);
+        var paragraphs = ParagraphsOf(text);
+        return Normalize(new RichText { Paragraphs = [.. paragraphs.Select((p, i) => i >= first && i <= last ? change(p) : p)] });
+    }
 
     /// <summary>A paragraph per line (any line ending), with <c>{{...}}</c> markup read as tokens.</summary>
     public static RichText FromPlainText(string text)
@@ -142,12 +198,12 @@ public static class RichTextEdit
         }
     }
 
-    /// <summary>The second fragment carries on the first one's last paragraph.</summary>
+    /// <summary>The second fragment carries on the first one's last paragraph, which keeps its list and indent.</summary>
     private static RichText Concat(RichText a, RichText b)
     {
         var first = ParagraphsOf(a);
         var second = ParagraphsOf(b);
-        var joined = new Paragraph { Inlines = [.. first[^1].Inlines, .. second[0].Inlines] };
+        var joined = first[^1] with { Inlines = [.. first[^1].Inlines, .. second[0].Inlines] };
         return new RichText { Paragraphs = [.. first[..^1], joined, .. second[1..]] };
     }
 

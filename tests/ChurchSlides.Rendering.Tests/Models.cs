@@ -10,12 +10,16 @@ namespace ChurchSlides.Rendering.Tests;
 /// <summary>Small builders for resolved models, so tests read as the slide they draw.</summary>
 internal static class Models
 {
-    public static RunStyle Style(double size = 0.07, string color = "#FFFFFF", string font = "Segoe UI", bool bold = false, bool italic = false) =>
-        new() { FontFamily = font, FontSize = size, ColorHex = color, Bold = bold, Italic = italic };
+    public static RunStyle Style(double size = 0.07, string color = "#FFFFFF", string font = "Segoe UI", bool bold = false, bool italic = false, bool underline = false) =>
+        new() { FontFamily = font, FontSize = size, ColorHex = color, Bold = bold, Italic = italic, Underline = underline };
 
     public static RenderTextRun Text(string text, RunStyle? style = null) => new() { Text = text, Style = style ?? Style() };
 
     public static RenderParagraph Para(params RenderRun[] runs) => new() { Runs = [.. runs] };
+
+    /// <summary>A list or indented paragraph (SLD-024).</summary>
+    public static RenderParagraph Item(int indent, string? marker, string text, RunStyle? style = null) =>
+        new() { Runs = [Text(text, style)], Indent = indent, Marker = marker };
 
     public static RenderParagraph[] Lines(string text, RunStyle? style = null) =>
         [.. text.Split('\n').Select(line => Para(Text(line, style)))];
@@ -28,7 +32,8 @@ internal static class Models
         double lineSpacing = 1.0,
         Id<SlideTextBox>? id = null,
         bool copyright = false,
-        Shadow? shadow = null) => new()
+        Shadow? shadow = null,
+        RunStyle? markerStyle = null) => new()
         {
             SourceId = copyright ? null : id ?? Id<SlideTextBox>.New(),
             IsCopyright = copyright,
@@ -37,6 +42,8 @@ internal static class Models
             VAlign = v,
             LineSpacing = lineSpacing,
             Shadow = shadow,
+            MarkerStyle = markerStyle ?? Style(),
+            IndentStep = 1.5 * (markerStyle ?? Style()).FontSize,
             Paragraphs = [.. paragraphs],
         };
 
