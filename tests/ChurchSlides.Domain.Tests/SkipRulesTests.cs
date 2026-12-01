@@ -73,6 +73,29 @@ public class SkipRulesTests
     }
 
     [Fact]
+    public void SVC_033_clear_gives_back_the_placeholder_with_the_same_id_and_actions()
+    {
+        var placeholder = new PlaceholderItem
+        {
+            Id = I<ServiceItem>(300),
+            Placeholder = new PlaceholderSpec { Label = "Opening song", KindFilter = ShowKind.Song },
+            Actions = [new TriggeredAction { Trigger = new ShowEnded(), Commands = [new StopAudio()] }],
+            TemplateOverrideId = I<Template>(4),
+        };
+        var filled = ShowItems.FillPlaceholder(placeholder, Verses(8, marked: [5]));
+
+        var cleared = ShowItems.ClearToPlaceholder(filled);
+
+        Assert.Equal(placeholder, cleared);
+    }
+
+    [Fact]
+    public void SVC_033_clear_is_refused_for_an_item_that_was_never_a_placeholder()
+    {
+        Assert.Throws<InvalidOperationException>(() => ShowItems.ClearToPlaceholder(ShowItems.AddReference(Verses(3))));
+    }
+
+    [Fact]
     public void Adding_a_show_with_no_marks_starts_with_nothing_skipped_and_a_new_item_id()
     {
         var a = ShowItems.AddReference(Verses(3));

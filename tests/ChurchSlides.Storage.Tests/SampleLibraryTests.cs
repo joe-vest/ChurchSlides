@@ -20,7 +20,7 @@ public class SampleLibraryTests
         var scan = library.Monitor.Scan();
         Assert.Empty(scan.Problems);
         Assert.All(library.Shows.LoadAll(), f => Assert.Equal(LoadStatus.Ok, f.Result.Status));
-        Assert.Equal(8, library.Shows.LoadAll().Count);
+        Assert.Equal(10, library.Shows.LoadAll().Count);
         Assert.Equal(3, library.Templates.LoadAll().Count);
         var service = Assert.Single(library.Services.LoadAll()).Result.Value!;
         Assert.Equal(SampleLibrary.ServiceId, service.Id);
@@ -131,5 +131,27 @@ public class SampleLibraryTests
 
         Assert.NotEmpty(problems);
         Assert.Equal("Changed by hand", library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!.Name);
+    }
+
+    [Fact]
+    public void SVC_030_the_sample_library_has_the_sunday_morning_service_template_with_filtered_placeholders_and_empty_variables()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var template = library.ServiceTemplates.Load(SampleLibrary.ServiceTemplateId)!.Result.Value!;
+        var categories = library.Categories.Load().Result.Value!.Categories;
+        var liturgy = categories.Single(c => c.Name == "Communion liturgy").Id;
+
+        Assert.Equal("Sunday Morning", template.Name);
+        Assert.Equal(
+            ["Opening song", "Hymn", "Communion liturgy", "Response song"],
+            template.Items.OfType<PlaceholderItem>().Select(p => p.Placeholder.Label));
+        Assert.Equal(ShowKind.Song, template.Items.OfType<PlaceholderItem>().First().Placeholder.KindFilter);
+        Assert.Equal(liturgy, template.Items.OfType<PlaceholderItem>().Single(p => p.Placeholder.Label == "Communion liturgy").Placeholder.CategoryFilter);
+        Assert.Equal(["preacher", "sermonTitle", "catechismQuestion", "catechismAnswer"], template.Variables.Select(v => v.Name));
+        Assert.All(template.Variables, v => Assert.Equal("", v.Value)); // VAR-004
+        Assert.Equal(2, library.Shows.LoadAll().Count(f => f.Result.Value!.CategoryId == liturgy));
     }
 }

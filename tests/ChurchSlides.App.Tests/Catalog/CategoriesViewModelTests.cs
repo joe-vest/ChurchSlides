@@ -22,7 +22,7 @@ public sealed class CategoriesViewModelTests : IDisposable
     [Fact]
     public void CAT_002_lists_the_categories_by_name()
     {
-        Assert.Equal(["Hymns", "Scripture", "Welcome", "Worship"], vm.Items.Select(c => c.Name));
+        Assert.Equal(["Communion liturgy", "Hymns", "Scripture", "Welcome", "Worship"], vm.Items.Select(c => c.Name));
         Assert.False(vm.RenameCommand.CanExecute(null)); // nothing selected yet
     }
 
@@ -46,7 +46,7 @@ public sealed class CategoriesViewModelTests : IDisposable
         vm.AddCommand.Execute(null);
 
         Assert.Single(h.Prompts.Errors);
-        Assert.Equal(4, vm.Items.Count);
+        Assert.Equal(5, vm.Items.Count);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class CategoriesViewModelTests : IDisposable
 
         vm.DeleteCommand.Execute(null);
 
-        Assert.Equal(4, vm.Items.Count);
+        Assert.Equal(5, vm.Items.Count);
         Assert.Equal(h.CategoryNamed("Hymns"), h.Library.Shows.Load(SampleLibrary.AmazingGraceId)!.Result.Value!.CategoryId);
     }
 

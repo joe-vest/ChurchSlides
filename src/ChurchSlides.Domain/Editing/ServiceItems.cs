@@ -41,6 +41,21 @@ public static class ServiceItems
         return service with { Items = service.Items.SetItem(index, item) };
     }
 
+    /// <summary>A new Placeholder (SVC-002). The label is trimmed and required.</summary>
+    public static PlaceholderItem NewPlaceholder(PlaceholderSpec spec) =>
+        new() { Id = Id<ServiceItem>.New(), Placeholder = Clean(spec) };
+
+    /// <summary>Changes a Placeholder's label and filters, keeping its Id, Actions and Template override.</summary>
+    public static PlaceholderItem EditPlaceholder(PlaceholderItem item, PlaceholderSpec spec) =>
+        item with { Placeholder = Clean(spec) };
+
+    private static PlaceholderSpec Clean(PlaceholderSpec spec)
+    {
+        var label = spec.Label.Trim();
+        if (label.Length == 0) throw new ArgumentException("A Placeholder needs a label.", nameof(spec));
+        return spec with { Label = label };
+    }
+
     private static int IndexOf(Service service, Id<ServiceItem> itemId)
     {
         for (var i = 0; i < service.Items.Length; i++)

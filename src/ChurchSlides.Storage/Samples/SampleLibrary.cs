@@ -26,6 +26,15 @@ public static class SampleLibrary
     private static readonly Id<Category> Hymns = Fixed<Category>(10);
     private static readonly Id<Category> Worship = Fixed<Category>(11);
     private static readonly Id<Category> Welcome = Fixed<Category>(12);
+    private static readonly Id<Category> CommunionLiturgy = Fixed<Category>(13);
+
+    /// <summary>The Service Template "Sunday Morning" (SVC-030, C3.3 decision 11).</summary>
+    public static Id<ServiceTemplate> ServiceTemplateId { get; } = Fixed<ServiceTemplate>(60);
+
+    /// <summary>The Presentations "Communion liturgy A" and "Communion liturgy B", in the Category "Communion liturgy".</summary>
+    public static Id<Show> CommunionLiturgyAId { get; } = Fixed<Show>(39);
+
+    public static Id<Show> CommunionLiturgyBId { get; } = Fixed<Show>(40);
 
     private static readonly Id<Template> HymnsTemplate = Fixed<Template>(20);
     private static readonly Id<Template> WorshipTemplate = Fixed<Template>(21);
@@ -59,6 +68,7 @@ public static class SampleLibrary
         var shows = Shows();
         foreach (var show in shows) Check(library.Shows.Save(show, null), show.Title);
         Check(library.Services.Save(Service(shows), null), "Service");
+        Check(library.ServiceTemplates.Save(ServiceTemplate(), null), "Service Template");
         return problems;
     }
 
@@ -108,6 +118,7 @@ public static class SampleLibrary
             new Category { Id = Hymns, Name = "Hymns", DefaultTemplateId = HymnsTemplate },
             new Category { Id = Worship, Name = "Worship", DefaultTemplateId = WorshipTemplate },
             new Category { Id = Welcome, Name = "Welcome" },
+            new Category { Id = CommunionLiturgy, Name = "Communion liturgy" },
             BuiltInCategories.Scripture,
         ],
     };
@@ -171,7 +182,52 @@ public static class SampleLibrary
             ("Goodbye", ["See you next week"])),
         SermonOutline(),
         Catechism(),
+        Liturgy(39, "Communion liturgy A",
+            ("Invitation", ["The Lord be with you.", "And also with you."]),
+            ("Words", ["Take, eat; this is my body,", "given for you."])),
+        Liturgy(40, "Communion liturgy B",
+            ("Invitation", ["Lift up your hearts.", "We lift them up to the Lord."]),
+            ("Words", ["Drink of this, all of you;", "this is my blood, shed for you."])),
     ];
+
+    private static Show Liturgy(int n, string title, params (string Label, string[] Lines)[] slides) =>
+        Presentation(n, title, slides) with { CategoryId = CommunionLiturgy };
+
+    /// <summary>
+    /// "Sunday Morning": the weekly run order with Placeholders for the songs and the rotating liturgy (SVC-002,
+    /// SVC-030, SVC-032). Its Variables have names and no values (VAR-004).
+    /// </summary>
+    private static ServiceTemplate ServiceTemplate()
+    {
+        static PlaceholderItem Slot(int item, string label, Id<Category>? category, ShowKind? kind) => new()
+        {
+            Id = Fixed<ServiceItem>(item),
+            Placeholder = new PlaceholderSpec { Label = label, CategoryFilter = category, KindFilter = kind },
+        };
+        static ShowReferenceItem Reference(int item, int show) => new() { Id = Fixed<ServiceItem>(item), ShowId = Fixed<Show>(show) };
+
+        return new()
+        {
+            Id = ServiceTemplateId,
+            Name = "Sunday Morning",
+            Items =
+            [
+                Reference(60, 33),
+                Slot(61, "Opening song", null, ShowKind.Song),
+                Slot(62, "Hymn", Hymns, null),
+                Slot(63, "Communion liturgy", CommunionLiturgy, null),
+                Slot(64, "Response song", Worship, null),
+                Reference(65, 38),
+            ],
+            Variables =
+            [
+                new Variable { Name = "preacher" },
+                new Variable { Name = "sermonTitle" },
+                new Variable { Name = "catechismQuestion" },
+                new Variable { Name = "catechismAnswer" },
+            ],
+        };
+    }
 
     /// <summary>
     /// The weekly catechism slide: the question in bold over the answer, two boxes filled from Long text Variables

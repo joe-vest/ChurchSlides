@@ -94,4 +94,45 @@ public class ServiceItemsTests
     {
         Assert.Throws<ArgumentException>(() => ServiceItems.Replace(WithItems(1), Item(9)));
     }
+
+    [Fact]
+    public void SVC_002_a_new_placeholder_has_a_new_id_and_a_trimmed_label()
+    {
+        var spec = new PlaceholderSpec { Label = "  Offering song ", KindFilter = ShowKind.Song };
+        var a = ServiceItems.NewPlaceholder(spec);
+        var b = ServiceItems.NewPlaceholder(spec);
+
+        Assert.Equal("Offering song", a.Placeholder.Label);
+        Assert.Equal(ShowKind.Song, a.Placeholder.KindFilter);
+        Assert.NotEqual(a.Id, b.Id);
+        Assert.Throws<ArgumentException>(() => ServiceItems.NewPlaceholder(new PlaceholderSpec { Label = "  " }));
+    }
+
+    [Fact]
+    public void SVC_031_edit_placeholder_keeps_the_id_and_actions()
+    {
+        var item = ServiceItems.NewPlaceholder(new PlaceholderSpec { Label = "Hymn" }) with
+        {
+            Actions = [new TriggeredAction { Trigger = new ShowEnded(), Commands = [new StopAudio()] }],
+        };
+
+        var edited = ServiceItems.EditPlaceholder(item, new PlaceholderSpec { Label = " Closing hymn ", CategoryFilter = I<Category>(2) });
+
+        Assert.Equal(item.Id, edited.Id);
+        Assert.Equal(item.Actions, edited.Actions);
+        Assert.Equal("Closing hymn", edited.Placeholder.Label);
+        Assert.Equal(I<Category>(2), edited.Placeholder.CategoryFilter);
+    }
+
+    [Fact]
+    public void SVC_031_fill_keeps_position()
+    {
+        var placeholder = ServiceItems.NewPlaceholder(new PlaceholderSpec { Label = "Hymn" });
+        var service = ServiceItems.Insert(WithItems(1, 2), 1, placeholder);
+
+        var filled = ServiceItems.Replace(service, ShowItems.FillPlaceholder(placeholder, SampleData.SmallPresentation()));
+
+        Assert.Equal(service.Items.Select(i => i.Id), filled.Items.Select(i => i.Id));
+        Assert.IsType<ShowReferenceItem>(filled.Items[1]);
+    }
 }

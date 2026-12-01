@@ -92,6 +92,18 @@ public static class ShowItems
         SkippedSlideIds = SkipRules.DefaultsFor(show),
         FilledFrom = placeholder.Placeholder,
     };
+
+    /// <summary>
+    /// Gives a filled item back as the Placeholder it came from (SVC-033): same Id, Actions and Template override.
+    /// Throws for an item that doesn't remember a Placeholder.
+    /// </summary>
+    public static PlaceholderItem ClearToPlaceholder(ShowItem item) => new()
+    {
+        Id = item.Id,
+        TemplateOverrideId = item.TemplateOverrideId,
+        Actions = item.Actions,
+        Placeholder = item.FilledFrom ?? throw new InvalidOperationException("This item wasn't filled from a Placeholder."),
+    };
 }
 
 public enum SlideEditAction

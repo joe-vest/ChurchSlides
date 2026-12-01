@@ -16,7 +16,8 @@ public sealed record LibraryChanges(
     bool Templates,
     bool Categories,
     bool Settings,
-    bool IsOwn = false)
+    bool IsOwn = false,
+    bool ServiceTemplates = false)
 {
     /// <summary>Our own change to some Shows and, when <paramref name="categories"/>, to the Category list.</summary>
     public static LibraryChanges Own(IEnumerable<Id<Show>> shows, bool categories = false) =>
@@ -30,11 +31,15 @@ public sealed record LibraryChanges(
     public static LibraryChanges OwnTemplates() =>
         new(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), true, false, false, IsOwn: true);
 
+    /// <summary>Our own change to the Service Templates (C3.3a).</summary>
+    public static LibraryChanges OwnServiceTemplates() =>
+        new(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), false, false, false, IsOwn: true, ServiceTemplates: true);
+
     /// <summary>Our own change to library.json (C2.6a).</summary>
     public static LibraryChanges OwnSettings() =>
         new(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), false, false, true, IsOwn: true);
 
-    public bool IsEmpty => Services.Count == 0 && Shows.Count == 0 && !Templates && !Categories && !Settings;
+    public bool IsEmpty => Services.Count == 0 && Shows.Count == 0 && !Templates && !Categories && !Settings && !ServiceTemplates;
 }
 
 /// <summary>
@@ -46,6 +51,7 @@ public sealed class LoadedLibrary
     private readonly Dictionary<Id<Show>, Show> _shows = [];
     private readonly Dictionary<Id<Service>, Service> _services = [];
     private readonly Dictionary<Id<Template>, Template> _templates = [];
+    private readonly Dictionary<Id<ServiceTemplate>, ServiceTemplate> _serviceTemplates = [];
     private CategoryList _categories = new();
 
     private LoadedLibrary()
@@ -65,6 +71,7 @@ public sealed class LoadedLibrary
         foreach (var show in Values(library.Shows.LoadAll())) loaded._shows[show.Id] = show;
         foreach (var service in Values(library.Services.LoadAll())) loaded._services[service.Id] = service;
         foreach (var template in Values(library.Templates.LoadAll())) loaded._templates[template.Id] = template;
+        foreach (var template in Values(library.ServiceTemplates.LoadAll())) loaded._serviceTemplates[template.Id] = template;
         loaded._categories = library.Categories.Load().Result.Value ?? new();
         loaded.Settings = library.Settings.Load().Result.Value ?? new();
         loaded.Rebuild();
@@ -115,6 +122,17 @@ public sealed class LoadedLibrary
         if (_templates.Remove(id)) Rebuild();
     }
 
+    /// <summary>Every Service Template, by name (SVC-030).</summary>
+    public IReadOnlyList<ServiceTemplate> ServiceTemplates => [.. _serviceTemplates.Values.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    public ServiceTemplate? FindServiceTemplate(Id<ServiceTemplate> id) => _serviceTemplates.GetValueOrDefault(id);
+
+    /// <summary>Takes a Service Template the app itself just saved (C3.3a).</summary>
+    public void Put(ServiceTemplate template) => _serviceTemplates[template.Id] = template;
+
+    /// <summary>Drops a Service Template the app itself just deleted (C3.3a).</summary>
+    public void Remove(Id<ServiceTemplate> id) => _serviceTemplates.Remove(id);
+
     /// <summary>Takes a Category list the app itself just saved (C2.4 decision 16).</summary>
     public void PutCategories(CategoryList list)
     {
@@ -142,7 +160,7 @@ public sealed class LoadedLibrary
     {
         var services = new HashSet<Id<Service>>();
         var shows = new HashSet<Id<Show>>();
-        bool templates = false, categories = false, settings = false;
+        bool templates = false, categories = false, settings = false, serviceTemplates = false;
 
         foreach (var change in update.Changes)
         {
@@ -160,6 +178,10 @@ public sealed class LoadedLibrary
                     Reload(_templates, new Id<Template>(id), library.Templates);
                     templates = true;
                     break;
+                case LibraryFileKind.ServiceTemplate when change.Id is { } id:
+                    Reload(_serviceTemplates, new Id<ServiceTemplate>(id), library.ServiceTemplates);
+                    serviceTemplates = true;
+                    break;
                 case LibraryFileKind.Categories:
                     _categories = library.Categories.Load().Result.Value ?? _categories;
                     categories = true;
@@ -172,7 +194,7 @@ public sealed class LoadedLibrary
         }
 
         Rebuild();
-        return new(services, shows, templates, categories, settings);
+        return new(services, shows, templates, categories, settings, ServiceTemplates: serviceTemplates);
     }
 
     private static void Reload<T>(Dictionary<Id<T>, T> map, Id<T> id, IObjectRepository<T> repository) where T : class

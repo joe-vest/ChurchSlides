@@ -43,6 +43,57 @@ public static class ServiceCopying
         };
     }
 
+    /// <summary>
+    /// "Save as Service Template" (SVC-005, C3.3 decisions 2-4). A filled item that remembers its Placeholder becomes that
+    /// Placeholder again, keeping its Actions and Template override; a Show Copy becomes a Show Reference to its catalog
+    /// Show with its skip list; a Scripture Item becomes a stub (reference empty, Generated dropped). References and
+    /// Placeholders stay. A Show Copy whose catalog Show no longer exists (or that has no origin) is left out and
+    /// reported. Item Ids are new and Actions follow them. Timers and Actions are copied; every Variable keeps its name
+    /// and loses its value (VAR-004). <paramref name="existingId"/> is the template being replaced, if any.
+    /// </summary>
+    public static ToTemplateResult ToTemplate(
+        Service service, string name, Func<Id<Show>, Show?> findShow, Id<ServiceTemplate>? existingId = null)
+    {
+        var leftOut = new List<LeftOutItem>();
+        var kept = new List<ServiceItem>();
+        foreach (var item in service.Items)
+        {
+            var converted = ToTemplateItem(item, findShow);
+            if (converted is not null) kept.Add(converted);
+            else if (item is ShowCopyItem copy) leftOut.Add(new LeftOutItem(copy.LocalShow.Title, copy.OriginShowId is null ? LeftOutItem.NoOrigin : LeftOutItem.OriginDeleted));
+        }
+
+        var ids = RegisterItems(kept);
+        return new ToTemplateResult(
+            new ServiceTemplate
+            {
+                Id = existingId ?? Id<ServiceTemplate>.New(),
+                Name = name,
+                Items = [.. kept.Select(item => Remap(item, ids))],
+                Variables = [.. service.Variables.Select(v => v with { Value = "" })],
+                Timers = service.Timers,
+                Actions = ids.Map(service.Actions),
+            },
+            leftOut);
+    }
+
+    /// <summary>The item as a template holds it, or null for a Show Copy with no catalog Show to point at.</summary>
+    private static ServiceItem? ToTemplateItem(ServiceItem item, Func<Id<Show>, Show?> findShow) => item switch
+    {
+        ShowItem { FilledFrom: not null } filled => ShowItems.ClearToPlaceholder(filled),
+        ShowCopyItem { OriginShowId: { } origin } copy when findShow(origin) is not null => new ShowReferenceItem
+        {
+            Id = copy.Id,
+            TemplateOverrideId = copy.TemplateOverrideId,
+            Actions = copy.Actions,
+            ShowId = origin,
+            SkippedSlideIds = copy.SkippedSlideIds,
+        },
+        ShowCopyItem => null,
+        ScriptureItem scripture => scripture with { Scripture = scripture.Scripture with { Reference = "" }, Generated = null },
+        _ => item,
+    };
+
     private static IdRemapper RegisterItems(IEnumerable<ServiceItem> items)
     {
         var ids = new IdRemapper();
@@ -53,3 +104,14 @@ public static class ServiceCopying
     private static ServiceItem Remap(ServiceItem item, IdRemapper ids) =>
         item with { Id = ids.Map(item.Id), Actions = ids.Map(item.Actions) };
 }
+
+/// <summary>A Service Item that can't go into a Service Template, with the reason in words ("its catalog Show was deleted").</summary>
+public sealed record LeftOutItem(string Name, string Reason)
+{
+    public const string OriginDeleted = "its catalog Show was deleted";
+    public const string NoOrigin = "it has no catalog Show";
+
+    public override string ToString() => $"{Name} ({Reason})";
+}
+
+public sealed record ToTemplateResult(ServiceTemplate Template, IReadOnlyList<LeftOutItem> LeftOut);

@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.3 plan agreed; C3.3a next)
+Last updated: 2026-12-01 (C3.3a done; C3.3b next)
 
 ## Chunks
 
@@ -31,7 +31,7 @@ Last updated: 2026-12-01 (C3.3 plan agreed; C3.3a next)
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
 | C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md passed 2026-12-01 (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
-| C3.3 | Service Templates and Placeholders | plan agreed 2026-12-01 (docs/plans/C3.3.md): C3.3a domain, engine, sample and AS-01 (headless) next, then C3.3b Services window and Service editor. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
+| C3.3 | Service Templates and Placeholders | plan agreed 2026-12-01 (docs/plans/C3.3.md). C3.3a done: ServiceCopying.ToTemplate, ShowItems.ClearToPlaceholder, ServiceItems.NewPlaceholder/EditPlaceholder, LoadedLibrary Service Templates, ServiceTemplateOperations, ServiceOperations.CreateFromTemplate, sample "Sunday Morning" + Communion liturgy, acceptance AS-01 (547 domain, 171 storage, 145 engine, 379 app tests). C3.3b Services window and Service editor next. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
 | C3.4 | Operator right-click and font size steps | todo (owner, 2026-12-01: LIVE-042, LIVE-043, SLD-021c) |
 | C4.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -130,7 +130,6 @@ Last updated: 2026-12-01 (C3.3 plan agreed; C3.3a next)
 - From C2.5b:
   - The Service editor window and Services window were checked by tests and smoke tests only, not yet by eye; docs/checklists/C2.5.md covers them.
   - The Show editor's slide-list drag and drop now goes through the shared `ListReorder` (also used by the Service editor's item list); recheck it by eye with the C2.5 checklist.
-- C3.3: the Placeholder fill must call `ShowItems.FillPlaceholder` (C2.5 uses `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference` and `SkipRules`).
 - From C2.5c:
   - Each change in a copy editor rebuilds the Service editor's slide thumbnails for that item (render-thread work on every typing pause). Fine on the development PC; watch it on the church PC with the checklist, and keep unchanged slides' thumbnails if it lags.
   - Done in C2.7: a copy editor hides Skip and the Skipped marks, and its Save asks over its own window.
@@ -162,7 +161,6 @@ Last updated: 2026-12-01 (C3.3 plan agreed; C3.3a next)
   - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
   - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots (C5.1) don't draw a shadow yet.
   - The Show editor's new slide background row is covered by view-model tests, the existing window smoke test and the checklist; nobody has clicked it on screen yet.
-- C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.
 - First schema bump: add its migration step and an end-to-end test that opens an older file through `FolderLibrary` (C1.3 only tests the chain with fake steps, because every kind is still version 1).
 - Reading a file held open exclusively by a sync tool returns Unreadable (listed as a problem until the next event). Measure at G2 before adding read retries.

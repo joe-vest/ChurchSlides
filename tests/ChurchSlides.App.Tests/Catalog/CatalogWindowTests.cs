@@ -23,7 +23,7 @@ public sealed class CatalogWindowTests
         Dispatching.Until(() => window.IsLoaded);
 
         var list = Find<ListBox>(window);
-        Assert.Equal(8, list.Items.Count);
+        Assert.Equal(10, list.Items.Count);
         h.ViewModel.Search.Text = "doxo";
         Dispatching.Until(() => list.Items.Count == 1);
         Assert.Same(h.ViewModel.Search.Selected, list.SelectedItem);
@@ -41,10 +41,10 @@ public sealed class CatalogWindowTests
         Dispatching.Until(() => window.IsLoaded);
 
         var list = Find<ListBox>(window);
-        Assert.Equal(4, list.Items.Count);
+        Assert.Equal(5, list.Items.Count);
         var templates = Find<ComboBox>(window); // TPL-012: the Default Template drop-down
         Assert.False(templates.IsEnabled);
-        list.SelectedIndex = 0; // Hymns
+        list.SelectedIndex = 1; // Hymns (after Communion liturgy)
         Dispatching.Until(() => templates.IsEnabled);
         Assert.Equal("Hymns", Assert.IsType<EditorChoice<Id<Template>?>>(templates.SelectedItem).Name);
         Assert.Equal(4, templates.Items.Count); // None, Hymns, Plain, Worship

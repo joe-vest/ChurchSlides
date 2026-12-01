@@ -20,7 +20,7 @@ public sealed class ShowSearchViewModelTests : IDisposable
     [Fact]
     public void CAT_003_an_empty_search_lists_every_show_by_title_with_kind_and_category()
     {
-        Assert.Equal(["Amazing Grace", "Benediction", "Catechism", "Doxology", "Morning Light", "River of Grace", "Sermon outline", "Welcome"], Titles());
+        Assert.Equal(["Amazing Grace", "Benediction", "Catechism", "Communion liturgy A", "Communion liturgy B", "Doxology", "Morning Light", "River of Grace", "Sermon outline", "Welcome"], Titles());
         var grace = Search.Results[0];
         Assert.Equal("Song", grace.Kind);
         Assert.Equal("Hymns", grace.Category);
@@ -68,10 +68,10 @@ public sealed class ShowSearchViewModelTests : IDisposable
     public void CAT_001_kind_and_category_filters_narrow_the_list()
     {
         Assert.Equal(["All", "Songs", "Presentations"], Search.Kinds.Select(k => k.Label));
-        Assert.Equal(["All", "Hymns", "Scripture", "Welcome", "Worship"], Search.Categories.Select(c => c.Label));
+        Assert.Equal(["All", "Communion liturgy", "Hymns", "Scripture", "Welcome", "Worship"], Search.Categories.Select(c => c.Label));
 
         Search.Kind = Search.Kinds[2];
-        Assert.Equal(["Benediction", "Catechism", "Sermon outline", "Welcome"], Titles());
+        Assert.Equal(["Benediction", "Catechism", "Communion liturgy A", "Communion liturgy B", "Sermon outline", "Welcome"], Titles());
 
         Search.Kind = Search.Kinds[0];
         Search.Category = Search.Categories.Single(c => c.Label == "Hymns");
@@ -118,7 +118,7 @@ public sealed class ShowSearchViewModelTests : IDisposable
 
         Assert.Null(Search.Category.Id);
         Assert.DoesNotContain(Search.Categories, c => c.Id == welcome);
-        Assert.Equal(8, Search.Results.Count);
+        Assert.Equal(10, Search.Results.Count);
     }
 
     [Fact]

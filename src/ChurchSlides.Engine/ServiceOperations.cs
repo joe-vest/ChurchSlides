@@ -65,6 +65,22 @@ public sealed class ServiceOperations(
         };
     }
 
+    /// <summary>
+    /// A new Service from a Service Template, saved at once (SVC-003, <see cref="ServiceCopying.FromTemplate"/>). The template is
+    /// read from disk, as saved, so its skip lists come as saved.
+    /// </summary>
+    public ServiceResult CreateFromTemplate(Id<ServiceTemplate> templateId, string name, DateOnly date)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return new ServiceResult.Refused(EmptyNameReason);
+        var file = library.ServiceTemplates.Load(templateId);
+        return file switch
+        {
+            null => new ServiceResult.ChangedElsewhere(),
+            { Result: { Status: LoadStatus.Ok, Value: { } template } } => SaveNew(ServiceCopying.FromTemplate(template, name.Trim(), date)),
+            _ => new ServiceResult.Failed(file.Result.Error ?? "The Service Template can't be read."),
+        };
+    }
+
     /// <summary>Deletes the Service file, its draft and its state file (LIB-013, decision 5).</summary>
     public ServiceResult Delete(Id<Service> id)
     {

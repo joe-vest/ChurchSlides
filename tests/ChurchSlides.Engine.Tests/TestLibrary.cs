@@ -111,6 +111,7 @@ internal sealed class TestLibrary : IDisposable
                 Show s => library.Shows.Save(s, library.Shows.Load(s.Id)?.Stamp),
                 Service s => library.Services.Save(s, library.Services.Load(s.Id)?.Stamp),
                 Template t => library.Templates.Save(t, library.Templates.Load(t.Id)?.Stamp),
+                ServiceTemplate t => library.ServiceTemplates.Save(t, library.ServiceTemplates.Load(t.Id)?.Stamp),
                 LibrarySettings l => library.Settings.Save(l, library.Settings.Load().Stamp),
                 CategoryList c => library.Categories.Save(c, library.Categories.Load().Stamp),
                 _ => throw new ArgumentException(o.GetType().Name),

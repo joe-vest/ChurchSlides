@@ -150,4 +150,153 @@ public class ServiceCopyingTests
 
         Assert.Equal(before, VersionedFile.Serialize(original));
     }
+
+    // ---- Save as Service Template (SVC-005, SVC-030, VAR-004) ------------------------------
+
+    private static readonly PlaceholderSpec OpeningSong = new() { Label = "Opening song", CategoryFilter = I<Category>(2), KindFilter = ShowKind.Song };
+
+    private static int N<T>(Id<T> id) => int.Parse(id.ToString()[^12..], System.Globalization.CultureInfo.InvariantCulture);
+
+    private static Show Catalog(int n) => SampleData.SmallPresentation() with { Id = I<Show>(n) };
+
+    private static ServiceTemplate ToTemplate(Service service, params int[] catalogShows) =>
+        ServiceCopying.ToTemplate(service, "Sunday Morning", id => catalogShows.Contains(N(id)) ? Catalog(N(id)) : null).Template;
+
+    [Fact]
+    public void SVC_005_a_filled_placeholder_becomes_a_placeholder_again()
+    {
+        var item = new ShowReferenceItem
+        {
+            Id = I<ServiceItem>(1),
+            ShowId = I<Show>(5),
+            FilledFrom = OpeningSong,
+            TemplateOverrideId = I<Template>(4),
+            Actions = [new TriggeredAction { Trigger = new ShowEnded(), Commands = [new StopAudio()] }],
+        };
+        var template = ToTemplate(SampleData.Service() with { Items = [item], Actions = [] }, 5);
+
+        var placeholder = Assert.IsType<PlaceholderItem>(Assert.Single(template.Items));
+        Assert.Equal(OpeningSong, placeholder.Placeholder);
+        Assert.Equal(item.TemplateOverrideId, placeholder.TemplateOverrideId);
+        Assert.IsType<StopAudio>(Assert.Single(Assert.Single(placeholder.Actions).Commands));
+        Assert.NotEqual(item.Id, placeholder.Id);
+    }
+
+    [Fact]
+    public void SVC_005_a_filled_copy_becomes_its_placeholder()
+    {
+        var item = new ShowCopyItem { Id = I<ServiceItem>(1), LocalShow = Catalog(5), OriginShowId = I<Show>(5), FilledFrom = OpeningSong };
+        var template = ToTemplate(SampleData.Service() with { Items = [item], Actions = [] }); // even when its catalog Show is gone
+
+        Assert.Equal(OpeningSong, Assert.IsType<PlaceholderItem>(Assert.Single(template.Items)).Placeholder);
+    }
+
+    [Fact]
+    public void SVC_005_a_show_copy_becomes_a_reference_to_its_catalog_show_with_its_skips()
+    {
+        var item = new ShowCopyItem
+        {
+            Id = I<ServiceItem>(1),
+            LocalShow = Catalog(9),
+            OriginShowId = I<Show>(5),
+            SkippedSlideIds = [I<Slide>(50)],
+            TemplateOverrideId = I<Template>(4),
+        };
+        var template = ToTemplate(SampleData.Service() with { Items = [item], Actions = [] }, 5);
+
+        var reference = Assert.IsType<ShowReferenceItem>(Assert.Single(template.Items));
+        Assert.Equal(I<Show>(5), reference.ShowId);
+        Assert.Equal([I<Slide>(50)], reference.SkippedSlideIds.ToArray());
+        Assert.Equal(item.TemplateOverrideId, reference.TemplateOverrideId);
+        Assert.Null(reference.FilledFrom);
+    }
+
+    [Fact]
+    public void SVC_005_a_copy_whose_show_was_deleted_is_left_out_and_reported()
+    {
+        var gone = new ShowCopyItem { Id = I<ServiceItem>(1), LocalShow = Catalog(9) with { Title = "Announcements" }, OriginShowId = I<Show>(5) };
+        var orphan = new ShowCopyItem { Id = I<ServiceItem>(2), LocalShow = Catalog(10) with { Title = "Extra" } };
+        var kept = new ShowReferenceItem { Id = I<ServiceItem>(3), ShowId = I<Show>(5) };
+
+        var made = ServiceCopying.ToTemplate(SampleData.Service() with { Items = [gone, orphan, kept], Actions = [] }, "x", _ => null);
+
+        Assert.Single(made.Template.Items);
+        Assert.Equal(
+            ["Announcements (its catalog Show was deleted)", "Extra (it has no catalog Show)"],
+            made.LeftOut.Select(l => l.ToString()));
+    }
+
+    [Fact]
+    public void SVC_005_a_scripture_item_becomes_a_stub_keeping_bible_and_settings()
+    {
+        var template = ToTemplate(SampleData.Service()); // the sample Service has a generated Scripture Item
+
+        var stub = Assert.IsType<ScriptureItem>(template.Items.Single(i => i is ScriptureItem));
+        Assert.Null(stub.Generated);
+        Assert.Equal("", stub.Scripture.Reference);
+        Assert.Equal("esv", stub.Scripture.BibleId);
+        Assert.Equal(2, stub.Scripture.VersesPerSlide);
+        Assert.False(stub.Scripture.ShowVerseNumbers);
+        Assert.Equal(I<Template>(3), stub.Scripture.TemplateId);
+    }
+
+    [Fact]
+    public void SVC_005_item_ids_are_new_and_actions_follow_them()
+    {
+        var service = SampleData.Service(); // item 100 filled (-> placeholder), 102 a placeholder, a jump to item 102
+        var template = ToTemplate(service, 5);
+
+        Assert.Empty(service.Items.Select(i => i.Id).Intersect(template.Items.Select(i => i.Id)));
+        var jump = Assert.Single(Assert.Single(template.Actions, a => a.Trigger is ServiceStarted).Commands.OfType<GoToItem>());
+        Assert.Equal(template.Items.Single(i => i is PlaceholderItem { Placeholder.Label: "Communion liturgy" }).Id, jump.ItemId);
+    }
+
+    [Fact]
+    public void VAR_004_save_as_keeps_every_name_and_clears_every_value()
+    {
+        var template = ToTemplate(SampleData.Service());
+
+        Assert.Equal(["preacher", "sermon_title"], template.Variables.Select(v => v.Name));
+        Assert.All(template.Variables, v => Assert.Equal("", v.Value));
+    }
+
+    [Fact]
+    public void SVC_030_timers_and_actions_are_copied_and_the_id_is_the_replaced_templates()
+    {
+        var service = SampleData.Service();
+        var replaced = I<ServiceTemplate>(77);
+        var template = ServiceCopying.ToTemplate(service, "Sunday Morning", _ => null, replaced).Template;
+
+        Assert.Equal(replaced, template.Id);
+        Assert.Equal("Sunday Morning", template.Name);
+        Assert.Equal(service.Timers, template.Timers);
+        Assert.Equal(service.Actions.Length, template.Actions.Length);
+        Assert.NotEqual(replaced, ServiceCopying.ToTemplate(service, "x", _ => null).Template.Id);
+    }
+
+    [Fact]
+    public void SVC_035_a_service_from_a_template_shares_nothing_with_it()
+    {
+        var template = SampleData.ServiceTemplate();
+        var service = ServiceCopying.FromTemplate(template, "x", Date);
+
+        _ = template with { Name = "Changed", Items = [], Variables = [new Variable { Name = "other" }] };
+
+        Assert.Equal(template.Items.Length, service.Items.Length);
+        Assert.Equal("preacher", Assert.Single(service.Variables).Name);
+        Assert.Equal(template.Id, service.CreatedFromServiceTemplateId);
+    }
+
+    [Fact]
+    public void VAR_004_a_new_service_copies_the_templates_names_and_any_defaults_in_the_file()
+    {
+        var template = SampleData.ServiceTemplate() with
+        {
+            Variables = [new Variable { Name = "preacher", Value = "TBD" }, new Variable { Name = "sermonTitle" }],
+        };
+        var service = ServiceCopying.FromTemplate(template, "x", Date);
+
+        Assert.Equal(["TBD", ""], service.Variables.Select(v => v.Value));
+        Assert.Equal(["preacher", "sermonTitle"], service.Variables.Select(v => v.Name));
+    }
 }
