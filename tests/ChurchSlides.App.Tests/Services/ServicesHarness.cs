@@ -157,5 +157,7 @@ internal sealed class FakeServicePrompts : IServicePrompts
 
     public string? AskName(string what) => throw new NotSupportedException("The Service editor asks for no names.");
 
+    public string? ChooseImage() => throw new NotSupportedException("The Service editor asks for no images.");
+
     public void ShowError(string message) => Errors.Add(message);
 }

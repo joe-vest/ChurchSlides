@@ -198,6 +198,20 @@
                                   Style="{StaticResource ToolCombo}" ToolTip="This slide's Template" />
                     </StackPanel>
 
+                    <!-- Slide background (C3.1 decision 13, SLD-006): the Template's, a color, or an image copied into the Library. -->
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,6,12,0" IsEnabled="{Binding HasSlides}">
+                        <TextBlock Text="Background" Style="{StaticResource FieldLabel}" />
+                        <Button Content="Template" Command="{Binding ClearSlideBackgroundCommand}" Style="{StaticResource ToolButton}"
+                                ToolTip="Use the Template's background" />
+                        <editing:ColorPicker x:Name="SlideBackgroundPicker" ToolTip="A color background for this slide" />
+                        <Button Content="Choose image…" Click="OnChooseSlideImage" Style="{StaticResource ToolButton}"
+                                IsEnabled="{Binding CanChooseSlideImage}" ToolTip="A PNG, JPEG or BMP image for this slide, copied into the Library" />
+                        <TextBlock Text="{Binding SlideBackgroundDescription}" VerticalAlignment="Center" Margin="12,0" />
+                        <TextBlock Text="Fit" Style="{StaticResource FieldLabel}" Margin="12,0,6,0" />
+                        <ComboBox x:Name="SlideFitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding SlideBackgroundFit}"
+                                  IsEnabled="{Binding SlideBackgroundIsImage}" Style="{StaticResource ToolCombo}" />
+                    </StackPanel>
+
                     <!-- The canvas: the rendered slide, box outlines and the editor over the selected box (C2.3 decision 3). -->
                     <Grid>
                         <Grid x:Name="CanvasArea" Margin="12" SizeChanged="OnCanvasAreaSized" ClipToBounds="True">

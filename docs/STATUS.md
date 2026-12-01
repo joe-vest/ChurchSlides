@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.1b done)
+Last updated: 2026-12-01 (C3.1 done)
 
 ## Chunks
 
@@ -27,7 +27,7 @@ Last updated: 2026-12-01 (C3.1b done)
 | C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner ran docs/checklists/C2.6.md 2026-12-01: all good. G2 next |
 | G2 | Owner builds and presents a real Service (M2) | done 2026-12-01: looks good, no new fixes reported |
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
-| C3.1 | Template editor and Library defaults | in progress (docs/plans/C3.1.md): C3.1a Template operations done (448 domain, 155 storage, 135 engine, first acceptance test AS-05 in the new `ChurchSlides.Acceptance.Tests`), C3.1b Templates window and Template editor done (305 app tests; docs/checklists/C3.1.md started). Next: C3.1c |
+| C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner runs docs/checklists/C3.1.md |
 | C3.1L | Lists and underline | todo, after C3.1 (owner, 2026-12-01) |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -96,7 +96,7 @@ Last updated: 2026-12-01 (C3.1b done)
   - PLT-005: working set reached about 430 MB after presenting the sample Service with a 4K Output on the development PC (S6 peaked at 304 MB). Check the church PC's figure at G1 (its Output is smaller); if it is high there too, look at the pre-render window and caches in C9.2.
   - The operator list doesn't show a missing Show's title (the Service only holds its Id). The pre-service check (C6.2) or C2.5 could remember it.
 - From the owner's FreeShow screenshots (2026-11-30, local only in `temp/`):
-  - SLD-025 (backlog): the owner uses a drop shadow (the countdown digits, probably the white-on-blue text). `TextDefaults` holds Outline/Shadow per Template Box, but the renderer doesn't draw them. Decide with C3.1 (Template editor): a Template-level shadow drawn as geometry, cost measured at G0 (62 ms per slide for an outline).
+  - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits are drawn by C5.1, which must draw the shadow on its live slot too.
   - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
   - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background.
@@ -132,6 +132,10 @@ Last updated: 2026-12-01 (C3.1b done)
   - The Template editor window was checked by its smoke test and an off-screen render only; nobody has dragged a box on screen yet. The checklist covers it.
   - A draft restored after a crash loses a chosen background image that wasn't saved yet (the draft holds the Template, not the outside file); the preview then shows the missing-image grey until an image is chosen again.
   - A background image copied at Save stays in `media/images/` when that Save then hits ChangedElsewhere and the operator picks Reload (as for the logo; LIB-012 clean-up comes later).
+- From C3.1c:
+  - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
+  - The shadow's cost on the church PC comes from the checklist (the log line). Timer slots (C5.1) don't draw a shadow yet.
+  - The Show editor's new slide background row is covered by view-model tests, the existing window smoke test and the checklist; nobody has clicked it on screen yet.
 - C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.
 - First schema bump: add its migration step and an end-to-end test that opens an older file through `FolderLibrary` (C1.3 only tests the chain with fake steps, because every kind is still version 1).

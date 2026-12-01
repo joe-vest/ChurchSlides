@@ -46,7 +46,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-003 | MUST | C2.1 | done (C2.1a: Placement.Canvas at any size; PlacementTests.SLD_003_*) |
 | SLD-004 | SHOULD | C2.6 | done (Q-012: warning only. C2.6a: a saved canvas redraws at the new aspect, no file rewritten, CompositionTests.SLD_004_*; C2.6b: the warning and the confirmation, SettingsViewModelTests.SLD_004_*) |
 | SLD-005 | MUST | C1.1 | done (C1.1 types and file format; C2.1a TextLayout sizes runs from canvas height, SlideRendererTests.SLD_005_*, golden images) |
-| SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); C3.1b: Template background color or image, TemplateEditorViewModelTests.SLD_006_*; the slide override in C3.1c |
+| SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); C3.1b: Template background color or image, TemplateEditorViewModelTests.SLD_006_*; C3.1c: the slide background override (Template / Color / Image, the image copied into the Library when chosen), ShowSlidesTests.SLD_006_*, ShowEditorViewModelTests.SLD_006_* |
 | SLD-007 | MUST | C2.1 | done (C2.1b: ImageCache decodes at canvas size, caches a downscaled copy keyed by content hash and size, keeps no originals; EXIF orientation; ImageCacheTests.SLD_007_*) |
 | SLD-008 | SHOULD | C2.1 | done (C2.1b: JPEG, PNG with transparency, BMP, GIF first frame; WebP through the Windows codec if installed, else Missing; ImageCacheTests.SLD_008_*) |
 | SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
@@ -55,7 +55,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | COULD | C3.1L | todo |
-| SLD-025 | COULD | backlog | todo |
+| SLD-025 | SHOULD | C3.1 | done (C3.1c: the Template editor Shadow tick, TemplateEditorViewModelTests.SLD_025_*; drawn at pre-render, SlideRendererTests.SLD_025_*, golden shadow.png; pre-render time in the log, PreRenderTests.SLD_025_*). Owner checks the look and time on the church PC |
+| SLD-025a | COULD | backlog | todo (text outline) |
 | SLD-026 | MUST | C2.3 | done (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; C2.3c: canvas is the renderer's picture, ShowEditorViewModelTests.SLD_026_*, ShowEditorWindowTests.SLD_026_*) |
 | SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
 | SLD-028 | SHOULD | C2.3 | done (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; C2.3c: box and slide-row flag, ShowEditorViewModelTests.SLD_028_*) |
@@ -65,8 +66,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-003 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: a Template save reaches the Output, CompositionTests.TPL_003_*, AS-05 TemplateChangeTests.AS_05_*; C3.1b: an editor save goes into the loaded Library, TemplateEditorViewModelTests.TPL_003_* |
 | TPL-010 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template; C2.4c: slide Template and Show Default Template drop-downs, ShowEditorShellTests.SHOW_005_TPL_010_*; C2.6a: a saved Library default Template, SettingsOperationsTests.TPL_010_*, CompositionTests.TPL_010_*; C2.6b: the Default Template drop-down, SettingsViewModelTests.TPL_010_*; Category defaults in C3.1) |
 | TPL-011 | COULD | backlog | todo |
-| TPL-012 | MUST | C3.1 | partial (C3.1a: CatalogOperations.SetCategoryTemplate, CatalogEditingTests.TPL_012_*, TemplateOperationsTests.TPL_012_*; the drop-down in C3.1c) |
-| TPL-013 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: AS-05 TemplateChangeTests.AS_05_*; the drop-down in C3.1c |
+| TPL-012 | MUST | C3.1 | done (C3.1a: CatalogOperations.SetCategoryTemplate, CatalogEditingTests.TPL_012_*, TemplateOperationsTests.TPL_012_*; C3.1c: the Categories dialog Default Template drop-down, CategoriesViewModelTests.TPL_012_*) |
+| TPL-013 | MUST | C1.2, C3.1 | done (C1.2a logic; C3.1a: AS-05 TemplateChangeTests.AS_05_*; C3.1c: a Category default reaches the presenting slide, CompositionTests.TPL_013_*) |
 | TPL-020 | MUST | C1.2 | done (C1.2a logic; C2.3c: bound and detached boxes in the Show editor) |
 | TPL-021 | MUST | C1.2 | done (C1.2a logic; C2.3c: bound boxes can't move, ShowEditorViewModelTests.TPL_021_*) |
 | TPL-022 | MUST | C1.2 | done (C1.2a logic; C2.3c: detached boxes keep their geometry and the Template Box's defaults) |

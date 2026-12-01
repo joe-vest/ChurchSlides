@@ -167,6 +167,9 @@ public sealed class Composition : IDisposable
     public TemplateOperations Templates(Func<Id<Template>, bool> isOpenInEditor) =>
         new(Library, Loaded, Drafts, isOpenInEditor, ApplyChanges);
 
+    /// <summary>Copies a chosen image into the Library's media/images/ (LIB-003; the slide background override, C3.1 decision 13).</summary>
+    public MediaImport ImportImage(string path) => MediaFiles.Import(Library.Layout, path, MediaFileKind.Image);
+
     /// <summary>After a Template editor save: the Template goes into the loaded Library, then as for any own change.</summary>
     internal void ApplySavedTemplate(Template template)
     {
@@ -321,7 +324,13 @@ public sealed class Composition : IDisposable
         driver?.RefreshCurrent();
     }
 
-    private PreRenderWindow NewWindow() => new(RenderThread, Images, Placement.Size, aspect);
+    /// <summary>Logs one line per Output pre-render (on the render thread), so the shadow's cost can be read on the church PC (SLD-025).</summary>
+    private PreRenderWindow NewWindow()
+    {
+        var size = Placement.Size;
+        return new(RenderThread, Images, size, aspect, (model, time) => log.Write(string.Create(CultureInfo.InvariantCulture,
+            $"Pre-render {time.TotalMilliseconds:F0} ms at {size.Width}x{size.Height}{(model.TextBoxes.Any(b => b.Shadow is not null) ? ", with shadow" : "")}")));
+    }
 
     private void RefreshLogo()
     {

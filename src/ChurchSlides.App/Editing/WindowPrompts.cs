@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Win32;
 
 namespace ChurchSlides.App.Editing;
 
@@ -35,6 +36,15 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
             "Restore draft", "Discard draft") != 1;
 
     public string? AskName(string what) => PromptDialog.Show(Owner, $"{what} name (letters, digits and _, no spaces):", [$"Insert {what}", "Cancel"], withText: true).Text;
+
+    public virtual string? ChooseImage() => OpenImage("Choose the background image");
+
+    /// <summary>A PNG, JPEG or BMP file, or null when cancelled.</summary>
+    protected string? OpenImage(string title)
+    {
+        var dialog = new OpenFileDialog { Title = title, Filter = "Images (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp" };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
 
     public void ShowError(string message)
     {

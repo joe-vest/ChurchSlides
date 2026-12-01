@@ -224,6 +224,26 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void TPL_013_a_new_category_default_reaches_the_presenting_slide_at_once() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var session = composition.Session!;
+        var item = session.State.Sequence.Items.First(i => i.Show?.Id == SampleLibrary.AmazingGraceId);
+        var slide = new SlideRef(item.ItemId, item.Slides[0].SlideId);
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        var shown = composition.OutputStage.Showing.Slide;
+        var plain = composition.Loaded.Templates.Single(t => t.Name == "Plain");
+        var hymns = composition.Loaded.FindShow(SampleLibrary.AmazingGraceId)!.CategoryId;
+
+        Assert.IsType<CatalogResult.Done>(composition.Catalog(_ => false).SetCategoryTemplate(hymns, plain.Id));
+
+        Assert.Equal(plain.Id, composition.ModelFor(slide)!.TemplateId);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+    });
+
+    [Fact]
     public void LIVE_040_a_show_created_in_the_catalog_and_given_a_slide_in_the_editor_is_found_and_presented() => OnUiThread(() =>
     {
         var clock = new FakeClock();

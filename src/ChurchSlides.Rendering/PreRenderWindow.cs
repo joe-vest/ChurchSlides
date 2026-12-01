@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows.Media.Imaging;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
@@ -10,7 +11,8 @@ namespace ChurchSlides.Rendering;
 /// changes. Held renders are keyed by <see cref="RenderModel"/> reference, because a refreshed
 /// model is a new object. Call from one thread (the UI thread); rendering runs on the render thread.
 /// </summary>
-public sealed class PreRenderWindow(RenderThread thread, ImageCache images, PixelSize output, CanvasAspect aspect)
+/// <param name="timed">Told each render's time, on the render thread (the log's pre-render line, SLD-025).</param>
+public sealed class PreRenderWindow(RenderThread thread, ImageCache images, PixelSize output, CanvasAspect aspect, Action<RenderModel, TimeSpan>? timed = null)
 {
     private readonly Dictionary<RenderModel, Task<RenderedSlide>> held = new(ReferenceEqualityComparer.Instance);
 
@@ -27,7 +29,7 @@ public sealed class PreRenderWindow(RenderThread thread, ImageCache images, Pixe
     {
         if (held.TryGetValue(model, out var task) && !task.IsFaulted)
             return task;
-        task = RenderAsync(thread, images, model, output, aspect);
+        task = RenderAsync(thread, images, model, output, aspect, timed);
         held[model] = task;
         return task;
     }
@@ -43,11 +45,18 @@ public sealed class PreRenderWindow(RenderThread thread, ImageCache images, Pixe
     }
 
     /// <summary>Loads the background through the image cache at canvas size, then renders on the render thread.</summary>
-    internal static async Task<RenderedSlide> RenderAsync(RenderThread thread, ImageCache images, RenderModel model, PixelSize output, CanvasAspect aspect)
+    internal static async Task<RenderedSlide> RenderAsync(
+        RenderThread thread, ImageCache images, RenderModel model, PixelSize output, CanvasAspect aspect, Action<RenderModel, TimeSpan>? timed = null)
     {
         BitmapSource? background = null;
         if (model.Background is { Kind: MediaKind.Image, MediaPath: { } path })
             background = (await images.GetAsync(path, Placement.CanvasSize(output, aspect)).ConfigureAwait(false)).Image;
-        return await thread.InvokeAsync(() => SlideRenderer.Render(model, output, aspect, background)).ConfigureAwait(false);
+        return await thread.InvokeAsync(() =>
+        {
+            var started = Stopwatch.GetTimestamp();
+            var slide = SlideRenderer.Render(model, output, aspect, background);
+            timed?.Invoke(model, Stopwatch.GetElapsedTime(started));
+            return slide;
+        }).ConfigureAwait(false);
     }
 }

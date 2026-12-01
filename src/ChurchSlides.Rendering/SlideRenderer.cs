@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
@@ -55,11 +56,13 @@ public static class SlideRenderer
         var canvas = new PixelSize((int)canvasRect.Width, (int)canvasRect.Height);
         var boxes = model.TextBoxes.Select(b => TextLayout.Layout(b, canvas)).ToList();
 
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen())
+        var visual = new ContainerVisual();
+        foreach (var box in boxes)
         {
-            foreach (var box in boxes)
+            var boxVisual = new DrawingVisual { Effect = ShadowEffect(box.Box.Shadow, canvas.Height) };
+            using (var dc = boxVisual.RenderOpen())
                 dc.DrawText(box.Text, box.Origin);
+            visual.Children.Add(boxVisual);
         }
         var text = new RenderTargetBitmap(Math.Max(1, canvas.Width), Math.Max(1, canvas.Height), 96, 96, PixelFormats.Pbgra32);
         text.Render(visual);
@@ -71,5 +74,26 @@ public static class SlideRenderer
             text,
             [.. boxes.SelectMany(b => b.LiveSlots)],
             [.. boxes.Where(b => b.Overflows).Select(b => b.Box.SourceId)]);
+    }
+
+    /// <summary>
+    /// SLD-025: drawn into the text layer here, at pre-render, so a fade costs nothing more. Offsets and blur are fractions
+    /// of canvas height; the color's alpha is the shadow's opacity.
+    /// </summary>
+    private static DropShadowEffect? ShadowEffect(Shadow? shadow, int canvasHeight)
+    {
+        if (shadow is null) return null;
+        var color = Paint.Color(shadow.ColorHex, Colors.Black);
+        var effect = new DropShadowEffect
+        {
+            Color = Color.FromRgb(color.R, color.G, color.B),
+            Opacity = color.A / 255.0,
+            ShadowDepth = Math.Sqrt((shadow.OffsetX * shadow.OffsetX) + (shadow.OffsetY * shadow.OffsetY)) * canvasHeight,
+            Direction = Math.Atan2(-shadow.OffsetY, shadow.OffsetX) * 180 / Math.PI, // WPF angles turn anticlockwise from the right
+            BlurRadius = shadow.Blur * canvasHeight,
+            RenderingBias = RenderingBias.Quality,
+        };
+        effect.Freeze();
+        return effect;
     }
 }

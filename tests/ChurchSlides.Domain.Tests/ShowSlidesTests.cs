@@ -125,6 +125,17 @@ public class ShowSlidesTests
     }
 
     [Fact]
+    public void SLD_006_set_background_override_on_a_slide_and_clear_it()
+    {
+        var red = new Background { Kind = MediaKind.SolidColor, ColorHex = "#C5221F" };
+        var show = ShowSlides.SetBackgroundOverride(Verses(2), 1, red);
+        Assert.Null(show.Slides[0].BackgroundOverride);
+        Assert.Equal(red, show.Slides[1].BackgroundOverride);
+
+        Assert.Null(ShowSlides.SetBackgroundOverride(show, 1, null).Slides[1].BackgroundOverride);
+    }
+
+    [Fact]
     public void SHOW_008_SVC_025_skip_mark_is_refused_on_a_cued_show()
     {
         var result = SkipRules.SetSkippedByDefault(Cued(Verses(3), 1), S(2), true);

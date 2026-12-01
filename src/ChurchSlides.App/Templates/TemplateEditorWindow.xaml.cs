@@ -51,6 +51,7 @@ public partial class TemplateEditorWindow : Window
         VAlignBox.ItemsSource = Enum.GetValues<VerticalAlign>().Select(a => new EditorChoice<VerticalAlign>(a, a.ToString())).ToList();
         SpacingBox.ItemsSource = new[] { 0.8, 1.0, 1.2, 1.5, 2.0 }.Select(s => new EditorChoice<double>(s, s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
         TextColor.Chosen += hex => Do(() => vm.ColorHex = hex);
+        ShadowPicker.Chosen += hex => Do(() => vm.ShadowColor = hex);
         BackgroundPicker.Chosen += hex => Do(() => vm.SetBackgroundColor(hex));
 
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, _) => Do(vm.Undo)));
@@ -114,6 +115,7 @@ public partial class TemplateEditorWindow : Window
             if (!FontBox.IsKeyboardFocusWithin) FontBox.Text = vm.FontFamily;
             if (!SizeBox.IsKeyboardFocusWithin) SizeBox.Text = vm.FontSize.ToString("0.#", CultureInfo.CurrentCulture);
             TextColor.Color = vm.ColorHex;
+            ShadowPicker.Color = vm.ShadowColor;
             BackgroundPicker.Color = vm.BackgroundIsImage ? null : vm.BackgroundColor;
         }
         finally

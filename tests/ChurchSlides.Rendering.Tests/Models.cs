@@ -27,7 +27,8 @@ internal static class Models
         VerticalAlign v = VerticalAlign.Middle,
         double lineSpacing = 1.0,
         Id<SlideTextBox>? id = null,
-        bool copyright = false) => new()
+        bool copyright = false,
+        Shadow? shadow = null) => new()
         {
             SourceId = copyright ? null : id ?? Id<SlideTextBox>.New(),
             IsCopyright = copyright,
@@ -35,6 +36,7 @@ internal static class Models
             HAlign = h,
             VAlign = v,
             LineSpacing = lineSpacing,
+            Shadow = shadow,
             Paragraphs = [.. paragraphs],
         };
 

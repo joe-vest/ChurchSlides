@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
@@ -9,6 +10,7 @@ using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Engine;
 using ChurchSlides.Rendering;
+using ChurchSlides.Storage;
 
 namespace ChurchSlides.App.Editing;
 
@@ -33,6 +35,9 @@ public interface IEditorPrompts
 
     /// <summary>A Variable or Timer name, or null when cancelled.</summary>
     string? AskName(string what);
+
+    /// <summary>A background image: a PNG, JPEG or BMP file (C3.1 decisions 6, 13). Null when cancelled.</summary>
+    string? ChooseImage();
 
     void ShowError(string message);
 }
@@ -128,6 +133,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private readonly LoadedLibrary library;
     private readonly IEditorPrompts prompts;
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
+    private readonly Func<string, MediaImport>? importImage;
     private readonly UndoHistory<Show, EditorCaret> history = new(UndoSteps, VersionedFile.Serialize);
     private readonly Dictionary<Slide, SlideInfo> infos = new(ReferenceEqualityComparer.Instance);
     private IReadOnlyList<EditorSlideRow> slides = [];
@@ -140,18 +146,32 @@ public sealed class ShowEditorViewModel : ObservableObject
     private IReadOnlyList<EditorChoice<Id<Template>?>> slideTemplateChoices = [];
     private IReadOnlyList<EditorChoice<Id<Category>>> categoryChoices = [];
 
-    public ShowEditorViewModel(ShowEditSession session, LoadedLibrary library, IEditorPrompts prompts, Func<RenderModel, Task<ImageSource?>>? thumbnails = null)
-        : this(new CatalogShowTarget(session), library, prompts, thumbnails)
+    public ShowEditorViewModel(
+        ShowEditSession session,
+        LoadedLibrary library,
+        IEditorPrompts prompts,
+        Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
+        Func<string, MediaImport>? importImage = null)
+        : this(new CatalogShowTarget(session), library, prompts, thumbnails, importImage: importImage)
     {
     }
 
     /// <param name="slideIndex">The slide to open at (C2.5 decision 10).</param>
-    public ShowEditorViewModel(IShowEditTarget target, LoadedLibrary library, IEditorPrompts prompts, Func<RenderModel, Task<ImageSource?>>? thumbnails = null, int slideIndex = 0)
+    /// <param name="importImage">Copies a chosen background image into the Library (LIB-003); null turns Choose image… off.</param>
+    public ShowEditorViewModel(
+        IShowEditTarget target,
+        LoadedLibrary library,
+        IEditorPrompts prompts,
+        Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
+        int slideIndex = 0,
+        Func<string, MediaImport>? importImage = null)
     {
         this.target = target;
         this.library = library;
         this.prompts = prompts;
         this.thumbnails = thumbnails;
+        this.importImage = importImage;
+        ClearSlideBackgroundCommand = new RelayCommand(() => SetSlideBackground(null), () => HasSlideBackground);
 
         draftNotice = target.OfferDraft(prompts);
         StartOver(slideIndex);
@@ -440,6 +460,64 @@ public sealed class ShowEditorViewModel : ObservableObject
         }
     }
 
+    // ---- Slide background (C3.1 decision 13, SLD-006) ----
+
+    /// <summary>The current slide has its own background; otherwise its Template's is used.</summary>
+    public bool HasSlideBackground => CurrentSlide.BackgroundOverride is not null;
+
+    public bool SlideBackgroundIsImage => CurrentSlide.BackgroundOverride?.Kind == MediaKind.Image;
+
+    public bool CanChooseSlideImage => HasSlides && importImage is not null;
+
+    /// <summary>"Template (Hymns)", "Color #0B2545" or "Image rays.jpg".</summary>
+    public string SlideBackgroundDescription => CurrentSlide.BackgroundOverride switch
+    {
+        null => $"Template ({CurrentTemplate().Name})",
+        { Kind: MediaKind.Image } b => "Image " + Path.GetFileName(b.MediaPath?.Value ?? "(none)"),
+        { } b => "Color " + (b.ColorHex ?? "#000000"),
+    };
+
+    /// <summary>The override's color, or null when it isn't a color (the picker then shows none).</summary>
+    public string? SlideBackgroundColor => CurrentSlide.BackgroundOverride is { Kind: MediaKind.SolidColor } b ? b.ColorHex ?? "#000000" : null;
+
+    /// <summary>Fit, Fill or Stretch of an image override.</summary>
+    public BackgroundFit SlideBackgroundFit
+    {
+        get => CurrentSlide.BackgroundOverride?.Fit ?? BackgroundFit.Fill;
+        set
+        {
+            if (CurrentSlide.BackgroundOverride is { Kind: MediaKind.Image } b) SetSlideBackground(b with { Fit = value });
+        }
+    }
+
+    /// <summary>Template: the slide uses its Template's background again.</summary>
+    public IRelayCommand ClearSlideBackgroundCommand { get; }
+
+    public void SetSlideBackgroundColor(string hex)
+    {
+        if (ColorPicker.Normalize(hex) is { } color)
+            SetSlideBackground(new Background { Kind = MediaKind.SolidColor, ColorHex = color, Fit = SlideBackgroundFit });
+    }
+
+    /// <summary>The chosen file is copied into the Library at once, so the slide only ever holds a Library path (LIB-003).</summary>
+    public void ChooseSlideBackgroundImage()
+    {
+        if (!CanChooseSlideImage || prompts.ChooseImage() is not { } file) return;
+        var import = importImage!(file);
+        if (import.Path is not { } path)
+        {
+            prompts.ShowError(import.Error ?? "The image can't be copied into the Library.");
+            return;
+        }
+        SetSlideBackground(new Background { Kind = MediaKind.Image, MediaPath = path, Fit = SlideBackgroundFit });
+    }
+
+    private void SetSlideBackground(Background? background)
+    {
+        if (HasSlides && background != CurrentSlide.BackgroundOverride)
+            ChangeShow(ShowSlides.SetBackgroundOverride(Show, slideIndex, background), slideIndex);
+    }
+
     // ---- Details (decision 14, SHOW-003..005) ----
 
     /// <summary>Required, but an empty title only stops Save (SHOW-003).</summary>
@@ -697,13 +775,16 @@ public sealed class ShowEditorViewModel : ObservableObject
                      nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SaveToolTip), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
                      nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer), nameof(CanUndo),
                      nameof(CanRedo), nameof(Notices), nameof(Aspect), nameof(CurrentSlide), nameof(HasSlides), nameof(SlideLabel),
-                     nameof(CanSkip), nameof(SkipToolTip), nameof(SelectedSlideTemplate), nameof(ShowTitle), nameof(Kind), nameof(Authors),
+                     nameof(CanSkip), nameof(SkipToolTip), nameof(SelectedSlideTemplate), nameof(HasSlideBackground),
+                     nameof(SlideBackgroundIsImage), nameof(CanChooseSlideImage), nameof(SlideBackgroundDescription),
+                     nameof(SlideBackgroundColor), nameof(SlideBackgroundFit), nameof(ShowTitle), nameof(Kind), nameof(Authors),
                      nameof(Copyright), nameof(CcliNumber), nameof(IsPublicDomain), nameof(CopyrightPlacement), nameof(SelectedCategory),
                      nameof(CategoryMissing), nameof(SelectedDefaultTemplate),
                  })
         {
             OnPropertyChanged(name);
         }
+        ClearSlideBackgroundCommand.NotifyCanExecuteChanged();
         if (reloadEditor) EditorReload?.Invoke(Caret);
     }
 

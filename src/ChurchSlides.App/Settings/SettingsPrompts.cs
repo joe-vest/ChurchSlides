@@ -49,11 +49,7 @@ public sealed class SettingsPrompts(Window? owner) : WindowPrompts(owner), ISett
         return false;
     }
 
-    public string? ChooseImage()
-    {
-        var dialog = new OpenFileDialog { Title = "Choose the logo", Filter = "Images (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp" };
-        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
-    }
+    public override string? ChooseImage() => OpenImage("Choose the logo");
 
     public string? ChooseFolder()
     {

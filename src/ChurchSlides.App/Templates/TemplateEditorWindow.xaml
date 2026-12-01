@@ -147,6 +147,12 @@
                     <TextBlock Grid.Row="2" Text="Line spacing" Style="{StaticResource Label}" />
                     <ComboBox Grid.Row="2" Grid.Column="1" x:Name="SpacingBox" SelectedValuePath="Value" SelectedValue="{Binding LineSpacing}" Margin="0,2" />
                 </Grid>
+                <!-- SLD-025 (decision 12): a drop shadow behind this box's text, drawn when the slide is pre-rendered. -->
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <CheckBox Content="Shadow" IsChecked="{Binding Shadow}" VerticalAlignment="Center" Foreground="#E8EAED" Focusable="False"
+                              ToolTip="A soft dark shadow behind the text, for light text on busy or light backgrounds" />
+                    <editing:ColorPicker x:Name="ShadowPicker" IsEnabled="{Binding Shadow}" ToolTip="Shadow color" Margin="8,0,0,0" />
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
 

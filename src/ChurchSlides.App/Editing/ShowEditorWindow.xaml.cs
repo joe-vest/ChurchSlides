@@ -61,6 +61,9 @@ public partial class ShowEditorWindow : Window
             new EditorChoice<CopyrightPlacement>(CopyrightPlacement.FirstSlide, "First slide"),
             new EditorChoice<CopyrightPlacement>(CopyrightPlacement.LastSlide, "Last slide"),
         };
+        SlideFitBox.ItemsSource = Enum.GetValues<BackgroundFit>().Select(f => new EditorChoice<BackgroundFit>(f, f.ToString())).ToList();
+        SlideBackgroundPicker.Chosen += hex => Do(() => vm.SetSlideBackgroundColor(hex));
+        SlideBackgroundPicker.Color = vm.SlideBackgroundColor;
         foreach (var hex in ColorPicker.Swatches)
         {
             var swatch = new Button { Width = 28, Height = 28, Margin = new Thickness(2), Background = FlowConverter.BrushOf(hex), Tag = hex, Focusable = false, ToolTip = hex };
@@ -127,8 +130,13 @@ public partial class ShowEditorWindow : Window
             case nameof(ShowEditorViewModel.SelectedTextBox):
                 SyncBoxSettings();
                 break;
+            case nameof(ShowEditorViewModel.SlideBackgroundColor):
+                SlideBackgroundPicker.Color = vm.SlideBackgroundColor;
+                break;
         }
     }
+
+    private void OnChooseSlideImage(object sender, RoutedEventArgs e) => Do(vm.ChooseSlideBackgroundImage);
 
     /// <summary>Takes the pending typing pause (one undo step), then runs a toolbar action.</summary>
     private void Do(Action action)

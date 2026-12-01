@@ -57,6 +57,10 @@ public static class ShowSlides
     public static Show SetTemplateOverride(Show show, int index, Id<Template>? templateId) =>
         Replace(show, index, s => s with { TemplateOverrideId = templateId });
 
+    /// <summary>The slide's own background (SLD-006); null uses its Template's.</summary>
+    public static Show SetBackgroundOverride(Show show, int index, Background? background) =>
+        Replace(show, index, s => s with { BackgroundOverride = background });
+
     private static Show Replace(Show show, int index, Func<Slide, Slide> change) =>
         show with { Slides = show.Slides.SetItem(index, change(SlideAt(show, index))) };
 

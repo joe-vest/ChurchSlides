@@ -26,8 +26,15 @@ public sealed record Background
 /// <summary>Outline thickness is a fraction of canvas height. (SLD-025, COULD.)</summary>
 public sealed record Outline(string ColorHex, double Thickness);
 
-/// <summary>Offsets and blur are fractions of canvas height. (SLD-025, COULD.)</summary>
-public sealed record Shadow(string ColorHex, double OffsetX, double OffsetY, double Blur);
+/// <summary>
+/// Offsets and blur are fractions of canvas height; <see cref="ColorHex"/> may carry an alpha (<c>#99000000</c>).
+/// (SLD-025: the Template editor's Shadow tick, C3.1 decision 12.)
+/// </summary>
+public sealed record Shadow(string ColorHex, double OffsetX, double OffsetY, double Blur)
+{
+    /// <summary>The Shadow tick's shadow: black at 60%, about 2 px down and right and 9 px blur on a 1080-line screen.</summary>
+    public static Shadow Default { get; } = new("#99000000", 0.002, 0.002, 0.008);
+}
 
 /// <summary>Default text formatting for a Template Box. Size is a fraction of canvas height (SLD-005).</summary>
 public sealed record TextDefaults

@@ -1,4 +1,5 @@
 using ChurchSlides.App.Catalog;
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
@@ -116,5 +117,76 @@ public sealed class CategoriesViewModelTests : IDisposable
 
         Assert.Equal([CatalogOperations.CloseEditorReason("Amazing Grace")], h.Prompts.Errors);
         Assert.Contains(vm.Items, c => c.Name == "Hymns");
+    }
+
+    [Fact]
+    public void TPL_012_the_default_template_drop_down_starts_with_the_library_default_then_every_template()
+    {
+        Select("Welcome");
+
+        Assert.Equal(["None (the Library default: Plain)", "Hymns", "Plain", "Worship"], vm.TemplateChoices.Select(c => c.Name));
+        Assert.Null(vm.SelectedTemplate?.Value);
+        Select("Hymns");
+        Assert.Equal("Hymns", vm.SelectedTemplate?.Name);
+    }
+
+    [Fact]
+    public void TPL_012_choosing_a_default_template_saves_the_category_list_at_once()
+    {
+        Select("Welcome");
+
+        vm.SelectedTemplate = vm.TemplateChoices.Single(c => c.Name == "Worship");
+
+        var worship = h.Loaded.Templates.Single(t => t.Name == "Worship").Id;
+        var saved = h.Library.Categories.Load().Result.Value!.Categories.Single(c => c.Name == "Welcome");
+        Assert.Equal(worship, saved.DefaultTemplateId);
+        Assert.Equal(worship, h.Loaded.TemplateSet.Categories[saved.Id].DefaultTemplateId);
+        Assert.Equal("Welcome", vm.Selected?.Name);
+        Assert.Equal("Worship", vm.SelectedTemplate?.Name);
+        Assert.Empty(h.Prompts.Errors);
+    }
+
+    [Fact]
+    public void TPL_012_none_clears_the_category_default()
+    {
+        Select("Hymns");
+
+        vm.SelectedTemplate = vm.TemplateChoices[0];
+
+        Assert.Null(h.Library.Categories.Load().Result.Value!.Categories.Single(c => c.Name == "Hymns").DefaultTemplateId);
+        Assert.Null(vm.SelectedTemplate?.Value);
+    }
+
+    [Fact]
+    public void TPL_012_SCR_013_the_scripture_category_takes_a_default_template_too()
+    {
+        Select("Scripture");
+
+        vm.SelectedTemplate = vm.TemplateChoices.Single(c => c.Name == "Hymns");
+
+        Assert.Equal(
+            h.Loaded.Templates.Single(t => t.Name == "Hymns").Id,
+            h.Loaded.TemplateSet.Categories[BuiltInCategories.ScriptureId].DefaultTemplateId);
+    }
+
+    [Fact]
+    public void TPL_014_a_deleted_default_template_shows_as_missing()
+    {
+        var gone = new Id<Template>(Guid.NewGuid());
+        Assert.IsType<CatalogResult.Done>(h.Operations.SetCategoryTemplate(h.CategoryNamed("Welcome"), gone));
+        vm.Refresh();
+        Select("Welcome");
+
+        Assert.Equal("Missing Template (Plain is used)", vm.SelectedTemplate?.Name);
+        Assert.Equal(gone, vm.SelectedTemplate?.Value);
+    }
+
+    [Fact]
+    public void TPL_012_no_selection_has_no_template_choice()
+    {
+        Assert.Null(vm.SelectedTemplate);
+        Assert.False(vm.CanChooseTemplate);
+        Select("Hymns");
+        Assert.True(vm.CanChooseTemplate);
     }
 }

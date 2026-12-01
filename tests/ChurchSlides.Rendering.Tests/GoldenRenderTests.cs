@@ -71,6 +71,10 @@ public class GoldenRenderTests
         Check("background-missing", Slide(Image(BackgroundFit.Fill), Box(Main, Lines("Missing image"))));
 
     [Fact]
+    public void SLD_025_drop_shadow_behind_white_text_on_blue() =>
+        Check("shadow", Slide(Solid("#1A3A6B"), Box(Main, Lines(Verse, Style(0.07)), shadow: new Shadow("#CC000000", 0.008, 0.008, 0.01))));
+
+    [Fact]
     public void Harness_writes_a_png_of_a_sample_slide_at_1440x900()
     {
         var path = Path.Combine(Path.GetTempPath(), $"churchslides-harness-{Guid.NewGuid():N}.png");

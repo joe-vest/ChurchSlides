@@ -39,6 +39,36 @@ public class SlideRendererTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void SLD_025_a_shadow_adds_dark_ink_below_right_of_the_text_and_none_when_unset()
+    {
+        var shadow = new Shadow("#FF000000", 0.01, 0.01, 0);
+        var box = new RectRelative(0.1, 0.1, 0.8, 0.8);
+        var (plain, shadowed) = Sta.Run(() => (
+            SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(box, Lines("I", Style(0.5, bold: true)))), Output1440, CanvasAspect.Ratio16x10, null),
+            SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(box, Lines("I", Style(0.5, bold: true)), shadow: shadow)), Output1440, CanvasAspect.Ratio16x10, null)));
+
+        var (plainInk, plainDark) = Ink(plain.Text);
+        var (shadowInk, shadowDark) = Ink(shadowed.Text);
+        Assert.Equal(0, plainDark); // white text only: no shadow drawn when unset
+        Assert.True(shadowDark > plainInk / 10, $"shadow pixels {shadowDark}, text pixels {plainInk}");
+        Assert.InRange(shadowInk - shadowDark, plainInk * 0.9, plainInk * 1.1); // the text itself is unchanged
+    }
+
+    /// <summary>Opaque pixels in a text layer, and how many of them are dark (shadow, not white text).</summary>
+    private static (int Ink, int Dark) Ink(System.Windows.Media.Imaging.BitmapSource layer)
+    {
+        var pixels = Pixels.Bgra(layer);
+        int ink = 0, dark = 0;
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] < 200) continue;
+            ink++;
+            if (pixels[i + 2] < 64) dark++;
+        }
+        return (ink, dark);
+    }
+
+    [Fact]
     public void SLD_028_text_that_does_not_fit_its_box_is_reported_as_overflowing()
     {
         var id = Id<SlideTextBox>.New();

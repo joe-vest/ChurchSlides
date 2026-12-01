@@ -17,9 +17,6 @@ public interface ITemplateEditorPrompts : IEditorPrompts
     string? AskText(string message, string initial);
 
     bool Confirm(string message, string action);
-
-    /// <summary>Background Choose image…: a PNG, JPEG or BMP file (decision 6). Null when cancelled.</summary>
-    string? ChooseImage();
 }
 
 /// <summary>A box in the editor's list; the copyright box is marked ©.</summary>
@@ -46,7 +43,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
     [
         nameof(Template), nameof(TemplateId), nameof(IsDirty), nameof(Title), nameof(Aspect), nameof(SelectedBoxIndex), nameof(SelectedBox),
         nameof(X), nameof(Y), nameof(Width), nameof(Height), nameof(FontFamily), nameof(FontSize), nameof(ColorHex), nameof(Bold),
-        nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
+        nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(Shadow), nameof(ShadowColor), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
         nameof(BackgroundDescription), nameof(BackgroundColor), nameof(BackgroundFit), nameof(PreviewImageFile), nameof(PreviewModel),
         nameof(CanUndo), nameof(CanRedo), nameof(Notices),
     ];
@@ -217,6 +214,34 @@ public sealed class TemplateEditorViewModel : ObservableObject
         {
             LineSpacing = Math.Round(Math.Clamp(value, ShowEditorViewModel.MinLineSpacing, ShowEditorViewModel.MaxLineSpacing), 2),
         });
+    }
+
+    /// <summary>SLD-025 (decision 12): the box's text gets <see cref="Domain.Model.Shadow.Default"/>, drawn at pre-render.</summary>
+    public bool Shadow
+    {
+        get => Defaults.Shadow is not null;
+        set => SetDefaults(Defaults with { Shadow = value ? Defaults.Shadow ?? Domain.Model.Shadow.Default : null });
+    }
+
+    /// <summary>The shadow's color as <c>#RRGGBB</c>; its opacity stays as it is (60% for a new shadow).</summary>
+    public string ShadowColor
+    {
+        get => "#" + ShadowArgb[^6..];
+        set
+        {
+            if (Defaults.Shadow is { } shadow && ColorPicker.Normalize(value) is { } hex)
+                SetDefaults(Defaults with { Shadow = shadow with { ColorHex = "#" + ShadowArgb[1..3] + hex[1..] } });
+        }
+    }
+
+    /// <summary>The shadow's color as <c>#AARRGGBB</c>.</summary>
+    private string ShadowArgb
+    {
+        get
+        {
+            var hex = (Defaults.Shadow ?? Domain.Model.Shadow.Default).ColorHex.ToUpperInvariant();
+            return hex.Length == 7 ? "#FF" + hex[1..] : hex;
+        }
     }
 
     private void SetDefaults(TextDefaults defaults) => Apply(TemplateEditing.SetDefaults(Template, Box.Name, defaults));

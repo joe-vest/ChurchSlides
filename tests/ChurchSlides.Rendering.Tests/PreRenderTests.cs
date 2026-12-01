@@ -35,6 +35,20 @@ public sealed class PreRenderTests : IDisposable
     }
 
     [Fact]
+    public async Task SLD_025_each_render_reports_its_time_on_the_render_thread()
+    {
+        var timed = new List<(RenderModel Model, TimeSpan Time)>();
+        var window = new PreRenderWindow(thread, images, new PixelSize(480, 300), CanvasAspect.Ratio16x10, (m, t) => { lock (timed) timed.Add((m, t)); });
+        var model = Numbered(1);
+
+        await window.GetAsync(model);
+
+        var (reported, time) = Assert.Single(timed);
+        Assert.Same(model, reported);
+        Assert.True(time > TimeSpan.Zero);
+    }
+
+    [Fact]
     public async Task PLT_006_get_renders_on_the_render_thread_not_the_callers()
     {
         // xUnit test threads are MTA, where RenderTargetBitmap throws: rendering here would fail.

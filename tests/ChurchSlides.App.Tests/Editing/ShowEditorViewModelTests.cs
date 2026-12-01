@@ -47,8 +47,20 @@ public sealed class ShowEditorViewModelTests : IDisposable
     {
         var loaded = LoadedLibrary.Load(library);
         var session = ShowEditSession.Open(library, drafts, SongId, clock, null, out var problem) ?? throw new InvalidOperationException(problem);
-        test(new ShowEditorViewModel(session, loaded, prompts));
+        test(new ShowEditorViewModel(session, loaded, prompts, importImage: ImportImage));
     });
+
+    private MediaImport ImportImage(string file) => MediaFiles.Import(library.Layout, file, MediaFileKind.Image);
+
+    private string ImageOutsideTheLibrary(string name)
+    {
+        var folder = Path.Combine(root, "Pictures");
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, name);
+        File.WriteAllBytes(path, Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
+        return path;
+    }
 
     private static RichText Text(params string[] lines) =>
         new() { Paragraphs = [.. lines.Select(l => new Paragraph { Inlines = TokenMarkup.Parse(l) })] };
@@ -412,5 +424,89 @@ public sealed class ShowEditorViewModelTests : IDisposable
         Assert.Equal("Theirs", vm.Show.Title);
         Assert.False(vm.IsDirty);
         Assert.False(vm.CanUndo);
+    });
+
+    // ---- Slide background (C3.1 decision 13, SLD-006) ----
+
+    [Fact]
+    public void SLD_006_a_slide_starts_on_its_template_background() => Run(vm =>
+    {
+        Assert.False(vm.HasSlideBackground);
+        Assert.Equal("Template (Hymns)", vm.SlideBackgroundDescription);
+        Assert.False(vm.ClearSlideBackgroundCommand.CanExecute(null));
+    });
+
+    [Fact]
+    public void SLD_006_a_color_override_changes_the_slide_and_the_canvas_in_one_undo_step() => Run(vm =>
+    {
+        vm.SlideIndex = 1;
+
+        vm.SetSlideBackgroundColor("#c5221f");
+
+        var expected = new Background { Kind = MediaKind.SolidColor, ColorHex = "#C5221F" };
+        Assert.Equal(expected, vm.CurrentSlide.BackgroundOverride);
+        Assert.Equal(expected, vm.CanvasModel.Background);
+        Assert.Null(vm.Show.Slides[0].BackgroundOverride);
+        Assert.Equal("Color #C5221F", vm.SlideBackgroundDescription);
+        Assert.Equal("#C5221F", vm.SlideBackgroundColor);
+        Assert.True(vm.ClearSlideBackgroundCommand.CanExecute(null));
+
+        vm.Undo();
+        Assert.Null(vm.CurrentSlide.BackgroundOverride);
+        vm.Redo();
+        Assert.Equal(expected, vm.CurrentSlide.BackgroundOverride);
+    });
+
+    [Fact]
+    public void SLD_006_template_clears_the_override() => Run(vm =>
+    {
+        vm.SetSlideBackgroundColor("#C5221F");
+
+        vm.ClearSlideBackgroundCommand.Execute(null);
+
+        Assert.Null(vm.CurrentSlide.BackgroundOverride);
+        Assert.Equal(vm.CanvasModel.Background, LoadedLibrary.Load(library).Templates.Single(t => t.Name == "Hymns").Background);
+    });
+
+    [Fact]
+    public void SLD_006_LIB_003_an_image_override_is_copied_into_the_library_when_chosen() => Run(vm =>
+    {
+        prompts.Images.Enqueue(ImageOutsideTheLibrary("rays.png"));
+
+        vm.ChooseSlideBackgroundImage();
+
+        var background = vm.CurrentSlide.BackgroundOverride!;
+        Assert.Equal(MediaKind.Image, background.Kind);
+        Assert.Equal("media/images/rays.png", background.MediaPath?.Value);
+        Assert.True(File.Exists(background.MediaPath!.Value.ResolveUnder(library.Layout.Root)));
+        Assert.True(vm.SlideBackgroundIsImage);
+        Assert.Equal("Image rays.png", vm.SlideBackgroundDescription);
+
+        vm.SlideBackgroundFit = BackgroundFit.Stretch;
+        Assert.Equal(BackgroundFit.Stretch, vm.CurrentSlide.BackgroundOverride!.Fit);
+        Assert.True(vm.Save());
+        Assert.Equal(vm.CurrentSlide.BackgroundOverride, OnDisk().Slides[0].BackgroundOverride);
+    });
+
+    [Fact]
+    public void SLD_006_cancelling_the_image_choice_changes_nothing() => Run(vm =>
+    {
+        prompts.Images.Enqueue(null);
+
+        vm.ChooseSlideBackgroundImage();
+
+        Assert.Null(vm.CurrentSlide.BackgroundOverride);
+        Assert.False(vm.IsDirty);
+    });
+
+    [Fact]
+    public void SLD_006_an_image_that_cant_be_copied_shows_the_reason() => Run(vm =>
+    {
+        prompts.Images.Enqueue(Path.Combine(root, "missing.png"));
+
+        vm.ChooseSlideBackgroundImage();
+
+        Assert.Single(prompts.Errors);
+        Assert.Null(vm.CurrentSlide.BackgroundOverride);
     });
 }

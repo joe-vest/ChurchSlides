@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ChurchSlides.App.Editing;
+using ChurchSlides.App.Settings;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
@@ -9,7 +11,8 @@ namespace ChurchSlides.App.Catalog;
 
 /// <summary>
 /// The Categories dialog (C2.4 decision 8; CAT-002, CAT-010): Add, Rename and Delete through
-/// <see cref="CatalogOperations"/>. Deleting a Category with Shows asks where they move. Use on the UI thread.
+/// <see cref="CatalogOperations"/>. Deleting a Category with Shows asks where they move. C3.1c adds the selected
+/// Category's default Template (TPL-012), saved at once. Use on the UI thread.
 /// </summary>
 public sealed class CategoriesViewModel : ObservableObject
 {
@@ -20,6 +23,7 @@ public sealed class CategoriesViewModel : ObservableObject
     private readonly ICatalogPrompts prompts;
     private IReadOnlyList<Category> items = [];
     private Category? selected;
+    private IReadOnlyList<EditorChoice<Id<Template>?>> templateChoices = [];
 
     public CategoriesViewModel(LoadedLibrary loaded, CatalogOperations operations, ICatalogPrompts prompts)
     {
@@ -48,6 +52,32 @@ public sealed class CategoriesViewModel : ObservableObject
             RenameCommand.NotifyCanExecuteChanged();
             DeleteCommand.NotifyCanExecuteChanged();
             OnPropertyChanged(nameof(DeleteDisabledReason));
+            RefreshTemplateChoices();
+        }
+    }
+
+    /// <summary>
+    /// "None (the Library default: …)", then every Template by name. A default whose Template was deleted is kept as
+    /// its own "Missing Template" entry (TPL-014).
+    /// </summary>
+    public IReadOnlyList<EditorChoice<Id<Template>?>> TemplateChoices
+    {
+        get => templateChoices;
+        private set => SetProperty(ref templateChoices, value);
+    }
+
+    public bool CanChooseTemplate => Selected is not null;
+
+    /// <summary>The selected Category's default Template; setting it saves the Category list (TPL-012, TPL-013).</summary>
+    public EditorChoice<Id<Template>?>? SelectedTemplate
+    {
+        get => Selected is { } c ? TemplateChoices.FirstOrDefault(t => t.Value == c.DefaultTemplateId) : null;
+        set
+        {
+            if (value is null || Selected is not { } category || value.Value == category.DefaultTemplateId) return;
+            if (CatalogViewModel.Report(prompts, operations.SetCategoryTemplate(category.Id, value.Value), What) is null)
+                OnPropertyChanged(); // the drop-down goes back to the saved value
+            SelectAfterRefresh(category.Id);
         }
     }
 
@@ -63,6 +93,20 @@ public sealed class CategoriesViewModel : ObservableObject
     {
         Items = loaded.Categories;
         Selected = Selected is { } s ? Items.FirstOrDefault(c => c.Id == s.Id) : null;
+        RefreshTemplateChoices();
+    }
+
+    private void RefreshTemplateChoices()
+    {
+        var set = loaded.TemplateSet;
+        var libraryDefault = set.LibraryDefault is { } id && set.Templates.TryGetValue(id, out var t) ? t.Name : SettingsViewModel.BuiltInName;
+        var choices = new List<EditorChoice<Id<Template>?>> { new(null, $"None (the Library default: {libraryDefault})") };
+        choices.AddRange(loaded.Templates.Select(template => new EditorChoice<Id<Template>?>(template.Id, template.Name)));
+        if (Selected?.DefaultTemplateId is { } missing && choices.All(c => c.Value != missing))
+            choices.Add(new(missing, $"Missing Template ({libraryDefault} is used)"));
+        if (!choices.SequenceEqual(TemplateChoices)) TemplateChoices = choices;
+        OnPropertyChanged(nameof(SelectedTemplate));
+        OnPropertyChanged(nameof(CanChooseTemplate));
     }
 
     private void Add()

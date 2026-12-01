@@ -312,4 +312,34 @@ public sealed class TemplateEditorViewModelTests : IDisposable
         Assert.Equal(0.2, vm.Template.Boxes[0].Geometry.Y, 6);
         Assert.Equal(MediaKind.Image, vm.Template.Background.Kind);
     });
+
+    [Fact]
+    public void SLD_025_the_shadow_tick_gives_the_box_the_default_shadow_and_the_preview_draws_it() => Run("Hymns", vm =>
+    {
+        Assert.False(vm.Shadow);
+        Assert.Null(vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Shadow);
+
+        vm.Shadow = true;
+
+        Assert.Equal(Shadow.Default, vm.Template.Boxes[0].Defaults.Shadow);
+        Assert.Equal(Shadow.Default, vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Shadow);
+        Assert.Equal("#000000", vm.ShadowColor);
+        Assert.Null(vm.Template.Boxes[1].Defaults.Shadow); // per box
+
+        vm.Undo();
+        Assert.Null(vm.Template.Boxes[0].Defaults.Shadow);
+    });
+
+    [Fact]
+    public void SLD_025_a_shadow_color_keeps_the_60_percent_opacity() => Run("Hymns", vm =>
+    {
+        vm.Shadow = true;
+
+        vm.ShadowColor = "#1a3a6b";
+
+        Assert.Equal(Shadow.Default with { ColorHex = "#991A3A6B" }, vm.Template.Boxes[0].Defaults.Shadow);
+        Assert.Equal("#1A3A6B", vm.ShadowColor);
+        vm.Shadow = false;
+        Assert.Null(vm.Template.Boxes[0].Defaults.Shadow);
+    });
 }
