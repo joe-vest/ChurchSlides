@@ -230,7 +230,7 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 
 #### C3.3: Service Templates and Placeholders. Size M
 - **FRD:** SVC-005, SVC-030..035.
-- **Do:** Save as Service Template; create from template (using `IdRemapper`); Placeholder add/fill/clear with Category/Kind-restricted search; unfilled Placeholders skipped in presentation.
+- **Do:** Save as Service Template; create from template (using `IdRemapper`); Placeholder add/fill/clear with Category/Kind-restricted search; unfilled Placeholders skipped in presentation. No Service Template editor: Save as Service Template replaces a template by name (owner, 2026-12-01). Split C3.3a (headless) / C3.3b (UI), see docs/plans/C3.3.md.
 - **Tests:** AS-01 up to the Service build step.
 
 #### C3.4: Operator right-click and font size steps. Size S (owner, 2026-12-01)
@@ -258,7 +258,7 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 
 #### C5.1: Timers. Size M
 - **FRD:** TMR-001..017.
-- **Do:** `TimerService` on `IClock` with whole-second alignment; states and expiry-once logic; clock-time and duration types; live text slots in the renderer with fixed-cell digits; warning color (none set means no change, new Timers default to red); auto-start on display; Timer definitions UI on Service and Service Template.
+- **Do:** `TimerService` on `IClock` with whole-second alignment; states and expiry-once logic; clock-time and duration types; live text slots in the renderer with fixed-cell digits; warning color (none set means no change, new Timers default to red); auto-start on display; Timer definitions UI on the Service (Service Templates get them through Save as Service Template, C3.3).
 - **Tests:** deterministic fake-clock tests for every TMR rule, including late start. Visual check for flicker at G5.
 
 #### C5.2: Action processor. Size L (split: engine, then UI)

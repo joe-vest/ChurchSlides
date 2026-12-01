@@ -376,7 +376,7 @@ Library/
 | VAR-001 | MUST | Variables are defined on a Service, each with a name and a text value. Names are case-insensitive, unique within a Service, and limited to letters, digits, and underscores. |
 | VAR-002 | MUST | A slide refers to a Variable with a token such as `{{preacher}}`. The same token works in any Show, and it resolves against the Service currently being presented. |
 | VAR-003 | MUST | When a Show is viewed outside a Service (for example in the Catalog editor), tokens display as their names (for example "{{preacher}}") in a marker style. |
-| VAR-004 | MUST | A Service Template defines Variable names with optional default values. New Services copy them. |
+| VAR-004 | MUST | A Service Template defines Variable names with optional default values. New Services copy them. Save as Service Template (SVC-005) keeps the names and clears the values, so the app makes no defaults; a default only comes from a template file that already has one (owner, 2026-12-01). |
 | VAR-005 | MUST | A token whose Variable is undefined or empty renders as empty text on the Output, and the pre-service check flags it (CHK-001). |
 | VAR-006 | MUST | Formatting applied to a token range applies to its resolved value. |
 | VAR-007 | SHOULD | The Service editor shows one form listing every Variable used by any slide in the Service, so all values can be filled in one place. Tab moves between values. |
@@ -396,7 +396,7 @@ Library/
 | SVC-002 | MUST | Service Items can be added (from the Catalog via search, as a Placeholder, or as a Scripture Item), removed, and reordered. |
 | SVC-003 | MUST | Services can be created blank, created from a Service Template, duplicated, renamed, and deleted. |
 | SVC-004 | MUST | The Service list sorts by date, newest first. |
-| SVC-005 | SHOULD | A "Save as Service Template" action turns a Service into a Service Template. Show Copies become Show References to their catalog Show. Filled Placeholders that remember their label and filter (SVC-033) become Placeholders again. Scripture Items become Scripture Item stubs (SVC-030). |
+| SVC-005 | SHOULD | A "Save as Service Template" action turns a Service into a Service Template. Show Copies become Show References to their catalog Show. Filled Placeholders that remember their label and filter (SVC-033) become Placeholders again. Scripture Items become Scripture Item stubs (SVC-030). Variable values are cleared (VAR-004). A Show Copy whose catalog Show no longer exists is left out, and the user is told before saving. |
 
 ### 10.2 References, copies, and skipped slides
 
@@ -861,4 +861,5 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C3.1 (owner, plan agreed 2026-12-01): SLD-025 split. The drop shadow per Template Box is SLD-025 (raised to SHOULD, built in C3.1c); the text outline stays COULD as SLD-025a.
 - Owner, C2.7: a slide's label is called **Slide title**, as in the editors (DEC-002, glossary, section 4 sketch, SHOW-002, AUD-009, LIVE-004, REM-006, IMP-001, IMP-003). Meaning unchanged; the code and file name stays `Label`. Placeholder labels keep "label".
 - C3.2 (owner, plan agreed 2026-12-01): DEC-009 note and VAR-008 reworded: values stay per Service, the Library keeps a list of Variable names with a kind and choices (new VAR-009), section 22 "Global Variables" becomes "Global Variable values". New VAR-010 (Long text Variables with line breaks) and SLD-021b (Shift+Enter line break within a paragraph). VAR-007: Tab moves between values.
+- C3.3 (owner, plan agreed 2026-12-01): VAR-004 note and SVC-005 additions: Save as Service Template clears Variable values (the app makes no defaults) and leaves out Show Copies whose catalog Show no longer exists, telling the user first.
 - Owner, 2026-12-01 (after C3.2b): new SHOULD requirements, not yet given a chunk: SLD-021c (larger and smaller buttons beside the font size), LIVE-042 (right-click a slide in the operator window: Edit…), LIVE-043 (right-click a slide in the operator window: Skip or Include). Planned as chunk C3.4, after C3.3.
