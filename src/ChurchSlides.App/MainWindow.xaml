@@ -192,6 +192,7 @@
                     <Button Content="Logo" Command="{Binding LogoCommand}" Tag="{Binding IsLogo}" Style="{StaticResource ScreenButton}" />
                     <Border Width="20" />
                     <Button Content="Catalog" Command="{Binding CatalogCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="Templates" Command="{Binding TemplatesCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="Services" Command="{Binding ServicesCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="Edit Service" Command="{Binding EditServiceCommand}" Style="{StaticResource ToolButton}"
                             ToolTip="Edit the Service chosen in the drop-down" />

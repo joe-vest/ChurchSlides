@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -23,9 +22,6 @@ namespace ChurchSlides.App.Editing;
 /// </summary>
 public partial class ShowEditorWindow : Window
 {
-    private static readonly string[] SwatchColors =
-        ["#FFFFFF", "#000000", "#D0D0D0", "#808080", "#404040", "#FFD700", "#FFF2CC", "#F9AB00", "#C5221F", "#8AB4F8", "#1A3A6B", "#81C995"];
-
     private static readonly double[] Sizes = [24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 90, 100, 110, 120, 140, 160];
     private static readonly double[] Spacings = [0.8, 1.0, 1.2, 1.5, 2.0];
 
@@ -65,7 +61,7 @@ public partial class ShowEditorWindow : Window
             new EditorChoice<CopyrightPlacement>(CopyrightPlacement.FirstSlide, "First slide"),
             new EditorChoice<CopyrightPlacement>(CopyrightPlacement.LastSlide, "Last slide"),
         };
-        foreach (var hex in SwatchColors)
+        foreach (var hex in ColorPicker.Swatches)
         {
             var swatch = new Button { Width = 28, Height = 28, Margin = new Thickness(2), Background = FlowConverter.BrushOf(hex), Tag = hex, Focusable = false, ToolTip = hex };
             swatch.Click += (_, _) => SetColor(hex);
@@ -242,32 +238,7 @@ public partial class ShowEditorWindow : Window
     private void AddHandles(Rect r)
     {
         Place(Badge("Detached", Color.FromRgb(0x19, 0x67, 0xD2)), r.Right - 70, Math.Max(0, r.Y - 30));
-
-        var move = new Thumb { Width = Math.Max(20, r.Width), Height = 8, Cursor = Cursors.SizeAll, Opacity = 0.7, ToolTip = "Drag to move" };
-        var resize = new Thumb { Width = 12, Height = 12, Cursor = Cursors.SizeNWSE, ToolTip = "Drag to resize" };
-        Panel.SetZIndex(move, 20);
-        Panel.SetZIndex(resize, 20);
-        Place(move, r.X, r.Y - 8);
-        Place(resize, r.Right - 6, r.Bottom - 6);
-
-        var dx = 0.0;
-        var dy = 0.0;
-        move.DragDelta += (_, e) =>
-        {
-            dx += e.HorizontalChange;
-            dy += e.VerticalChange;
-            Canvas.SetLeft(move, r.X + dx);
-            Canvas.SetTop(move, r.Y - 8 + dy);
-        };
-        move.DragCompleted += (_, _) => Do(() => vm.MoveBox(Relative(new Rect(r.X + dx, r.Y + dy, r.Width, r.Height))));
-        resize.DragDelta += (_, e) =>
-        {
-            dx += e.HorizontalChange;
-            dy += e.VerticalChange;
-            Canvas.SetLeft(resize, r.Right - 6 + dx);
-            Canvas.SetTop(resize, r.Bottom - 6 + dy);
-        };
-        resize.DragCompleted += (_, _) => Do(() => vm.MoveBox(Relative(new Rect(r.X, r.Y, Math.Max(10, r.Width + dx), Math.Max(10, r.Height + dy)))));
+        BoxHandles.Add(Overlay, r, moved => Do(() => vm.MoveBox(Relative(moved))));
     }
 
     private RectRelative Relative(Rect r) => new(r.X / canvas.Width, r.Y / canvas.Height, r.Width / canvas.Width, r.Height / canvas.Height);
@@ -401,10 +372,8 @@ public partial class ShowEditorWindow : Window
 
     private void SetHex()
     {
-        var text = HexBox.Text.Trim();
-        if (!text.StartsWith('#')) text = "#" + text;
-        if (text.Length == 7 && int.TryParse(text.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
-            SetColor(text.ToUpperInvariant());
+        if (ColorPicker.Normalize(HexBox.Text) is { } hex)
+            SetColor(hex);
         else
             MessageBox.Show(this, "Type a color as #RRGGBB, for example #FFD700.", "ChurchSlides");
     }

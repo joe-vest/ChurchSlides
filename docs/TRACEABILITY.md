@@ -15,7 +15,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | PLT-009 | MUST | C0.2-C0.4 | todo |
 | LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath; C2.6b: Settings, This computer tab, SettingsViewModelTests.LIB_001_*) |
 | LIB-002 | MUST | C1.3 | done |
-| LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*) |
+| LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*; C3.1b: a Template background image is copied in at Save, TemplateEditorViewModelTests.LIB_003_*) |
 | LIB-004 | MUST | C1.3 | partial (read-only newer files, migration chain with fake steps; end-to-end migration test comes with the first schema bump) |
 | LIB-005 | MUST | C1.3 | done |
 | LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; C2.6a: library.json through SettingsOperations, SettingsOperationsTests.LIB_006_*; C2.6b: Reload or Cancel in the Settings window, SettingsViewModelTests.LIB_006_*; C3.1a: TemplateEditSession, TemplateEditSessionTests.LIB_006_*, Templates.Rename on a deleted file, TemplateOperationsTests.LIB_006_*; the editor's prompts in C3.1b |
@@ -46,7 +46,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-003 | MUST | C2.1 | done (C2.1a: Placement.Canvas at any size; PlacementTests.SLD_003_*) |
 | SLD-004 | SHOULD | C2.6 | done (Q-012: warning only. C2.6a: a saved canvas redraws at the new aspect, no file rewritten, CompositionTests.SLD_004_*; C2.6b: the warning and the confirmation, SettingsViewModelTests.SLD_004_*) |
 | SLD-005 | MUST | C1.1 | done (C1.1 types and file format; C2.1a TextLayout sizes runs from canvas height, SlideRendererTests.SLD_005_*, golden images) |
-| SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); UI in a later chunk |
+| SLD-006 | MUST | C2.1 | logic done (C1.2a), rendering done (C2.1a: Placement.Background, BackgroundLayer; golden background-fit/fill/stretch); C3.1b: Template background color or image, TemplateEditorViewModelTests.SLD_006_*; the slide override in C3.1c |
 | SLD-007 | MUST | C2.1 | done (C2.1b: ImageCache decodes at canvas size, caches a downscaled copy keyed by content hash and size, keeps no originals; EXIF orientation; ImageCacheTests.SLD_007_*) |
 | SLD-008 | SHOULD | C2.1 | done (C2.1b: JPEG, PNG with transparency, BMP, GIF first frame; WebP through the Windows codec if installed, else Missing; ImageCacheTests.SLD_008_*) |
 | SLD-009 | MUST | C1.1 | done (C1.1 types and file format; C2.1 renders by kind, BackgroundLayer) |
@@ -60,9 +60,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
 | SLD-028 | SHOULD | C2.3 | done (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; C2.3c: box and slide-row flag, ShowEditorViewModelTests.SLD_028_*) |
 | SLD-029 | COULD | backlog | todo |
-| TPL-001 | MUST | C1.2, C3.1 | partial (C3.1a: TemplateEditing box rules, TemplateEditingTests.TPL_001_*; hand-edited files, SchemaAndValidationTests.TPL_001_*; the editor in C3.1b) |
-| TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; C3.1a: create, duplicate, rename, delete and usage, TemplateEditingTests.TPL_002_*, TemplateUsageTests.TPL_002_*, TemplateOperationsTests.TPL_002_*; the Templates window in C3.1b) |
-| TPL-003 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: a Template save reaches the Output, CompositionTests.TPL_003_*, AS-05 TemplateChangeTests.AS_05_*; the editor in C3.1b |
+| TPL-001 | MUST | C1.2, C3.1 | partial (C3.1a: TemplateEditing box rules, TemplateEditingTests.TPL_001_*; hand-edited files, SchemaAndValidationTests.TPL_001_*; C3.1b: the Template editor, TemplateEditorViewModelTests.TPL_001_*, TemplateWindowTests.TPL_001_*) |
+| TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; C3.1a: create, duplicate, rename, delete and usage, TemplateEditingTests.TPL_002_*, TemplateUsageTests.TPL_002_*, TemplateOperationsTests.TPL_002_*; C3.1b: the Templates window, TemplatesViewModelTests.TPL_002_*) |
+| TPL-003 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: a Template save reaches the Output, CompositionTests.TPL_003_*, AS-05 TemplateChangeTests.AS_05_*; C3.1b: an editor save goes into the loaded Library, TemplateEditorViewModelTests.TPL_003_* |
 | TPL-010 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template; C2.4c: slide Template and Show Default Template drop-downs, ShowEditorShellTests.SHOW_005_TPL_010_*; C2.6a: a saved Library default Template, SettingsOperationsTests.TPL_010_*, CompositionTests.TPL_010_*; C2.6b: the Default Template drop-down, SettingsViewModelTests.TPL_010_*; Category defaults in C3.1) |
 | TPL-011 | COULD | backlog | todo |
 | TPL-012 | MUST | C3.1 | partial (C3.1a: CatalogOperations.SetCategoryTemplate, CatalogEditingTests.TPL_012_*, TemplateOperationsTests.TPL_012_*; the drop-down in C3.1c) |
@@ -74,7 +74,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_* |
 | TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*) |
-| TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*) |
+| TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*; C3.1b: the rename and remove warnings, TemplateEditorViewModelTests.TPL_027_*) |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c); UI in C3.2 |
 | VAR-002 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -173,7 +173,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-001 | MUST | C6.1 | partial (C2.6a: the licence number saves through SettingsOperations, SettingsOperationsTests.CCLI_001_*; C2.6b: the CCLI licence field, SettingsViewModelTests.CCLI_001_*; the reporting period in C6.x) |
 | CCLI-002 | MUST | C6.1 | todo |
 | CCLI-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| CCLI-004 | MUST | C1.2, C1.3c, C2.6 | logic done (C1.2a; cued Shows ignore stale skips C1.3c); C2.6b: Copyright format setting and Reset to default, SettingsViewModelTests.CCLI_004_*; the Template copyright box in C3.1 |
+| CCLI-004 | MUST | C1.2, C1.3c, C2.6 | logic done (C1.2a; cued Shows ignore stale skips C1.3c); C2.6b: Copyright format setting and Reset to default, SettingsViewModelTests.CCLI_004_*; C3.1b: the Template copyright box tick, TemplateEditorViewModelTests.CCLI_004_* |
 | CCLI-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | CCLI-010 | MUST | C6.1 | todo |
 | CCLI-011 | MUST | C6.1 | todo |
@@ -243,9 +243,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-002 | MUST | C6.2 | todo |
 | CHK-003 | SHOULD | C6.2 | todo |
 | CHK-004 | SHOULD | C6.2 | todo |
-| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*; C2.7: a copy editor's Save asks over the copy editor, ServiceSlideEditingTests.SAFE_001_*; C3.1a: Template drafts, TemplateEditSessionTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
+| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*; C2.7: a copy editor's Save asks over the copy editor, ServiceSlideEditingTests.SAFE_001_*; C3.1a: Template drafts, TemplateEditSessionTests.SAFE_001_*; C3.1b: Template editor draft and close prompt, TemplateEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
 | SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_002_*) |
-| SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*) |
+| SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*; C3.1b: whole-Template history, 50 steps, TemplateEditorViewModelTests.SAFE_003_*) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
 | SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself) |

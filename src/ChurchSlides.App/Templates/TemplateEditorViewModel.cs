@@ -1,0 +1,484 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using ChurchSlides.App.Editing;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Domain.Serialization;
+using ChurchSlides.Domain.Text;
+using ChurchSlides.Engine;
+
+namespace ChurchSlides.App.Templates;
+
+/// <summary>The Template editor's questions: the editor ones plus a box name, a warning and an image file.</summary>
+public interface ITemplateEditorPrompts : IEditorPrompts
+{
+    /// <summary>Null when cancelled.</summary>
+    string? AskText(string message, string initial);
+
+    bool Confirm(string message, string action);
+
+    /// <summary>Background Choose image…: a PNG, JPEG or BMP file (decision 6). Null when cancelled.</summary>
+    string? ChooseImage();
+}
+
+/// <summary>A box in the editor's list; the copyright box is marked ©.</summary>
+public sealed record TemplateBoxRow(string Name, bool IsCopyrightBox)
+{
+    public override string ToString() => IsCopyrightBox ? Name + "  ©" : Name;
+}
+
+/// <summary>
+/// The Template editor (C3.1b, decisions 3-8): the box list and its commands, the selected box's position (in % of the
+/// canvas) and text defaults (size in points of a 1080-line screen, as the Show editor), the background, a preview
+/// resolved through <see cref="SlideResolver"/> (decision 5), undo over whole-Template snapshots (SAFE-003), drafts and
+/// Save through <see cref="EditorFlows"/> (SAFE-001, LIB-006). A chosen background image stays outside the Library
+/// until Save copies it in (LIB-003). The Template always has a box, so one is always selected. Use on the UI thread.
+/// </summary>
+public sealed class TemplateEditorViewModel : ObservableObject
+{
+    public const int UndoSteps = 50;
+
+    /// <summary>The preview's sample metadata for the copyright box (decision 5).</summary>
+    public const string SampleTitle = "Song title";
+
+    private static readonly string[] AllProperties =
+    [
+        nameof(Template), nameof(TemplateId), nameof(IsDirty), nameof(Title), nameof(Aspect), nameof(SelectedBoxIndex), nameof(SelectedBox),
+        nameof(X), nameof(Y), nameof(Width), nameof(Height), nameof(FontFamily), nameof(FontSize), nameof(ColorHex), nameof(Bold),
+        nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
+        nameof(BackgroundDescription), nameof(BackgroundColor), nameof(BackgroundFit), nameof(PreviewImageFile), nameof(PreviewModel),
+        nameof(CanUndo), nameof(CanRedo), nameof(Notices),
+    ];
+
+    private readonly TemplateEditSession session;
+    private readonly TemplateOperations operations;
+    private readonly LoadedLibrary library;
+    private readonly ITemplateEditorPrompts prompts;
+    private readonly UndoHistory<EditorState, string?> history = new(UndoSteps, Key);
+    private IReadOnlyList<TemplateBoxRow> boxes = [];
+    private string? pendingImage;
+    private string? selectedName;
+    private string? draftNotice;
+    private string? elsewhereNotice;
+    private string? baseline;
+
+    public TemplateEditorViewModel(TemplateEditSession session, TemplateOperations operations, LoadedLibrary library, ITemplateEditorPrompts prompts)
+    {
+        this.session = session;
+        this.operations = operations;
+        this.library = library;
+        this.prompts = prompts;
+        draftNotice = EditorFlows.OfferDraft(session, prompts, session.Draft.Name, "Template");
+        StartOver();
+    }
+
+    public Template Template => session.Draft;
+
+    /// <summary>Changes after a Save as copy.</summary>
+    public Id<Template> TemplateId => session.Id;
+
+    public bool IsDirty => session.IsDirty;
+
+    /// <summary>"Hymns", with a dot while there are unsaved changes.</summary>
+    public string Title => Template.Name + (IsDirty ? " ●" : "");
+
+    public CanvasAspect Aspect => library.Settings.Canvas;
+
+    public IReadOnlyList<TemplateBoxRow> Boxes
+    {
+        get => boxes;
+        private set => SetProperty(ref boxes, value);
+    }
+
+    public int SelectedBoxIndex
+    {
+        get => Template.Boxes.IndexOf(Box);
+        set
+        {
+            if (value < 0 || value >= Template.Boxes.Length || value == SelectedBoxIndex) return; // the list passes -1 while its rows are replaced
+            selectedName = Template.Boxes[value].Name;
+            history.Record(State, selectedName); // so undoing the next change comes back here
+            Refresh();
+        }
+    }
+
+    public TemplateBox SelectedBox => Box;
+
+    /// <summary>The preview: each content box shows its own name, the copyright box the Library's format (decision 5).</summary>
+    public RenderModel PreviewModel { get; private set; } = null!;
+
+    /// <summary>The chosen image not yet copied into the Library, which the preview draws from where it is; else null.</summary>
+    public string? PreviewImageFile => BackgroundIsImage ? pendingImage : null;
+
+    public bool CanUndo => history.CanUndo;
+
+    public bool CanRedo => history.CanRedo;
+
+    /// <summary>Draft restored, Template changed elsewhere.</summary>
+    public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice }.OfType<string>()];
+
+    private TemplateBox Box => (selectedName is { } name ? TemplateEditing.Find(Template, name) : null) ?? Template.Boxes[0];
+
+    private TextDefaults Defaults => Box.Defaults;
+
+    private EditorState State => new(Template, pendingImage);
+
+    // ---- Position, in % of the canvas (decision 4) ----
+
+    public double X
+    {
+        get => Percent(Box.Geometry.X);
+        set => MoveBox(Box.Geometry with { X = value / 100 });
+    }
+
+    public double Y
+    {
+        get => Percent(Box.Geometry.Y);
+        set => MoveBox(Box.Geometry with { Y = value / 100 });
+    }
+
+    public double Width
+    {
+        get => Percent(Box.Geometry.Width);
+        set => MoveBox(Box.Geometry with { Width = value / 100 });
+    }
+
+    public double Height
+    {
+        get => Percent(Box.Geometry.Height);
+        set => MoveBox(Box.Geometry with { Height = value / 100 });
+    }
+
+    /// <summary>A drag on the canvas or a Position field: kept inside the canvas (decision 7), one undo step.</summary>
+    public void MoveBox(RectRelative geometry) => Apply(TemplateEditing.MoveBox(Template, Box.Name, geometry));
+
+    // ---- Text defaults (decision 4) ----
+
+    public string FontFamily
+    {
+        get => Defaults.FontFamily;
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value)) SetDefaults(Defaults with { FontFamily = value.Trim() });
+        }
+    }
+
+    /// <summary>Points of a 1080-line screen, stored as a fraction of the canvas height (96 ↔ 0.0889).</summary>
+    public double FontSize
+    {
+        get => Math.Round(Defaults.FontSizeRelative * SlideTextEditor.ReferenceLines, 1);
+        set => SetDefaults(Defaults with
+        {
+            FontSizeRelative = Math.Round(Math.Clamp(value, SlideTextEditor.MinFontSize, SlideTextEditor.MaxFontSize) / SlideTextEditor.ReferenceLines, 6),
+        });
+    }
+
+    /// <summary><c>#RRGGBB</c>; anything else is ignored.</summary>
+    public string ColorHex
+    {
+        get => Defaults.ColorHex;
+        set
+        {
+            if (ColorPicker.Normalize(value) is { } hex) SetDefaults(Defaults with { ColorHex = hex });
+            else Refresh();
+        }
+    }
+
+    public bool Bold
+    {
+        get => Defaults.Bold;
+        set => SetDefaults(Defaults with { Bold = value });
+    }
+
+    public bool Italic
+    {
+        get => Defaults.Italic;
+        set => SetDefaults(Defaults with { Italic = value });
+    }
+
+    public HorizontalAlign HAlign
+    {
+        get => Defaults.HAlign;
+        set => SetDefaults(Defaults with { HAlign = value });
+    }
+
+    public VerticalAlign VAlign
+    {
+        get => Defaults.VAlign;
+        set => SetDefaults(Defaults with { VAlign = value });
+    }
+
+    /// <summary>0.8-2.0, as in the Show editor.</summary>
+    public double LineSpacing
+    {
+        get => Defaults.LineSpacing;
+        set => SetDefaults(Defaults with
+        {
+            LineSpacing = Math.Round(Math.Clamp(value, ShowEditorViewModel.MinLineSpacing, ShowEditorViewModel.MaxLineSpacing), 2),
+        });
+    }
+
+    private void SetDefaults(TextDefaults defaults) => Apply(TemplateEditing.SetDefaults(Template, Box.Name, defaults));
+
+    // ---- Boxes (decisions 7, 8) ----
+
+    /// <summary>The Copyright box tick: marks the selected box, unmarking any other (CCLI-004); unticked leaves none.</summary>
+    public bool IsCopyrightBox
+    {
+        get => Box.IsCopyrightBox;
+        set
+        {
+            if (value != Box.IsCopyrightBox) Apply(TemplateEditing.SetCopyrightBox(Template, value ? Box.Name : null));
+        }
+    }
+
+    /// <summary>"box 2", "box 3" … at the centre, selected.</summary>
+    public void AddBox()
+    {
+        var edit = TemplateEditing.AddBox(Template);
+        Apply(edit, edit.Template.Boxes[^1].Name);
+    }
+
+    /// <summary>Asks for the new name; when slides use the box, says how many first (decision 8). Nothing else is rewritten.</summary>
+    public void RenameBox()
+    {
+        var box = Box;
+        if (prompts.AskText("New name for the box:", box.Name) is not { } name) return;
+        var edit = TemplateEditing.RenameBox(Template, box.Name, name);
+        if (!edit.Succeeded)
+        {
+            prompts.ShowError(edit.RefusedReason!);
+            return;
+        }
+        var sameName = string.Equals(box.Name, name.Trim(), StringComparison.OrdinalIgnoreCase); // boxes match ignoring case
+        if (!sameName && !ConfirmBoxUse(box, "Rename")) return;
+        Apply(edit, name.Trim());
+    }
+
+    /// <summary>When slides use the box, says how many first (decision 8). The last content box can't go.</summary>
+    public void RemoveBox()
+    {
+        var box = Box;
+        var edit = TemplateEditing.RemoveBox(Template, box.Name);
+        if (!edit.Succeeded)
+        {
+            prompts.ShowError(edit.RefusedReason!);
+            return;
+        }
+        if (!ConfirmBoxUse(box, "Remove")) return;
+        var index = Math.Min(Template.Boxes.IndexOf(box), edit.Template.Boxes.Length - 1);
+        Apply(edit, edit.Template.Boxes[index].Name);
+    }
+
+    /// <summary>The decision 8 warning: "12 slides in 4 Shows use the box "verse". …"</summary>
+    public static string BoxUseWarning(string name, BoxUse use) =>
+        $"{Count(use.Slides, "slide")} in {Count(use.Shows, "Show")} {(use.Slides == 1 ? "uses" : "use")} the box \"{name}\". " +
+        "They will show in the first box and be flagged until a box has that name again.";
+
+    private bool ConfirmBoxUse(TemplateBox box, string action)
+    {
+        if (box.IsCopyrightBox) return true; // slides never place text in it (TPL-001)
+        var use = operations.BoxUse(Template, box.Name);
+        return use.Slides == 0 || prompts.Confirm(BoxUseWarning(box.Name, use), action);
+    }
+
+    private static string Count(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";
+
+    // ---- Background (decision 6, SLD-006) ----
+
+    public bool BackgroundIsImage => Template.Background.Kind == MediaKind.Image;
+
+    /// <summary>"Color #0B2545" or "Image hymn-rays.jpg".</summary>
+    public string BackgroundDescription => BackgroundIsImage
+        ? "Image " + Path.GetFileName(pendingImage ?? Template.Background.MediaPath?.Value ?? "(none)")
+        : "Color " + BackgroundColor;
+
+    public string BackgroundColor => Template.Background.ColorHex ?? "#000000";
+
+    /// <summary>Fit, Fill or Stretch of the image.</summary>
+    public BackgroundFit BackgroundFit
+    {
+        get => Template.Background.Fit;
+        set => Change(Template with { Background = Template.Background with { Fit = value } }, pendingImage);
+    }
+
+    public void SetBackgroundColor(string hex)
+    {
+        if (ColorPicker.Normalize(hex) is not { } color) return;
+        Change(Template with { Background = new Background { Kind = MediaKind.SolidColor, ColorHex = color, Fit = Template.Background.Fit } }, null);
+    }
+
+    /// <summary>Asks for an image. It is copied into <c>media/images/</c> only at Save (LIB-003).</summary>
+    public void ChooseBackgroundImage()
+    {
+        if (prompts.ChooseImage() is not { } file) return;
+        Change(Template with { Background = new Background { Kind = MediaKind.Image, Fit = Template.Background.Fit } }, file);
+    }
+
+    // ---- Undo (SAFE-003) ----
+
+    public void Undo() => Restore(history.Undo());
+
+    public void Redo() => Restore(history.Redo());
+
+    private void Restore(UndoSnapshot<EditorState, string?>? snapshot)
+    {
+        if (snapshot is null) return;
+        pendingImage = snapshot.Value.PendingImage;
+        session.Change(snapshot.Value.Template);
+        selectedName = snapshot.Caret;
+        Refresh();
+    }
+
+    // ---- Drafts, Save and close (decision 3) ----
+
+    /// <summary>Called every few seconds: autosaves when due (SAFE-002).</summary>
+    public void Tick() => session.AutosaveIfDue();
+
+    /// <summary>The window lost focus: autosave now (SAFE-002).</summary>
+    public void Deactivated() => session.AutosaveNow();
+
+    /// <summary>Copies a chosen image into the Library, then saves through the overwrite check (LIB-006). True when saved.</summary>
+    public bool Save()
+    {
+        if (pendingImage is { } file)
+        {
+            var import = operations.ImportBackground(file);
+            if (import.Path is not { } path)
+            {
+                prompts.ShowError(import.Error ?? "The image can't be copied into the Library.");
+                return false;
+            }
+            pendingImage = null;
+            session.Change(Template with { Background = Template.Background with { MediaPath = path } });
+            history.Record(State, selectedName);
+        }
+
+        var end = EditorFlows.Save(session, prompts, Template.Name);
+        switch (end)
+        {
+            case SaveEnd.Saved:
+                elsewhereNotice = null;
+                draftNotice = null;
+                baseline = LoadedJson();
+                Refresh();
+                return true;
+
+            case SaveEnd.Reloaded or SaveEnd.SavedAsCopy:
+                elsewhereNotice = null;
+                StartOver();
+                return end == SaveEnd.SavedAsCopy;
+
+            default:
+                Refresh();
+                return false;
+        }
+    }
+
+    /// <summary>True when the window may close: no changes, saved, or discarded (SAFE-001).</summary>
+    public bool ConfirmClose() => EditorFlows.ConfirmClose(session, prompts, Template.Name, Save);
+
+    /// <summary>
+    /// LIB-007: a change to this Template from elsewhere is not loaded under the editor, only noted. Settings changes
+    /// (the copyright format, the canvas) redraw the preview.
+    /// </summary>
+    public void OnLibraryChanged(LibraryChanges changes)
+    {
+        if (!changes.IsOwn && changes.Templates && LoadedJson() != baseline)
+            elsewhereNotice = "This Template was changed elsewhere. Your edits are kept; Save offers Reload or Save as copy.";
+        if (changes.Templates || changes.Settings) Refresh();
+    }
+
+    // ---- Internals ----
+
+    private static string Key(EditorState state) => VersionedFile.Serialize(state.Template) + "\n" + state.PendingImage;
+
+    private static double Percent(double fraction) => Math.Round(fraction * 100, 2);
+
+    private string? LoadedJson() =>
+        library.TemplateSet.Templates.TryGetValue(TemplateId, out var loaded) ? VersionedFile.Serialize(loaded) : null;
+
+    /// <summary>A Template edit: refused ones are reported and change nothing.</summary>
+    private void Apply(TemplateEditResult edit, string? select = null)
+    {
+        if (!edit.Succeeded)
+        {
+            prompts.ShowError(edit.RefusedReason!);
+            Refresh(); // fields show the Template again
+            return;
+        }
+        Change(edit.Template, pendingImage, select);
+    }
+
+    /// <summary>One undo step when anything changed; the fields are shown afresh either way.</summary>
+    private void Change(Template template, string? pending, string? select = null)
+    {
+        if (select is not null) selectedName = select;
+        var state = new EditorState(template, pending);
+        if (Key(state) != Key(State))
+        {
+            pendingImage = pending;
+            session.Change(template);
+        }
+        history.Record(State, selectedName);
+        Refresh();
+    }
+
+    /// <summary>A fresh start: after opening, Reload or Save as copy.</summary>
+    private void StartOver()
+    {
+        pendingImage = null;
+        selectedName = Template.Boxes.FirstOrDefault()?.Name;
+        history.Reset(State, selectedName);
+        baseline = LoadedJson();
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        selectedName = Box.Name;
+        var rows = Template.Boxes.Select(b => new TemplateBoxRow(b.Name, b.IsCopyrightBox)).ToList();
+        if (!rows.SequenceEqual(Boxes)) Boxes = rows;
+        PreviewModel = Preview(Template, library.Settings);
+        foreach (var name in AllProperties) OnPropertyChanged(name);
+    }
+
+    /// <summary>A one-slide Song with a text box per content box, resolved as the Output would (decision 5).</summary>
+    private static RenderModel Preview(Template template, LibrarySettings settings)
+    {
+        var slide = new Slide
+        {
+            Id = Id<Slide>.New(),
+            TemplateOverrideId = template.Id,
+            TextBoxes =
+            [
+                .. template.Boxes.Where(b => !b.IsCopyrightBox).Select(b => new SlideTextBox
+                {
+                    Id = Id<SlideTextBox>.New(),
+                    TemplateBoxName = b.Name,
+                    Content = new RichText { Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = b.Name }] }] },
+                }),
+            ],
+        };
+        var show = new Show
+        {
+            Id = Id<Show>.New(),
+            Title = SampleTitle,
+            Kind = ShowKind.Song,
+            CopyrightPlacement = CopyrightPlacement.FirstSlide,
+            Metadata = new SongMetadata { Authors = "Author", Copyright = "2024 Publisher", CcliSongNumber = "1234567" },
+            Slides = [slide],
+        };
+        return SlideResolver.Resolve(slide, new ResolutionContext
+        {
+            Templates = new TemplateSet([template], [], null),
+            Library = settings,
+            Show = show,
+            Position = new SlidePosition(IsFirst: true, IsLast: true),
+        });
+    }
+
+    /// <summary>What undo restores: the Template and a chosen image not yet in the Library.</summary>
+    private sealed record EditorState(Template Template, string? PendingImage);
+}

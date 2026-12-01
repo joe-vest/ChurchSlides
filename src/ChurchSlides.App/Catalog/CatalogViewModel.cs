@@ -167,7 +167,7 @@ public sealed class CatalogViewModel : ObservableObject
             case CatalogResult.Done done:
                 return done;
             case CatalogResult.ChangedElsewhere:
-                prompts.ShowError($"{what} was changed or deleted elsewhere. The Catalog shows the latest; try again.");
+                prompts.ShowError($"{what} was changed or deleted elsewhere. The list shows the latest; try again.");
                 break;
             case CatalogResult.Refused refused:
                 prompts.ShowError(refused.Reason);

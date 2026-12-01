@@ -1,0 +1,161 @@
+<Window x:Class="ChurchSlides.App.Templates.TemplateEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editing="clr-namespace:ChurchSlides.App.Editing"
+        Title="{Binding Title, StringFormat=Template: {0}}" Height="760" Width="1240"
+        Background="#202124" Foreground="#E8EAED" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="ToolButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="MinWidth" Value="28" />
+        </Style>
+
+        <Style x:Key="ToolToggle" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="MinWidth" Value="28" />
+        </Style>
+
+        <Style x:Key="SideButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Padding" Value="8,3" />
+        </Style>
+
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,12,0,4" />
+        </Style>
+
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Foreground" Value="#9AA0A6" />
+        </Style>
+
+        <Style x:Key="Number" TargetType="TextBox">
+            <Setter Property="Width" Value="56" />
+            <Setter Property="Margin" Value="0,2,12,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+        </Style>
+    </Window.Resources>
+
+    <!-- C3.1 decisions 3-8, sketch in docs/plans/C3.1.md. DataContext: TemplateEditorViewModel. -->
+    <DockPanel>
+        <!-- Title row: Undo, Redo, Save. -->
+        <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
+                    <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Y" />
+                    <Border Width="12" />
+                    <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="16,3" ToolTip="Ctrl+S" />
+                </StackPanel>
+                <TextBlock Text="{Binding Title, StringFormat=Template: {0}}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Background (decision 6, SLD-006): a color, or an image copied into the Library at Save. -->
+        <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Background" Style="{StaticResource Label}" />
+                <editing:ColorPicker x:Name="BackgroundPicker" ToolTip="A color background" />
+                <Button Content="Choose image…" Click="OnChooseImage" Style="{StaticResource ToolButton}" ToolTip="A PNG, JPEG or BMP image, copied into the Library when you save" />
+                <TextBlock Text="{Binding BackgroundDescription}" VerticalAlignment="Center" Margin="12,0" />
+                <TextBlock Text="Fit" Style="{StaticResource Label}" Margin="12,0,6,0" />
+                <ComboBox x:Name="FitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding BackgroundFit}"
+                          IsEnabled="{Binding BackgroundIsImage}" VerticalContentAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Notices: draft restored, Template changed elsewhere. -->
+        <Border DockPanel.Dock="Bottom" Background="#303134" Padding="8,4" MinHeight="24">
+            <ItemsControl ItemsSource="{Binding Notices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="#FDD663" Margin="0,0,16,0" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
+
+        <!-- Boxes (decisions 7, 8). -->
+        <DockPanel DockPanel.Dock="Left" Width="190" Margin="8">
+            <StackPanel DockPanel.Dock="Bottom">
+                <Button Content="Add box" Click="OnAddBox" Style="{StaticResource SideButton}" />
+                <Button Content="Rename…" Click="OnRenameBox" Style="{StaticResource SideButton}" />
+                <Button Content="Remove" Click="OnRemoveBox" Style="{StaticResource SideButton}" />
+                <CheckBox Content="Copyright box" IsChecked="{Binding IsCopyrightBox}" Foreground="#E8EAED" Margin="0,10,0,0" Focusable="False"
+                          ToolTip="The box that shows the copyright notice (one per Template)" />
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Boxes" Style="{StaticResource Heading}" Margin="0,0,0,4" />
+            <ListBox x:Name="BoxList" ItemsSource="{Binding Boxes}" SelectedIndex="{Binding SelectedBoxIndex, Mode=TwoWay}"
+                     Background="#202124" Foreground="#E8EAED" BorderBrush="#3C4043" />
+        </DockPanel>
+
+        <!-- The selected box: position and text defaults (decision 4). Text fields commit on Enter or on leaving them. -->
+        <ScrollViewer DockPanel.Dock="Right" Width="280" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="8">
+                <TextBlock Text="{Binding SelectedBox.Name}" FontSize="15" FontWeight="SemiBold" />
+
+                <TextBlock Text="Position (% of the screen)" Style="{StaticResource Heading}" />
+                <WrapPanel>
+                    <TextBlock Text="X" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding X, UpdateSourceTrigger=LostFocus, StringFormat=0.##}" KeyDown="OnFieldKey" Style="{StaticResource Number}" />
+                    <TextBlock Text="Y" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding Y, UpdateSourceTrigger=LostFocus, StringFormat=0.##}" KeyDown="OnFieldKey" Style="{StaticResource Number}" />
+                </WrapPanel>
+                <WrapPanel>
+                    <TextBlock Text="W" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding Width, UpdateSourceTrigger=LostFocus, StringFormat=0.##}" KeyDown="OnFieldKey" Style="{StaticResource Number}" />
+                    <TextBlock Text="H" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding Height, UpdateSourceTrigger=LostFocus, StringFormat=0.##}" KeyDown="OnFieldKey" Style="{StaticResource Number}" />
+                </WrapPanel>
+
+                <TextBlock Text="Text defaults" Style="{StaticResource Heading}" />
+                <ComboBox x:Name="FontBox" IsEditable="True" IsTextSearchEnabled="True" ToolTip="Font" Margin="0,2"
+                          DropDownClosed="OnFontChosen" KeyDown="OnFontKey" LostKeyboardFocus="OnFontLostFocus" />
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <ComboBox x:Name="SizeBox" Width="70" IsEditable="True" ToolTip="Size (points of a 1080-line screen)"
+                              DropDownClosed="OnSizeChosen" KeyDown="OnSizeKey" LostKeyboardFocus="OnSizeLostFocus" />
+                    <editing:ColorPicker x:Name="TextColor" ToolTip="Color" />
+                    <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" Style="{StaticResource ToolToggle}" ToolTip="Bold" />
+                    <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" Style="{StaticResource ToolToggle}" ToolTip="Italic" />
+                </StackPanel>
+                <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Align" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Column="1" x:Name="HAlignBox" SelectedValuePath="Value" SelectedValue="{Binding HAlign}" Margin="0,2" />
+                    <TextBlock Grid.Row="1" Text="Vertical" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="VAlignBox" SelectedValuePath="Value" SelectedValue="{Binding VAlign}" Margin="0,2" />
+                    <TextBlock Grid.Row="2" Text="Line spacing" Style="{StaticResource Label}" />
+                    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="SpacingBox" SelectedValuePath="Value" SelectedValue="{Binding LineSpacing}" Margin="0,2" />
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- The preview, drawn by the real renderer, with box outlines and the selected box's handles (decisions 4, 5). -->
+        <Grid x:Name="CanvasArea" Margin="12" SizeChanged="OnCanvasAreaSized" ClipToBounds="True">
+            <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
+                <Image x:Name="Picture" Stretch="Fill" />
+                <Canvas x:Name="Overlay" Background="Transparent" />
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

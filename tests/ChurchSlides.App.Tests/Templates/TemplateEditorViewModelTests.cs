@@ -1,0 +1,315 @@
+using ChurchSlides.App.Editing;
+using ChurchSlides.App.Templates;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Engine;
+using ChurchSlides.Rendering.Tests;
+using ChurchSlides.Storage.Local;
+
+namespace ChurchSlides.App.Tests.Templates;
+
+/// <summary>The Template editor's view-model against the sample Library in a temp folder (C3.1b).</summary>
+public sealed class TemplateEditorViewModelTests : IDisposable
+{
+    private readonly TemplatesHarness h = new();
+
+    public void Dispose() => h.Dispose();
+
+    private void Run(string name, Action<TemplateEditorViewModel> test) => Sta.Run(() => test(h.OpenEditor(name)));
+
+    private static string TextOf(RenderTextBox box) => string.Concat(box.Paragraphs.SelectMany(p => p.Runs).OfType<RenderTextRun>().Select(r => r.Text));
+
+    private static RunStyle BodyStyle(TemplateEditorViewModel vm) => vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Paragraphs[0].Runs[0].Style;
+
+    [Fact]
+    public void TPL_001_opens_with_the_templates_boxes_and_the_first_selected() => Run("Hymns", vm =>
+    {
+        Assert.Equal(["Body", "Copyright"], vm.Boxes.Select(b => b.Name));
+        Assert.True(vm.Boxes[1].IsCopyrightBox);
+        Assert.Equal(0, vm.SelectedBoxIndex);
+        Assert.Equal("Body", vm.SelectedBox!.Name);
+        Assert.Equal(8, vm.X, 6);
+        Assert.Equal(84, vm.Width, 6);
+        Assert.False(vm.IsDirty);
+        Assert.Equal("Hymns", vm.Title);
+    });
+
+    [Fact]
+    public void TPL_001_the_preview_shows_each_content_box_by_name_and_the_copyright_box_filled_with_sample_metadata() => Run("Hymns", vm =>
+    {
+        var body = vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright);
+        Assert.Equal("Body", TextOf(body));
+        Assert.Equal(new RectRelative(0.08, 0.08, 0.84, 0.74), body.Geometry);
+        var copyright = vm.PreviewModel.TextBoxes.Single(b => b.IsCopyright);
+        Assert.StartsWith(TemplateEditorViewModel.SampleTitle, TextOf(copyright), StringComparison.Ordinal);
+        Assert.Equal(vm.Template.Background, vm.PreviewModel.Background);
+    });
+
+    [Fact]
+    public void TPL_001_editing_the_position_changes_the_draft_and_the_preview_and_is_clamped_inside_the_canvas() => Run("Hymns", vm =>
+    {
+        vm.Width = 50;
+        vm.X = 20;
+        Assert.Equal(new RectRelative(0.2, 0.08, 0.5, 0.74), vm.Template.Boxes[0].Geometry);
+        Assert.Equal(new RectRelative(0.2, 0.08, 0.5, 0.74), vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Geometry);
+        Assert.True(vm.IsDirty);
+        Assert.Equal("Hymns ●", vm.Title);
+
+        vm.X = 90; // 90 + 50 would leave the canvas
+        Assert.Equal(50, vm.X, 6);
+    });
+
+    [Fact]
+    public void TPL_001_the_size_is_shown_in_points_of_a_1080_line_screen() => Run("Hymns", vm =>
+    {
+        Assert.Equal(70.2, vm.FontSize, 6); // 0.065 of the height
+
+        vm.FontSize = 96;
+        Assert.Equal(0.088889, vm.Template.Boxes[0].Defaults.FontSizeRelative, 6);
+        Assert.Equal(96, vm.FontSize, 6);
+        Assert.Equal(0.088889, BodyStyle(vm).FontSize, 6);
+    });
+
+    [Fact]
+    public void TPL_001_text_defaults_change_the_draft_and_the_preview() => Run("Hymns", vm =>
+    {
+        vm.ColorHex = "#FFD700";
+        vm.Bold = true;
+        vm.FontFamily = "Georgia";
+        vm.HAlign = HorizontalAlign.Left;
+        vm.VAlign = VerticalAlign.Top;
+        vm.LineSpacing = 1.2;
+
+        var defaults = vm.Template.Boxes[0].Defaults;
+        Assert.Equal(("#FFD700", true, false, "Georgia"), (defaults.ColorHex, defaults.Bold, defaults.Italic, defaults.FontFamily));
+        Assert.Equal((HorizontalAlign.Left, VerticalAlign.Top, 1.2), (defaults.HAlign, defaults.VAlign, defaults.LineSpacing));
+        var style = BodyStyle(vm);
+        Assert.Equal(("#FFD700", true, "Georgia"), (style.ColorHex, style.Bold, style.FontFamily));
+    });
+
+    [Fact]
+    public void TPL_001_selecting_another_box_shows_its_fields() => Run("Hymns", vm =>
+    {
+        vm.SelectedBoxIndex = 1;
+        Assert.Equal("Copyright", vm.SelectedBox!.Name);
+        Assert.True(vm.IsCopyrightBox);
+        Assert.Equal(87, vm.Y, 6);
+        Assert.Equal("#D0D0D0", vm.ColorHex);
+    });
+
+    [Fact]
+    public void TPL_001_add_box_adds_box_2_at_the_centre_and_selects_it() => Run("Hymns", vm =>
+    {
+        vm.AddBox();
+        Assert.Equal(["Body", "Copyright", "box 2"], vm.Boxes.Select(b => b.Name));
+        Assert.Equal("box 2", vm.SelectedBox!.Name);
+        Assert.Equal(2, vm.SelectedBoxIndex);
+        Assert.Contains(vm.PreviewModel.TextBoxes, b => TextOf(b) == "box 2");
+    });
+
+    [Fact]
+    public void TPL_001_rename_box_refuses_a_name_taken_in_any_case() => Run("Plain", vm =>
+    {
+        vm.AddBox();
+        h.EditorPrompts.Texts.Enqueue("BODY");
+        vm.RenameBox();
+        Assert.Equal("box 2", vm.SelectedBox!.Name);
+        Assert.Contains("There is already a box called \"Body\".", h.EditorPrompts.Errors);
+    });
+
+    [Fact]
+    public void TPL_027_renaming_a_box_slides_use_asks_with_the_count_first() => Run("Hymns", vm =>
+    {
+        h.EditorPrompts.Texts.Enqueue("verse");
+        h.EditorPrompts.Confirms.Enqueue(false);
+        vm.RenameBox();
+        Assert.Equal("Body", vm.SelectedBox!.Name); // cancelled
+        var question = Assert.Single(h.EditorPrompts.Confirmations);
+        var use = h.Operations.BoxUse(vm.Template, "Body");
+        Assert.True(use.Slides > 0);
+        Assert.Contains($"{use.Slides} slides in {use.Shows} Shows use the box \"Body\"", question, StringComparison.Ordinal);
+
+        h.EditorPrompts.Texts.Enqueue("verse");
+        h.EditorPrompts.Confirms.Enqueue(true);
+        vm.RenameBox();
+        Assert.Equal("verse", vm.SelectedBox!.Name);
+    });
+
+    [Fact]
+    public void TPL_027_removing_a_box_slides_use_asks_with_the_count_and_an_unused_box_goes_at_once() => Run("Hymns", vm =>
+    {
+        vm.AddBox();
+        vm.RemoveBox(); // box 2: unused
+        Assert.Empty(h.EditorPrompts.Confirmations);
+        Assert.Equal(["Body", "Copyright"], vm.Boxes.Select(b => b.Name));
+
+        vm.AddBox();
+        vm.SelectedBoxIndex = 0;
+        h.EditorPrompts.Confirms.Enqueue(false);
+        vm.RemoveBox();
+        Assert.Contains("use the box \"Body\"", Assert.Single(h.EditorPrompts.Confirmations), StringComparison.Ordinal);
+        Assert.Equal(3, vm.Boxes.Count);
+    });
+
+    [Fact]
+    public void TPL_001_removing_the_last_content_box_is_refused() => Run("Plain", vm =>
+    {
+        h.EditorPrompts.Confirms.Enqueue(true);
+        vm.RemoveBox();
+        Assert.Equal(["Body", "Copyright"], vm.Boxes.Select(b => b.Name));
+        Assert.Contains(TemplateEditing.LastContentBoxReason, h.EditorPrompts.Errors);
+    });
+
+    [Fact]
+    public void CCLI_004_ticking_copyright_box_on_another_box_moves_the_mark() => Run("Hymns", vm =>
+    {
+        vm.AddBox();
+        vm.IsCopyrightBox = true;
+        Assert.Equal([false, false, true], vm.Template.Boxes.Select(b => b.IsCopyrightBox));
+        Assert.Equal("box 2", vm.Boxes.Single(b => b.IsCopyrightBox).Name);
+
+        vm.IsCopyrightBox = false;
+        Assert.DoesNotContain(vm.Template.Boxes, b => b.IsCopyrightBox);
+        Assert.DoesNotContain(vm.PreviewModel.TextBoxes, b => b.IsCopyright);
+    });
+
+    [Fact]
+    public void SLD_006_a_color_background_replaces_the_image() => Run("Hymns", vm =>
+    {
+        vm.SetBackgroundColor("#0B2545");
+        Assert.Equal(new Background { Kind = MediaKind.SolidColor, ColorHex = "#0B2545", Fit = BackgroundFit.Fill }, vm.Template.Background);
+        Assert.False(vm.BackgroundIsImage);
+        Assert.Equal("Color #0B2545", vm.BackgroundDescription);
+    });
+
+    [Fact]
+    public void LIB_003_choosing_an_image_copies_nothing_until_save_then_save_copies_it_into_the_library() => Run("Plain", vm =>
+    {
+        var source = h.ImageOutsideTheLibrary("rays.png");
+        h.EditorPrompts.Images.Enqueue(source);
+        vm.ChooseBackgroundImage();
+        Assert.True(vm.BackgroundIsImage);
+        Assert.Equal("Image rays.png", vm.BackgroundDescription);
+        Assert.Equal(source, vm.PreviewImageFile);
+        Assert.False(File.Exists(Path.Combine(h.Library.Layout.MediaFolder, "images", "rays.png")));
+
+        vm.BackgroundFit = BackgroundFit.Fit;
+        Assert.True(vm.Save());
+
+        Assert.True(File.Exists(Path.Combine(h.Library.Layout.MediaFolder, "images", "rays.png")));
+        var saved = h.Library.Templates.Load(vm.TemplateId)!.Result.Value!;
+        Assert.Equal("media/images/rays.png", saved.Background.MediaPath?.Value);
+        Assert.Equal((MediaKind.Image, BackgroundFit.Fit), (saved.Background.Kind, saved.Background.Fit));
+        Assert.Null(vm.PreviewImageFile);
+        Assert.False(vm.IsDirty);
+    });
+
+    [Fact]
+    public void LIB_003_closing_with_discard_after_choosing_an_image_leaves_nothing_in_the_library() => Run("Plain", vm =>
+    {
+        h.EditorPrompts.Images.Enqueue(h.ImageOutsideTheLibrary("rays.png"));
+        vm.ChooseBackgroundImage();
+        h.EditorPrompts.Close.Enqueue(CloseChoice.Discard);
+        Assert.True(vm.ConfirmClose());
+        Assert.False(File.Exists(Path.Combine(h.Library.Layout.MediaFolder, "images", "rays.png")));
+    });
+
+    [Fact]
+    public void SAFE_003_undo_of_a_drag_restores_the_geometry_and_redo_brings_it_back() => Run("Hymns", vm =>
+    {
+        var before = vm.Template.Boxes[0].Geometry;
+        vm.MoveBox(new RectRelative(0.1, 0.2, 0.5, 0.5));
+        Assert.True(vm.CanUndo);
+
+        vm.Undo();
+        Assert.Equal(before, vm.Template.Boxes[0].Geometry);
+        Assert.Equal(8, vm.X, 6);
+        vm.Redo();
+        Assert.Equal(new RectRelative(0.1, 0.2, 0.5, 0.5), vm.Template.Boxes[0].Geometry);
+    });
+
+    [Fact]
+    public void SAFE_003_undo_brings_back_a_removed_box_and_its_selection_and_a_chosen_image() => Run("Plain", vm =>
+    {
+        vm.AddBox();
+        vm.RemoveBox();
+        vm.Undo();
+        Assert.Equal("box 2", vm.SelectedBox!.Name);
+
+        h.EditorPrompts.Images.Enqueue(h.ImageOutsideTheLibrary("a.png"));
+        vm.ChooseBackgroundImage();
+        h.EditorPrompts.Images.Enqueue(h.ImageOutsideTheLibrary("b.png"));
+        vm.ChooseBackgroundImage();
+        vm.Undo();
+        Assert.EndsWith("a.png", vm.PreviewImageFile, StringComparison.Ordinal);
+        vm.Undo();
+        Assert.Null(vm.PreviewImageFile);
+        Assert.False(vm.BackgroundIsImage);
+    });
+
+    [Fact]
+    public void SAFE_001_edits_go_to_a_draft_not_the_file_until_save() => Run("Hymns", vm =>
+    {
+        var stamp = h.Library.Templates.Load(vm.TemplateId)!.Stamp;
+        vm.Y = 20;
+        h.Clock.Now += EditSession<Template>.AutosaveInterval;
+        vm.Tick();
+        Assert.Equal(stamp, h.Library.Templates.Load(vm.TemplateId)!.Stamp);
+        Assert.NotNull(h.Drafts.Load(DraftKind.Template, vm.TemplateId.Value));
+    });
+
+    [Fact]
+    public void TPL_003_save_puts_the_template_in_the_loaded_library_and_reports_it() => Run("Hymns", vm =>
+    {
+        vm.Y = 20;
+        Assert.True(vm.Save());
+        Assert.False(vm.IsDirty);
+        Assert.Equal(0.2, h.Loaded.TemplateSet.Templates[vm.TemplateId].Boxes[0].Geometry.Y, 6);
+        Assert.Contains(h.Changes, c => c.Templates && c.IsOwn);
+    });
+
+    [Fact]
+    public void SAFE_001_closing_with_changes_asks_and_cancel_keeps_the_window() => Run("Hymns", vm =>
+    {
+        Assert.True(vm.ConfirmClose()); // no changes: no question
+        Assert.Empty(h.EditorPrompts.Asked);
+
+        vm.Y = 20;
+        h.EditorPrompts.Close.Enqueue(CloseChoice.Cancel);
+        Assert.False(vm.ConfirmClose());
+        h.EditorPrompts.Close.Enqueue(CloseChoice.Save);
+        Assert.True(vm.ConfirmClose());
+        Assert.Equal(0.2, h.Library.Templates.Load(vm.TemplateId)!.Result.Value!.Boxes[0].Geometry.Y, 6);
+    });
+
+    [Fact]
+    public void LIB_006_a_save_after_a_change_elsewhere_offers_save_as_copy() => Run("Hymns", vm =>
+    {
+        var file = h.Library.Templates.Load(vm.TemplateId)!;
+        Assert.True(h.Library.Templates.Save(file.Result.Value! with { Name = "Hymns 2" }, file.Stamp).Succeeded);
+        vm.Y = 20;
+        h.EditorPrompts.Conflicts.Enqueue(ConflictChoice.SaveAsCopy);
+
+        Assert.True(vm.Save());
+        Assert.NotEqual(TemplatesHarness.IdNamed(h.Library, "Hymns 2"), vm.TemplateId);
+        Assert.Equal("Hymns (copy)", vm.Template.Name);
+        Assert.False(vm.IsDirty);
+    });
+
+    [Fact]
+    public void LIB_007_a_template_changed_elsewhere_is_noted_not_loaded() => Run("Hymns", vm =>
+    {
+        vm.Y = 20;
+        var file = h.Library.Templates.Load(vm.TemplateId)!;
+        var changed = file.Result.Value! with { Background = new Background { Kind = MediaKind.SolidColor, ColorHex = "#FF0000" } };
+        Assert.True(h.Library.Templates.Save(changed, file.Stamp).Succeeded);
+        h.Loaded.Put(changed); // as the watcher's refresh would
+
+        vm.OnLibraryChanged(new LibraryChanges(new HashSet<Id<Service>>(), new HashSet<Id<Show>>(), true, false, false));
+        Assert.Single(vm.Notices);
+        Assert.Equal(0.2, vm.Template.Boxes[0].Geometry.Y, 6);
+        Assert.Equal(MediaKind.Image, vm.Template.Background.Kind);
+    });
+}

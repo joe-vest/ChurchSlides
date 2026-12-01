@@ -52,6 +52,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         ClickSlideCommand = new RelayCommand<SlideRow>(ClickSlide);
         ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
         CatalogCommand = new RelayCommand(() => CatalogRequested?.Invoke());
+        TemplatesCommand = new RelayCommand(() => TemplatesRequested?.Invoke());
         ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
         SettingsCommand = new RelayCommand(() => SettingsRequested?.Invoke());
         EditServiceCommand = new RelayCommand(() => EditServiceRequested?.Invoke(selectedService!.Id), () => selectedService is not null);
@@ -88,6 +89,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand CatalogCommand { get; }
 
     public event Action? CatalogRequested;
+
+    /// <summary>Templates (C3.1 decision 2): the app opens the Templates window. Allowed while presenting; a save updates the Output (TPL-003).</summary>
+    public IRelayCommand TemplatesCommand { get; }
+
+    public event Action? TemplatesRequested;
 
     /// <summary>Services (C2.5 decision 2): the app opens the Services window.</summary>
     public IRelayCommand ServicesCommand { get; }

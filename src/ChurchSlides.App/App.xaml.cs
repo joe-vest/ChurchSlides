@@ -4,6 +4,7 @@ using Microsoft.Win32;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.App.Settings;
+using ChurchSlides.App.Templates;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Storage.Local;
 
@@ -26,6 +27,7 @@ public partial class App : Application
     private SystemReadout? readout;
     private ShowEditors? editors;
     private ServiceEditors? serviceEditors;
+    private TemplateEditors? templateEditors;
     private SettingsWindow? settings;
     private string[] args = [];
     private bool restart;
@@ -78,8 +80,10 @@ public partial class App : Application
         var services = serviceEditors = new ServiceEditors(composition, shows);
         vm.ServicesRequested += services.OpenServices;
         vm.EditServiceRequested += id => services.Open(id, main);
+        var templates = templateEditors = new TemplateEditors(composition, log);
+        vm.TemplatesRequested += templates.OpenTemplates;
         vm.SettingsRequested += () => OpenSettings(paths);
-        main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll() || !CloseSettings(); // each editor asks to save first (SAFE-001)
+        main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll() || !templates.CloseAll() || !CloseSettings(); // each editor asks to save first (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
 
@@ -103,6 +107,7 @@ public partial class App : Application
         readout?.Dispose();
         editors?.Dispose();
         serviceEditors?.Dispose();
+        templateEditors?.Dispose();
         vm?.Dispose();
         composition?.Dispose();
         log?.Write("Exited");

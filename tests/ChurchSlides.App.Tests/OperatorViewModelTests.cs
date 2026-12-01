@@ -301,6 +301,19 @@ public sealed class OperatorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void TPL_001_templates_asks_the_app_for_the_templates_window_even_while_presenting() => WithViewModel((vm, composition) =>
+    {
+        var asked = 0;
+        vm.TemplatesRequested += () => asked++;
+        composition.Session!.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+
+        Assert.True(vm.TemplatesCommand.CanExecute(null));
+        vm.TemplatesCommand.Execute(null);
+
+        Assert.Equal(1, asked);
+    });
+
+    [Fact]
     public void SVC_001_services_and_edit_service_ask_the_app_for_their_windows_even_while_presenting() => WithViewModel((vm, composition) =>
     {
         var services = 0;
