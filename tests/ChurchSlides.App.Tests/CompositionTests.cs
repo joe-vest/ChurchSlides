@@ -1,7 +1,9 @@
 using System.Windows.Threading;
 using ChurchSlides.App.Catalog;
 using ChurchSlides.App.Editing;
+using ChurchSlides.App.Services;
 using ChurchSlides.App.Tests.Editing;
+using ChurchSlides.App.Tests.Services;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
@@ -277,6 +279,36 @@ public sealed class CompositionTests : IDisposable
         var change = Assert.Single(changes);
         Assert.True(change.IsOwn);
         Assert.Contains(SampleLibrary.ServiceId, change.Services);
+    });
+
+    [Fact]
+    public void LIVE_040_AS_06_a_slide_edited_in_a_copy_editor_while_presenting_reaches_the_output_on_save() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var session = composition.Session!;
+        var events = new List<PresentationEvent>();
+        var welcome = session.State.Sequence.Items[0];
+        var slide = new SlideRef(welcome.ItemId, welcome.Slides[0].SlideId);
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        var shown = composition.OutputStage.Showing.Slide;
+        var catalogFile = File.ReadAllText(Directory.GetFiles(LibraryFolder, $"*{welcome.Show!.Id}.json", SearchOption.AllDirectories).Single());
+        session.EventRaised += events.Add;
+
+        var edit = composition.EditService(SampleLibrary.ServiceId, out var problem) ?? throw new InvalidOperationException(problem);
+        var services = new ServiceEditorViewModel(edit, composition.Loaded, composition.Search, new FakeServicePrompts()) { ItemIndex = 0 };
+        var opening = Assert.IsType<SlideEditOpening.ServiceCopy>(services.EditSlides());
+        var copy = new ShowEditorViewModel(opening.Target, composition.Loaded, new FakePrompts());
+        copy.SetText(new RichText { Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = "Welcome, friends" }] }] }, 16, 16);
+        Assert.True(copy.Save());
+
+        Assert.Equal(slide, session.State.Current); // the fork kept the item and slide Ids
+        var model = composition.ModelFor(slide)!;
+        Assert.Equal("Welcome, friends", ((RenderTextRun)model.TextBoxes[0].Paragraphs[0].Runs[0]).Text);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+        Assert.DoesNotContain(events, e => e.Kind == PresentationEventKind.SlideDisplayed);
+        Assert.Equal(catalogFile, File.ReadAllText(Directory.GetFiles(LibraryFolder, $"*{welcome.Show!.Id}.json", SearchOption.AllDirectories).Single()));
     });
 
     [Fact]

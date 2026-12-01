@@ -81,7 +81,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-004 | MUST | C1.2 | logic done (C1.2b); UI in a later chunk |
 | VAR-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; C2.3b: RichTextEdit.Format, SlideTextEditorTests.VAR_006_* |
-| VAR-007 | SHOULD | C3.2 | todo |
+| VAR-007 | SHOULD | C3.2 | partial (C2.5b: empty Variables tab in the Service editor); the form in C3.2 |
 | VAR-008 | MUST NOT | C1.2 | todo |
 | SVC-001 | MUST | C2.5 | done (C2.5b: Services and Edit Service buttons, ServicesWindow, ServiceEditorWindow, OperatorViewModelTests.SVC_001_*, ServicesViewModelTests.SVC_001_*) |
 | SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders C3.3, Scripture C7.x |
@@ -90,9 +90,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-005 | SHOULD | C3.3 | todo |
 | SVC-020 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b Add from the Catalog search, ServiceEditorViewModelTests.SVC_020_*) |
 | SVC-021 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b right-click Skip/Include per Service, ServiceEditorViewModelTests.SVC_021_*) |
-| SVC-022 | MUST | C1.2, C2.5 | logic done (C1.2b); UI in a later chunk |
-| SVC-023 | MUST | C1.2, C2.5 | partial (C1.2b: data kept; marker UI in C2.5) |
-| SVC-024 | SHOULD | C2.5 | logic done (C1.2b); UI in a later chunk |
+| SVC-022 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5c Edit slides…: Presentations fork on the first change, Songs ask (Q-002), copy editor on the Service draft, ServiceSlideEditingTests.AS_06_SVC_022_*, SVC_022_*, ShowEditorWindowTests.SVC_022_*, CompositionTests.LIVE_040_AS_06_*) |
+| SVC-023 | MUST | C1.2, C2.5 | done (C1.2b data kept; C2.5b "Modified for this Service" on Show Copies; C2.5c set by a fork, ServiceSlideEditingTests.AS_06_SVC_022_SVC_023_*) |
+| SVC-024 | SHOULD | C2.5 | done (C1.2b logic; C2.5c Revert to catalog version, confirmed, disabled when the catalog Show is gone, ServiceSlideEditingTests.SVC_024_*) |
 | SVC-025 | MUST | C1.2, C1.3c, C2.5 | done (C1.2b logic, C1.3c InForce; C2.4c catalog Skip disabled; C2.5b Service Skip/Include disabled with the reason, ServiceEditorViewModelTests.SVC_025_*) |
 | SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: Missing show, passed over; C2.5b: editor label, move and remove, ServiceEditorViewModelTests.SVC_026_*); pre-service check C6.2 |
 | SVC-030 | MUST | C3.3 | partial (C1.2b: instantiate logic; UI in C3.3) |
@@ -212,7 +212,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-031 | MUST | C2.2 | partial (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*) |
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
-| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*) |
+| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*; C2.5c: a fork saved while presenting stays on its slide, CompositionTests.LIVE_040_AS_06_*) |
 | REM-001 | SHOULD | C8.1 | todo |
 | REM-002 | SHOULD | C8.1 | todo |
 | REM-003 | SHOULD | C8.1 | todo |

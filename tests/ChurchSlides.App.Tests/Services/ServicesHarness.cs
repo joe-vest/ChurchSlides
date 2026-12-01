@@ -1,4 +1,5 @@
 using ChurchSlides.App.Editing;
+using ChurchSlides.App.Tests.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
@@ -61,6 +62,14 @@ internal sealed class ServicesHarness : IDisposable
     }
 
     /// <summary>A change from elsewhere, as the watcher reports it after reloading.</summary>
+    /// <summary>Edit slides… on item <paramref name="index"/>, opened in a Show editor as the window layer opens a copy.</summary>
+    public ShowEditorViewModel EditCopy(ServiceEditorViewModel editor, int index, int slideIndex = 0)
+    {
+        editor.ItemIndex = index;
+        var opening = Assert.IsType<SlideEditOpening.ServiceCopy>(editor.EditSlides(slideIndex));
+        return new ShowEditorViewModel(opening.Target, Loaded, new FakePrompts(), slideIndex: slideIndex);
+    }
+
     public void ChangedElsewhere(Service service)
     {
         Assert.True(Library.Services.Save(service, Library.Services.Load(service.Id)?.Stamp).Succeeded);
@@ -102,6 +111,7 @@ internal sealed class FakeServicePrompts : IServicePrompts
     public Queue<CloseChoice> Close { get; } = new();
     public Queue<ConflictChoice> Conflicts { get; } = new();
     public Queue<bool> Drafts { get; } = new();
+    public Queue<SongEditChoice> SongEdits { get; } = new();
     public List<string> Asked { get; } = [];
     public List<string> Errors { get; } = [];
 
@@ -137,6 +147,12 @@ internal sealed class FakeServicePrompts : IServicePrompts
     {
         Asked.Add("draft");
         return Drafts.Dequeue();
+    }
+
+    public SongEditChoice AskSongEdit(string title)
+    {
+        Asked.Add("song");
+        return SongEdits.Dequeue();
     }
 
     public string? AskName(string what) => throw new NotSupportedException("The Service editor asks for no names.");

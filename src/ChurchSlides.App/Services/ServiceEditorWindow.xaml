@@ -61,8 +61,8 @@
         <Border DockPanel.Dock="Top" Background="#F1F3F4" Padding="12,8" BorderBrush="#DADCE0" BorderThickness="0,0,0,1">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
-                    <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Y" />
+                    <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True" />
+                    <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="{Binding RedoToolTip}" ToolTipService.ShowOnDisabled="True" />
                     <Border Width="12" />
                     <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0" ToolTip="Ctrl+S" />
                 </StackPanel>
@@ -104,7 +104,7 @@
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
                         <TextBlock DockPanel.Dock="Top" Text="Items" Style="{StaticResource ColumnHeading}" />
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                            <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
+                            <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding CanRemove}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
                             <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
                             <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
                         </StackPanel>
@@ -115,10 +115,13 @@
                                      PreviewKeyDown="OnItemListKey" PreviewMouseRightButtonDown="OnItemRightClick" ContextMenuOpening="OnItemMenuOpening">
                                 <ListBox.ContextMenu>
                                     <ContextMenu>
+                                        <MenuItem x:Name="EditSlidesItem" Header="Edit slides…" Click="OnEditSlides" />
+                                        <Separator />
                                         <MenuItem x:Name="ResetItem" Header="Reset to catalog defaults" Click="OnReset" ToolTipService.ShowOnDisabled="True"
                                                   ToolTip="Skip the slides the Catalog marks Skipped, and no others" />
+                                        <MenuItem x:Name="RevertItem" Header="Revert to catalog version" Click="OnRevert" ToolTipService.ShowOnDisabled="True" />
                                         <Separator />
-                                        <MenuItem Header="Remove" Click="OnRemove" InputGestureText="Delete" />
+                                        <MenuItem x:Name="RemoveItem" Header="Remove" Click="OnRemove" InputGestureText="Delete" ToolTipService.ShowOnDisabled="True" />
                                     </ContextMenu>
                                 </ListBox.ContextMenu>
                             </ListBox>
@@ -134,10 +137,12 @@
                         <TextBlock DockPanel.Dock="Top" Text="Slides" Style="{StaticResource ColumnHeading}" />
                         <ListBox x:Name="SlideList" ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 PreviewMouseRightButtonDown="OnSlideRightClick" ContextMenuOpening="OnSlideMenuOpening">
+                                 PreviewMouseRightButtonDown="OnSlideRightClick" ContextMenuOpening="OnSlideMenuOpening"
+                                 MouseDoubleClick="OnSlideDoubleClick">
                             <ListBox.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem x:Name="SkipItem" Header="Skip" Click="OnSkip" ToolTipService.ShowOnDisabled="True" />
+                                    <MenuItem x:Name="EditSlideItem" Header="Edit slides…" Click="OnEditSlide" />
                                 </ContextMenu>
                             </ListBox.ContextMenu>
                         </ListBox>

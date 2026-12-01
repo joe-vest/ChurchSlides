@@ -124,7 +124,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <summary>Stands in for the current slide while the Show has none.</summary>
     private static readonly Slide NoSlide = new();
 
-    private readonly ShowEditSession session;
+    private readonly IShowEditTarget target;
     private readonly LoadedLibrary library;
     private readonly IEditorPrompts prompts;
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
@@ -141,27 +141,38 @@ public sealed class ShowEditorViewModel : ObservableObject
     private IReadOnlyList<EditorChoice<Id<Category>>> categoryChoices = [];
 
     public ShowEditorViewModel(ShowEditSession session, LoadedLibrary library, IEditorPrompts prompts, Func<RenderModel, Task<ImageSource?>>? thumbnails = null)
+        : this(new CatalogShowTarget(session), library, prompts, thumbnails)
     {
-        this.session = session;
+    }
+
+    /// <param name="slideIndex">The slide to open at (C2.5 decision 10).</param>
+    public ShowEditorViewModel(IShowEditTarget target, LoadedLibrary library, IEditorPrompts prompts, Func<RenderModel, Task<ImageSource?>>? thumbnails = null, int slideIndex = 0)
+    {
+        this.target = target;
         this.library = library;
         this.prompts = prompts;
         this.thumbnails = thumbnails;
 
-        draftNotice = EditorFlows.OfferDraft(session, prompts, session.Draft.Title, "Show");
-        StartOver();
+        draftNotice = target.OfferDraft(prompts);
+        StartOver(slideIndex);
     }
 
     /// <summary>The editor must show the selected box afresh (undo, redo, another box or slide, a box change) with this caret.</summary>
     public event Action<EditorCaret>? EditorReload;
 
-    public Show Show => session.Draft;
+    public Show Show => target.Show;
 
-    public Id<Show> ShowId => session.Id;
+    public Id<Show> ShowId => Show.Id;
 
-    public bool IsDirty => session.IsDirty;
+    public IShowEditTarget Target => target;
 
-    /// <summary>"Amazing Grace" with a dot while there are unsaved changes.</summary>
-    public string Title => Show.Title + (IsDirty ? " ●" : "");
+    public bool IsDirty => target.IsDirty;
+
+    /// <summary>"Amazing Grace" (or "Welcome · Sunday Service 6 Dec" for a Service copy) with a dot while there are unsaved changes.</summary>
+    public string Title => target.Title;
+
+    /// <summary>A Service copy's Save saves the whole Service, and says so (C2.5 decision 12).</summary>
+    public string SaveToolTip => target.SaveToolTip;
 
     public IReadOnlyList<EditorSlideRow> Slides
     {
@@ -536,10 +547,10 @@ public sealed class ShowEditorViewModel : ObservableObject
     // ---- Drafts, Save and close (decision 14) ----
 
     /// <summary>Called every few seconds: autosaves when due (SAFE-002).</summary>
-    public void Tick() => session.AutosaveIfDue();
+    public void Tick() => target.AutosaveIfDue();
 
     /// <summary>The window lost focus: autosave now (SAFE-002).</summary>
-    public void Deactivated() => session.AutosaveNow();
+    public void Deactivated() => target.AutosaveNow();
 
     /// <summary>Saves through the overwrite check. True when the Show is saved (LIB-006).</summary>
     public bool Save()
@@ -549,7 +560,7 @@ public sealed class ShowEditorViewModel : ObservableObject
             prompts.ShowError(EmptyTitleReason);
             return false;
         }
-        var end = EditorFlows.Save(session, prompts, Show.Title);
+        var end = target.Save(prompts);
         switch (end)
         {
             case SaveEnd.Saved:
@@ -569,16 +580,16 @@ public sealed class ShowEditorViewModel : ObservableObject
     }
 
     /// <summary>True when the window may close: no changes, saved, or discarded (SAFE-001).</summary>
-    public bool ConfirmClose() => EditorFlows.ConfirmClose(session, prompts, Show.Title, Save);
+    public bool ConfirmClose() => target.ConfirmClose(prompts, Save);
 
     /// <summary>
-    /// LIB-007: a change to this Show from elsewhere is not loaded under the editor, only noted; our own saves aren't
-    /// (C2.4 decision 16). Template, Category and settings changes re-resolve the slides.
+    /// LIB-007: a change to what is edited from elsewhere is not loaded under the editor, only noted by the target.
+    /// Template, Category and settings changes re-resolve the slides.
     /// </summary>
     public void OnLibraryChanged(LibraryChanges changes)
     {
-        if (!changes.IsOwn && changes.Shows.Contains(ShowId))
-            elsewhereNotice = "This Show was changed elsewhere. Your edits are kept; Save offers Reload or Save as copy.";
+        if (target.NoticeFor(changes) is { } notice)
+            elsewhereNotice = notice;
         if (changes.Templates || changes.Categories || changes.Settings)
             infos.Clear();
         Refresh(reloadEditor: changes.Templates || changes.Categories);
@@ -621,18 +632,19 @@ public sealed class ShowEditorViewModel : ObservableObject
         {
             infos.Clear();
         }
-        session.Change(show);
+        target.Change(show);
     }
 
     private Id<SlideTextBox>? FirstBox(int index) =>
         index >= 0 && index < Show.Slides.Length ? Show.Slides[index].TextBoxes.FirstOrDefault()?.Id : null;
 
     /// <summary>A fresh start: after opening, Reload or Save as copy. The history starts again (its Show Ids may differ).</summary>
-    private void StartOver()
+    private void StartOver(int slide = 0)
     {
         infos.Clear();
         Slides = [.. Show.Slides.Select((_, n) => new EditorSlideRow(n + 1))];
-        Select(new EditorCaret(0, FirstBox(0), 0, 0));
+        slide = Math.Clamp(slide, 0, Math.Max(0, Show.Slides.Length - 1));
+        Select(new EditorCaret(slide, FirstBox(slide), 0, 0));
         history.Reset(Show, Caret);
         Refresh(reloadEditor: true);
     }
@@ -679,7 +691,7 @@ public sealed class ShowEditorViewModel : ObservableObject
 
         foreach (var name in new[]
                  {
-                     nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
+                     nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SaveToolTip), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
                      nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer), nameof(CanUndo),
                      nameof(CanRedo), nameof(Notices), nameof(Aspect), nameof(CurrentSlide), nameof(HasSlides), nameof(SlideLabel),
                      nameof(CanSkip), nameof(SkipToolTip), nameof(SelectedSlideTemplate), nameof(ShowTitle), nameof(Kind), nameof(Authors),

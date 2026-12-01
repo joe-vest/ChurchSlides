@@ -47,10 +47,12 @@ public sealed class ShowEditors : IDisposable
     /// <summary>Whether an editor has the Show open (C2.4 decision 6).</summary>
     public bool IsOpen(Id<Show> id) => open.Any(w => w.Edits(id));
 
-    public void Open(Id<Show> id, Window owner)
+    /// <summary>Opens the catalog Show at <paramref name="slideIndex"/>, or brings its editor forward at that slide.</summary>
+    public void Open(Id<Show> id, Window owner, int slideIndex = 0)
     {
         if (open.FirstOrDefault(w => w.Edits(id)) is { } existing)
         {
+            existing.ViewModel.SlideIndex = slideIndex;
             existing.Activate();
             return;
         }
@@ -60,13 +62,20 @@ public sealed class ShowEditors : IDisposable
             return;
         }
 
-        var prompts = new WindowPrompts(owner);
-        var vm = new ShowEditorViewModel(session, composition.Loaded, prompts, composition.ThumbnailAsync);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log);
-        prompts.Owner = window;
+        var window = OpenWindow(new CatalogShowTarget(session), owner, slideIndex);
         window.Closed += (_, _) => open.Remove(window);
         open.Add(window);
+    }
+
+    /// <summary>A Show editor window on <paramref name="target"/>, shown (also for a Service copy, C2.5 decision 12).</summary>
+    public ShowEditorWindow OpenWindow(IShowEditTarget target, Window owner, int slideIndex)
+    {
+        var prompts = new WindowPrompts(owner);
+        var vm = new ShowEditorViewModel(target, composition.Loaded, prompts, composition.ThumbnailAsync, slideIndex);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log);
+        prompts.Owner = window;
         window.Show();
+        return window;
     }
 
     /// <summary>Asks each editor with changes to save (SAFE-001). False when one was cancelled: the app stays open.</summary>

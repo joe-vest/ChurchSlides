@@ -1,4 +1,5 @@
 using System.Windows;
+using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
@@ -7,17 +8,21 @@ namespace ChurchSlides.App.Services;
 
 /// <summary>
 /// The Services window (one at a time) and the open Service editor windows: one per Service, opening it again brings it
-/// forward (C2.5 decision 2). Passes Library changes on to them and runs every editor's close flow before the app exits.
+/// forward (C2.5 decision 2), and the copy editors opened from them (decisions 10-13). Passes Library changes on to them
+/// and runs every editor's close flow before the app exits.
 /// </summary>
 public sealed class ServiceEditors : IDisposable
 {
     private readonly Composition composition;
+    private readonly ShowEditors shows;
     private readonly List<ServiceEditorWindow> open = [];
+    private readonly Dictionary<ServiceShowCopyTarget, ShowEditorWindow> copies = [];
     private ServicesWindow? services;
 
-    public ServiceEditors(Composition composition)
+    public ServiceEditors(Composition composition, ShowEditors shows)
     {
         this.composition = composition;
+        this.shows = shows;
         composition.LibraryChanged += OnLibraryChanged;
     }
 
@@ -63,9 +68,39 @@ public sealed class ServiceEditors : IDisposable
         var vm = new ServiceEditorViewModel(session, composition.Loaded, composition.Search, prompts, composition.ThumbnailAsync);
         var window = new ServiceEditorWindow(vm);
         prompts.Owner = window;
+        window.SlideEditRequested += opening => OpenSlides(opening, window);
         window.Closed += (_, _) => open.Remove(window);
         open.Add(window);
         window.Show();
+    }
+
+    /// <summary>Edit slides…: the catalog Song in the ordinary Show editor, or a copy editor on the Service's draft.</summary>
+    private void OpenSlides(SlideEditOpening opening, ServiceEditorWindow owner)
+    {
+        switch (opening)
+        {
+            case SlideEditOpening.CatalogShow catalog:
+                shows.Open(catalog.ShowId, owner, catalog.SlideIndex);
+                break;
+
+            case SlideEditOpening.ServiceCopy { Target: var target } when copies.TryGetValue(target, out var existing):
+                existing.ViewModel.SlideIndex = opening.SlideIndex;
+                existing.Activate();
+                break;
+
+            case SlideEditOpening.ServiceCopy { Target: var target }:
+                var window = shows.OpenWindow(target, owner, opening.SlideIndex);
+                void End() => window.Close();
+                target.Ended += End;
+                window.Closed += (_, _) =>
+                {
+                    target.Ended -= End;
+                    copies.Remove(target);
+                    target.Close();
+                };
+                copies.Add(target, window);
+                break;
+        }
     }
 
     /// <summary>Asks each editor with changes to save (SAFE-001). False when one was cancelled: the app stays open.</summary>
@@ -85,6 +120,8 @@ public sealed class ServiceEditors : IDisposable
     {
         services?.ViewModel.OnLibraryChanged();
         foreach (var window in open)
+            window.ViewModel.OnLibraryChanged(changes);
+        foreach (var window in copies.Values.ToList())
             window.ViewModel.OnLibraryChanged(changes);
     }
 }

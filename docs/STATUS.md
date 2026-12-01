@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-12-01 (C2.5b done)
+Last updated: 2026-12-01 (C2.5 done)
 
 ## Chunks
 
@@ -23,7 +23,7 @@ Last updated: 2026-12-01 (C2.5b done)
 | G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
 | C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
 | C2.4 | Shows, Catalog, categories, search UI | done (docs/plans/C2.4.md): C2.4a catalog operations (397 domain, 98 engine tests), C2.4b Catalog window, C2.4c Show editor shell (196 app tests). Owner runs docs/checklists/C2.4.md (search speed on the church PC at the next visit) |
-| C2.5 | Service editor | in progress (docs/plans/C2.5.md, agreed 2026-12-01): C2.5a operations and edit session done (418 domain, 111 engine, 197 app tests); C2.5b Services window and Service editor done (225 app tests); C2.5c editing slides from a Service todo |
+| C2.5 | Service editor | done (docs/plans/C2.5.md): C2.5a operations and edit session (418 domain, 111 engine tests), C2.5b Services window and Service editor, C2.5c editing slides from a Service (238 app tests). Owner runs docs/checklists/C2.5.md |
 | C2.6 | Settings screens (G2 follows) | todo |
 | C2.7 | Fix-ups from G2 | todo |
 | C3.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
@@ -110,16 +110,21 @@ Last updated: 2026-12-01 (C2.5b done)
   - The editor window was checked by its smoke test and an off-screen render only; nobody has typed in it on screen yet. The checklist covers that.
   - Owner, 2026-11-30 (C2.3 checklist): clicking a box's outline selects all its text, so the toolbar formats the whole box. The formatting goes on the runs, as for any selection; no box-level font, size or color overrides. Done in C2.3c.
   - Choosing Templates: the Show default Template and the slide Template override are done in C2.4c; Category and Library defaults stay with C3.1 and C2.6.
-  - Opening a Show from a Service item (SVC-022) and a Variables list in the Insert menu are still C2.5 and C3.2.
+  - A Variables list in the Insert menu is still C3.2 (opening a Show from a Service item was done in C2.5c).
 - From C2.4c:
   - Clicking a slide in the Show editor's list moves the keyboard focus to the text editor (since C2.3c), so Up/Down in the list go one step only. Ctrl+Up/Down give the focus back to the list after a move. Decide at the owner's checklist whether plain arrow navigation in the list matters.
-  - Owner, 2026-12-01: the Show editor calls a slide's label **Slide title** (FRD SHOW-002 says "label"). The operator window, phone remote (REM-006) and cue editor (AUD-009) still say label: decide whether they follow, and whether the FRD wording changes, when C2.5 or C2.7 touches them.
+  - Owner, 2026-12-01: the Show editor calls a slide's label **Slide title** (FRD SHOW-002 says "label"). C2.5 follows it in the Service editor; the operator window shows titles without naming them. The phone remote (REM-006) and cue editor (AUD-009) decide in their chunks, and whether the FRD wording changes in C2.7.
   - docs/checklists/C2.3.md still describes **Edit Show…** and the temporary picker, replaced by the Catalog in C2.4b.
   - Nobody has dragged slides on screen yet; the drop logic is tested through the view-model, the window by its smoke test. The checklist covers it.
 - From C2.5b:
-  - The Service editor window and Services window were checked by tests and smoke tests only, not yet by eye; the C2.5c checklist (docs/checklists/C2.5.md) covers them.
+  - The Service editor window and Services window were checked by tests and smoke tests only, not yet by eye; docs/checklists/C2.5.md covers them.
   - The Show editor's slide-list drag and drop now goes through the shared `ListReorder` (also used by the Service editor's item list); recheck it by eye with the C2.5 checklist.
-- C2.5: the editor must call `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference`/`FillPlaceholder` and `SkipRules` rather than reimplement them.
+- C3.3: the Placeholder fill must call `ShowItems.FillPlaceholder` (C2.5 uses `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference` and `SkipRules`).
+- From C2.5c:
+  - Each change in a copy editor rebuilds the Service editor's slide thumbnails for that item (render-thread work on every typing pause). Fine on the development PC; watch it on the church PC with the checklist, and keep unchanged slides' thumbnails if it lags.
+  - A copy editor still offers the Show's own Skip marks (right-click Skip), which do nothing in a Service (its skips are on the item). C2.7: hide Skip in a copy editor, or point to the Service editor.
+  - A copy editor's Save asks its questions (changed elsewhere, errors) over the Service editor window, not over the copy editor.
+  - Double-click and **Edit slides…** opening the windows (`ServiceEditors`) are checked by the owner checklist only; the view-models, the copy editor window and the Composition path have tests.
 - C3.3: `ServiceCopying` must implement Save as Service Template conversions (SVC-005): Show Copies back to References, remembered Placeholders back to Placeholders, Scripture Items to stubs.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.
 - First schema bump: add its migration step and an end-to-end test that opens an older file through `FolderLibrary` (C1.3 only tests the chain with fake steps, because every kind is still version 1).

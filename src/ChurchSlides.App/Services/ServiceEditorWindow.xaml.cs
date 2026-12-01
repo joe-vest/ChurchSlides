@@ -54,6 +54,9 @@ public partial class ServiceEditorWindow : Window
 
     public ServiceEditorViewModel ViewModel => vm;
 
+    /// <summary>Edit slides… chose what to open (decisions 10, 11); the editors list opens it.</summary>
+    public event Action<SlideEditOpening>? SlideEditRequested;
+
     /// <summary>For the editors list: whether this window edits the Service.</summary>
     public bool Edits(Id<Service> id) => vm.ServiceId == id;
 
@@ -130,7 +133,33 @@ public partial class ServiceEditorWindow : Window
             e.Handled = true;
             return;
         }
+        EditSlidesItem.IsEnabled = vm.CanEditSlides;
         ResetItem.IsEnabled = vm.CanReset; // SVC-028: references only
+        RevertItem.Visibility = vm.IsCopy ? Visibility.Visible : Visibility.Collapsed; // SVC-024: Show Copies only
+        RevertItem.IsEnabled = vm.CanRevert;
+        RevertItem.ToolTip = vm.RevertToolTip ?? "Your changes for this Service will be lost";
+        RemoveItem.IsEnabled = vm.CanRemove;
+        RemoveItem.ToolTip = vm.CanRemove ? null : ServiceEditorViewModel.CopyOpenReason;
+    }
+
+    private void OnEditSlides(object sender, RoutedEventArgs e) => EditSlides(0);
+
+    private void OnRevert(object sender, RoutedEventArgs e) => Do(vm.RevertToCatalog);
+
+    private void OnEditSlide(object sender, RoutedEventArgs e) => EditSlides(Math.Max(0, menuSlide));
+
+    /// <summary>Double-click a slide: Edit slides… at that slide (decision 10).</summary>
+    private void OnSlideDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ListReorder.RowAt(SlideList, e.OriginalSource) is not { } row) return;
+        e.Handled = true;
+        EditSlides(SlideList.ItemContainerGenerator.IndexFromContainer(row));
+    }
+
+    private void EditSlides(int slideIndex)
+    {
+        CommitName();
+        if (vm.EditSlides(slideIndex) is { } opening) SlideEditRequested?.Invoke(opening);
     }
 
     private void OnSlideRightClick(object sender, MouseButtonEventArgs e) =>

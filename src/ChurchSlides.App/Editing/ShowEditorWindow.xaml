@@ -67,7 +67,7 @@
                     <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
                     <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Y" />
                     <Border Width="12" />
-                    <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="16,3" ToolTip="Ctrl+S" />
+                    <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="16,3" ToolTip="{Binding SaveToolTip}" />
                 </StackPanel>
                 <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>

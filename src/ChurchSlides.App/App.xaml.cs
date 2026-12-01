@@ -67,7 +67,7 @@ public partial class App : Application
         KeyRouter.Attach(main, vm.Press);
         var shows = editors = new ShowEditors(composition, log);
         vm.CatalogRequested += shows.OpenCatalog;
-        var services = serviceEditors = new ServiceEditors(composition);
+        var services = serviceEditors = new ServiceEditors(composition, shows);
         vm.ServicesRequested += services.OpenServices;
         vm.EditServiceRequested += id => services.Open(id, main);
         main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll(); // each editor asks to save first (SAFE-001)

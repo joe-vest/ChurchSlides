@@ -39,22 +39,37 @@ public sealed class ServiceEditorSlideRow(int number, string label, bool isSkipp
     }
 }
 
+/// <summary>What <see cref="ServiceEditorViewModel.EditSlides"/> asks the window layer to open (C2.5 decisions 10, 11).</summary>
+public abstract record SlideEditOpening(int SlideIndex)
+{
+    /// <summary>The ordinary Show editor on the catalog Show (a Song, "Edit the catalog song").</summary>
+    public sealed record CatalogShow(Id<Show> ShowId, int SlideIndex) : SlideEditOpening(SlideIndex);
+
+    /// <summary>The Show editor on the item's Show inside this Service's draft; the same target when already open.</summary>
+    public sealed record ServiceCopy(ServiceShowCopyTarget Target, int SlideIndex) : SlideEditOpening(SlideIndex);
+}
+
 /// <summary>
-/// The Service editor (C2.5 decisions 6-9, 15): name and date, the item list, the slides of the selected item, Add from
+/// The Service editor (C2.5 decisions 6-15): name and date, the item list, the slides of the selected item, Add from
 /// the Catalog search, remove, move and drop, Skip and Include, Reset to catalog defaults, undo and redo over
 /// whole-Service snapshots (SAFE-003), and the draft, Save and close flows of every editor (SAFE-001, LIB-006). Placeholders,
-/// Scripture Items and missing Shows can be moved and removed, nothing else. Use on the UI thread.
+/// Scripture Items and missing Shows can be moved and removed, nothing else. C2.5c adds Edit slides (SVC-022) through
+/// <see cref="ServiceShowCopyTarget"/>, Revert to catalog version (SVC-024) and the copy editor rules: while one is open
+/// Undo and Redo are off and its item can't be removed, reset or reverted (decision 13). Use on the UI thread.
 /// </summary>
 public sealed class ServiceEditorViewModel : ObservableObject
 {
     public const int UndoSteps = 50;
     public const string EmptyNameReason = "A Service needs a name.";
+    public const string CopyOpenReason = "Close the Show editor first";
+    public const string OriginDeletedReason = "The catalog Show was deleted";
 
     private readonly ServiceEditSession session;
     private readonly LoadedLibrary library;
     private readonly IServicePrompts prompts;
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
     private readonly UndoHistory<Service, Id<ServiceItem>?> history = new(UndoSteps, VersionedFile.Serialize);
+    private readonly List<ServiceShowCopyTarget> copies = [];
     private ServiceSequence sequence = null!;
     private IReadOnlyList<ServiceEditorItemRow> items = [];
     private IReadOnlyList<ServiceEditorSlideRow> slides = [];
@@ -151,17 +166,44 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public string? SkipToolTip => SelectedItem is ShowItem && SelectedShow is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason : null;
 
     /// <summary>Reset to catalog defaults: references to a Show that is in the Catalog (SVC-028).</summary>
-    public bool CanReset => SelectedItem is ShowReferenceItem && SelectedShow is not null;
+    public bool CanReset => SelectedItem is ShowReferenceItem && SelectedShow is not null && !SelectedIsOpen;
 
-    public bool CanUndo => history.CanUndo;
+    /// <summary>Remove: not while the item is open in a copy editor (decision 13).</summary>
+    public bool CanRemove => HasSelection && !SelectedIsOpen;
 
-    public bool CanRedo => history.CanRedo;
+    /// <summary>Edit slides: an item with a Show, in the Catalog or copied (SVC-022).</summary>
+    public bool CanEditSlides => SelectedItem is ShowItem && SelectedShow is not null;
+
+    /// <summary>The selected item is a Show Copy: Revert to catalog version is offered (SVC-024).</summary>
+    public bool IsCopy => SelectedItem is ShowCopyItem;
+
+    /// <summary>Revert: a Show Copy whose catalog Show still exists, not open in a copy editor.</summary>
+    public bool CanRevert => IsCopy && RevertToolTip is null;
+
+    /// <summary>Why Revert is disabled, or null.</summary>
+    public string? RevertToolTip => SelectedItem switch
+    {
+        ShowCopyItem { OriginShowId: { } origin } when library.FindShow(origin) is not null => SelectedIsOpen ? CopyOpenReason : null,
+        ShowCopyItem => OriginDeletedReason,
+        _ => null,
+    };
+
+    public bool CanUndo => history.CanUndo && copies.Count == 0;
+
+    public bool CanRedo => history.CanRedo && copies.Count == 0;
+
+    /// <summary>Why Undo and Redo are off while a copy editor is open (decision 13), else the keys.</summary>
+    public string UndoToolTip => copies.Count > 0 ? CopyOpenReason : "Ctrl+Z";
+
+    public string RedoToolTip => copies.Count > 0 ? CopyOpenReason : "Ctrl+Y";
 
     /// <summary>Draft restored, Service changed elsewhere.</summary>
     public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice }.OfType<string>()];
 
     /// <summary>The selected item's Show: the catalog Show of a reference, a copy's own Show, or null.</summary>
     private Show? SelectedShow => SelectedItem is { } item ? sequence.Items.First(i => i.ItemId == item.Id).Show : null;
+
+    private bool SelectedIsOpen => SelectedItem is { } item && copies.Any(c => c.ItemId == item.Id);
 
     // ---- Items (decision 7; SVC-002, SVC-020, SVC-027) ----
 
@@ -182,7 +224,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     /// <summary>Removes the selected item; the one after it (or the new last) is selected.</summary>
     public void RemoveItem()
     {
-        if (SelectedItem is not { } item) return;
+        if (!CanRemove || SelectedItem is not { } item) return;
         var after = ServiceItems.Remove(Service, item.Id);
         var next = after.Items.IsEmpty ? null : (Id<ServiceItem>?)after.Items[Math.Min(itemIndex, after.Items.Length - 1)].Id;
         Change(after, next);
@@ -228,11 +270,77 @@ public sealed class ServiceEditorViewModel : ObservableObject
         if (item != SelectedItem) Change(ServiceItems.Replace(Service, item), item.Id);
     }
 
+    // ---- Editing slides (decisions 10-14; SVC-022, SVC-024) ----
+
+    /// <summary>
+    /// Edit slides… on the selected item, at <paramref name="slideIndex"/>. A Show Copy, and a Presentation reference,
+    /// open in a copy editor (a reference forks on the first change). A Song reference asks first (Q-002): the catalog
+    /// Song, a copy, or nothing. Null when nothing is to open.
+    /// </summary>
+    public SlideEditOpening? EditSlides(int slideIndex = 0)
+    {
+        if (!CanEditSlides) return null;
+        var item = SelectedItem!;
+        var show = SelectedShow!;
+        if (copies.FirstOrDefault(c => c.ItemId == item.Id) is { } open) return new SlideEditOpening.ServiceCopy(open, slideIndex);
+        if (item is ShowReferenceItem && EditPolicy.ForSlideEdit(show) == SlideEditAction.PromptCatalogOrCopy)
+        {
+            switch (prompts.AskSongEdit(show.Title))
+            {
+                case SongEditChoice.Catalog:
+                    return new SlideEditOpening.CatalogShow(show.Id, slideIndex);
+                case SongEditChoice.Cancel:
+                    return null;
+            }
+        }
+
+        var target = new ServiceShowCopyTarget(this, item.Id, show);
+        copies.Add(target);
+        Refresh();
+        return new SlideEditOpening.ServiceCopy(target, slideIndex);
+    }
+
+    /// <summary>Revert to catalog version: confirms, then the item points at the catalog Show again (SVC-024).</summary>
+    public void RevertToCatalog()
+    {
+        if (!CanRevert || SelectedItem is not ShowCopyItem copy) return;
+        if (!prompts.Confirm($"Revert \"{copy.LocalShow.Title}\" to the catalog version? Your changes for this Service will be lost.", "Revert")) return;
+        ReplaceSelected(ShowCopying.Revert(copy, library.FindShow(copy.OriginShowId!.Value)!));
+    }
+
+    /// <summary>A change from a copy editor: straight into the draft, no undo step here (the copy editor has its own).</summary>
+    internal void ApplyFromCopy(ServiceItem item)
+    {
+        session.Change(ServiceItems.Replace(Service, item));
+        Refresh();
+    }
+
+    /// <summary>A copy editor closed: its changes become one undo step of the Service.</summary>
+    internal void CopyClosed(ServiceShowCopyTarget target)
+    {
+        if (!copies.Remove(target)) return;
+        history.Record(Service, SelectedItem?.Id);
+        Refresh();
+    }
+
+    /// <summary>Closes the copy editors (decision 13). <paramref name="keepPending"/>: their last typing still counts.</summary>
+    private void EndCopies(bool keepPending)
+    {
+        foreach (var copy in copies.ToList())
+            copy.End(keepPending);
+    }
+
     // ---- Undo (SAFE-003) ----
 
-    public void Undo() => Restore(history.Undo());
+    public void Undo()
+    {
+        if (copies.Count == 0) Restore(history.Undo());
+    }
 
-    public void Redo() => Restore(history.Redo());
+    public void Redo()
+    {
+        if (copies.Count == 0) Restore(history.Redo());
+    }
 
     private void Restore(UndoSnapshot<Service, Id<ServiceItem>?>? snapshot)
     {
@@ -251,12 +359,15 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public void Deactivated() => session.AutosaveNow();
 
     /// <summary>Saves through the overwrite check. True when the Service is saved (LIB-006).</summary>
-    public bool Save()
+    public bool Save() => SaveService() is SaveEnd.Saved or SaveEnd.SavedAsCopy;
+
+    /// <summary>Save, also for a copy editor's Save (decision 12). Reload and Save as copy close the copy editors.</summary>
+    internal SaveEnd SaveService()
     {
         if (string.IsNullOrWhiteSpace(Service.Name))
         {
             prompts.ShowError(EmptyNameReason);
-            return false;
+            return SaveEnd.NotSaved;
         }
         var end = EditorFlows.Save(session, prompts, Service.Name);
         switch (end)
@@ -265,20 +376,25 @@ public sealed class ServiceEditorViewModel : ObservableObject
                 elsewhereNotice = null;
                 draftNotice = null;
                 Refresh();
-                return true;
+                break;
 
             case SaveEnd.Reloaded or SaveEnd.SavedAsCopy:
                 elsewhereNotice = null;
                 StartOver();
-                return end == SaveEnd.SavedAsCopy;
-
-            default:
-                return false;
+                break;
         }
+        return end;
     }
 
-    /// <summary>True when the window may close: no changes, saved, or discarded (SAFE-001).</summary>
-    public bool ConfirmClose() => EditorFlows.ConfirmClose(session, prompts, Service.Name, Save);
+    /// <summary>
+    /// True when the window may close: no changes, saved, or discarded (SAFE-001). The copy editors close first, their
+    /// changes already in the draft (decision 13).
+    /// </summary>
+    public bool ConfirmClose()
+    {
+        EndCopies(keepPending: true);
+        return EditorFlows.ConfirmClose(session, prompts, Service.Name, Save);
+    }
 
     /// <summary>
     /// Decision 15: a change to this Service from elsewhere reloads it when there are no unsaved changes, else is only
@@ -312,6 +428,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     {
         if (service == Service) return;
         var keep = select ?? SelectedItem?.Id;
+        if (copies.Count > 0) history.Record(Service, SelectedItem?.Id); // a copy editor's changes so far become their own step
         session.Change(service);
         Select(keep);
         history.Record(service, SelectedItem?.Id);
@@ -328,6 +445,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     /// <summary>A fresh start: after opening, a reload, or Save as copy. The history starts again.</summary>
     private void StartOver()
     {
+        EndCopies(keepPending: false);
         itemIndex = Service.Items.IsEmpty ? -1 : 0;
         slidesShown = default;
         history.Reset(Service, SelectedItem?.Id);
@@ -349,7 +467,8 @@ public sealed class ServiceEditorViewModel : ObservableObject
                  {
                      nameof(Service), nameof(ServiceId), nameof(IsDirty), nameof(Title), nameof(Name), nameof(Date), nameof(PickerDate),
                      nameof(ItemIndex), nameof(SelectedItem), nameof(HasSelection), nameof(CanSkip), nameof(SkipToolTip), nameof(CanReset),
-                     nameof(CanUndo), nameof(CanRedo), nameof(Notices),
+                     nameof(CanRemove), nameof(CanEditSlides), nameof(IsCopy), nameof(CanRevert), nameof(RevertToolTip), nameof(CanUndo),
+                     nameof(CanRedo), nameof(UndoToolTip), nameof(RedoToolTip), nameof(Notices),
                  })
         {
             OnPropertyChanged(name);

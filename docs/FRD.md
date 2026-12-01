@@ -748,7 +748,7 @@ Ask the product owner before implementing these.
 | ID | Question | Current default |
 |---|---|---|
 | Q-001 | Text Box mismatch rule (TPL-027): is "render in the first box and flag it" acceptable? | Implement as written. |
-| Q-002 | Song edit from a Service (SVC-022): is "prompt, defaulting to catalog edit" right, or should Song edits always be global? | Prompt. |
+| Q-002 | RESOLVED (owner, 2026-12-01, C2.5 plan): a Song edited from a Service prompts, with catalog edit as the default (SVC-022 as written). | n/a |
 | Q-003 | RESOLVED by DEC-020: operator-initiated item changes stop audio. Actions and Cues don't. No default `ShowEnded → StopAudio`. | n/a |
 | Q-004 | RESOLVED: Black, Clear, and Logo stay on through navigation until toggled off (LIVE-014). | n/a |
 | Q-005 | Obtain CCLI's current manual-reporting spreadsheet template and confirm the CSV columns (CCLI-021). Confirm whether the church's license has a separate "true-up" obligation. | Columns as in CCLI-020. |
@@ -831,3 +831,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
   - CHK-001: more checks. "Placeholder" now means only the Service Item kind (VAR-003, LIB-011 reworded). New open questions Q-011 and Q-012.
 - Plan review (2026-11-23): the Service state file moves to its own folder `service-state/` (LIB-013). TMR-009: Timer tokens not standing alone are reported. TMR-006: no warning color means no change, new Timers default to red.
 - Owner, 2026-11-24 (during C0.4b): TMR-009's default Timer format drops leading zero parts (`1:05:09`, `12:00`, `9:59`, `:59`), with digits keeping their places. TMR-005 example and TMR-015 options updated to match.
+- Owner, 2026-12-01 (C2.5 plan): Q-002 resolved, SVC-022 unchanged (prompt, catalog edit the default).

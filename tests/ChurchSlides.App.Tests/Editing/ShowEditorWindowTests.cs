@@ -3,6 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Editing;
+using ChurchSlides.App.Services;
+using ChurchSlides.App.Tests.Services;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Rendering.Tests;
@@ -70,6 +73,43 @@ public sealed class ShowEditorWindowTests : IDisposable
         prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();
         Assert.False(window.IsVisible);
+    });
+
+    [Fact]
+    public void SVC_022_a_copy_editor_window_edits_the_service_draft_and_closes_with_its_service_editor_without_asking() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var servicePrompts = new FakeServicePrompts();
+        var services = new ServiceEditorViewModel(composition.EditService(SampleLibrary.ServiceId, out _)!, composition.Loaded, composition.Search, servicePrompts)
+        {
+            ItemIndex = 0,
+        };
+        var target = Assert.IsType<SlideEditOpening.ServiceCopy>(services.EditSlides()).Target;
+        var window = new ShowEditorWindow(new ShowEditorViewModel(target, composition.Loaded, new FakePrompts()), composition.RenderThread, composition.Images, log)
+        {
+            Left = -20000,
+            Top = -20000,
+            ShowActivated = false,
+        };
+        target.Ended += window.Close; // as ServiceEditors wires it
+        window.Closed += (_, _) => target.Close();
+        window.Show();
+
+        var editor = Assert.Single(FindAll<SlideTextEditor>(window));
+        Dispatching.Until(() => editor.IsVisible);
+        Assert.StartsWith("Welcome · Sunday Service", window.Title);
+        editor.Select(0, editor.Model.ToPlainText().Length);
+        editor.ReplaceSelection(RichText.Empty);
+        editor.FlushPause();
+        Assert.IsType<ShowCopyItem>(services.Service.Items[0]);
+        Assert.EndsWith("●", window.Title);
+
+        servicePrompts.Close.Enqueue(CloseChoice.Discard);
+        Assert.True(services.ConfirmClose());
+        Assert.False(window.IsVisible);
+        Assert.Equal(["close"], servicePrompts.Asked); // the copy editor never asked
     });
 
     [Fact]

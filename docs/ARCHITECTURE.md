@@ -303,6 +303,8 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 - Drafts autosave to `%LOCALAPPDATA%\ChurchSlides\drafts\` every 30 s and on focus loss. This never writes into the Library, so Drive never sees half-edited files.
 - After a crash, startup offers to restore any drafts (SAFE-004).
 - Shows (C2.3c): `Engine.ShowEditSession` holds the draft, the file stamp and the draft store. The 30 s run from the first change not yet autosaved, a Show back to its saved state has its draft removed, and a restored draft keeps the stamp it was made from, so saving it over a file changed since gives Reload / Save as copy. Our own saves go into `LoadedLibrary` through `Composition.ApplySavedShow`, because the watcher doesn't report them (LIVE-040).
+- Services (C2.5): the session logic is one generic `Engine.EditSession<T>`; `ShowEditSession` and `ServiceEditSession` differ only in Save as copy. The App's `EditorFlows` holds the found-draft, Save and close flows both editors share.
+- Editing a Service item's slides (C2.5c, SVC-022): the Show editor works on an `IShowEditTarget`. `CatalogShowTarget` wraps a `ShowEditSession`; `ServiceShowCopyTarget` writes each change straight into the Service editor's draft (forking a reference into a Show Copy on the first change, with the item, slide and Text Box Ids kept), so there is one draft and one Save per Service. While a copy editor is open the Service editor's Undo is off and that item can't be removed, reset or reverted; on closing, its changes become one Service undo step. Reload and Save as copy close the copy editors.
 
 ### 8.2 Undo/redo (SAFE-003)
 
@@ -493,7 +495,7 @@ I lean towards (2) or (3) with the stop being explicit in the UI ("Audio stopped
 
 **Q-A6: FRD housekeeping.** §0 point 6 says open questions are in "Section 18", but they are in Section 23. Not blocking.
 
-Still open in the FRD (v0.3): Q-005 (CCLI spreadsheet, needed by C6.3), Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001, Q-002, Q-006 and Q-007 run on their defaults. Q-003, Q-004, Q-008, Q-009 and Q-010 are resolved.
+Still open in the FRD (v0.3): Q-005 (CCLI spreadsheet, needed by C6.3), Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001, Q-006 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-008, Q-009 and Q-010 are resolved.
 
 ---
 
