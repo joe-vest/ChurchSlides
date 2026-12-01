@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ChurchSlides.App.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.Rendering.Tests;
 
@@ -37,6 +39,30 @@ public sealed class ServiceWindowTests
         Dispatching.Until(() => Find<ListBox>(window, "SlideList").Items.Count == 4);
         Assert.Equal(8, Find<ListBox>(window, "List").Items.Count); // the Catalog search
 
+        window.Close();
+        Assert.False(window.IsVisible);
+    });
+
+    [Fact]
+    public void VAR_007_the_service_editor_opens_on_variables_with_a_row_per_variable_and_the_caret_in_the_first_not_filled() => OnUiThread(h =>
+    {
+        var vm = h.Edit();
+        vm.SetVariable("preacher", "");
+        var window = new ServiceEditorWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        var tab = Find<TabItem>(window, "VariablesTab");
+        Assert.Equal("Variables (1 not filled)", tab.Header);
+        tab.IsSelected = true;
+        Dispatching.Until(() => TryFind<ItemsControl>(window, "VariableList") is { Items.Count: 4 } list &&
+                                list.ItemContainerGenerator.ContainerFromIndex(3) is ContentPresenter { IsLoaded: true });
+        var list = Find<ItemsControl>(window, "VariableList");
+        Assert.Equal(Visibility.Visible, Find<ComboBox>((ContentPresenter)list.ItemContainerGenerator.ContainerFromIndex(1), "ChoiceBox").Visibility);
+        Assert.Equal(Visibility.Visible, Find<TextBox>((ContentPresenter)list.ItemContainerGenerator.ContainerFromIndex(3), "LongBox").Visibility);
+        Dispatching.Until(() => FocusManager.GetFocusedElement(window) is FrameworkElement { DataContext: ServiceVariableRow { Name: "preacher" } });
+
+        h.Prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();
         Assert.False(window.IsVisible);
     });

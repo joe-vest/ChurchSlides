@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Engine;
+using ChurchSlides.Rendering;
 using ChurchSlides.Storage.Search;
 
 namespace ChurchSlides.App.Services;
@@ -55,7 +57,8 @@ public abstract record SlideEditOpening(int SlideIndex)
 /// whole-Service snapshots (SAFE-003), and the draft, Save and close flows of every editor (SAFE-001, LIB-006). Placeholders,
 /// Scripture Items and missing Shows can be moved and removed, nothing else. C2.5c adds Edit slides (SVC-022) through
 /// <see cref="ServiceShowCopyTarget"/>, Revert to catalog version (SVC-024) and the copy editor rules: while one is open
-/// Undo and Redo are off and its item can't be removed, reset or reverted (decision 13). Use on the UI thread.
+/// Undo and Redo are off and its item can't be removed, reset or reverted (decision 13). C3.2b adds the Variables tab
+/// (VAR-007): a row per Variable the slides use, each value change one undo step. Use on the UI thread.
 /// </summary>
 public sealed class ServiceEditorViewModel : ObservableObject
 {
@@ -73,7 +76,9 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private ServiceSequence sequence = null!;
     private IReadOnlyList<ServiceEditorItemRow> items = [];
     private IReadOnlyList<ServiceEditorSlideRow> slides = [];
-    private (ServiceItem? Item, Show? Show) slidesShown;
+    private (ServiceItem? Item, Show? Show, ImmutableArray<Variable> Variables) slidesShown;
+    private IReadOnlyList<ServiceVariableRow> variables = [];
+    private (ImmutableArray<ServiceItem> Items, ImmutableArray<Variable> Variables) variablesShown;
     private int itemIndex = -1;
     private string? draftNotice;
     private string? elsewhereNotice;
@@ -196,6 +201,45 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public string UndoToolTip => copies.Count > 0 ? CopyOpenReason : "Ctrl+Z";
 
     public string RedoToolTip => copies.Count > 0 ? CopyOpenReason : "Ctrl+Y";
+
+    // ---- Variables (VAR-007, C3.2 decisions 4-9) ----
+
+    /// <summary>A row per Variable the slides use, in order of first use, then the Service's unused ones.</summary>
+    public IReadOnlyList<ServiceVariableRow> Variables
+    {
+        get => variables;
+        private set => SetProperty(ref variables, value);
+    }
+
+    /// <summary>Used Variables that are empty or undefined.</summary>
+    public int UnfilledCount => variables.Count(r => r.IsNotFilled);
+
+    /// <summary>"Variables (2 not filled)", or "Variables".</summary>
+    public string VariablesHeader => UnfilledCount > 0 ? $"Variables ({UnfilledCount} not filled)" : "Variables";
+
+    /// <summary>Where the caret goes when the tab opens (decision 9): the first not-filled row, else the first; -1 for none.</summary>
+    public int FirstUnfilledIndex => variables.Count == 0 ? -1 : Math.Max(0, variables.ToList().FindIndex(r => r.IsNotFilled));
+
+    /// <summary>
+    /// A value left in its box (decision 7): one undo step. A one-line value keeps its first line only. Typing into a
+    /// used but undefined row defines the Variable under the row's spelling; leaving it empty changes nothing.
+    /// </summary>
+    public void SetVariable(string name, string value)
+    {
+        value = value.ReplaceLineEndings("\n");
+        var row = variables.FirstOrDefault(r => VariableNames.Comparer.Equals(r.Name, name));
+        if (row is { IsLongText: false }) value = value.Split('\n')[0];
+        var changed = ServiceVariables.SetValue(Service, row?.Name ?? name, value);
+        if (!ReferenceEquals(changed, Service)) Change(changed);
+        else row?.Update(row.Row, row.UsedIn, row.IsFirstUnused); // the box shows the stored value again
+    }
+
+    /// <summary>Remove on a row no slide uses (decision 7): one undo step.</summary>
+    public void RemoveVariable(string name)
+    {
+        var removed = ServiceVariables.Remove(Service, name, library.FindShow);
+        if (!ReferenceEquals(removed, Service)) Change(removed);
+    }
 
     /// <summary>Draft restored, Service changed elsewhere.</summary>
     public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice }.OfType<string>()];
@@ -422,6 +466,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
         }
         if (changes.Shows.Count > 0 || changes.Categories) Search.Refresh();
         if (changes.Templates || changes.Settings) slidesShown = default;
+        variablesShown = default; // Shows, Templates and the Library list change the rows, marks and thumbnails
         Refresh();
     }
 
@@ -452,6 +497,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
         EndCopies(keepPending: false);
         itemIndex = Service.Items.IsEmpty ? -1 : 0;
         slidesShown = default;
+        variablesShown = default;
         history.Reset(Service, SelectedItem?.Id);
         Refresh();
     }
@@ -466,26 +512,31 @@ public sealed class ServiceEditorViewModel : ObservableObject
             return new ServiceEditorItemRow(n + 1, item.Id, title, kind, status, item is ShowCopyItem, entry.Slides.Count(s => s.IsSkipped));
         })];
         RefreshSlides();
+        RefreshVariables();
 
         foreach (var name in new[]
                  {
                      nameof(Service), nameof(ServiceId), nameof(IsDirty), nameof(Title), nameof(Name), nameof(Date), nameof(PickerDate),
                      nameof(ItemIndex), nameof(SelectedItem), nameof(HasSelection), nameof(CanSkip), nameof(SkipToolTip), nameof(CanReset),
                      nameof(CanRemove), nameof(CanEditSlides), nameof(IsCopy), nameof(CanRevert), nameof(RevertToolTip), nameof(CanUndo),
-                     nameof(CanRedo), nameof(UndoToolTip), nameof(RedoToolTip), nameof(Notices),
+                     nameof(CanRedo), nameof(UndoToolTip), nameof(RedoToolTip), nameof(Notices), nameof(UnfilledCount),
+                     nameof(VariablesHeader), nameof(FirstUnfilledIndex),
                  })
         {
             OnPropertyChanged(name);
         }
     }
 
-    /// <summary>The slide rows, rebuilt only when the selected item or its Show changed (or Templates and settings did).</summary>
+    /// <summary>
+    /// The slide rows, rebuilt only when the selected item, its Show or the Variables changed (or Templates and settings
+    /// did): a value change redraws the thumbnails with it (decision 9).
+    /// </summary>
     private void RefreshSlides()
     {
         var item = SelectedItem;
         var show = SelectedShow;
-        if (ReferenceEquals(item, slidesShown.Item) && ReferenceEquals(show, slidesShown.Show)) return;
-        slidesShown = (item, show);
+        if (ReferenceEquals(item, slidesShown.Item) && ReferenceEquals(show, slidesShown.Show) && slidesShown.Variables == Service.Variables) return;
+        slidesShown = (item, show, Service.Variables);
         if (item is null || show is null)
         {
             Slides = [];
@@ -502,6 +553,77 @@ public sealed class ServiceEditorViewModel : ObservableObject
             if (thumbnails is not null) LoadThumbnail(row, ModelOf(slide, show, item));
         }
         Slides = rows;
+    }
+
+    /// <summary>
+    /// The Variables rows, recomputed when the items or the values changed. Rows keep their objects while the names
+    /// stay in place, so a commit doesn't take the focus away. Each row's "too long" mark and Long text thumbnail come
+    /// from the slides (not skipped) that use it, resolved with this Service and laid out as the renderer does (SLD-028).
+    /// </summary>
+    private void RefreshVariables()
+    {
+        if (variablesShown.Items == Service.Items && variablesShown.Variables == Service.Variables) return;
+        variablesShown = (Service.Items, Service.Variables);
+
+        var domainRows = ServiceVariables.Rows(Service, library.FindShow, library.Settings);
+        string UsedIn(VariableRow row) => string.Join(", ", row.UsedIn.Select(id => items.First(i => i.ItemId == id).Title));
+        var firstUnused = domainRows.ToList().FindIndex(r => !r.IsUsed);
+
+        var keep = variables.Count == domainRows.Length && variables.Zip(domainRows).All(p => p.First.Name == p.Second.Name);
+        if (keep)
+        {
+            for (var i = 0; i < domainRows.Length; i++) variables[i].Update(domainRows[i], UsedIn(domainRows[i]), i == firstUnused);
+        }
+        else
+        {
+            Variables = [.. domainRows.Select((r, i) => new ServiceVariableRow(r, UsedIn(r), i == firstUnused, (row, value) => SetVariable(row.Name, value)))];
+        }
+        MarkVariables();
+    }
+
+    private void MarkVariables()
+    {
+        var tooLong = new HashSet<string>(VariableNames.Comparer);
+        var firstSlide = new Dictionary<string, RenderModel>(VariableNames.Comparer);
+        var canvas = Placement.CanvasSize(new PixelSize(1920, 1080), library.Settings.Canvas);
+        for (var n = 0; n < Service.Items.Length; n++)
+        {
+            var entry = sequence.Items[n];
+            if (entry.Show is not { } show) continue;
+            for (var k = 0; k < show.Slides.Length; k++)
+            {
+                var slide = show.Slides[k];
+                var names = slide.TextBoxes.ToDictionary(b => b.Id, b => ServiceVariables.NamesIn(b.Content).ToList());
+                if (entry.Slides[k].IsSkipped || names.Values.All(v => v.Count == 0)) continue;
+
+                var model = ModelOf(slide, show, Service.Items[n]);
+                foreach (var name in names.Values.SelectMany(v => v)) firstSlide.TryAdd(name, model);
+                foreach (var box in model.TextBoxes)
+                {
+                    if (box.SourceId is { } id && names.TryGetValue(id, out var used) && used.Count > 0 && TextLayout.Layout(box, canvas).Overflows)
+                        tooLong.UnionWith(used);
+                }
+            }
+        }
+
+        foreach (var row in variables)
+        {
+            row.IsTooLong = tooLong.Contains(row.Name);
+            if (row.IsLongText && thumbnails is not null && firstSlide.TryGetValue(row.Name, out var model)) LoadThumbnail(row, model);
+            else row.Thumbnail = null;
+        }
+    }
+
+    private async void LoadThumbnail(ServiceVariableRow row, RenderModel model)
+    {
+        try
+        {
+            row.Thumbnail = await thumbnails!(model);
+        }
+        catch (Exception)
+        {
+            // A missing thumbnail is cosmetic; the provider logs its own failures.
+        }
     }
 
     private RenderModel ModelOf(Slide slide, Show show, ServiceItem item) => SlideResolver.Resolve(slide, new ResolutionContext

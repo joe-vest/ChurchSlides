@@ -469,8 +469,35 @@ public partial class ShowEditorWindow : Window
 
     private void OnInsertOpened(object sender, RoutedEventArgs e)
     {
+        if (e.OriginalSource != sender) return; // a submenu opening bubbles up here too
         editor.FlushPause();
         TimerItem.IsEnabled = vm.CanInsertTimer; // TMR-009
+        FillVariableMenu();
+    }
+
+    /// <summary>Insert ▸ Variable (C3.2 decision 10): pick a name, or New Variable… to type one.</summary>
+    private void FillVariableMenu()
+    {
+        VariableMenu.Items.Clear();
+        foreach (var name in vm.InsertVariableNames)
+        {
+            var item = new MenuItem { Header = name.Replace("_", "__", StringComparison.Ordinal), Tag = name }; // "_" marks an access key
+            item.Click += OnInsertVariable;
+            VariableMenu.Items.Add(item);
+        }
+        if (VariableMenu.Items.Count > 0) VariableMenu.Items.Add(new Separator());
+        var other = new MenuItem { Header = "New Variable…", Tag = nameof(TokenChoice.Variable) };
+        other.Click += OnInsert;
+        VariableMenu.Items.Add(other);
+    }
+
+    private void OnInsertVariable(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string name }) return;
+        Do(() =>
+        {
+            if (editor.Visibility == Visibility.Visible) editor.InsertToken(new VariableToken { Name = name });
+        });
     }
 
     private void OnInsert(object sender, RoutedEventArgs e)

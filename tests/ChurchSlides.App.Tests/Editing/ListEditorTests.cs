@@ -250,7 +250,7 @@ public class ListEditorTests
         {
             editor.Select(3, 3);
             Assert.False(editor.HandleKey(Key.Enter, ModifierKeys.None));
-            EditingCommands.EnterParagraphBreak.Execute(null, editor); // what the control does with an Enter it is left
+            editor.CaretPosition = editor.CaretPosition.InsertParagraphBreak(); // what the control does with an Enter it is left (the command needs focus, which parallel tests take)
             EditorHost.Run();
             AssertRich(Doc(L(ListKind.Number, 1, T("one")), L(ListKind.Number, 1, T("two"))), editor.Model);
         });
@@ -265,6 +265,38 @@ public class ListEditorTests
             Assert.True(editor.HandleKey(Key.Back, ModifierKeys.None));
             AssertRich(Doc(P(T("one")), Indented(2, T("two"))), editor.Model);
             Assert.False(editor.HandleKey(Key.Back, ModifierKeys.None)); // no marker left: the control joins the lines
+        });
+
+    [Fact]
+    public void SLD_021b_shift_enter_makes_a_line_break_not_a_paragraph() =>
+        WithEditor(Doc(L(ListKind.Bullet, 1, T("onetwo"))), (_, editor) =>
+        {
+            editor.Select(3, 3);
+            Assert.False(editor.HandleKey(Key.Enter, ModifierKeys.Shift));
+            editor.CaretPosition = editor.CaretPosition.InsertLineBreak(); // what the control does with Shift+Enter
+            EditorHost.Run();
+            AssertRich(Doc(L(ListKind.Bullet, 1, T("one\ntwo"))), editor.Model);
+        });
+
+    [Fact]
+    public void SLD_021b_enter_still_makes_a_paragraph() =>
+        WithEditor(Doc(P(T("onetwo"))), (_, editor) =>
+        {
+            editor.Select(3, 3);
+            Assert.False(editor.HandleKey(Key.Enter, ModifierKeys.None));
+            editor.CaretPosition = editor.CaretPosition.InsertParagraphBreak();
+            EditorHost.Run();
+            AssertRich(Doc(P(T("one")), P(T("two"))), editor.Model);
+        });
+
+    [Fact]
+    public void SLD_021b_backspace_after_a_line_break_in_a_list_paragraph_keeps_the_marker() =>
+        WithEditor(Doc(L(ListKind.Bullet, 1, T("one\ntwo"))), (_, editor) =>
+        {
+            editor.Select(4, 4);
+            Assert.False(editor.HandleKey(Key.Back, ModifierKeys.None));
+            editor.Select(0, 0);
+            Assert.True(editor.HandleKey(Key.Back, ModifierKeys.None));
         });
 
     [Fact]

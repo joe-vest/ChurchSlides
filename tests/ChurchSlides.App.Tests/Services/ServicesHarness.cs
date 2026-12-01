@@ -1,8 +1,10 @@
+using System.Windows.Media;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Tests.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Storage;
@@ -52,11 +54,11 @@ internal sealed class ServicesHarness : IDisposable
     public Service OnDisk(Id<Service> id) => Library.Services.Load(id)!.Result.Value!;
 
     /// <summary>A Service editor on the Service, its saves applied as Composition applies them.</summary>
-    public ServiceEditorViewModel Edit(Id<Service>? id = null)
+    public ServiceEditorViewModel Edit(Id<Service>? id = null, Func<RenderModel, Task<ImageSource?>>? thumbnails = null)
     {
         var session = ServiceEditSession.Open(Library, Drafts, id ?? SampleLibrary.ServiceId, Clock, Saved, out var problem)
                       ?? throw new InvalidOperationException(problem);
-        var editor = new ServiceEditorViewModel(session, Loaded, Search, Prompts);
+        var editor = new ServiceEditorViewModel(session, Loaded, Search, Prompts, thumbnails);
         editors.Add(editor);
         return editor;
     }

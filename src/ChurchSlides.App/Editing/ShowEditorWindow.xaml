@@ -145,7 +145,8 @@
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
                             <Menu Background="Transparent" VerticalAlignment="Center">
                                 <MenuItem Header="Insert ▾" Foreground="#E8EAED" SubmenuOpened="OnInsertOpened">
-                                    <MenuItem Header="Variable…" Tag="Variable" Click="OnInsert" Foreground="Black" />
+                                    <!-- C3.2 decision 10: the names from the Library list and the slides, then New Variable…; filled on opening. -->
+                                    <MenuItem x:Name="VariableMenu" Header="Variable" Foreground="Black" />
                                     <MenuItem x:Name="TimerItem" Header="Timer…" Tag="Timer" Click="OnInsert" Foreground="Black" />
                                     <Separator />
                                     <MenuItem Header="Show title" Tag="ShowTitle" Click="OnInsert" Foreground="Black" />

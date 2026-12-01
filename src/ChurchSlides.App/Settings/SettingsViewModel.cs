@@ -1,9 +1,11 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
 using ChurchSlides.Storage;
@@ -12,8 +14,8 @@ using ChurchSlides.Storage.Local;
 namespace ChurchSlides.App.Settings;
 
 /// <summary>
-/// The Settings window (C2.6 decisions 2-11): the Library tab (library.json, shared by every computer) and the This
-/// computer tab (settings.json). One Save for both; no draft and no undo (decision 3). A chosen logo is copied into the
+/// The Settings window (C2.6 decisions 2-11): the Library and Variables tabs (library.json, shared by every computer)
+/// and the This computer tab (settings.json). One Save for both; no draft and no undo (decision 3). A chosen logo is copied into the
 /// Library only at Save (decision 6). Library changes from elsewhere reload a clean form or show a notice on a dirty
 /// one (decision 7). Use on the UI thread.
 /// </summary>
@@ -26,7 +28,8 @@ public sealed class SettingsViewModel : ObservableObject
     private static readonly string[] Derived =
     [
         nameof(IsDirty), nameof(Title), nameof(CanvasWarning), nameof(IsDurationEnabled), nameof(HasLogo), nameof(LogoName),
-        nameof(LogoPreviewFile),
+        nameof(LogoPreviewFile), nameof(VariableNames), nameof(SelectedKind), nameof(SelectedChoices), nameof(HasSelectedVariable),
+        nameof(HasChoices),
     ];
 
     private readonly SettingsOperations operations;
@@ -54,6 +57,8 @@ public sealed class SettingsViewModel : ObservableObject
     private EditorChoice<string?>? outputDisplay;
     private IReadOnlyList<EditorChoice<string?>> displayChoices = [];
     private string? elsewhereNotice;
+    private ImmutableArray<VariableDefinition> variables = [];
+    private string? selectedVariable;
 
     /// <param name="openFolder">The Library folder the app has open.</param>
     /// <param name="setOutputDisplay">Moves the Output once settings.json has the new display (decision 10).</param>
@@ -83,6 +88,8 @@ public sealed class SettingsViewModel : ObservableObject
         RemoveLogoCommand = new RelayCommand(RemoveLogo, () => HasLogo);
         ResetCopyrightCommand = new RelayCommand(() => CopyrightFormat = LibrarySettings.DefaultCopyrightFormat);
         ChooseFolderCommand = new RelayCommand(ChooseFolder);
+        AddVariableCommand = new RelayCommand(AddVariable);
+        RemoveVariableCommand = new RelayCommand(RemoveVariable, () => HasSelectedVariable);
 
         LoadLibrary(operations.Load());
         LoadLocal(localStore.Load());
@@ -96,6 +103,8 @@ public sealed class SettingsViewModel : ObservableObject
     public IRelayCommand RemoveLogoCommand { get; }
     public IRelayCommand ResetCopyrightCommand { get; }
     public IRelayCommand ChooseFolderCommand { get; }
+    public IRelayCommand AddVariableCommand { get; }
+    public IRelayCommand RemoveVariableCommand { get; }
 
     public string Title => IsDirty ? "Settings ●" : "Settings";
 
@@ -174,6 +183,52 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    // The Variables tab (VAR-009, C3.2 decision 3).
+
+    /// <summary>The Library Variable list's names, alphabetical.</summary>
+    public IReadOnlyList<string> VariableNames =>
+        [.. variables.Select(d => d.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>The name whose kind and choices are shown; null when the list is empty.</summary>
+    public string? SelectedVariable
+    {
+        get => selectedVariable;
+        set
+        {
+            if (SetProperty(ref selectedVariable, value)) Changed();
+        }
+    }
+
+    public bool HasSelectedVariable => Selected is not null;
+
+    /// <summary>Text or Long text. Long text drops the choices.</summary>
+    public VariableKind SelectedKind
+    {
+        get => Selected?.Kind ?? VariableKind.Text;
+        set
+        {
+            if (Selected is { } d && d.Kind != value) EditVariables(VariableListEditing.SetKind(Library(), d.Name, value));
+        }
+    }
+
+    /// <summary>Only Text has choices.</summary>
+    public bool HasChoices => Selected is { Kind: VariableKind.Text };
+
+    /// <summary>The choices one per line; cleaned (trimmed, blanks and repeats dropped) when set.</summary>
+    public string SelectedChoices
+    {
+        get => Selected is { } d ? string.Join(Environment.NewLine, d.Choices) : "";
+        set
+        {
+            if (Selected is not { } d) return;
+            var lines = (value ?? "").ReplaceLineEndings("\n").Split('\n');
+            EditVariables(VariableListEditing.SetChoices(Library(), d.Name, lines));
+            OnPropertyChanged(); // the box shows the cleaned list even when nothing changed
+        }
+    }
+
+    private VariableDefinition? Selected => selectedVariable is { } name ? ServiceVariables.Find(Library(), name) : null;
+
     // The This computer tab.
 
     /// <summary>LIB-001: the folder in settings.json, or the open one.</summary>
@@ -199,7 +254,10 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
-    private bool IsLibraryDirty => pendingLogo is not null || Edited(logoPath) != snapshot.Settings;
+    private bool IsLibraryDirty =>
+        pendingLogo is not null
+        || Edited(logoPath) with { Variables = snapshot.Settings.Variables } != snapshot.Settings
+        || !SameVariables(variables, snapshot.Settings.Variables);
 
     private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay;
 
@@ -303,7 +361,11 @@ public sealed class SettingsViewModel : ObservableObject
         CcliLicenseNumber = ccliLicense.Trim() is { Length: > 0 } number ? number : null,
         CopyrightFormat = copyrightFormat,
         DefaultTemplateId = defaultTemplate?.Value,
+        Variables = variables,
     };
+
+    /// <summary>The settings with only the Variable list edited, for <see cref="VariableListEditing"/>.</summary>
+    private LibrarySettings Library() => snapshot.Settings with { Variables = variables };
 
     private void LoadLibrary(SettingsSnapshot loadedSnapshot)
     {
@@ -317,6 +379,9 @@ public sealed class SettingsViewModel : ObservableObject
         logoPath = s.LogoPath;
         pendingLogo = null;
         defaultTemplate = null; // take the snapshot's
+        variables = s.Variables;
+        if (selectedVariable is null || ServiceVariables.Find(s, selectedVariable) is null)
+            selectedVariable = VariableNames.FirstOrDefault();
         RefreshTemplateChoices();
         ElsewhereNotice = null;
         OnPropertyChanged(nameof(Canvas));
@@ -324,6 +389,7 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(CrossfadeMilliseconds));
         OnPropertyChanged(nameof(CcliLicense));
         OnPropertyChanged(nameof(CopyrightFormat));
+        OnPropertyChanged(nameof(SelectedVariable));
         Changed();
     }
 
@@ -372,6 +438,39 @@ public sealed class SettingsViewModel : ObservableObject
         Changed();
     }
 
+    private void AddVariable()
+    {
+        if (prompts.AskVariableName() is not { } name) return;
+        var result = VariableListEditing.Add(Library(), name);
+        if (!result.Succeeded)
+        {
+            prompts.ShowError(result.RefusedReason!);
+            return;
+        }
+        EditVariables(result.Settings);
+        SelectedVariable = name.Trim();
+    }
+
+    /// <summary>Only drops the kind and choices: slides that use the name keep working as Text (decision 3).</summary>
+    private void RemoveVariable()
+    {
+        if (Selected is not { } d) return;
+        var index = VariableNames.ToList().IndexOf(d.Name);
+        EditVariables(VariableListEditing.Remove(Library(), d.Name));
+        var names = VariableNames;
+        SelectedVariable = names.Count == 0 ? null : names[Math.Min(index, names.Count - 1)];
+    }
+
+    private void EditVariables(LibrarySettings edited)
+    {
+        variables = edited.Variables;
+        Changed();
+    }
+
+    private static bool SameVariables(ImmutableArray<VariableDefinition> a, ImmutableArray<VariableDefinition> b) =>
+        a.Length == b.Length && a.Zip(b).All(p =>
+            p.First.Name == p.Second.Name && p.First.Kind == p.Second.Kind && p.First.Choices.SequenceEqual(p.Second.Choices));
+
     private void ChooseFolder()
     {
         if (prompts.ChooseFolder() is { } folder) LibraryFolder = folder;
@@ -387,6 +486,7 @@ public sealed class SettingsViewModel : ObservableObject
         foreach (var name in Derived) OnPropertyChanged(name);
         SaveCommand.NotifyCanExecuteChanged();
         RemoveLogoCommand.NotifyCanExecuteChanged();
+        RemoveVariableCommand.NotifyCanExecuteChanged();
     }
 
     private static bool SameFolder(string a, string b) =>

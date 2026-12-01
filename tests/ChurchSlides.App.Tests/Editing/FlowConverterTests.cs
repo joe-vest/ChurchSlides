@@ -115,14 +115,32 @@ public class FlowConverterTests
     });
 
     [Fact]
-    public void SLD_021_a_line_break_from_shift_enter_becomes_two_paragraphs() => Sta.Run(() =>
+    public void SLD_021b_a_line_break_from_shift_enter_is_a_newline_within_the_paragraph() => Sta.Run(() =>
     {
         var paragraph = new WpfParagraph();
         paragraph.Inlines.Add(new Run("first"));
         paragraph.Inlines.Add(new LineBreak());
         paragraph.Inlines.Add(new Run("second"));
 
-        AssertRich(new RichText { Paragraphs = [P(T("first")), P(T("second"))] }, FlowConverter.ToModel(DocOf(paragraph), CanvasHeight));
+        AssertRich(new RichText { Paragraphs = [P(T("first\nsecond"))] }, FlowConverter.ToModel(DocOf(paragraph), CanvasHeight));
+    });
+
+    [Fact]
+    public void SLD_021b_a_line_break_round_trips_through_the_editor() => Sta.Run(() =>
+    {
+        var bold = new RunFormat { Bold = true };
+        var text = new RichText
+        {
+            Paragraphs =
+            [
+                P(T("one\ntwo", bold), Tok("{{preacher}}"), T("\n\nthree")),
+                new Domain.Text.Paragraph { Inlines = [T("item\nmore")], List = ListKind.Bullet, Indent = 1 },
+            ],
+        };
+        var doc = FlowConverter.ToDocument(text, Defaults, PlainBox, CanvasHeight);
+
+        Assert.Equal(4, FlowConverter.AllParagraphs(doc.Blocks).Sum(p => TextOffsets.Leaves(p.Inlines).OfType<LineBreak>().Count()));
+        AssertRich(text, RoundTrip(text, Defaults));
     });
 
     [Fact]

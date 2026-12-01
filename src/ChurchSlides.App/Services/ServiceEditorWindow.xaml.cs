@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
@@ -40,7 +41,7 @@ public partial class ServiceEditorWindow : Window
         autosave.Start();
         Deactivated += (_, _) =>
         {
-            CommitName();
+            CommitTyping();
             vm.Deactivated();
         };
         Loaded += (_, _) => SearchView.FocusBox();
@@ -62,25 +63,80 @@ public partial class ServiceEditorWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
-        CommitName();
+        CommitTyping();
         if (!vm.ConfirmClose())
             e.Cancel = true;
     }
 
-    /// <summary>Takes a name still being typed (one undo step), then runs the action.</summary>
+    /// <summary>Takes a name or Variable value still being typed (one undo step), then runs the action.</summary>
     private void Do(Action action)
     {
-        CommitName();
+        CommitTyping();
         action();
     }
 
-    private void CommitName() => BindingOperations.GetBindingExpression(NameBox, TextBox.TextProperty)?.UpdateSource();
+    private void CommitTyping()
+    {
+        BindingOperations.GetBindingExpression(NameBox, TextBox.TextProperty)?.UpdateSource();
+        CommitValue(Keyboard.FocusedElement as DependencyObject);
+    }
+
+    /// <summary>The Variable value box holding the focus, if any, commits now (C3.2 decision 6). An editable drop-down's own text box has the focus.</summary>
+    private static void CommitValue(DependencyObject? focused)
+    {
+        for (var e = focused; e is not null; e = VisualTreeHelper.GetParent(e))
+        {
+            if (e is FrameworkElement { DataContext: not ServiceVariableRow }) return;
+            var expression = e switch
+            {
+                ComboBox combo => BindingOperations.GetBindingExpression(combo, ComboBox.TextProperty),
+                TextBox box => BindingOperations.GetBindingExpression(box, TextBox.TextProperty),
+                _ => null,
+            };
+            if (expression is not null)
+            {
+                expression.UpdateSource();
+                return;
+            }
+        }
+    }
+
+    /// <summary>Enter in a one-line box or a closed drop-down commits and moves on, as Tab does (decision 6).</summary>
+    private void OnValueKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None || sender is ComboBox { IsDropDownOpen: true }) return;
+        e.Handled = true;
+        (Keyboard.FocusedElement as UIElement)?.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+    }
+
+    private void OnRemoveVariable(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ServiceVariableRow row }) Do(() => vm.RemoveVariable(row.Name));
+    }
+
+    /// <summary>Opening the Variables tab puts the caret in the first not-filled value (decision 9).</summary>
+    private void OnTabChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource != Tabs || !VariablesTab.IsSelected) return;
+        Dispatcher.BeginInvoke(FocusFirstUnfilled, DispatcherPriority.Loaded);
+    }
+
+    private void FocusFirstUnfilled()
+    {
+        if (vm.FirstUnfilledIndex is var index and >= 0 &&
+            VariableList.ItemContainerGenerator.ContainerFromIndex(index) is ContentPresenter row &&
+            new[] { "ChoiceBox", "LineBox", "LongBox" }.Select(name => row.ContentTemplate.FindName(name, row)).OfType<Control>()
+                .FirstOrDefault(c => c.IsVisible) is { } box)
+        {
+            box.Focus();
+        }
+    }
 
     private void OnNameKey(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter) return;
         e.Handled = true;
-        CommitName();
+        CommitTyping();
     }
 
     private void OnUndo(object sender, RoutedEventArgs e) => Do(vm.Undo);
@@ -158,7 +214,7 @@ public partial class ServiceEditorWindow : Window
 
     private void EditSlides(int slideIndex)
     {
-        CommitName();
+        CommitTyping();
         if (vm.EditSlides(slideIndex) is { } opening) SlideEditRequested?.Invoke(opening);
     }
 

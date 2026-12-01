@@ -28,6 +28,9 @@ public interface ISettingsPrompts
     /// <summary>Choose another folder… (LIB-010). Null when cancelled.</summary>
     string? ChooseFolder();
 
+    /// <summary>Variables tab Add… (VAR-009): a new name. Null when cancelled.</summary>
+    string? AskVariableName();
+
     void ShowError(string message);
 }
 
@@ -50,6 +53,9 @@ public sealed class SettingsPrompts(Window? owner) : WindowPrompts(owner), ISett
     }
 
     public override string? ChooseImage() => OpenImage("Choose the logo");
+
+    public string? AskVariableName() =>
+        PromptDialog.Show(Owner, "Variable name (letters, digits and _, no spaces):", ["Add", "Cancel"], withText: true).Text;
 
     public string? ChooseFolder()
     {

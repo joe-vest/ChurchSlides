@@ -53,6 +53,47 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+
+        <!-- A Variables row (C3.2 decisions 5-8): the value box by kind, the marks, Used in, a thumbnail for Long text, Remove when unused. -->
+        <DataTemplate x:Key="VariableTemplate" DataType="{x:Type services:ServiceVariableRow}">
+            <StackPanel Margin="4,0,4,8">
+                <TextBlock Text="Not used by any slide" FontWeight="SemiBold" Foreground="#5F6368" Margin="0,8,0,6"
+                           Visibility="{Binding IsFirstUnused, Converter={StaticResource Visible}}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="300" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Top" Margin="0,4,8,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                    <StackPanel Grid.Column="1">
+                        <ComboBox x:Name="ChoiceBox" IsEditable="True" ItemsSource="{Binding Choices}" Padding="2,3"
+                                  Text="{Binding Value, UpdateSourceTrigger=LostFocus}" PreviewKeyDown="OnValueKey"
+                                  Visibility="{Binding HasChoices, Converter={StaticResource Visible}}" />
+                        <TextBox x:Name="LineBox" Padding="2,3" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" PreviewKeyDown="OnValueKey"
+                                 Visibility="{Binding IsOneLine, Converter={StaticResource Visible}}" />
+                        <TextBox x:Name="LongBox" Padding="2,3" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AcceptsTab="False"
+                                 TextWrapping="Wrap" Height="100" VerticalScrollBarVisibility="Auto"
+                                 Visibility="{Binding IsLongText, Converter={StaticResource Visible}}" />
+                        <WrapPanel>
+                            <TextBlock Text="⚠ not filled" Foreground="#B06000" Margin="0,2,12,0"
+                                       Visibility="{Binding IsNotFilled, Converter={StaticResource Visible}}" />
+                            <TextBlock Text="⚠ too long for its box" Foreground="#C5221F" Margin="0,2,12,0"
+                                       Visibility="{Binding IsTooLong, Converter={StaticResource Visible}}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <DockPanel Grid.Column="2" Margin="12,4,0,0" LastChildFill="False">
+                        <Border DockPanel.Dock="Right" Background="Black" Width="120" Height="75" VerticalAlignment="Top"
+                                Visibility="{Binding IsLongText, Converter={StaticResource Visible}}">
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                        </Border>
+                        <Button DockPanel.Dock="Right" Content="Remove" Click="OnRemoveVariable" Style="{StaticResource ToolButton}" VerticalAlignment="Top"
+                                Visibility="{Binding CanRemove, Converter={StaticResource Visible}}" />
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding UsedIn}" TextWrapping="Wrap" Foreground="#5F6368" MaxWidth="160" />
+                    </DockPanel>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
     </Window.Resources>
 
     <!-- C2.5 decisions 6-9. DataContext: ServiceEditorViewModel. -->
@@ -91,7 +132,7 @@
             </ItemsControl>
         </Border>
 
-        <TabControl Margin="8" Padding="8">
+        <TabControl x:Name="Tabs" Margin="8" Padding="8" SelectionChanged="OnTabChanged">
             <TabItem Header="Items">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -159,9 +200,40 @@
                     </DockPanel>
                 </Grid>
             </TabItem>
-            <TabItem Header="Variables">
-                <!-- VAR-007 shell; the form comes with C3.2. -->
-                <TextBlock Text="Variables come in a later version." Foreground="#5F6368" Margin="8" />
+            <!-- VAR-007, C3.2 decisions 4-9 (sketch in docs/plans/C3.2.md): one row per Variable the slides use; Tab between values. -->
+            <TabItem x:Name="VariablesTab" Header="{Binding VariablesHeader}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="4,0,4,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="300" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Name" Style="{StaticResource ColumnHeading}" />
+                        <TextBlock Grid.Column="1" Text="Value" Style="{StaticResource ColumnHeading}" />
+                        <TextBlock Grid.Column="2" Text="Used in" Style="{StaticResource ColumnHeading}" Margin="12,0,0,6" />
+                    </Grid>
+                    <TextBlock DockPanel.Dock="Bottom" Foreground="#5F6368" Margin="4,6,0,0" TextWrapping="Wrap"
+                               Text="Tab moves to the next value. Names, kinds and choices are kept in Settings ▸ Variables." />
+                    <Grid>
+                        <TextBlock Text="No slide in this Service uses a Variable." Foreground="#5F6368" Margin="4">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Variables.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="VariableList" ItemsSource="{Binding Variables}" ItemTemplate="{StaticResource VariableTemplate}"
+                                          KeyboardNavigation.TabNavigation="Continue" />
+                        </ScrollViewer>
+                    </Grid>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </DockPanel>

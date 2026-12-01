@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.2a done)
+Last updated: 2026-12-01 (C3.2b done, owner checklist next)
 
 ## Chunks
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-01 (C3.2a done)
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
-| C3.2 | Variables UI | in progress (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b next: Settings Variables tab, Service Variables form, Insert menu, Shift+Enter |
+| C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md next (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
 | C3.3 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -140,14 +140,17 @@ Last updated: 2026-12-01 (C3.2a done)
 - From C3.1Lb:
   - Enter in a list paragraph with text is left to the control (decision 9). Until the next reload (any toolbar command, or reopening the slide), a later list at the same level that was split from this one by deeper items keeps its old start number in the editor; the Output and thumbnails are right.
 - From C3.1Ma:
-  - `ListEditorTests.SLD_024_enter_in_a_list_paragraph_with_text_is_left_to_the_control_which_carries_the_list_on` failed once in a full `dotnet test` run and passed on every rerun: an intermittent WPF test to watch.
+  - `ListEditorTests.SLD_024_enter_in_a_list_paragraph_with_text_is_left_to_the_control_which_carries_the_list_on` failed once in a full `dotnet test` run and passed on every rerun. C3.2b saw it again (the Enter command needs keyboard focus, which windows in parallel tests take) and changed the list key tests to insert the break through the caret position instead of the command.
+- From C3.2b:
+  - The Variables tab and the Insert ▸ Variable submenu are covered by view-model tests, window smoke tests and the checklist; nobody has used them on screen yet.
+  - A Variable value is committed when its box loses focus; the Service editor's Save, Undo, Redo, close and losing the window focus commit the box first. A value typed in Settings ▸ Variables ▸ Choices is taken on leaving the box or on closing the window.
+  - The Show editor's canvas still shows `{{name}}` for Variables (VAR-003); a Long text value's fit is checked on the Service editor's Variables tab ("too long for its box", thumbnail).
 - From C3.1Mb:
   - A picture copied into `media/images/` by Add picture… stays there after Undo, Discard or Remove (LIB-012 clean-up later), as slide backgrounds do.
   - The Show editor's Delete button is now **Delete box** (the selected picture, else the selected Text Box).
 - From C3.2a:
   - `LibrarySettings` now holds a list, so two loads of the same library.json no longer compare equal as records (lists compare by reference, as in Show and Service). Nothing in `src/` compares them; one Settings test now compares the saved text.
   - `dotnet format` (the analyzers pass) crashes inside Roslyn with an access violation on this PC; `dotnet format whitespace` and `style` run clean. Retry after the next SDK update.
-  - C3.2b: Backspace at the start of a line after a line break in a list paragraph must not remove the list marker (`SlideTextEditor.HandleKey` checks the character before the caret for a newline, which a line break now also is).
 - From C3.1c:
   - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
   - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots (C5.1) don't draw a shadow yet.

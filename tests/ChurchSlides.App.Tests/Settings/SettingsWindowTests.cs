@@ -30,7 +30,11 @@ public sealed class SettingsWindowTests
         h.Vm.Canvas = CanvasAspect.Ratio16x10;
 
         var tabs = Find<TabControl>(window, "Tabs");
-        tabs.SelectedIndex = 1;
+        tabs.SelectedIndex = 1; // Variables (VAR-009)
+        Dispatching.Until(() => TryFind<ListBox>(window, "VariableList") is { Items.Count: 3 });
+        h.Vm.SelectedVariable = "preacher";
+        Dispatching.Until(() => Find<TextBox>(window, "ChoicesBox").Text.StartsWith("Pastor Sam", StringComparison.Ordinal));
+        tabs.SelectedIndex = 2;
         Dispatching.Until(() => ((TabItem)tabs.SelectedItem).IsSelected);
 
         window.Close();

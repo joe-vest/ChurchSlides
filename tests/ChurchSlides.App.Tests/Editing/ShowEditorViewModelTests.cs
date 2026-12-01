@@ -237,7 +237,17 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
-    public void SLD_027_variable_names_follow_the_variable_rule() => Run(vm =>
+    public void VAR_002_the_insert_menu_offers_library_and_used_names() => Run(vm =>
+    {
+        Assert.Equal(["catechismAnswer", "catechismQuestion", "preacher", "sermonTitle"], vm.InsertVariableNames);
+
+        vm.SetText(Text("{{Preacher}} and {{speaker}}"), 0, 0); // this Show's draft counts; one name per spelling ignoring case
+
+        Assert.Equal(["catechismAnswer", "catechismQuestion", "preacher", "sermonTitle", "speaker"], vm.InsertVariableNames);
+    });
+
+    [Fact]
+    public void SLD_027_VAR_001_new_variable_still_asks_and_checks_the_name() => Run(vm =>
     {
         prompts.Names.Enqueue("not valid");
         Assert.Null(vm.MakeToken(TokenChoice.Variable));

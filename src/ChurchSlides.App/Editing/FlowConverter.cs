@@ -59,10 +59,7 @@ public static class FlowConverter
             var level = p.ClampedIndent();
             var paragraph = new WpfParagraph { Margin = new Thickness(p.List is null ? level * step : 0, 0, 0, 0) };
             foreach (var inline in p.Inlines)
-            {
-                if (ToInline(inline, canvasHeight) is { } wpf)
-                    paragraph.Inlines.Add(wpf);
-            }
+                paragraph.Inlines.AddRange(ToInlines(inline, canvasHeight));
 
             if (p.List is not { } kind)
             {
@@ -136,25 +133,34 @@ public static class FlowConverter
         _ => TextAlignment.Center,
     };
 
-    private static WpfInline? ToInline(DomainInline inline, double canvasHeight)
+    /// <summary>A model inline as editor inlines: a line break in a text run (<c>\n</c>) is a WPF LineBreak (SLD-021b).</summary>
+    private static List<WpfInline> ToInlines(DomainInline inline, double canvasHeight)
     {
-        WpfInline? wpf = inline switch
+        var result = new List<WpfInline>();
+        switch (inline)
         {
-            TextRun { Text.Length: 0 } => null,
-            TextRun run => new Run(run.Text),
-            TokenRun token => NewChip(token.Token),
-            _ => null,
-        };
-        if (wpf is not null) ApplyFormat(wpf, inline.Format, canvasHeight);
-        return wpf;
+            case TextRun run:
+                var lines = run.Text.Split('\n');
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    if (i > 0) result.Add(new LineBreak());
+                    if (lines[i].Length > 0) result.Add(new Run(lines[i]));
+                }
+                break;
+            case TokenRun token:
+                result.Add(NewChip(token.Token));
+                break;
+        }
+        foreach (var wpf in result) ApplyFormat(wpf, inline.Format, canvasHeight);
+        return result;
     }
 
     // ---- Document → model ----
 
     /// <summary>
-    /// The document as normalized rich text. A LineBreak (Shift+Enter) splits the paragraph, since the model has no
-    /// soft breaks; sections a paste brought in are flattened to their paragraphs; token markup is read as tokens
-    /// wherever it is (the control merges neighbouring chips and pastes lose the tag). Lists are read back as list
+    /// The document as normalized rich text. A LineBreak (Shift+Enter) is a <c>\n</c> in a text run, a line break
+    /// within the paragraph (SLD-021b); sections a paste brought in are flattened to their paragraphs; token markup is
+    /// read as tokens wherever it is (the control merges neighbouring chips and pastes lose the tag). Lists are read back as list
     /// paragraphs (SLD-024): the kind from the marker, the level from the left margins plus one per enclosing list,
     /// since a paste may nest lists. A list without a marker reads as indented plain paragraphs.
     /// </summary>
@@ -188,20 +194,8 @@ public static class FlowConverter
 
         void ReadParagraph(WpfParagraph block, ListKind? kind, int indent)
         {
-            var current = new List<DomainInline>();
-            foreach (var leaf in TextOffsets.Leaves(block.Inlines))
-            {
-                if (leaf is LineBreak)
-                {
-                    paragraphs.Add(new DomainParagraph { Inlines = [.. current], List = kind, Indent = indent });
-                    current = [];
-                }
-                else if (ReadInline(leaf, canvasHeight) is { } inline)
-                {
-                    current.Add(inline);
-                }
-            }
-            paragraphs.Add(new DomainParagraph { Inlines = [.. current], List = kind, Indent = indent });
+            var inlines = TextOffsets.Leaves(block.Inlines).Select(leaf => ReadInline(leaf, canvasHeight)).OfType<DomainInline>();
+            paragraphs.Add(new DomainParagraph { Inlines = [.. inlines], List = kind, Indent = indent });
         }
 
         Read(doc.Blocks, 0, null);
@@ -237,7 +231,12 @@ public static class FlowConverter
     {
         var format = ReadFormat(leaf, canvasHeight);
         if (TokenOf(leaf) is { } token) return new TokenRun { Token = token, Format = format };
-        return leaf is Run run ? new TextRun { Text = run.Text, Format = format } : null;
+        return leaf switch
+        {
+            Run run => new TextRun { Text = run.Text, Format = format },
+            LineBreak => new TextRun { Text = "\n", Format = format },
+            _ => null,
+        };
     }
 
     /// <summary>

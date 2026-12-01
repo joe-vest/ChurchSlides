@@ -357,6 +357,29 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void LIVE_040_VAR_007_saving_a_value_while_presenting_resends_the_current_slide_with_it() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var session = composition.Session!;
+        var welcome = session.State.Sequence.Items[0];
+        var slide = new SlideRef(welcome.ItemId, welcome.Slides[1].SlideId); // "Today": "with {{preacher}}"
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        var shown = composition.OutputStage.Showing.Slide;
+
+        var edit = composition.EditService(SampleLibrary.ServiceId, out var problem) ?? throw new InvalidOperationException(problem);
+        var services = new ServiceEditorViewModel(edit, composition.Loaded, composition.Search, new FakeServicePrompts());
+        services.Variables.Single(r => r.Name == "preacher").Value = "Pastor Lee";
+        Assert.True(services.Save());
+
+        Assert.Equal(slide, session.State.Current);
+        var text = string.Concat(composition.ModelFor(slide)!.TextBoxes.SelectMany(b => b.Paragraphs).SelectMany(p => p.Runs).OfType<RenderTextRun>().Select(r => r.Text));
+        Assert.Contains("Pastor Lee", text, StringComparison.Ordinal);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, shown));
+    });
+
+    [Fact]
     public void LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size() => OnUiThread(() =>
     {
         using var composition = Build(new FakeClock());

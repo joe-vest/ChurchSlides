@@ -33,6 +33,8 @@ public partial class SettingsWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        // The choices are taken when their box loses focus (cleaned as they are set), so typing isn't disturbed.
+        ChoicesBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
         if (!vm.ConfirmClose()) e.Cancel = true;
     }
 

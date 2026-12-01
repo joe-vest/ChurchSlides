@@ -343,4 +343,84 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.True(Vm.ConfirmClose()); // clean: no question
         Assert.Equal(["close", "close"], h.Prompts.Asked);
     }
+
+    // ---- The Variables tab (VAR-009, C3.2 decision 3) ----
+
+    [Fact]
+    public void VAR_009_the_variables_tab_lists_the_library_names_with_kind_and_choices()
+    {
+        Assert.Equal(["catechismAnswer", "catechismQuestion", "preacher"], Vm.VariableNames);
+        Assert.Equal("catechismAnswer", Vm.SelectedVariable);
+        Assert.Equal(VariableKind.LongText, Vm.SelectedKind);
+        Assert.False(Vm.HasChoices);
+
+        Vm.SelectedVariable = "preacher";
+
+        Assert.Equal(VariableKind.Text, Vm.SelectedKind);
+        Assert.True(Vm.HasChoices);
+        Assert.Equal("Pastor Sam" + Environment.NewLine + "Pastor Lee", Vm.SelectedChoices);
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void VAR_009_add_sets_kind_and_cleaned_choices_and_save_writes_library_json()
+    {
+        h.Prompts.VariableNames.Enqueue(" speaker ");
+        Vm.AddVariableCommand.Execute(null);
+
+        Assert.Equal("speaker", Vm.SelectedVariable);
+        Assert.True(Vm.IsDirty);
+        Vm.SelectedChoices = " Elder Jo \r\n\r\nPastor Sam\nelder jo\n";
+        Assert.Equal("Elder Jo" + Environment.NewLine + "Pastor Sam", Vm.SelectedChoices);
+
+        Assert.True(Vm.Save());
+
+        var speaker = h.OnDisk().Variables.Single(d => d.Name == "speaker");
+        Assert.Equal(VariableKind.Text, speaker.Kind);
+        Assert.Equal(["Elder Jo", "Pastor Sam"], speaker.Choices.ToArray());
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void VAR_009_long_text_drops_the_choices_and_going_back_is_still_dirty_until_saved()
+    {
+        Vm.SelectedVariable = "preacher";
+
+        Vm.SelectedKind = VariableKind.LongText;
+
+        Assert.False(Vm.HasChoices);
+        Assert.Equal("", Vm.SelectedChoices);
+        Assert.True(Vm.IsDirty);
+        Vm.SelectedKind = VariableKind.Text;
+        Assert.True(Vm.IsDirty); // the choices are gone
+        Vm.SelectedChoices = "Pastor Sam\nPastor Lee";
+        Assert.False(Vm.IsDirty); // the list compares by value
+    }
+
+    [Fact]
+    public void VAR_009_remove_drops_the_name_and_selects_a_neighbour()
+    {
+        Vm.SelectedVariable = "catechismQuestion";
+
+        Vm.RemoveVariableCommand.Execute(null);
+
+        Assert.Equal(["catechismAnswer", "preacher"], Vm.VariableNames);
+        Assert.Equal("preacher", Vm.SelectedVariable);
+        Assert.True(Vm.Save());
+        Assert.DoesNotContain(h.OnDisk().Variables, d => d.Name == "catechismQuestion");
+    }
+
+    [Theory]
+    [InlineData("two words")]
+    [InlineData("PREACHER")]
+    public void VAR_001_VAR_009_a_refused_name_shows_the_error_and_changes_nothing(string name)
+    {
+        h.Prompts.VariableNames.Enqueue(name);
+
+        Vm.AddVariableCommand.Execute(null);
+
+        Assert.Single(h.Prompts.Errors);
+        Assert.Equal(3, Vm.VariableNames.Count);
+        Assert.False(Vm.IsDirty);
+    }
 }

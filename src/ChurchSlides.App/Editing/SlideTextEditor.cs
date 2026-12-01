@@ -208,9 +208,10 @@ public sealed class SlideTextEditor : RichTextBox
         var model = Model;
         var paragraph = Touched(model, start, start).Single();
         if (paragraph.List is null) return false;
+        // A line break (SLD-021b) is also a '\n' in the plain text, so the paragraph start is found by index.
         var handled = key == Key.Enter
             ? paragraph.Inlines.IsEmpty
-            : start == 0 || model.ToPlainText()[start - 1] == '\n';
+            : start == 0 || RichTextEdit.ParagraphRange(model, start - 1, start - 1).First != RichTextEdit.ParagraphRange(model, start, start).First;
         if (handled) Replace(RichTextEdit.SetList(model, start, start, null), (start, start));
         return handled;
     }

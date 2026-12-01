@@ -7,7 +7,7 @@ namespace ChurchSlides.App.Editing;
 /// <summary>
 /// Positions in a <see cref="FlowDocument"/> as offsets in the model's plain text (paragraphs joined by <c>\n</c>,
 /// tokens as their markup), the same offsets as <see cref="Domain.Text.RichTextEdit"/>. A LineBreak counts as one,
-/// since it becomes a paragraph break in the model.
+/// since it is a <c>\n</c> in the model (SLD-021b).
 /// </summary>
 public static class TextOffsets
 {

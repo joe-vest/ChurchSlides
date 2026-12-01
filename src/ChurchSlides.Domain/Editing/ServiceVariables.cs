@@ -93,7 +93,11 @@ public static class ServiceVariables
     /// <summary>The Variable names a Show's slides use, in order of first use, one per name ignoring case.</summary>
     public static IEnumerable<string> NamesIn(Show show) => show.Slides
         .SelectMany(s => s.TextBoxes)
-        .SelectMany(b => b.Content.Paragraphs.IsDefault ? [] : b.Content.Paragraphs)
+        .SelectMany(b => NamesIn(b.Content))
+        .Distinct(VariableNames.Comparer);
+
+    /// <summary>The Variable names one text uses, in order of first use, one per name ignoring case.</summary>
+    public static IEnumerable<string> NamesIn(RichText text) => (text.Paragraphs.IsDefault ? [] : text.Paragraphs)
         .SelectMany(p => p.Inlines)
         .OfType<TokenRun>()
         .Select(t => t.Token)

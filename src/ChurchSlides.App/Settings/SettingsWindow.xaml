@@ -123,6 +123,44 @@
                     </Grid>
                 </ScrollViewer>
             </TabItem>
+            <!-- The Library Variable list (VAR-009, C3.2 decision 3): names, kinds and choices. Values are per Service. -->
+            <TabItem x:Name="VariablesTab" Header="Variables">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Foreground="#5F6368" Margin="0,0,0,8" TextWrapping="Wrap"
+                               Text="Names, kinds and choices for every Service. Values are filled in each Service. A name not on this list is Text." />
+                    <DockPanel DockPanel.Dock="Left" Width="220" Margin="0,0,16,0">
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Add…" Command="{Binding AddVariableCommand}" />
+                            <Button Content="Remove" Command="{Binding RemoveVariableCommand}" />
+                        </StackPanel>
+                        <ListBox x:Name="VariableList" ItemsSource="{Binding VariableNames}" SelectedItem="{Binding SelectedVariable}" />
+                    </DockPanel>
+                    <Grid IsEnabled="{Binding HasSelectedVariable}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Kind" Style="{StaticResource Label}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,6">
+                            <RadioButton GroupName="Kind" Content="Text"
+                                         IsChecked="{Binding SelectedKind, Converter={StaticResource Equals}, ConverterParameter={x:Static model:VariableKind.Text}}" />
+                            <RadioButton GroupName="Kind" Content="Long text"
+                                         IsChecked="{Binding SelectedKind, Converter={StaticResource Equals}, ConverterParameter={x:Static model:VariableKind.LongText}}" />
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Text="Choices" Style="{StaticResource Label}" />
+                        <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,6" IsEnabled="{Binding HasChoices}">
+                            <TextBlock DockPanel.Dock="Top" Foreground="#5F6368" Margin="0,3,0,4" TextWrapping="Wrap"
+                                       Text="One per line. Offered in a drop-down in the Service, which also takes typed text. Long text has no choices." />
+                            <TextBox x:Name="ChoicesBox" Text="{Binding SelectedChoices}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto" Padding="2,3" MinHeight="120" />
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
             <TabItem Header="This computer">
                 <Grid>
                     <Grid.ColumnDefinitions>

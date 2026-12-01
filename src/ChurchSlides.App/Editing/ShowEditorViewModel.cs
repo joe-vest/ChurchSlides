@@ -313,6 +313,13 @@ public sealed class ShowEditorViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// The Insert ▸ Variable list (C3.2 decision 10): the Library list's names and those used on slides (this Show's
+    /// draft included), alphabetical, one per name ignoring case. New Variable… is <see cref="TokenChoice.Variable"/>.
+    /// </summary>
+    public IReadOnlyList<string> InsertVariableNames =>
+        ServiceVariables.InsertNames(library.Settings, library.Shows.Where(s => s.Id != Show.Id).Append(Show), library.Services);
+
     private string? AskName(string what)
     {
         var name = prompts.AskName(what)?.Trim();
