@@ -187,6 +187,37 @@ public sealed class ShowEditorWindowTests : IDisposable
         window.Close();
     });
 
+    [Fact]
+    public void SLD_032_a_slide_picture_is_outlined_selectable_with_handles_and_shows_its_fit_in_place_of_the_text_settings() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.SermonOutlineId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
+        var overlay = (Canvas)window.FindName("Overlay");
+        var textSettings = (FrameworkElement)window.FindName("TextSettings");
+        var pictureSettings = (FrameworkElement)window.FindName("PictureSettings");
+        Assert.Single(vm.Pictures); // the sample logo (C3.1M decision 12)
+        Assert.Empty(overlay.Children.OfType<Thumb>());
+        Assert.False(pictureSettings.IsVisible);
+
+        vm.SelectPicture(0);
+        Dispatching.Until(() => overlay.Children.OfType<Thumb>().Count() == 2);
+        Assert.False(textSettings.IsVisible);
+        Assert.True(pictureSettings.IsVisible);
+        Assert.DoesNotContain(FindAll<SlideTextEditor>(window), e => e.IsVisible);
+
+        ((ComboBox)window.FindName("PictureFitBox")).SelectedValue = BackgroundFit.Stretch;
+        Assert.Equal(BackgroundFit.Stretch, vm.CurrentSlide.PictureBoxes[0].Fit);
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
     private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)

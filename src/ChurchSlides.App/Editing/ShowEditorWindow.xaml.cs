@@ -63,6 +63,7 @@ public partial class ShowEditorWindow : Window
             new EditorChoice<CopyrightPlacement>(CopyrightPlacement.LastSlide, "Last slide"),
         };
         SlideFitBox.ItemsSource = Enum.GetValues<BackgroundFit>().Select(f => new EditorChoice<BackgroundFit>(f, f.ToString())).ToList();
+        PictureFitBox.ItemsSource = SlideFitBox.ItemsSource;
         SlideBackgroundPicker.Chosen += hex => Do(() => vm.SetSlideBackgroundColor(hex));
         SlideBackgroundPicker.Color = vm.SlideBackgroundColor;
         foreach (var hex in ColorPicker.Swatches)
@@ -125,8 +126,11 @@ public partial class ShowEditorWindow : Window
             case nameof(ShowEditorViewModel.CanvasModel):
                 RenderPicture();
                 break;
-            case nameof(ShowEditorViewModel.Boxes):
+            case nameof(ShowEditorViewModel.Boxes) or nameof(ShowEditorViewModel.Pictures):
                 DrawOverlay();
+                break;
+            case nameof(ShowEditorViewModel.IsPictureSelected):
+                TextSettings.Visibility = vm.IsPictureSelected ? Visibility.Collapsed : Visibility.Visible;
                 break;
             case nameof(ShowEditorViewModel.SelectedTextBox):
                 SyncBoxSettings();
@@ -242,6 +246,40 @@ public partial class ShowEditorWindow : Window
             if (selected && box.IsDetached)
                 AddHandles(r);
         }
+
+        foreach (var picture in vm.Pictures)
+            AddPicture(picture);
+    }
+
+    /// <summary>
+    /// A slide's own picture: an outline above the Text Box outlines and below the editor, so it takes clicks first except
+    /// inside the Text Box being typed in (C3.1M decision 9). The selected one has the move bar and resize grip.
+    /// </summary>
+    private void AddPicture(EditorPicture picture)
+    {
+        var r = ToCanvas(picture.Geometry);
+        var selected = picture.Index == vm.SelectedPicture?.Index;
+        var outline = new Rectangle
+        {
+            Width = Math.Max(1, r.Width),
+            Height = Math.Max(1, r.Height),
+            Fill = Brushes.Transparent,
+            Stroke = selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8)) : new SolidColorBrush(Color.FromArgb(0x90, 0xFD, 0xD6, 0x63)),
+            StrokeThickness = selected ? 2 : 1,
+            StrokeDashArray = selected ? null : [2, 2],
+            Cursor = Cursors.Hand,
+            ToolTip = "Picture",
+        };
+        Panel.SetZIndex(outline, 5);
+        var index = picture.Index;
+        outline.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            Do(() => vm.SelectPicture(index));
+        };
+        Place(outline, r.X, r.Y);
+        if (selected)
+            BoxHandles.Add(Overlay, r, moved => Do(() => vm.MovePicture(Relative(moved))));
     }
 
     private void AddHandles(Rect r)
@@ -270,7 +308,12 @@ public partial class ShowEditorWindow : Window
     /// <summary>A click on the canvas outside every box: no box selected, all text shows.</summary>
     private void OnCanvasClick(object sender, MouseButtonEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, Overlay)) Do(() => vm.SelectBox(null));
+        if (!ReferenceEquals(e.OriginalSource, Overlay)) return;
+        Do(() =>
+        {
+            vm.SelectPicture(null);
+            vm.SelectBox(null);
+        });
     }
 
     /// <summary>Lays the editor over the selected box and shows its text with this caret.</summary>
@@ -444,7 +487,9 @@ public partial class ShowEditorWindow : Window
 
     private void OnAddBox(object sender, RoutedEventArgs e) => Do(vm.AddTextBox);
 
-    private void OnDeleteBox(object sender, RoutedEventArgs e) => Do(vm.DeleteTextBox);
+    private void OnAddPicture(object sender, RoutedEventArgs e) => Do(vm.AddPicture);
+
+    private void OnDeleteBox(object sender, RoutedEventArgs e) => Do(vm.DeleteBox);
 
     private void OnDetach(object sender, RoutedEventArgs e) => Do(vm.Detach);
 

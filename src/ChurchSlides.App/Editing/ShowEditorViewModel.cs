@@ -42,8 +42,11 @@ public interface IEditorPrompts
     void ShowError(string message);
 }
 
-/// <summary>Where the caret was: slide, Text Box and offsets in its text (C2.3 decision 13).</summary>
-public sealed record EditorCaret(int SlideIndex, Id<SlideTextBox>? Box, int Start, int End);
+/// <summary>Where the caret was: slide, Text Box and offsets in its text (C2.3 decision 13), or the selected Picture Box.</summary>
+public sealed record EditorCaret(int SlideIndex, Id<SlideTextBox>? Box, int Start, int End, int? Picture = null);
+
+/// <summary>One of the current slide's own Picture Boxes on the canvas, by its place in the slide's list (C3.1M decision 9).</summary>
+public sealed record EditorPicture(int Index, RectRelative Geometry);
 
 /// <summary>A Text Box on the canvas, with its resolved geometry and flags (C2.3 decisions 7, 12).</summary>
 public sealed record EditorBox(Id<SlideTextBox> Id, string? Name, RectRelative Geometry, bool IsDetached, bool Overflows, bool NotInTemplate, bool TimerNotAlone)
@@ -139,6 +142,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private IReadOnlyList<EditorSlideRow> slides = [];
     private int slideIndex;
     private Id<SlideTextBox>? selectedBoxId;
+    private int? selectedPicture;
     private (int Start, int End) caret;
     private string? draftNotice;
     private string? elsewhereNotice;
@@ -211,6 +215,7 @@ public sealed class ShowEditorViewModel : ObservableObject
             if (index == slideIndex) return;
             slideIndex = index;
             selectedBoxId = CurrentSlide.TextBoxes.FirstOrDefault()?.Id;
+            selectedPicture = null;
             caret = (0, 0);
             history.Record(Show, Caret); // so undoing the next change comes back here
             Refresh(reloadEditor: true);
@@ -250,7 +255,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <summary>Draft restored, file changed elsewhere.</summary>
     public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice }.OfType<string>()];
 
-    private EditorCaret Caret => new(slideIndex, selectedBoxId, caret.Start, caret.End);
+    private EditorCaret Caret => new(slideIndex, selectedBoxId, caret.Start, caret.End, selectedPicture);
 
     // ---- Selection ----
 
@@ -261,8 +266,9 @@ public sealed class ShowEditorViewModel : ObservableObject
     public void SelectBox(Id<SlideTextBox>? id, bool allText = false)
     {
         if (id is not null && CurrentSlide.TextBoxes.All(b => b.Id != id)) return;
-        if (id == selectedBoxId && !allText) return;
+        if (id == selectedBoxId && !allText && selectedPicture is null) return;
         selectedBoxId = id;
+        selectedPicture = null;
         caret = (0, allText && SelectedTextBox is { } box ? RichTextEdit.Length(box.Content) : 0);
         Refresh(reloadEditor: true);
     }
@@ -329,8 +335,23 @@ public sealed class ShowEditorViewModel : ObservableObject
             Geometry = NewBoxGeometry,
         };
         selectedBoxId = box.Id;
+        selectedPicture = null;
         caret = (0, 0);
         ChangeSlide(CurrentSlide with { TextBoxes = CurrentSlide.TextBoxes.Add(box) });
+    }
+
+    /// <summary>Delete box: the selected Picture Box, else the selected Text Box.</summary>
+    public void DeleteBox()
+    {
+        if (selectedPicture is { } index)
+        {
+            selectedPicture = null;
+            ChangePictures(PictureBoxEditing.Remove(CurrentSlide.PictureBoxes, index));
+        }
+        else
+        {
+            DeleteTextBox();
+        }
     }
 
     public void DeleteTextBox()
@@ -381,6 +402,67 @@ public sealed class ShowEditorViewModel : ObservableObject
         if (SelectedTextBox is { } box)
             ChangeBox(box with { LineSpacing = spacing is { } s ? Math.Round(Math.Clamp(s, MinLineSpacing, MaxLineSpacing), 2) : null });
     }
+
+    // ---- Picture Boxes (C3.1M decisions 8, 9; SLD-030, SLD-032) ----
+
+    /// <summary>The current slide's own Picture Boxes; its Template's are drawn but can't be selected (TPL-021).</summary>
+    public IReadOnlyList<EditorPicture> Pictures { get; private set; } = [];
+
+    public EditorPicture? SelectedPicture => selectedPicture is { } i && i < Pictures.Count ? Pictures[i] : null;
+
+    public bool IsPictureSelected => SelectedPicture is not null;
+
+    public bool CanAddPicture => HasSlides && importImage is not null;
+
+    /// <summary>
+    /// Add picture…: the chosen image is copied into the Library at once (LIB-003) and placed centered as a Fit box
+    /// shaped like the image, its longer side <see cref="PictureBoxEditing.NewSize"/> of the canvas, then selected.
+    /// </summary>
+    public void AddPicture()
+    {
+        if (!CanAddPicture || prompts.ChooseImage() is not { } file) return;
+        var import = importImage!(file);
+        if (import.Path is not { } path)
+        {
+            prompts.ShowError(import.Error ?? "The image can't be copied into the Library.");
+            return;
+        }
+        var (width, height) = ImageHeader.SizeOf(file);
+        var box = new SlidePictureBox { MediaPath = path, Fit = BackgroundFit.Fit, Geometry = PictureBoxEditing.NewGeometry(width, height, Placement.Ratio(Aspect)) };
+        selectedBoxId = null;
+        caret = (0, 0);
+        selectedPicture = CurrentSlide.PictureBoxes.Length;
+        ChangePictures(PictureBoxEditing.Add(CurrentSlide.PictureBoxes, box));
+    }
+
+    /// <summary>Selects one of the slide's own pictures (no Text Box is then selected), or none.</summary>
+    public void SelectPicture(int? index)
+    {
+        if (index is { } i && (i < 0 || i >= CurrentSlide.PictureBoxes.Length)) return;
+        if (index == selectedPicture) return;
+        selectedPicture = index;
+        if (index is not null) selectedBoxId = null;
+        caret = (0, 0);
+        Refresh(reloadEditor: true);
+    }
+
+    /// <summary>Moves or resizes the selected picture, kept inside the canvas with a 2% minimum.</summary>
+    public void MovePicture(RectRelative geometry)
+    {
+        if (selectedPicture is { } index) ChangePictures(PictureBoxEditing.Move(CurrentSlide.PictureBoxes, index, geometry));
+    }
+
+    /// <summary>Fit, Fill or Stretch of the selected picture.</summary>
+    public BackgroundFit PictureFit
+    {
+        get => selectedPicture is { } i && i < CurrentSlide.PictureBoxes.Length ? CurrentSlide.PictureBoxes[i].Fit : BackgroundFit.Fit;
+        set
+        {
+            if (selectedPicture is { } index && value != PictureFit) ChangePictures(PictureBoxEditing.SetFit(CurrentSlide.PictureBoxes, index, value));
+        }
+    }
+
+    private void ChangePictures(ImmutableArray<SlidePictureBox> pictures) => ChangeSlide(CurrentSlide with { PictureBoxes = pictures });
 
     // ---- Slide list (C2.4 decision 12, SHOW-001, SHOW-002) ----
 
@@ -734,6 +816,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     {
         slideIndex = Math.Clamp(target.SlideIndex, 0, Math.Max(0, Show.Slides.Length - 1));
         selectedBoxId = target.Box;
+        selectedPicture = target.Picture;
         caret = (target.Start, target.End);
     }
 
@@ -764,6 +847,8 @@ public sealed class ShowEditorViewModel : ObservableObject
         Boxes = current.Boxes;
         if (selectedBoxId is { } id && Boxes.All(b => b.Id != id))
             selectedBoxId = Boxes.FirstOrDefault()?.Id;
+        Pictures = [.. CurrentSlide.PictureBoxes.Select((p, i) => new EditorPicture(i, p.Geometry))];
+        if (selectedPicture >= Pictures.Count) selectedPicture = null;
         SelectedDefaults = DefaultsFor(SelectedTextBox);
         CanvasModel = current.Model with
         {
@@ -775,6 +860,7 @@ public sealed class ShowEditorViewModel : ObservableObject
                      nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SaveToolTip), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
                      nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer), nameof(CanUndo),
                      nameof(CanRedo), nameof(Notices), nameof(Aspect), nameof(CurrentSlide), nameof(HasSlides), nameof(SlideLabel),
+                     nameof(Pictures), nameof(SelectedPicture), nameof(IsPictureSelected), nameof(CanAddPicture), nameof(PictureFit),
                      nameof(CanSkip), nameof(SkipToolTip), nameof(SelectedSlideTemplate), nameof(HasSlideBackground),
                      nameof(SlideBackgroundIsImage), nameof(CanChooseSlideImage), nameof(SlideBackgroundDescription),
                      nameof(SlideBackgroundColor), nameof(SlideBackgroundFit), nameof(ShowTitle), nameof(Kind), nameof(Authors),

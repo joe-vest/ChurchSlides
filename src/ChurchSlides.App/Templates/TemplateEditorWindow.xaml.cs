@@ -47,6 +47,7 @@ public partial class TemplateEditorWindow : Window
         FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         SizeBox.ItemsSource = Sizes;
         FitBox.ItemsSource = Enum.GetValues<BackgroundFit>().Select(f => new EditorChoice<BackgroundFit>(f, f.ToString())).ToList();
+        PictureFitBox.ItemsSource = FitBox.ItemsSource;
         HAlignBox.ItemsSource = Enum.GetValues<HorizontalAlign>().Select(a => new EditorChoice<HorizontalAlign>(a, a.ToString())).ToList();
         VAlignBox.ItemsSource = Enum.GetValues<VerticalAlign>().Select(a => new EditorChoice<VerticalAlign>(a, a.ToString())).ToList();
         SpacingBox.ItemsSource = new[] { 0.8, 1.0, 1.2, 1.5, 2.0 }.Select(s => new EditorChoice<double>(s, s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
@@ -140,8 +141,8 @@ public partial class TemplateEditorWindow : Window
     }
 
     /// <summary>
-    /// The preview as the Output draws it. A Library image comes through the image cache; a chosen image not yet in the
-    /// Library is decoded from where it is, at canvas size (decision 6).
+    /// The preview as the Output draws it. Library images (background and pictures) come through the image cache; a
+    /// chosen background not yet in the Library is decoded from where it is, at canvas size (decision 6).
     /// </summary>
     private async void RenderPicture()
     {
@@ -152,12 +153,10 @@ public partial class TemplateEditorWindow : Window
         pictureModel = model;
         try
         {
-            BitmapSource? background = null;
-            if (model.Background is { Kind: MediaKind.Image, MediaPath: { } path })
-                background = (await images.GetAsync(path, output)).Image;
-            else if (model.Background.Kind == MediaKind.Image && pending is not null)
-                background = await Task.Run(() => Decode(pending, output));
-            var slide = await thread.InvokeAsync(() => SlideRenderer.Render(model, output, aspect, SlideImages.None with { Background = background }));
+            var loaded = await SlideImages.LoadAsync(images, model, output, aspect);
+            if (model.Background is { Kind: MediaKind.Image, MediaPath: null } && pending is not null)
+                loaded = loaded with { Background = await Task.Run(() => Decode(pending, output)) };
+            var slide = await thread.InvokeAsync(() => SlideRenderer.Render(model, output, aspect, loaded));
             if (!ReferenceEquals(pictureModel, model)) return;
             var image = new DrawingImage(SlideVisual.Create(slide, output).Drawing);
             image.Freeze();
@@ -192,30 +191,34 @@ public partial class TemplateEditorWindow : Window
 
     private RectRelative Relative(Rect r) => new(r.X / canvas.Width, r.Y / canvas.Height, r.Width / canvas.Width, r.Height / canvas.Height);
 
-    /// <summary>An outline per box (click to select); the selected one has the move and resize handles.</summary>
+    /// <summary>An outline per box and picture (click to select); the selected one has the move and resize handles.</summary>
     private void DrawOverlay()
     {
         Overlay.Children.Clear();
         if (canvas.Width < 2) return;
 
-        var boxes = vm.Template.Boxes;
-        for (var i = 0; i < boxes.Length; i++)
+        // One outline per row of the list: the Text Boxes, then the pictures (C3.1M decision 10).
+        var geometries = vm.Template.Boxes.Select(b => b.Geometry).Concat(vm.Template.PictureBoxes.Select(p => p.Geometry)).ToList();
+        var rows = vm.Boxes;
+        for (var i = 0; i < rows.Count; i++)
         {
             var index = i;
-            var r = ToCanvas(boxes[i].Geometry);
+            var r = ToCanvas(geometries[i]);
             var selected = i == vm.SelectedBoxIndex;
             var outline = new Rectangle
             {
                 Width = Math.Max(1, r.Width),
                 Height = Math.Max(1, r.Height),
                 Fill = Brushes.Transparent,
-                Stroke = selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8)) : new SolidColorBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF)),
+                Stroke = selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8))
+                    : rows[i].IsPicture ? new SolidColorBrush(Color.FromArgb(0x90, 0xFD, 0xD6, 0x63)) : new SolidColorBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF)),
                 StrokeThickness = selected ? 2 : 1,
-                StrokeDashArray = selected ? null : [4, 3],
+                StrokeDashArray = selected ? null : rows[i].IsPicture ? [2, 2] : [4, 3],
                 Cursor = Cursors.Hand,
-                ToolTip = boxes[i].Name,
+                ToolTip = rows[i].ToString(),
             };
-            Panel.SetZIndex(outline, selected ? 0 : 1); // the others stay clickable inside the selected one
+            // The others stay clickable inside the selected one; pictures above boxes, as in the Show editor (decision 9).
+            Panel.SetZIndex(outline, (selected ? 0 : 1) + (rows[i].IsPicture ? 2 : 0));
             outline.MouseLeftButtonDown += (_, e) =>
             {
                 e.Handled = true;
@@ -240,6 +243,8 @@ public partial class TemplateEditorWindow : Window
     private void OnChooseImage(object sender, RoutedEventArgs e) => Do(vm.ChooseBackgroundImage);
 
     private void OnAddBox(object sender, RoutedEventArgs e) => Do(vm.AddBox);
+
+    private void OnAddPicture(object sender, RoutedEventArgs e) => Do(vm.AddPicture);
 
     private void OnRenameBox(object sender, RoutedEventArgs e) => Do(vm.RenameBox);
 

@@ -5,6 +5,7 @@ using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Engine;
+using ChurchSlides.Rendering;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage.Local;
 
@@ -341,5 +342,105 @@ public sealed class TemplateEditorViewModelTests : IDisposable
         Assert.Equal("#1A3A6B", vm.ShadowColor);
         vm.Shadow = false;
         Assert.Null(vm.Template.Boxes[0].Defaults.Shadow);
+    });
+
+    // ---- Picture Boxes (C3.1Mb, decision 10) ----
+
+    private string WideImage() => TestImages.Png(Path.Combine(h.Library.Layout.Root, "..", "Pictures", "logo-wide.png"), 400, 200);
+
+    private void AddWidePicture(TemplateEditorViewModel vm)
+    {
+        h.EditorPrompts.Images.Enqueue(WideImage());
+        vm.AddPicture();
+    }
+
+    [Fact]
+    public void SLD_033_add_picture_copies_at_once_and_adds_a_picture_row_after_the_text_boxes_selected() => Run("Hymns", vm =>
+    {
+        AddWidePicture(vm);
+
+        var picture = Assert.Single(vm.Template.PictureBoxes);
+        Assert.Equal("media/images/logo-wide.png", picture.MediaPath.Value);
+        Assert.True(File.Exists(picture.MediaPath.ResolveUnder(h.Library.Layout.Root))); // before any Save
+        Assert.Equal(PictureBoxEditing.NewGeometry(400, 200, Placement.Ratio(vm.Aspect)), picture.Geometry);
+        Assert.Equal(BackgroundFit.Fit, picture.Fit);
+        Assert.Equal(["Body", "Copyright  ©", "Picture: logo-wide.png"], vm.Boxes.Select(b => b.ToString()));
+        Assert.Equal(2, vm.SelectedBoxIndex);
+        Assert.True(vm.IsPictureSelected);
+        Assert.Equal("Picture: logo-wide.png", vm.SelectedName);
+        Assert.Equal(picture.Geometry, Assert.Single(vm.PreviewModel.Pictures).Geometry);
+    });
+
+    [Fact]
+    public void SLD_033_position_and_fit_edit_the_selected_picture() => Run("Hymns", vm =>
+    {
+        var body = vm.Template.Boxes[0].Geometry;
+        AddWidePicture(vm);
+
+        vm.X = 10;
+        vm.Width = 20;
+        vm.PictureFit = BackgroundFit.Fill;
+
+        var picture = vm.Template.PictureBoxes[0];
+        Assert.Equal((0.1, 0.2, BackgroundFit.Fill), (picture.Geometry.X, picture.Geometry.Width, picture.Fit));
+        Assert.Equal(10, vm.X, 6);
+        Assert.Equal(body, vm.Template.Boxes[0].Geometry);
+
+        vm.MoveBox(new RectRelative(0.95, 0.95, 0.2, 0.2)); // a drag, kept inside the canvas
+        Assert.Equal(new RectRelative(0.8, 0.8, 0.2, 0.2), vm.Template.PictureBoxes[0].Geometry);
+
+        vm.SelectedBoxIndex = 0;
+        Assert.False(vm.IsPictureSelected);
+        Assert.Equal(8, vm.X, 6);
+    });
+
+    [Fact]
+    public void SLD_033_remove_takes_the_picture_away_without_asking() => Run("Hymns", vm =>
+    {
+        AddWidePicture(vm);
+
+        vm.RemoveBox();
+
+        Assert.Empty(vm.Template.PictureBoxes);
+        Assert.Empty(h.EditorPrompts.Confirmations);
+        Assert.Equal(["Body", "Copyright"], vm.Boxes.Select(b => b.Name));
+        Assert.False(vm.IsPictureSelected);
+        Assert.Equal(2, vm.Template.Boxes.Length);
+    });
+
+    [Fact]
+    public void SLD_033_SAFE_003_undo_of_add_picture_restores_the_selection_and_redo_brings_the_picture_back() => Run("Hymns", vm =>
+    {
+        AddWidePicture(vm);
+        vm.PictureFit = BackgroundFit.Stretch;
+
+        vm.Undo();
+        Assert.True(vm.IsPictureSelected);
+        Assert.Equal(BackgroundFit.Fit, vm.PictureFit);
+        vm.Undo();
+        Assert.Empty(vm.Template.PictureBoxes);
+        Assert.False(vm.IsPictureSelected);
+        Assert.Equal(0, vm.SelectedBoxIndex);
+
+        vm.Redo();
+        Assert.True(vm.IsPictureSelected);
+        Assert.Single(vm.Template.PictureBoxes);
+    });
+
+    [Fact]
+    public void SLD_033_TPL_003_save_puts_the_picture_in_the_loaded_library_and_an_open_show_editor_shows_it() => Run("Hymns", vm =>
+    {
+        var session = ShowEditSession.Open(h.Library, h.Drafts, Storage.Samples.SampleLibrary.AmazingGraceId, h.Clock, null, out var problem)
+            ?? throw new InvalidOperationException(problem);
+        var show = new ShowEditorViewModel(session, h.Loaded, new Editing.FakePrompts());
+        Assert.Empty(show.CanvasModel.Pictures);
+        AddWidePicture(vm);
+
+        Assert.True(vm.Save());
+        show.OnLibraryChanged(LibraryChanges.OwnTemplates());
+
+        Assert.Single(h.Loaded.TemplateSet.Templates[vm.TemplateId].PictureBoxes);
+        Assert.Equal(vm.Template.PictureBoxes[0].Geometry, Assert.Single(show.CanvasModel.Pictures).Geometry);
+        Assert.Empty(show.Pictures); // drawn, not selectable in the Show editor
     });
 }

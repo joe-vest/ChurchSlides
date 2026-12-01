@@ -5,6 +5,8 @@
         Title="{Binding Title, StringFormat=Template: {0}}" Height="760" Width="1240"
         Background="#202124" Foreground="#E8EAED" FontSize="13">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
         <Style x:Key="ToolButton" TargetType="Button">
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Margin" Value="2,0" />
@@ -91,10 +93,15 @@
         <DockPanel DockPanel.Dock="Left" Width="190" Margin="8">
             <StackPanel DockPanel.Dock="Bottom">
                 <Button Content="Add box" Click="OnAddBox" Style="{StaticResource SideButton}" />
-                <Button Content="Rename…" Click="OnRenameBox" Style="{StaticResource SideButton}" />
+                <!-- C3.1M decision 10: a picture on every slide that uses this Template, always below the text. -->
+                <Button Content="Add picture…" Click="OnAddPicture" Style="{StaticResource SideButton}"
+                        ToolTip="A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text." />
+                <Button Content="Rename…" Click="OnRenameBox" Style="{StaticResource SideButton}"
+                        Visibility="{Binding IsTextBoxSelected, Converter={StaticResource Visible}}" />
                 <Button Content="Remove" Click="OnRemoveBox" Style="{StaticResource SideButton}" />
                 <CheckBox Content="Copyright box" IsChecked="{Binding IsCopyrightBox}" Foreground="#E8EAED" Margin="0,10,0,0" Focusable="False"
-                          ToolTip="The box that shows the copyright notice (one per Template)" />
+                          ToolTip="The box that shows the copyright notice (one per Template)"
+                          Visibility="{Binding IsTextBoxSelected, Converter={StaticResource Visible}}" />
             </StackPanel>
             <TextBlock DockPanel.Dock="Top" Text="Boxes" Style="{StaticResource Heading}" Margin="0,0,0,4" />
             <ListBox x:Name="BoxList" ItemsSource="{Binding Boxes}" SelectedIndex="{Binding SelectedBoxIndex, Mode=TwoWay}"
@@ -104,7 +111,7 @@
         <!-- The selected box: position and text defaults (decision 4). Text fields commit on Enter or on leaving them. -->
         <ScrollViewer DockPanel.Dock="Right" Width="280" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="8">
-                <TextBlock Text="{Binding SelectedBox.Name}" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SelectedName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
 
                 <TextBlock Text="Position (% of the screen)" Style="{StaticResource Heading}" />
                 <WrapPanel>
@@ -120,6 +127,14 @@
                     <TextBox Text="{Binding Height, UpdateSourceTrigger=LostFocus, StringFormat=0.##}" KeyDown="OnFieldKey" Style="{StaticResource Number}" />
                 </WrapPanel>
 
+                <!-- A picture: Fit in place of the Text defaults (C3.1M decision 10). -->
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding IsPictureSelected, Converter={StaticResource Visible}}">
+                    <TextBlock Text="Fit" Style="{StaticResource Label}" />
+                    <ComboBox x:Name="PictureFitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding PictureFit}"
+                              VerticalContentAlignment="Center" ToolTip="How the picture sits in its box" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsTextBoxSelected, Converter={StaticResource Visible}}">
                 <TextBlock Text="Text defaults" Style="{StaticResource Heading}" />
                 <ComboBox x:Name="FontBox" IsEditable="True" IsTextSearchEnabled="True" ToolTip="Font" Margin="0,2"
                           DropDownClosed="OnFontChosen" KeyDown="OnFontKey" LostKeyboardFocus="OnFontLostFocus" />
@@ -152,6 +167,7 @@
                     <CheckBox Content="Shadow" IsChecked="{Binding Shadow}" VerticalAlignment="Center" Foreground="#E8EAED" Focusable="False"
                               ToolTip="A soft dark shadow behind the text, for light text on busy or light backgrounds" />
                     <editing:ColorPicker x:Name="ShadowPicker" IsEnabled="{Binding Shadow}" ToolTip="Shadow color" Margin="8,0,0,0" />
+                </StackPanel>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

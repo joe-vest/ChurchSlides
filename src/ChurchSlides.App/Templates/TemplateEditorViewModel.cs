@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
@@ -7,6 +8,7 @@ using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Engine;
+using ChurchSlides.Rendering;
 
 namespace ChurchSlides.App.Templates;
 
@@ -19,10 +21,10 @@ public interface ITemplateEditorPrompts : IEditorPrompts
     bool Confirm(string message, string action);
 }
 
-/// <summary>A box in the editor's list; the copyright box is marked ©.</summary>
-public sealed record TemplateBoxRow(string Name, bool IsCopyrightBox)
+/// <summary>A row in the editor's list: a Text Box (the copyright box marked ©) or a picture, by its file name (C3.1M decision 10).</summary>
+public sealed record TemplateBoxRow(string Name, bool IsCopyrightBox, bool IsPicture = false)
 {
-    public override string ToString() => IsCopyrightBox ? Name + "  ©" : Name;
+    public override string ToString() => IsPicture ? "Picture: " + Name : IsCopyrightBox ? Name + "  ©" : Name;
 }
 
 /// <summary>
@@ -42,6 +44,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
     private static readonly string[] AllProperties =
     [
         nameof(Template), nameof(TemplateId), nameof(IsDirty), nameof(Title), nameof(Aspect), nameof(SelectedBoxIndex), nameof(SelectedBox),
+        nameof(IsPictureSelected), nameof(IsTextBoxSelected), nameof(SelectedName), nameof(PictureFit),
         nameof(X), nameof(Y), nameof(Width), nameof(Height), nameof(FontFamily), nameof(FontSize), nameof(ColorHex), nameof(Bold),
         nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(Shadow), nameof(ShadowColor), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
         nameof(BackgroundDescription), nameof(BackgroundColor), nameof(BackgroundFit), nameof(PreviewImageFile), nameof(PreviewModel),
@@ -52,10 +55,11 @@ public sealed class TemplateEditorViewModel : ObservableObject
     private readonly TemplateOperations operations;
     private readonly LoadedLibrary library;
     private readonly ITemplateEditorPrompts prompts;
-    private readonly UndoHistory<EditorState, string?> history = new(UndoSteps, Key);
+    private readonly UndoHistory<EditorState, Selection> history = new(UndoSteps, Key);
     private IReadOnlyList<TemplateBoxRow> boxes = [];
     private string? pendingImage;
     private string? selectedName;
+    private int? selectedPicture;
     private string? draftNotice;
     private string? elsewhereNotice;
     private string? baseline;
@@ -88,19 +92,37 @@ public sealed class TemplateEditorViewModel : ObservableObject
         private set => SetProperty(ref boxes, value);
     }
 
+    /// <summary>The selected row: the Text Boxes first, then the pictures.</summary>
     public int SelectedBoxIndex
     {
-        get => Template.Boxes.IndexOf(Box);
+        get => selectedPicture is { } picture ? Template.Boxes.Length + picture : Template.Boxes.IndexOf(Box);
         set
         {
-            if (value < 0 || value >= Template.Boxes.Length || value == SelectedBoxIndex) return; // the list passes -1 while its rows are replaced
-            selectedName = Template.Boxes[value].Name;
-            history.Record(State, selectedName); // so undoing the next change comes back here
+            if (value < 0 || value >= Template.Boxes.Length + Template.PictureBoxes.Length || value == SelectedBoxIndex) return; // the list passes -1 while its rows are replaced
+            if (value < Template.Boxes.Length)
+            {
+                selectedName = Template.Boxes[value].Name;
+                selectedPicture = null;
+            }
+            else
+            {
+                selectedPicture = value - Template.Boxes.Length;
+            }
+            history.Record(State, Selected); // so undoing the next change comes back here
             Refresh();
         }
     }
 
+    /// <summary>The selected Text Box, or the last one selected while a picture is.</summary>
     public TemplateBox SelectedBox => Box;
+
+    /// <summary>A picture row is selected: the panel shows Position and Fit, no Text defaults (C3.1M decision 10).</summary>
+    public bool IsPictureSelected => selectedPicture is not null;
+
+    public bool IsTextBoxSelected => !IsPictureSelected;
+
+    /// <summary>"Body", or "Picture: logo.png".</summary>
+    public string SelectedName => Picture is { } p ? "Picture: " + FileName(p) : Box.Name;
 
     /// <summary>The preview: each content box shows its own name, the copyright box the Library's format (decision 5).</summary>
     public RenderModel PreviewModel { get; private set; } = null!;
@@ -119,36 +141,85 @@ public sealed class TemplateEditorViewModel : ObservableObject
 
     private TextDefaults Defaults => Box.Defaults;
 
+    private SlidePictureBox? Picture => selectedPicture is { } i ? Template.PictureBoxes[i] : null;
+
+    /// <summary>What Position edits: the selected picture's geometry, else the selected Text Box's.</summary>
+    private RectRelative Geometry => Picture?.Geometry ?? Box.Geometry;
+
+    private Selection Selected => new(selectedName, selectedPicture);
+
     private EditorState State => new(Template, pendingImage);
 
     // ---- Position, in % of the canvas (decision 4) ----
 
     public double X
     {
-        get => Percent(Box.Geometry.X);
-        set => MoveBox(Box.Geometry with { X = value / 100 });
+        get => Percent(Geometry.X);
+        set => MoveBox(Geometry with { X = value / 100 });
     }
 
     public double Y
     {
-        get => Percent(Box.Geometry.Y);
-        set => MoveBox(Box.Geometry with { Y = value / 100 });
+        get => Percent(Geometry.Y);
+        set => MoveBox(Geometry with { Y = value / 100 });
     }
 
     public double Width
     {
-        get => Percent(Box.Geometry.Width);
-        set => MoveBox(Box.Geometry with { Width = value / 100 });
+        get => Percent(Geometry.Width);
+        set => MoveBox(Geometry with { Width = value / 100 });
     }
 
     public double Height
     {
-        get => Percent(Box.Geometry.Height);
-        set => MoveBox(Box.Geometry with { Height = value / 100 });
+        get => Percent(Geometry.Height);
+        set => MoveBox(Geometry with { Height = value / 100 });
     }
 
     /// <summary>A drag on the canvas or a Position field: kept inside the canvas (decision 7), one undo step.</summary>
-    public void MoveBox(RectRelative geometry) => Apply(TemplateEditing.MoveBox(Template, Box.Name, geometry));
+    public void MoveBox(RectRelative geometry)
+    {
+        if (selectedPicture is { } index)
+            ChangePictures(PictureBoxEditing.Move(Template.PictureBoxes, index, geometry));
+        else
+            Apply(TemplateEditing.MoveBox(Template, Box.Name, geometry));
+    }
+
+    // ---- Pictures (C3.1M decision 10, SLD-033) ----
+
+    /// <summary>Fit, Fill or Stretch of the selected picture.</summary>
+    public BackgroundFit PictureFit
+    {
+        get => Picture?.Fit ?? BackgroundFit.Fit;
+        set
+        {
+            if (selectedPicture is { } index) ChangePictures(PictureBoxEditing.SetFit(Template.PictureBoxes, index, value));
+        }
+    }
+
+    /// <summary>
+    /// Add picture…: the chosen image is copied into the Library at once, not at Save (decision 10), and placed
+    /// centered as a Fit box shaped like the image, then selected.
+    /// </summary>
+    public void AddPicture()
+    {
+        if (prompts.ChooseImage() is not { } file) return;
+        var import = operations.ImportBackground(file);
+        if (import.Path is not { } path)
+        {
+            prompts.ShowError(import.Error ?? "The image can't be copied into the Library.");
+            return;
+        }
+        var (width, height) = ImageHeader.SizeOf(file);
+        var box = new SlidePictureBox { MediaPath = path, Fit = BackgroundFit.Fit, Geometry = PictureBoxEditing.NewGeometry(width, height, Placement.Ratio(Aspect)) };
+        selectedPicture = Template.PictureBoxes.Length;
+        ChangePictures(PictureBoxEditing.Add(Template.PictureBoxes, box));
+    }
+
+    private void ChangePictures(ImmutableArray<SlidePictureBox> pictures) =>
+        Change(TemplateEditing.SetPictureBoxes(Template, pictures), pendingImage);
+
+    private static string FileName(SlidePictureBox picture) => Path.GetFileName(picture.MediaPath.Value);
 
     // ---- Text defaults (decision 4) ----
 
@@ -284,6 +355,13 @@ public sealed class TemplateEditorViewModel : ObservableObject
     /// <summary>When slides use the box, says how many first (decision 8). The last content box can't go.</summary>
     public void RemoveBox()
     {
+        if (selectedPicture is { } picture)
+        {
+            // Nothing binds to a picture, so there is nothing to ask (decision 10). The picture before it is selected next.
+            selectedPicture = picture > 0 ? picture - 1 : null;
+            ChangePictures(PictureBoxEditing.Remove(Template.PictureBoxes, picture));
+            return;
+        }
         var box = Box;
         var edit = TemplateEditing.RemoveBox(Template, box.Name);
         if (!edit.Succeeded)
@@ -347,12 +425,12 @@ public sealed class TemplateEditorViewModel : ObservableObject
 
     public void Redo() => Restore(history.Redo());
 
-    private void Restore(UndoSnapshot<EditorState, string?>? snapshot)
+    private void Restore(UndoSnapshot<EditorState, Selection>? snapshot)
     {
         if (snapshot is null) return;
         pendingImage = snapshot.Value.PendingImage;
         session.Change(snapshot.Value.Template);
-        selectedName = snapshot.Caret;
+        (selectedName, selectedPicture) = snapshot.Caret;
         Refresh();
     }
 
@@ -377,7 +455,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
             }
             pendingImage = null;
             session.Change(Template with { Background = Template.Background with { MediaPath = path } });
-            history.Record(State, selectedName);
+            history.Record(State, Selected);
         }
 
         var end = EditorFlows.Save(session, prompts, Template.Name);
@@ -439,14 +517,18 @@ public sealed class TemplateEditorViewModel : ObservableObject
     /// <summary>One undo step when anything changed; the fields are shown afresh either way.</summary>
     private void Change(Template template, string? pending, string? select = null)
     {
-        if (select is not null) selectedName = select;
+        if (select is not null)
+        {
+            selectedName = select;
+            selectedPicture = null;
+        }
         var state = new EditorState(template, pending);
         if (Key(state) != Key(State))
         {
             pendingImage = pending;
             session.Change(template);
         }
-        history.Record(State, selectedName);
+        history.Record(State, Selected);
         Refresh();
     }
 
@@ -455,7 +537,8 @@ public sealed class TemplateEditorViewModel : ObservableObject
     {
         pendingImage = null;
         selectedName = Template.Boxes.FirstOrDefault()?.Name;
-        history.Reset(State, selectedName);
+        selectedPicture = null;
+        history.Reset(State, Selected);
         baseline = LoadedJson();
         Refresh();
     }
@@ -463,7 +546,10 @@ public sealed class TemplateEditorViewModel : ObservableObject
     private void Refresh()
     {
         selectedName = Box.Name;
-        var rows = Template.Boxes.Select(b => new TemplateBoxRow(b.Name, b.IsCopyrightBox)).ToList();
+        if (selectedPicture >= Template.PictureBoxes.Length) selectedPicture = null;
+        var rows = Template.Boxes.Select(b => new TemplateBoxRow(b.Name, b.IsCopyrightBox))
+            .Concat(Template.PictureBoxes.Select(p => new TemplateBoxRow(FileName(p), IsCopyrightBox: false, IsPicture: true)))
+            .ToList();
         if (!rows.SequenceEqual(Boxes)) Boxes = rows;
         PreviewModel = Preview(Template, library.Settings);
         foreach (var name in AllProperties) OnPropertyChanged(name);
@@ -506,4 +592,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
 
     /// <summary>What undo restores: the Template and a chosen image not yet in the Library.</summary>
     private sealed record EditorState(Template Template, string? PendingImage);
+
+    /// <summary>What undo brings back as selected: a Text Box by name, or a picture by its place in the list.</summary>
+    private sealed record Selection(string? Box, int? Picture);
 }

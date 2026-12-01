@@ -131,9 +131,17 @@
                             <Button x:Name="IncreaseIndentButton" Content="⇥" Click="OnIncreaseIndent" Style="{StaticResource ToolButton}" ToolTip="Increase indent (Tab)" />
                             <Button Content="Clear formatting" Click="OnClearFormatting" Style="{StaticResource ToolButton}" />
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
+                            <!-- C3.1M decision 9: a selected picture shows its Fit here in place of the text settings. -->
+                            <StackPanel x:Name="PictureSettings" Orientation="Horizontal" Visibility="{Binding IsPictureSelected, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Fit" Style="{StaticResource FieldLabel}" Margin="4,0,6,0" />
+                                <ComboBox x:Name="PictureFitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding PictureFit}"
+                                          Style="{StaticResource ToolCombo}" ToolTip="How the picture sits in its box" />
+                            </StackPanel>
+                            <StackPanel x:Name="TextSettings" Orientation="Horizontal">
                             <ComboBox x:Name="HAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Horizontal alignment of the box" SelectionChanged="OnHAlign" />
                             <ComboBox x:Name="VAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Vertical alignment of the box" SelectionChanged="OnVAlign" />
                             <ComboBox x:Name="SpacingBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Line spacing of the box" SelectionChanged="OnSpacing" />
+                            </StackPanel>
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
                             <Menu Background="Transparent" VerticalAlignment="Center">
                                 <MenuItem Header="Insert ▾" Foreground="#E8EAED" SubmenuOpened="OnInsertOpened">
@@ -187,7 +195,9 @@
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" IsEnabled="{Binding HasSlides}">
                                 <Button Content="Add Text Box" Click="OnAddBox" Style="{StaticResource ToolButton}" />
-                                <Button Content="Delete Text Box" Click="OnDeleteBox" Style="{StaticResource ToolButton}" />
+                                <Button Content="Add picture…" Click="OnAddPicture" IsEnabled="{Binding CanAddPicture}" Style="{StaticResource ToolButton}"
+                                        ToolTip="A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text." />
+                                <Button Content="Delete box" Click="OnDeleteBox" Style="{StaticResource ToolButton}" ToolTip="Delete the selected Text Box or picture" />
                                 <Button Content="Detach" Click="OnDetach" Style="{StaticResource ToolButton}" />
                                 <Button Content="Reattach" Click="OnReattach" Style="{StaticResource ToolButton}" />
                             </StackPanel>

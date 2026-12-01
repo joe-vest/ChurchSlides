@@ -1,10 +1,12 @@
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
+using ChurchSlides.Rendering;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -509,4 +511,167 @@ public sealed class ShowEditorViewModelTests : IDisposable
         Assert.Single(prompts.Errors);
         Assert.Null(vm.CurrentSlide.BackgroundOverride);
     });
+
+    // ---- Picture Boxes (C3.1Mb, decisions 8, 9) ----
+
+    private string WideImage() => TestImages.Png(Path.Combine(root, "Pictures", "logo-wide.png"), 400, 200);
+
+    private static RectRelative NewGeometry(ShowEditorViewModel vm, int width, int height) =>
+        PictureBoxEditing.NewGeometry(width, height, Placement.Ratio(vm.Aspect));
+
+    [Fact]
+    public void SLD_032_add_picture_copies_the_file_into_the_library_and_adds_a_centered_fit_box_shaped_like_the_image() => Run(vm =>
+    {
+        prompts.Images.Enqueue(WideImage());
+
+        vm.AddPicture();
+
+        var picture = Assert.Single(vm.CurrentSlide.PictureBoxes);
+        Assert.Equal("media/images/logo-wide.png", picture.MediaPath.Value);
+        Assert.True(File.Exists(picture.MediaPath.ResolveUnder(library.Layout.Root)));
+        Assert.Equal(BackgroundFit.Fit, picture.Fit);
+        Assert.Equal(NewGeometry(vm, 400, 200), picture.Geometry);
+        Assert.Equal(0.3, picture.Geometry.Width, 6); // the longer side
+        Assert.Equal(0.5, picture.Geometry.X + (picture.Geometry.Width / 2), 6);
+        Assert.Equal(0.5, picture.Geometry.Y + (picture.Geometry.Height / 2), 6);
+        Assert.True(vm.IsPictureSelected);
+        Assert.Equal(0, vm.SelectedPicture!.Index);
+        Assert.Null(vm.SelectedBox); // the canvas shows all the text
+        Assert.Equal(picture.MediaPath, Assert.Single(vm.CanvasModel.Pictures).MediaPath);
+        Assert.True(vm.IsDirty);
+
+        Assert.True(vm.Save());
+        var saved = Assert.Single(OnDisk().Slides[0].PictureBoxes);
+        Assert.Equal((picture.MediaPath, picture.Fit), (saved.MediaPath, saved.Fit));
+        Assert.Equal(picture.Geometry.Height, saved.Geometry.Height, 6); // the file keeps fewer digits
+    });
+
+    [Fact]
+    public void SLD_032_an_unreadable_image_gets_a_square_box() => Run(vm =>
+    {
+        var file = Path.Combine(root, "Pictures", "not-an-image.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, "not a picture");
+        prompts.Images.Enqueue(file);
+
+        vm.AddPicture();
+
+        Assert.Equal(NewGeometry(vm, 0, 0), Assert.Single(vm.CurrentSlide.PictureBoxes).Geometry);
+    });
+
+    [Fact]
+    public void SLD_032_a_failed_copy_shows_the_error_and_adds_nothing() => Run(vm =>
+    {
+        prompts.Images.Enqueue(Path.Combine(root, "missing.png"));
+
+        vm.AddPicture();
+
+        Assert.Single(prompts.Errors);
+        Assert.Empty(vm.CurrentSlide.PictureBoxes);
+        Assert.False(vm.IsDirty);
+    });
+
+    [Fact]
+    public void SLD_032_moving_and_resizing_a_picture_clamp_it_inside_the_canvas() => Run(vm =>
+    {
+        prompts.Images.Enqueue(WideImage());
+        vm.AddPicture();
+
+        vm.MovePicture(new RectRelative(0.9, 0.9, 0.5, 0.5));
+        Assert.Equal(new RectRelative(0.5, 0.5, 0.5, 0.5), vm.CurrentSlide.PictureBoxes[0].Geometry);
+        Assert.Equal(vm.CurrentSlide.PictureBoxes[0].Geometry, vm.SelectedPicture!.Geometry);
+
+        vm.MovePicture(new RectRelative(0.1, 0.1, 0.001, 0.001));
+        Assert.Equal(new RectRelative(0.1, 0.1, 0.02, 0.02), vm.CurrentSlide.PictureBoxes[0].Geometry);
+    });
+
+    [Fact]
+    public void SLD_032_fit_changes_the_selected_picture() => Run(vm =>
+    {
+        prompts.Images.Enqueue(WideImage());
+        vm.AddPicture();
+
+        vm.PictureFit = BackgroundFit.Stretch;
+
+        Assert.Equal(BackgroundFit.Stretch, vm.CurrentSlide.PictureBoxes[0].Fit);
+        Assert.Equal(BackgroundFit.Stretch, vm.CanvasModel.Pictures[0].Fit);
+    });
+
+    [Fact]
+    public void SLD_032_delete_box_removes_the_selected_picture_and_otherwise_the_selected_text_box() => Run(vm =>
+    {
+        var boxes = vm.CurrentSlide.TextBoxes.Length;
+        prompts.Images.Enqueue(WideImage());
+        vm.AddPicture();
+
+        vm.DeleteBox();
+        Assert.Empty(vm.CurrentSlide.PictureBoxes);
+        Assert.False(vm.IsPictureSelected);
+        Assert.Equal(boxes, vm.CurrentSlide.TextBoxes.Length);
+
+        vm.SelectBox(vm.CurrentSlide.TextBoxes[0].Id);
+        vm.DeleteBox();
+        Assert.Equal(boxes - 1, vm.CurrentSlide.TextBoxes.Length);
+    });
+
+    [Fact]
+    public void SLD_032_selecting_a_text_box_clears_the_picture_selection_and_back() => Run(vm =>
+    {
+        var box = vm.CurrentSlide.TextBoxes[0].Id;
+        prompts.Images.Enqueue(WideImage());
+        vm.AddPicture();
+
+        vm.SelectBox(box);
+        Assert.False(vm.IsPictureSelected);
+        Assert.Equal(box, vm.SelectedBox!.Id);
+
+        vm.SelectPicture(0);
+        Assert.True(vm.IsPictureSelected);
+        Assert.Null(vm.SelectedBox);
+
+        vm.SlideIndex = 1;
+        Assert.False(vm.IsPictureSelected);
+        Assert.Empty(vm.Pictures);
+    });
+
+    [Fact]
+    public void SLD_032_SAFE_003_undo_and_redo_restore_each_picture_step() => Run(vm =>
+    {
+        prompts.Images.Enqueue(WideImage());
+        vm.AddPicture();
+        var added = vm.CurrentSlide.PictureBoxes[0];
+        vm.MovePicture(new RectRelative(0.6, 0.1, 0.3, 0.2));
+        vm.PictureFit = BackgroundFit.Fill;
+
+        vm.Undo();
+        Assert.Equal(BackgroundFit.Fit, vm.CurrentSlide.PictureBoxes[0].Fit);
+        Assert.True(vm.IsPictureSelected);
+        vm.Undo();
+        Assert.Equal(added, vm.CurrentSlide.PictureBoxes[0]);
+        vm.Undo();
+        Assert.Empty(vm.CurrentSlide.PictureBoxes);
+        Assert.False(vm.IsPictureSelected);
+
+        vm.Redo();
+        vm.Redo();
+        vm.Redo();
+        Assert.Equal(new RectRelative(0.6, 0.1, 0.3, 0.2), vm.CurrentSlide.PictureBoxes[0].Geometry);
+        Assert.Equal(BackgroundFit.Fill, vm.CurrentSlide.PictureBoxes[0].Fit);
+    });
+
+    [Fact]
+    public void SLD_033_a_templates_pictures_are_drawn_but_not_selectable()
+    {
+        var file = library.Templates.LoadAll().Single(f => f.Result.Value!.Name == "Hymns");
+        var logo = new SlidePictureBox { MediaPath = LibraryRelativePath.Create("media/images/logo.png"), Geometry = new RectRelative(0.8, 0.05, 0.15, 0.15) };
+        Assert.True(library.Templates.Save(file.Result.Value! with { PictureBoxes = [logo] }, file.Stamp).Succeeded);
+
+        Run(vm =>
+        {
+            Assert.Equal(logo.Geometry, Assert.Single(vm.CanvasModel.Pictures).Geometry);
+            Assert.Empty(vm.Pictures);
+            vm.SelectPicture(0);
+            Assert.False(vm.IsPictureSelected);
+        });
+    }
 }

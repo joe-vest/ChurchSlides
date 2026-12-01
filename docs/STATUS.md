@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.1Ma done)
+Last updated: 2026-12-01 (C3.1Mb done)
 
 ## Chunks
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-01 (C3.1Ma done)
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
-| C3.1M | Picture Boxes | in progress (docs/plans/C3.1M.md, agreed 2026-12-01): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors next |
+| C3.1M | Picture Boxes | in progress (docs/plans/C3.1M.md, agreed 2026-12-01): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md next |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -137,8 +137,11 @@ Last updated: 2026-12-01 (C3.1Ma done)
 - From C3.1Lb:
   - Enter in a list paragraph with text is left to the control (decision 9). Until the next reload (any toolbar command, or reopening the slide), a later list at the same level that was split from this one by deeper items keeps its old start number in the editor; the Output and thumbnails are right.
 - From C3.1Ma:
-  - Until C3.1Mb, the Template editor preview draws a Template's pictures as grey boxes (it loads only the background); the Output, thumbnails and Show editor canvas load them.
   - `ListEditorTests.SLD_024_enter_in_a_list_paragraph_with_text_is_left_to_the_control_which_carries_the_list_on` failed once in a full `dotnet test` run and passed on every rerun: an intermittent WPF test to watch.
+- From C3.1Mb:
+  - Both editors' picture handles and outlines were checked by tests and smoke tests only; nobody has dragged a picture on screen yet. The checklist covers it.
+  - A picture copied into `media/images/` by Add picture… stays there after Undo, Discard or Remove (LIB-012 clean-up later), as slide backgrounds do.
+  - The Show editor's Delete button is now **Delete box** (the selected picture, else the selected Text Box).
 - From C3.1c:
   - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
   - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots (C5.1) don't draw a shadow yet.

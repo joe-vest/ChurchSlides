@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
@@ -86,6 +87,33 @@ public sealed class TemplateWindowTests : IDisposable
         fake.Close.Enqueue(CloseChoice.Discard);
         window.Close();
         Assert.False(window.IsVisible);
+    });
+
+    [Fact]
+    public void SLD_033_a_template_picture_is_listed_outlined_and_drawn_in_the_preview() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(System.IO.Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(System.IO.Path.Combine(root, "Local")), System.IO.Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var hymns = composition.Loaded.Templates.Single(t => t.Name == "Hymns").Id;
+        var fake = new FakeTemplatePrompts();
+        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
+
+        fake.Images.Enqueue(TestImages.Png(System.IO.Path.Combine(root, "Pictures", "logo-wide.png"), 400, 200));
+        vm.AddPicture();
+
+        var overlay = (Canvas)window.FindName("Overlay");
+        Assert.Equal(3, overlay.Children.OfType<Rectangle>().Count());
+        Assert.Equal(2, overlay.Children.OfType<Thumb>().Count()); // on the picture
+        Assert.Equal(2, ((ListBox)window.FindName("BoxList")).SelectedIndex);
+        Assert.True(((FrameworkElement)window.FindName("PictureFitBox")).IsVisible);
+        Assert.False(((FrameworkElement)window.FindName("FontBox")).IsVisible);
+
+        fake.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
     });
 
     private static T Find<T>(DependencyObject root)
