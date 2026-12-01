@@ -27,7 +27,7 @@ Last updated: 2026-12-01 (C2.7 done)
 | C2.6 | Settings screens (G2 follows) | done (docs/plans/C2.6.md): C2.6a settings operations (147 storage, 117 engine tests), C2.6b Settings window (266 app tests). Owner ran docs/checklists/C2.6.md 2026-12-01: all good. G2 next |
 | G2 | Owner builds and presents a real Service (M2) | done 2026-12-01: looks good, no new fixes reported |
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
-| C3.1 | Template editor and Library defaults | todo: plan next |
+| C3.1 | Template editor and Library defaults | plan agreed (docs/plans/C3.1.md), execute next: C3.1a |
 | C3.1L | Lists and underline | todo, after C3.1 (owner, 2026-12-01) |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
