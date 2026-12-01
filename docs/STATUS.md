@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-01 (C3.1Mb done)
+Last updated: 2026-12-01 (C3.1M done, checklist passed)
 
 ## Chunks
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-01 (C3.1Mb done)
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md passed (2026-12-01) |
-| C3.1M | Picture Boxes | in progress (docs/plans/C3.1M.md, agreed 2026-12-01): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md next |
+| C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -101,7 +101,7 @@ Last updated: 2026-12-01 (C3.1Mb done)
   - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits are drawn by C5.1, which must draw the shadow on its live slot too.
   - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
-  - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background (Picture Boxes are C3.1M).
+  - Done in C3.1M: the sermon title slide's logo is a Picture Box.
 - From C2.3a: `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` failed once while every test project ran at once, then passed alone and in two full runs. It looks timing-sensitive under load; make it wait on the event instead of a fixed time if it fails again.
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy). Done in C2.5a (`ServiceOperations.Delete`).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
@@ -139,7 +139,6 @@ Last updated: 2026-12-01 (C3.1Mb done)
 - From C3.1Ma:
   - `ListEditorTests.SLD_024_enter_in_a_list_paragraph_with_text_is_left_to_the_control_which_carries_the_list_on` failed once in a full `dotnet test` run and passed on every rerun: an intermittent WPF test to watch.
 - From C3.1Mb:
-  - Both editors' picture handles and outlines were checked by tests and smoke tests only; nobody has dragged a picture on screen yet. The checklist covers it.
   - A picture copied into `media/images/` by Add picture… stays there after Undo, Discard or Remove (LIB-012 clean-up later), as slide backgrounds do.
   - The Show editor's Delete button is now **Delete box** (the selected picture, else the selected Text Box).
 - From C3.1c:
