@@ -22,6 +22,10 @@ public sealed record LibraryChanges(
     public static LibraryChanges Own(IEnumerable<Id<Show>> shows, bool categories = false) =>
         new(new HashSet<Id<Service>>(), shows.ToHashSet(), false, categories, false, IsOwn: true);
 
+    /// <summary>Our own change to one Service (C2.5a).</summary>
+    public static LibraryChanges Own(Id<Service> service) =>
+        new(new HashSet<Id<Service>> { service }, new HashSet<Id<Show>>(), false, false, false, IsOwn: true);
+
     public bool IsEmpty => Services.Count == 0 && Shows.Count == 0 && !Templates && !Categories && !Settings;
 }
 
@@ -73,6 +77,19 @@ public sealed class LoadedLibrary
 
     /// <summary>Drops a Show the app itself just deleted (C2.4 decision 16).</summary>
     public void Remove(Id<Show> id) => _shows.Remove(id);
+
+    /// <summary>Takes a Service the app itself just saved; the list stays newest first (C2.5a).</summary>
+    public void Put(Service service)
+    {
+        _services[service.Id] = service;
+        Rebuild();
+    }
+
+    /// <summary>Drops a Service the app itself just deleted (C2.5a).</summary>
+    public void Remove(Id<Service> id)
+    {
+        if (_services.Remove(id)) Rebuild();
+    }
 
     /// <summary>Takes a Category list the app itself just saved (C2.4 decision 16).</summary>
     public void PutCategories(CategoryList list)

@@ -255,6 +255,31 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void LIVE_040_a_service_editor_save_updates_loaded_and_the_presenting_session_which_stays_on_its_slide() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var changes = new List<LibraryChanges>();
+        composition.LibraryChanged += changes.Add;
+        var session = composition.Session!;
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.Next(CommandOrigin.Operator);
+        var current = session.State.Current!.Value;
+        var edit = composition.EditService(SampleLibrary.ServiceId, out var problem) ?? throw new InvalidOperationException(problem);
+
+        var added = ShowItems.AddReference(composition.Loaded.FindShow(SampleLibrary.AmazingGraceId)!);
+        edit.Change(ServiceItems.Insert(edit.Draft, 0, added) with { Name = "Renamed Service" });
+        Assert.IsType<EditSaveResult.Saved>(edit.Save());
+
+        Assert.Equal("Renamed Service", composition.Loaded.FindService(SampleLibrary.ServiceId)!.Name);
+        Assert.Contains(composition.Loaded.Services, s => s.Name == "Renamed Service");
+        Assert.Equal(added.Id, session.State.Service.Items[0].Id); // re-anchored onto the saved Service (ARCH 5.2)
+        Assert.Equal(current, session.State.Current); // the current item is still there, so the slide stays
+        var change = Assert.Single(changes);
+        Assert.True(change.IsOwn);
+        Assert.Contains(SampleLibrary.ServiceId, change.Services);
+    });
+
+    [Fact]
     public void LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size() => OnUiThread(() =>
     {
         using var composition = Build(new FakeClock());

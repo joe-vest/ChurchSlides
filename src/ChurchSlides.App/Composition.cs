@@ -133,6 +133,24 @@ public sealed class Composition : IDisposable
     public CatalogOperations Catalog(Func<Id<Show>, bool> isOpenInEditor) =>
         new(Library, Loaded, Drafts, isOpenInEditor, ApplyOwnChanges);
 
+    /// <summary>
+    /// Opens a Service for editing (C2.5). Its saves update the operator's list and a presenting session at once
+    /// (LIVE-040, ARCH 5.2). Null, with <paramref name="problem"/> set, when the Service can't be edited.
+    /// </summary>
+    public ServiceEditSession? EditService(Id<Service> id, out string? problem) =>
+        ServiceEditSession.Open(Library, Drafts, id, clock, ApplySavedService, out problem);
+
+    /// <summary>The Services window's operations (C2.5 decisions 4 and 5).</summary>
+    public ServiceOperations Services(Func<Id<Service>, bool> isPresenting, Func<Id<Service>, bool> isOpenInEditor) =>
+        new(Library, Loaded, Drafts, isPresenting, isOpenInEditor, ApplyOwnChanges);
+
+    /// <summary>After a Service editor save: the Service goes into the loaded Library, then as for any own change.</summary>
+    internal void ApplySavedService(Service service)
+    {
+        Loaded.Put(service);
+        ApplyOwnChanges(LibraryChanges.Own(service.Id));
+    }
+
     /// <summary>After an editor save (the watcher doesn't report our own saves): the Show goes into the loaded Library.</summary>
     internal void ApplySavedShow(Show show)
     {

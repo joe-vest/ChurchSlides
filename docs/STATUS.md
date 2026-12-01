@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M0 Foundations**.
-Last updated: 2026-12-01 (C2.4 done)
+Last updated: 2026-12-01 (C2.5a done)
 
 ## Chunks
 
@@ -23,7 +23,7 @@ Last updated: 2026-12-01 (C2.4 done)
 | G1 | Owner runs C2.2 on the church projector with docs/checklists/C2.2.md | split (decision 2026-11-30): G1a layout review on the development PC, before C2.3: done 2026-11-30, layout approved with one change: Go Live and Rehearse moved to the right edge, the pressed button lights up as the Mode indicator in place of the badge, and pressing it again stops (no Stop button). G1b projector checks at the church on the next visit (fades and `--no-resident-next`, memory figures, Fit/Fill/Stretch, clicker, thumbnail size) |
 | C2.3 | Rich-text slide editor | done (docs/plans/C2.3.md): C2.3a text model and converters, C2.3b editor control (the line-width allowance is 0 px once the control's side padding is removed), C2.3c Show editor window, drafts and Save (366 domain, 82 engine, 140 app tests). Owner runs docs/checklists/C2.3.md, typing feel on the church PC at the next visit (S3-4) |
 | C2.4 | Shows, Catalog, categories, search UI | done (docs/plans/C2.4.md): C2.4a catalog operations (397 domain, 98 engine tests), C2.4b Catalog window, C2.4c Show editor shell (196 app tests). Owner runs docs/checklists/C2.4.md (search speed on the church PC at the next visit) |
-| C2.5 | Service editor | planned (docs/plans/C2.5.md, agreed 2026-12-01): C2.5a operations and edit session, C2.5b Services window and Service editor, C2.5c editing slides from a Service |
+| C2.5 | Service editor | in progress (docs/plans/C2.5.md, agreed 2026-12-01): C2.5a operations and edit session done (418 domain, 111 engine, 197 app tests); C2.5b Services window and Service editor, C2.5c editing slides from a Service todo |
 | C2.6 | Settings screens (G2 follows) | todo |
 | C2.7 | Fix-ups from G2 | todo |
 | C3.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
@@ -100,7 +100,7 @@ Last updated: 2026-12-01 (C2.4 done)
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
   - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background.
 - From C2.3a: `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` failed once while every test project ran at once, then passed alone and in two full runs. It looks timing-sensitive under load; make it wait on the event instead of a fixed time if it fails again.
-- C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy).
+- C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy). Done in C2.5a (`ServiceOperations.Delete`).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.
 - C4.2 (cue editor): adding the first Cue to a Show with Skipped marks. FRD 0.3 says the marks and any Service skip lists are then ignored (SVC-025). The cue editor should say so.
 - The doc comments on `Clear`, `Black`, `Logo` in `Actions.cs` cite ACT-030..032; they should cite ACT-026..028.

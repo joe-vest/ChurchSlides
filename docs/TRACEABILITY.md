@@ -18,7 +18,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; media copy comes with the first media import, C2.1/C2.4) |
 | LIB-004 | MUST | C1.3 | partial (read-only newer files, migration chain with fake steps; end-to-end migration test comes with the first schema bump) |
 | LIB-005 | MUST | C1.3 | done |
-| LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); Services, Templates in their editors |
+| LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; Templates in their editor |
 | LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*) |
 | LIB-008 | MUST | C1.3 | done |
 | LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
@@ -84,9 +84,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-007 | SHOULD | C3.2 | todo |
 | VAR-008 | MUST NOT | C1.2 | todo |
 | SVC-001 | MUST | C2.5 | todo |
-| SVC-002 | MUST | C2.5 | todo |
-| SVC-003 | MUST | C2.5 | partial (C1.2b: duplicate logic; UI in C2.5) |
-| SVC-004 | MUST | C2.5 | todo |
+| SVC-002 | MUST | C2.5 | partial (C2.5a: ServiceItems insert, remove, move, replace, ServiceItemsTests.SVC_002_*; editor in C2.5b) |
+| SVC-003 | MUST | C2.5 | partial (C1.2b: duplicate logic; C2.5a: ServiceOperations create, duplicate, delete with refusals, ServiceDates presets, ServiceOperationsTests.SVC_003_*, ServiceDatesTests.SVC_003_*; Services window in C2.5b) |
+| SVC-004 | MUST | C2.5 | partial (C2.5a: LoadedLibrary.Put/Remove keep Services newest first, ServiceOperationsTests.SVC_004_*; list in C2.5b) |
 | SVC-005 | SHOULD | C3.3 | todo |
 | SVC-020 | MUST | C1.2, C2.5 | logic done (C1.2b); UI in a later chunk |
 | SVC-021 | MUST | C1.2, C2.5 | logic done (C1.2b); UI in a later chunk |
@@ -212,7 +212,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-031 | MUST | C2.2 | partial (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*) |
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
-| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*) |
+| LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*) |
 | REM-001 | SHOULD | C8.1 | todo |
 | REM-002 | SHOULD | C8.1 | todo |
 | REM-003 | SHOULD | C8.1 | todo |
@@ -243,8 +243,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CHK-002 | MUST | C6.2 | todo |
 | CHK-003 | SHOULD | C6.2 | todo |
 | CHK-004 | SHOULD | C6.2 | todo |
-| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
-| SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*) |
+| SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
+| SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_002_*) |
 | SAFE-003 | MUST | C2.3 | done for Shows (C2.3a: UndoHistory; C2.3b: control undo off, Ctrl+Z/Y passed to the window, typing pause; C2.3c: whole-Show history with caret, ShowEditorViewModelTests.SAFE_003_*) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
@@ -263,7 +263,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-028 | SHOULD | C1.2b, C2.5 | logic done (C1.2b); UI in a later chunk |
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
-| LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; Mode switch and CCLI flows later) |
+| LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; Mode switch and CCLI flows later) |
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
