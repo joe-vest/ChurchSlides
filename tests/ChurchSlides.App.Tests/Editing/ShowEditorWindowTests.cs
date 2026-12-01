@@ -93,6 +93,13 @@ public sealed class ShowEditorWindowTests : IDisposable
         Assert.Equal(["Slides", "Details", "Audio", "Actions"], tabs.Items.OfType<TabItem>().Select(t => (string)t.Header));
         Assert.False(noSlides.IsVisible);
 
+        // Owner, 2026-12-01: Skip, Duplicate and Delete on a right-click; field labels light on the dark background.
+        var menu = ((ListBox)window.FindName("SlideList")).ContextMenu!;
+        Assert.Equal(["Skip", "Duplicate slide", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
+        Assert.Empty(FindAll<CheckBox>((DependencyObject)window.FindName("SlideList")));
+        var label = FindAll<TextBlock>(window).Single(t => t.Text == "Slide title");
+        Assert.NotEqual(Colors.Black, ((SolidColorBrush)label.Foreground).Color);
+
         while (vm.HasSlides) vm.DeleteSlide();
         Dispatching.Until(() => noSlides.IsVisible);
         Assert.DoesNotContain(FindAll<SlideTextEditor>(window), e => e.IsVisible);

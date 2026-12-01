@@ -44,6 +44,7 @@ public partial class ShowEditorWindow : Window
     private bool syncing;
     private Point? dragStart;
     private int dragFrom = -1;
+    private int menuSlide = -1;
 
     public ShowEditorWindow(ShowEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log)
     {
@@ -471,11 +472,26 @@ public partial class ShowEditorWindow : Window
 
     private void OnMoveDown(object sender, RoutedEventArgs e) => Do(vm.MoveSlideDown);
 
-    private void OnSkipClick(object sender, RoutedEventArgs e)
+    /// <summary>A right-click selects the slide under the pointer, so the menu acts on it; elsewhere in the list no menu opens.</summary>
+    private void OnSlideRightClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is CheckBox { DataContext: EditorSlideRow row } box)
-            Do(() => vm.SetSkipped(row.Number - 1, box.IsChecked == true));
+        menuSlide = RowAt(e.OriginalSource) is { } row ? SlideList.ItemContainerGenerator.IndexFromContainer(row) : -1;
+        if (menuSlide >= 0) vm.SlideIndex = menuSlide;
     }
+
+    private void OnSlideMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (menuSlide < 0 || menuSlide >= vm.Slides.Count)
+        {
+            e.Handled = true;
+            return;
+        }
+        SkipItem.IsChecked = vm.Slides[menuSlide].IsSkipped;
+        SkipItem.IsEnabled = vm.CanSkip; // SVC-025
+        SkipItem.ToolTip = vm.SkipToolTip ?? "Services that add this Show start with this slide skipped";
+    }
+
+    private void OnSkipItem(object sender, RoutedEventArgs e) => Do(() => vm.SetSkipped(menuSlide, SkipItem.IsChecked));
 
     /// <summary>Ctrl+Up/Down moves the selected slide; the list keeps the focus so the keys can repeat.</summary>
     private void OnSlideListKey(object sender, KeyEventArgs e)
@@ -501,7 +517,7 @@ public partial class ShowEditorWindow : Window
     private void OnSlideMouseDown(object sender, MouseButtonEventArgs e)
     {
         var row = RowAt(e.OriginalSource);
-        dragFrom = row is null || IsInCheckBox(e.OriginalSource) ? -1 : SlideList.ItemContainerGenerator.IndexFromContainer(row);
+        dragFrom = row is null ? -1 : SlideList.ItemContainerGenerator.IndexFromContainer(row);
         dragStart = dragFrom < 0 ? null : e.GetPosition(SlideList);
     }
 
@@ -557,15 +573,6 @@ public partial class ShowEditorWindow : Window
 
     private ListBoxItem? RowAt(object source) =>
         source is DependencyObject element ? ItemsControl.ContainerFromElement(SlideList, element) as ListBoxItem : null;
-
-    private static bool IsInCheckBox(object source)
-    {
-        for (var element = source as DependencyObject; element is not null and not ListBoxItem; element = VisualTreeHelper.GetParent(element))
-        {
-            if (element is CheckBox) return true;
-        }
-        return false;
-    }
 
     /// <summary>For the editors list: whether this window edits the Show.</summary>
     public bool Edits(Id<Show> id) => vm.ShowId == id;

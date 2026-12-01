@@ -113,6 +113,7 @@ Last updated: 2026-12-01 (C2.4 done)
   - Opening a Show from a Service item (SVC-022) and a Variables list in the Insert menu are still C2.5 and C3.2.
 - From C2.4c:
   - Clicking a slide in the Show editor's list moves the keyboard focus to the text editor (since C2.3c), so Up/Down in the list go one step only. Ctrl+Up/Down give the focus back to the list after a move. Decide at the owner's checklist whether plain arrow navigation in the list matters.
+  - Owner, 2026-12-01: the Show editor calls a slide's label **Slide title** (FRD SHOW-002 says "label"). The operator window, phone remote (REM-006) and cue editor (AUD-009) still say label: decide whether they follow, and whether the FRD wording changes, when C2.5 or C2.7 touches them.
   - docs/checklists/C2.3.md still describes **Edit Show…** and the temporary picker, replaced by the Catalog in C2.4b.
   - Nobody has dragged slides on screen yet; the drop logic is tested through the view-model, the window by its smoke test. The checklist covers it.
 - C2.5: the editor must call `EditPolicy.ForSlideEdit`, `ShowCopying.Fork`/`Revert`, `ShowItems.AddReference`/`FillPlaceholder` and `SkipRules` rather than reimplement them.

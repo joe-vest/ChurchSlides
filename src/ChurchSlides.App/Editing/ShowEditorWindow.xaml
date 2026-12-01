@@ -43,22 +43,9 @@
                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
                 </Border>
                 <DockPanel Margin="2,2,2,0">
-                    <!-- SHOW-008: the catalog Skip mark; disabled with the reason for a Show with audio Cues (SVC-025). -->
-                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSkipped, Mode=OneWay}" Click="OnSkipClick" Focusable="False"
-                              VerticalAlignment="Center" Margin="0,0,4,0" ToolTipService.ShowOnDisabled="True"
-                              IsEnabled="{Binding DataContext.CanSkip, RelativeSource={RelativeSource AncestorType=Window}}">
-                        <CheckBox.Style>
-                            <Style TargetType="CheckBox">
-                                <Setter Property="ToolTip" Value="Skip: Services that add this Show start with this slide skipped" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding DataContext.CanSkip, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
-                                        <Setter Property="ToolTip" Value="{Binding DataContext.SkipToolTip, RelativeSource={RelativeSource AncestorType=Window}}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </CheckBox.Style>
-                    </CheckBox>
                     <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="22" Foreground="#9AA0A6" />
+                    <TextBlock DockPanel.Dock="Right" Text="Skipped" FontStyle="Italic" Foreground="#9AA0A6" Margin="4,0,0,0"
+                               Visibility="{Binding IsSkipped, Converter={StaticResource Visible}}" />
                     <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="#F28B82" ToolTip="A box on this slide has a problem"
                                Visibility="{Binding HasFlag, Converter={StaticResource Visible}}" />
                     <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
@@ -105,7 +92,7 @@
         <!-- C2.4 decision 11: Slides, Details, Audio, Actions. -->
         <TabControl x:Name="Tabs" Background="#202124" BorderThickness="0" Padding="0">
             <TabItem Header="Slides">
-                <DockPanel Background="#202124">
+                <DockPanel Background="#202124" TextElement.Foreground="#E8EAED">
                     <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
                     <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4" IsEnabled="{Binding HasSlides}">
                         <StackPanel Orientation="Horizontal">
@@ -169,7 +156,19 @@
                                      SelectedIndex="{Binding SlideIndex, Mode=TwoWay}" Background="#202124" Foreground="#E8EAED" BorderThickness="0,0,1,0"
                                      BorderBrush="#3C4043" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AllowDrop="True"
                                      PreviewKeyDown="OnSlideListKey" PreviewMouseLeftButtonDown="OnSlideMouseDown" PreviewMouseMove="OnSlideMouseMove"
-                                     DragOver="OnSlideDragOver" DragLeave="OnSlideDragLeave" Drop="OnSlideDrop" />
+                                     DragOver="OnSlideDragOver" DragLeave="OnSlideDragLeave" Drop="OnSlideDrop"
+                                     PreviewMouseRightButtonDown="OnSlideRightClick" ContextMenuOpening="OnSlideMenuOpening">
+                                <!-- Right-click a slide (owner, 2026-12-01: Skip as a right-click action, SHOW-008). -->
+                                <ListBox.ContextMenu>
+                                    <ContextMenu Foreground="Black">
+                                        <MenuItem x:Name="SkipItem" Header="Skip" IsCheckable="True" Click="OnSkipItem" ToolTipService.ShowOnDisabled="True"
+                                                  ToolTip="Services that add this Show start with this slide skipped" />
+                                        <Separator />
+                                        <MenuItem Header="Duplicate slide" Click="OnDuplicateSlide" />
+                                        <MenuItem Header="Delete slide" Click="OnDeleteSlide" />
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                            </ListBox>
                             <!-- Where a dragged slide will land. -->
                             <Canvas x:Name="DropLayer" IsHitTestVisible="False">
                                 <Rectangle x:Name="DropLine" Height="3" Fill="#8AB4F8" Visibility="Collapsed" />
@@ -193,9 +192,9 @@
 
                     <!-- Label and slide Template (C2.4 decision 15, SHOW-002, TPL-010). -->
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,8,12,0" IsEnabled="{Binding HasSlides}">
-                        <TextBlock Text="Label" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="Slide title" Style="{StaticResource FieldLabel}" />
                         <TextBox x:Name="LabelBox" Width="220" Text="{Binding SlideLabel, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey"
-                                 ToolTip="For the operator only; never shown on the screen" />
+                                 ToolTip="For the operator only (for example Verse 1 or Chorus); never shown on the screen" />
                         <TextBlock Text="Template" Style="{StaticResource FieldLabel}" Margin="24,0,12,0" />
                         <ComboBox Width="240" ItemsSource="{Binding SlideTemplateChoices}" SelectedItem="{Binding SelectedSlideTemplate}"
                                   Style="{StaticResource ToolCombo}" ToolTip="This slide's Template" />
@@ -230,7 +229,7 @@
 
             <!-- Details (C2.4 decision 14, SHOW-003..005). Text fields commit on Enter or on leaving them. -->
             <TabItem Header="Details">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#202124">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#202124" TextElement.Foreground="#E8EAED">
                     <Grid Margin="24" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
