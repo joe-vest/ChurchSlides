@@ -29,6 +29,7 @@ Last updated: 2026-12-01 (C3.1Lb done)
 | C2.7 | Fix-ups from G2 | done (docs/plans/C2.7.md): no Skip in a copy editor, copy editor Save asks over its own window, FRD v0.4 "Slide title", `spike/` deleted (270 app tests). docs/checklists/C2.7.md set aside by the owner (2026-12-01); run it with a later checklist |
 | C3.1 | Template editor and Library defaults | done (docs/plans/C3.1.md): C3.1a Template operations (first acceptance test AS-05), C3.1b Templates window and Template editor, C3.1c Category default Template, slide background override and shadow (449 domain, 155 storage, 135 engine, 86 rendering, 320 app tests). Owner checklist on this PC looks good so far (2026-12-01); the shadow look and pre-render time on the church projector are deferred (owner, 2026-12-01) |
 | C3.1L | Lists and underline | done (docs/plans/C3.1L.md): C3.1La model, resolver and renderer (every existing golden image and the editor agreement check unchanged; new goldens outline.png, underline.png; sample Show "Sermon outline"), C3.1Lb editor: lists, indent and underline in the converter, toolbar, keys and paste (481 domain, 156 storage, 98 rendering, 343 app tests). Owner checklist docs/checklists/C3.1L.md not yet run |
+| C3.1M | Picture Boxes | todo (FRD 0.4 SLD-030 to SLD-032, owner 2026-12-01). Plan next |
 | C3.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -62,6 +63,7 @@ Last updated: 2026-12-01 (C3.1Lb done)
   - **Underline:** nice-to-have, low priority. Could share the lists chunk, since both change `RichText` and the renderer.
   - **Picture boxes** on slides (placed like a Text Box, occasional use such as the logo on the sermon title slide): very nice-to-have. FRD section 22 currently lists "arbitrary images on slides" as out of scope, so this needs an FRD amendment (new requirement, section 22 trimmed) when it's planned.
   - Owner, 2026-12-01: lists and underline are chunk **C3.1L**, right after C3.1, so their look (indent, bullet color, spacing) follows the Template box styling C3.1 settles. Picture boxes: proposed after C3.1 (Templates own the image pipeline questions), slot not yet confirmed.
+  - Owner, 2026-12-01: Picture Boxes are chunk **C3.1M**, after C3.1L and before C3.2. FRD amended (section 7.4, SLD-030 to SLD-032; section 22 trimmed).
 
 ## Open FRD questions
 
@@ -99,7 +101,7 @@ Last updated: 2026-12-01 (C3.1Lb done)
   - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits are drawn by C5.1, which must draw the shadow on its live slot too.
   - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill.
-  - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background.
+  - The sermon title slide has a logo image placed on the slide. The owner wants picture boxes (see the decisions log, 2026-11-30). Until then, bake the logo into the background (Picture Boxes are C3.1M).
 - From C2.3a: `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` failed once while every test project ran at once, then passed alone and in two full runs. It looks timing-sensitive under load; make it wait on the event instead of a fixed time if it fails again.
 - C2.5: deleting a Service must also call `ServiceStates.Delete` (a state file with no Service is harmless but untidy). Done in C2.5a (`ServiceOperations.Delete`).
 - C5.2: the Action editor must only offer triggers allowed at the level (`ActionRules.IsAllowed`); storage already refuses the rest.

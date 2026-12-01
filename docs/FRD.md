@@ -82,8 +82,9 @@ Use these names exactly.
 | Catalog | `Catalog` | The browsable, searchable collection of all Shows in the Library. |
 | Show | `Show` | A reusable catalog item. It is an ordered list of Slides plus metadata, an optional default Template, optional audio with cues, and actions. Every Show has a `Kind`. |
 | Show Kind | `ShowKind` | `Song` or `Presentation`. It affects editing prompts (SVC-022), metadata expectations, and CCLI handling. It doesn't change the data structure. |
-| Slide | `Slide` | The smallest displayable unit. It has a Slide title, a background, one or more Text Boxes, an optional Template override, and actions. |
+| Slide | `Slide` | The smallest displayable unit. It has a Slide title, a background, one or more Text Boxes, optional Picture Boxes, an optional Template override, and actions. |
 | Text Box | `TextBox` | A positioned rich-text region on a Slide. It is either bound to a Template Box or detached. |
+| Picture Box | `SlidePictureBox` | A positioned image on a Slide, such as a logo (SLD-030). |
 | Template | `Template` | A reusable layout: a background, named Template Boxes, and default text formatting. |
 | Template Box | `TemplateBox` | A named, positioned text region inside a Template, with default formatting. |
 | Category | `Category` | A flat label. Each Show has exactly one. Categories drive default Templates and Placeholder filtering. One built-in Category, Scripture, always exists (CAT-010). |
@@ -116,6 +117,7 @@ Use these names exactly.
 | Timer | `CountdownTimer` | `System.Threading.Timer` |
 | Trigger | `ActionTrigger` | `System.Windows.Trigger` |
 | Text Box | `SlideTextBox` | `System.Windows.Controls.TextBox` |
+| Picture Box | `SlidePictureBox` | `System.Windows.Forms.PictureBox` (named to match `SlideTextBox`) |
 
 The Slide title is `Label` in code and files.
 
@@ -330,6 +332,14 @@ Library/
 | SLD-027 | MUST | Text Box content may contain tokens: Variables (VAR-002), Timers (TMR-009), and Show metadata (CCLI-003). In the editor, tokens appear as recognizable markers. On the Output they show their resolved values. |
 | SLD-028 | SHOULD | The editor flags text that overflows its Text Box (a visual indicator). The pre-service check reports it too (CHK-001). |
 | SLD-029 | COULD | Auto-fit: shrink text to fit its box. It is off by default and controlled per Text Box. This is backlog. Don't build it in the first release. |
+
+### 7.4 Picture Boxes
+
+| ID | Priority | Requirement |
+|---|---|---|
+| SLD-030 | SHOULD | A Slide can have Picture Boxes: an Image placed and sized on the canvas like a Text Box (geometry as fractions of the canvas, SLD-001), shown in its box with fit mode Fit, Fill or Stretch. Typical use: the church logo on the sermon title slide. |
+| SLD-031 | SHOULD | Picture Boxes follow the background image rules: the file is copied into the Library's media folder when chosen and stored by relative path; formats as SLD-008; decoded and downscaled once to the size it is drawn at and cached locally (SLD-007, LIB-008). A missing file is shown as a placeholder on the slide and reported by the pre-service check (CHK-001). |
+| SLD-032 | SHOULD | The editor and the Output show Picture Boxes the same way (SLD-026), and the editor adds, moves, resizes and removes them with undo (SAFE-003). |
 
 ---
 
@@ -727,7 +737,7 @@ Don't build any of the following unless asked:
 
 - Video playback, video backgrounds, or live camera input.
 - Animations, per-element animations, and transition types other than Cut or Crossfade.
-- Advanced slide editing (shapes, arbitrary images on slides, layers, grouping, alignment guides).
+- Advanced slide editing (shapes, layers, grouping, alignment guides). Picture Boxes (SLD-030 to SLD-032) are the one kind of image on a slide besides its background.
 - Song Sections, groups, arrangements, or reorderable chorus repeats.
 - A text view or round-trip plain-text editing of Songs.
 - Multiple outputs, stage or confidence displays, NDI, MIDI, or OSC.
@@ -839,6 +849,7 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Owner, 2026-12-01 (C2.6 plan): Q-012 resolved, SLD-004 is a warning only (no rescaling of box fractions).
 
 **0.4 (2026-12-01)**
+- Owner, 2026-12-01: Picture Boxes added as section 7.4 (SLD-030 to SLD-032, SHOULD), glossary term Picture Box (`SlidePictureBox`), section 22 trimmed to match. To be built in chunk C3.1M.
 - C3.1L (owner, plan agreed 2026-12-01): SLD-024 raised from COULD to SHOULD and reworded (lists and indent over ranges of paragraphs, look from the Template defaults). New SLD-021a SHOULD: underline as range formatting.
 - C3.1 (owner, plan agreed 2026-12-01): SLD-025 split. The drop shadow per Template Box is SLD-025 (raised to SHOULD, built in C3.1c); the text outline stays COULD as SLD-025a.
 - Owner, C2.7: a slide's label is called **Slide title**, as in the editors (DEC-002, glossary, section 4 sketch, SHOW-002, AUD-009, LIVE-004, REM-006, IMP-001, IMP-003). Meaning unchanged; the code and file name stays `Label`. Placeholder labels keep "label".
