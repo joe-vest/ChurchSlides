@@ -3,6 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Catalog;
+using ChurchSlides.App.Editing;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Rendering.Tests;
 
 namespace ChurchSlides.App.Tests.Catalog;
@@ -37,7 +40,14 @@ public sealed class CatalogWindowTests
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
 
-        Assert.Equal(4, Find<ListBox>(window).Items.Count);
+        var list = Find<ListBox>(window);
+        Assert.Equal(4, list.Items.Count);
+        var templates = Find<ComboBox>(window); // TPL-012: the Default Template drop-down
+        Assert.False(templates.IsEnabled);
+        list.SelectedIndex = 0; // Hymns
+        Dispatching.Until(() => templates.IsEnabled);
+        Assert.Equal("Hymns", Assert.IsType<EditorChoice<Id<Template>?>>(templates.SelectedItem).Name);
+        Assert.Equal(4, templates.Items.Count); // None, Hymns, Plain, Worship
 
         window.Close();
     });
