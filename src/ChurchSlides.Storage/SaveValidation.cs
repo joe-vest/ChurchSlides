@@ -106,11 +106,20 @@ public static class SaveValidation
         return problems;
     }
 
-    /// <summary>LIVE-030: the form can't produce a bad value, so this only guards hand-edited files (C2.6 decision 13).</summary>
-    public static IReadOnlyList<string> Validate(LibrarySettings settings) =>
-        settings.CrossfadeMilliseconds is < MinCrossfadeMilliseconds or > MaxCrossfadeMilliseconds
-            ? [$"Library settings: the crossfade must be {MinCrossfadeMilliseconds} to {MaxCrossfadeMilliseconds} ms."]
-            : [];
+    /// <summary>
+    /// LIVE-030: the form can't produce a bad crossfade, so that only guards hand-edited files (C2.6 decision 13).
+    /// VAR-009: Library Variable names follow VAR-001 and are unique ignoring case; only Text has choices.
+    /// </summary>
+    public static IReadOnlyList<string> Validate(LibrarySettings settings)
+    {
+        var problems = new List<string>();
+        if (settings.CrossfadeMilliseconds is < MinCrossfadeMilliseconds or > MaxCrossfadeMilliseconds)
+            problems.Add($"Library settings: the crossfade must be {MinCrossfadeMilliseconds} to {MaxCrossfadeMilliseconds} ms.");
+        CheckNameSet(settings.Variables.Select(d => d.Name), "Variable", problems);
+        foreach (var definition in settings.Variables.Where(d => d.Kind != VariableKind.Text && !d.Choices.IsDefaultOrEmpty))
+            problems.Add($"Variable \"{definition.Name}\": only Text Variables can have choices.");
+        return problems;
+    }
 
     public const int MinCrossfadeMilliseconds = 100;
     public const int MaxCrossfadeMilliseconds = 1000;

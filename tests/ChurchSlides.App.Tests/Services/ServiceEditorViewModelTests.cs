@@ -44,7 +44,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         var added = Assert.IsType<ShowReferenceItem>(vm.Service.Items[1]);
         Assert.Equal(song.Id, added.ShowId);
         Assert.Equal(SkipRules.DefaultsFor(song).ToArray(), added.SkippedSlideIds.ToArray());
-        Assert.Equal(10, vm.Items.Count);
+        Assert.Equal(11, vm.Items.Count);
         Assert.Equal(1, vm.ItemIndex);
         Assert.Equal("Amazing Grace", vm.Items[1].Title);
         Assert.Equal("1 skipped", vm.Items[1].SkippedNote);
@@ -79,13 +79,13 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.Equal([start[1], start[0], .. start[2..]], Ids(vm));
         Assert.Equal(1, vm.ItemIndex);
 
-        vm.DropItem(from: 1, gap: 9); // to the end
+        vm.DropItem(from: 1, gap: 10); // to the end
         Assert.Equal(start[0], Ids(vm)[^1]);
-        Assert.Equal(8, vm.ItemIndex);
+        Assert.Equal(9, vm.ItemIndex);
 
         vm.RemoveItem();
-        Assert.Equal(8, vm.Service.Items.Length);
-        Assert.Equal(7, vm.ItemIndex); // the new last
+        Assert.Equal(9, vm.Service.Items.Length);
+        Assert.Equal(8, vm.ItemIndex); // the new last
         Assert.DoesNotContain(start[0], Ids(vm));
 
         vm.Undo();
@@ -108,9 +108,9 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         var vm = h.Edit();
         vm.ItemIndex = 0;
         vm.MoveItemUp();
-        vm.ItemIndex = 8;
+        vm.ItemIndex = 9;
         vm.MoveItemDown();
-        vm.DropItem(from: 8, gap: 9);
+        vm.DropItem(from: 9, gap: 10);
 
         Assert.False(vm.CanUndo);
         Assert.False(vm.IsDirty);
@@ -128,7 +128,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         vm.MoveItemDown();
         Assert.IsType<PlaceholderItem>(vm.Service.Items[Missing]);
         vm.RemoveItem();
-        Assert.Equal(8, vm.Service.Items.Length);
+        Assert.Equal(9, vm.Service.Items.Length);
     }
 
     // ---- Missing show (decision 9) ----
@@ -147,7 +147,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         vm.RemoveItem();
         Assert.True(vm.Save());
 
-        Assert.Equal(8, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+        Assert.Equal(9, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
     }
 
     // ---- Skipping (decision 8) ----
@@ -265,11 +265,11 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         h.Prompts.Close.Enqueue(CloseChoice.Discard);
         Assert.True(vm.ConfirmClose());
         Assert.Null(h.Drafts.Load(DraftKind.Service, SampleLibrary.ServiceId.Value));
-        Assert.Equal(9, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+        Assert.Equal(10, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
 
         h.Prompts.Close.Enqueue(CloseChoice.Save);
         Assert.True(vm.ConfirmClose());
-        Assert.Equal(8, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+        Assert.Equal(9, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.True(vm.Save());
 
         Assert.Empty(vm.Notices);
-        Assert.Equal(8, vm.Items.Count);
+        Assert.Equal(9, vm.Items.Count);
         Assert.False(vm.IsDirty);
     }
 }

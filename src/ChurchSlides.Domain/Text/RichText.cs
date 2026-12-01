@@ -14,7 +14,10 @@ public sealed record RichText
 
     [JsonRequired] public ImmutableArray<Paragraph> Paragraphs { get; init; } = [];
 
-    /// <summary>Text without formatting. Tokens appear as their <c>{{...}}</c> markup.</summary>
+    /// <summary>
+    /// Text without formatting. Tokens appear as their <c>{{...}}</c> markup. Paragraphs are joined by <c>\n</c>, and a
+    /// line break within a paragraph (SLD-021b) is a <c>\n</c> too.
+    /// </summary>
     public string ToPlainText()
     {
         var sb = new StringBuilder();
@@ -90,6 +93,10 @@ public abstract record Inline
     public RunFormat? Format { get; init; }
 }
 
+/// <summary>
+/// Plain text. A <c>\n</c> inside it is a line break within the paragraph (SLD-021b, C3.2 decision 1): one character
+/// for offsets, a new line with no new list marker when drawn.
+/// </summary>
 public sealed record TextRun : Inline
 {
     [JsonRequired] public string Text { get; init; } = "";

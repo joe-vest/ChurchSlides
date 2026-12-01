@@ -53,7 +53,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-020 | MUST | C2.3 | done (C2.3c: Add/Delete Text Box, ShowEditorViewModelTests.SLD_020_*) |
 | SLD-021 | MUST | C2.3 | done (C2.3a: RichTextEdit, FlowConverter, TextOffsets; C2.3b: SlideTextEditor range formatting, typing, paste, SlideTextEditorTests.SLD_021_*, EditorClipboardTests; C2.3c: Show editor window and toolbar, Edit Show…, OperatorViewModelTests.SLD_021_*) |
 | SLD-021a | SHOULD | C3.1L | done (C3.1La: RunFormat.Underline, RunStyle.Underline, drawn by TextLayout, ListAndUnderlineTests.SLD_021a_*, ListLayoutTests.SLD_021a_*, golden underline.png; C3.1Lb: converter, Ctrl+U and **U** button, paste keeps underline, ListEditorTests.SLD_021a_*, EditorClipboardTests.TPL_024_SLD_021a_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
-| SLD-021b | SHOULD | C3.2 | todo |
+| SLD-021b | SHOULD | C3.2 | partial (C3.2a: a line break is a newline in a TextRun, kept by RichTextEdit and drawn by TextLayout with one marker, VariablesTests.SLD_021b_*, LineBreakTests.SLD_021b_*, golden linebreak.png); Shift+Enter in the editor in C3.2b |
 | SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | SHOULD | C3.1L | done (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb: FlowConverter lists, toolbar buttons, Tab/Shift+Tab/Enter/Backspace, paste keeps lists, ListEditorTests.SLD_024_*, EditorClipboardTests.SLD_024_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
@@ -82,16 +82,16 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_*; C3.1La: clears underline, keeps lists and indent, ListAndUnderlineTests.TPL_025_*; C3.1Lb: in the editor, ListEditorTests.TPL_025_* |
 | TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*) |
 | TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*; C3.1b: the rename and remove warnings, TemplateEditorViewModelTests.TPL_027_*) |
-| VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c); UI in C3.2 |
+| VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c; C3.2a: form rows match ignoring case, VariablesTests.VAR_001_*); UI in C3.2b |
 | VAR-002 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-004 | MUST | C1.2 | logic done (C1.2b); UI in a later chunk |
 | VAR-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | VAR-006 | MUST | C1.2 | logic done (C1.2a); C2.3a: RichTextEdit.ExpandToTokens; C2.3b: RichTextEdit.Format, SlideTextEditorTests.VAR_006_* |
-| VAR-007 | SHOULD | C3.2 | partial (C2.5b: empty Variables tab in the Service editor); the form in C3.2 |
-| VAR-008 | MUST NOT | C1.2, C3.2 | todo (C3.2: the Library list never gives a value) |
-| VAR-009 | SHOULD | C3.2 | todo |
-| VAR-010 | SHOULD | C3.2 | todo |
+| VAR-007 | SHOULD | C3.2 | partial (C2.5b: empty Variables tab in the Service editor; C3.2a: ServiceVariables rows, SetValue and Remove, VariablesTests.VAR_007_*); the form in C3.2b |
+| VAR-008 | MUST NOT | C1.2, C3.2 | done (C3.2a: VariablesTests.VAR_008_the_library_list_never_gives_a_value) |
+| VAR-009 | SHOULD | C3.2 | partial (C3.2a: LibrarySettings.Variables in library.json, VariableListEditing, SaveValidation, sample list, VariablesTests.VAR_009_*, SchemaAndValidationTests.VAR_009_*, SampleLibraryTests.VAR_009_*); Settings tab and drop-downs in C3.2b |
+| VAR-010 | SHOULD | C3.2 | partial (C3.2a: values keep line breaks as newlines, resolved within the token's paragraph and formatting, VariablesTests.VAR_010_*, LineBreakTests.VAR_010_*, golden linebreak.png, sample Show "Catechism"); Long text box in C3.2b |
 | SVC-001 | MUST | C2.5 | done (C2.5b: Services and Edit Service buttons, ServicesWindow, ServiceEditorWindow, OperatorViewModelTests.SVC_001_*, ServicesViewModelTests.SVC_001_*) |
 | SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders C3.3, Scripture C7.x |
 | SVC-003 | MUST | C2.5 | done (C1.2b duplicate logic; C2.5a ServiceOperations, ServiceDates; C2.5b Services window New/Duplicate/Delete and editor name/date, ServicesViewModelTests.SVC_003_*, ServiceEditorViewModelTests.SVC_003_*) |

@@ -32,10 +32,10 @@ public sealed class ServiceWindowTests
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
 
-        Assert.Equal(9, Find<ListBox>(window, "ItemList").Items.Count);
+        Assert.Equal(10, Find<ListBox>(window, "ItemList").Items.Count);
         vm.ItemIndex = 1;
         Dispatching.Until(() => Find<ListBox>(window, "SlideList").Items.Count == 4);
-        Assert.Equal(7, Find<ListBox>(window, "List").Items.Count); // the Catalog search
+        Assert.Equal(8, Find<ListBox>(window, "List").Items.Count); // the Catalog search
 
         window.Close();
         Assert.False(window.IsVisible);

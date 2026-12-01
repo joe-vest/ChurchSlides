@@ -1,6 +1,7 @@
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Settings;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Storage;
 
 namespace ChurchSlides.App.Tests.Settings;
@@ -48,7 +49,7 @@ public sealed class SettingsViewModelTests : IDisposable
 
         Assert.Null(h.OnDisk().CcliLicenseNumber);
         Assert.Equal("{{show.title}}", h.OnDisk().CopyrightFormat);
-        Assert.Equal(h.OnDisk(), h.Loaded.Settings);
+        Assert.Equal(VersionedFile.Serialize(h.OnDisk()), VersionedFile.Serialize(h.Loaded.Settings)); // records compare their lists by reference
         Assert.False(Vm.IsDirty);
 
         Vm.CcliLicense = " 99 ";

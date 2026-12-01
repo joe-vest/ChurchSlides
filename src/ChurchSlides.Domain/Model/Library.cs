@@ -36,4 +36,41 @@ public sealed record LibrarySettings
     public Id<Template>? DefaultTemplateId { get; init; }
     public DateOnly? CcliReportingPeriodStart { get; init; }
     public DateOnly? CcliReportingPeriodEnd { get; init; }
+
+    /// <summary>
+    /// The Library list of Variable names with their kind and choices (VAR-009). Never values: those are per Service
+    /// (DEC-009, VAR-008).
+    /// </summary>
+    [JsonIgnore] public ImmutableArray<VariableDefinition> Variables { get; init; } = [];
+
+    /// <summary>Written only when the list has names, so library.json files without it don't change (C3.2 decision 2).</summary>
+    [JsonInclude, JsonPropertyName("variables")]
+    internal ImmutableArray<VariableDefinition>? VariablesInFile
+    {
+        get => Variables.IsDefaultOrEmpty ? null : Variables;
+        init => Variables = value ?? [];
+    }
+}
+
+/// <summary>How a Variable's value is filled in a Service (VAR-009, VAR-010).</summary>
+public enum VariableKind { Text, LongText }
+
+/// <summary>
+/// One name on the Library Variable list (VAR-009): its kind and, for Text, the choices its drop-down offers. A token
+/// whose name isn't on the list is Text with no choices.
+/// </summary>
+public sealed record VariableDefinition
+{
+    [JsonRequired] public string Name { get; init; } = "";
+    [JsonRequired] public VariableKind Kind { get; init; }
+
+    /// <summary>Only for <see cref="VariableKind.Text"/>; written only when there are some.</summary>
+    [JsonIgnore] public ImmutableArray<string> Choices { get; init; } = [];
+
+    [JsonInclude, JsonPropertyName("choices")]
+    internal ImmutableArray<string>? ChoicesInFile
+    {
+        get => Choices.IsDefaultOrEmpty ? null : Choices;
+        init => Choices = value ?? [];
+    }
 }

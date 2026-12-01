@@ -20,7 +20,7 @@ public class SampleLibraryTests
         var scan = library.Monitor.Scan();
         Assert.Empty(scan.Problems);
         Assert.All(library.Shows.LoadAll(), f => Assert.Equal(LoadStatus.Ok, f.Result.Status));
-        Assert.Equal(7, library.Shows.LoadAll().Count);
+        Assert.Equal(8, library.Shows.LoadAll().Count);
         Assert.Equal(3, library.Templates.LoadAll().Count);
         var service = Assert.Single(library.Services.LoadAll()).Result.Value!;
         Assert.Equal(SampleLibrary.ServiceId, service.Id);
@@ -59,6 +59,25 @@ public class SampleLibraryTests
         Assert.True(picture.Geometry.X > 0.5 && picture.Geometry.Y < 0.2, picture.Geometry.ToString());
         Assert.Equal(BackgroundFit.Fit, picture.Fit);
         Assert.Empty(outline.Slides[1].PictureBoxes);
+    }
+
+    [Fact]
+    public void VAR_009_VAR_010_the_sample_library_lists_its_variables_and_its_service_fills_the_catechism_with_line_breaks()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var settings = library.Settings.Load().Result.Value!;
+        var service = library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!;
+        var catechism = library.Shows.Load(SampleLibrary.CatechismId)!.Result.Value!;
+
+        Assert.Equal(["preacher", "catechismQuestion", "catechismAnswer"], settings.Variables.Select(d => d.Name).ToArray());
+        Assert.Equal(["Pastor Sam", "Pastor Lee"], settings.Variables[0].Choices.ToArray());
+        Assert.Equal(VariableKind.LongText, settings.Variables[2].Kind);
+        Assert.Equal(2, catechism.Slides.Single().TextBoxes.Length);
+        Assert.Contains(service.Items, i => i is ShowReferenceItem r && r.ShowId == SampleLibrary.CatechismId);
+        Assert.Contains('\n', service.Variables.Single(v => v.Name == "catechismAnswer").Value);
     }
 
     [Fact]

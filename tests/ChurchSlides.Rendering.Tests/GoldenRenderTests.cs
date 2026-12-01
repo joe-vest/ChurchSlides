@@ -97,6 +97,15 @@ public class GoldenRenderTests
         ])));
 
     [Fact]
+    public void SLD_021b_VAR_010_a_line_break_in_a_bullet_and_a_bold_multi_line_value() =>
+        Check("linebreak", Slide(Solid("#1B2A49"), Box(Main,
+        [
+            Item(1, "•", "One marker\nfor two lines"),
+            Item(1, "•", "Next point"),
+            Para(Text("A. ", Style(0.06)), Text("That I am not my own,\nbut belong to my faithful\nSavior Jesus Christ.", Style(0.06, bold: true))),
+        ], HorizontalAlign.Left)));
+
+    [Fact]
     public void SLD_030_a_logo_picture_in_the_top_right_corner_over_a_background_with_text_over_part_of_it() =>
         Check("picture", Slide(Image(BackgroundFit.Fill), Box(Main, Lines("The peace of God,\nwhich transcends all understanding", Style(0.075, bold: true))),
             Box(new RectRelative(0.55, 0.3, 0.42, 0.08), Lines("Sunday worship", Style(0.06, "#FFD54F", bold: true)), HorizontalAlign.Right)) with

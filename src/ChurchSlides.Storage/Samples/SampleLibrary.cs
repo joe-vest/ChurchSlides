@@ -20,6 +20,9 @@ public static class SampleLibrary
     /// <summary>The Presentation "Sermon outline": numbered points with bullet sub-items, left-aligned (SLD-024).</summary>
     public static Id<Show> SermonOutlineId { get; } = Fixed<Show>(37);
 
+    /// <summary>The Presentation "Catechism": a question and answer filled from Long text Variables (VAR-010).</summary>
+    public static Id<Show> CatechismId { get; } = Fixed<Show>(38);
+
     private static readonly Id<Category> Hymns = Fixed<Category>(10);
     private static readonly Id<Category> Worship = Fixed<Category>(11);
     private static readonly Id<Category> Welcome = Fixed<Category>(12);
@@ -90,6 +93,12 @@ public static class SampleLibrary
         Transition = TransitionKind.Crossfade,
         CrossfadeMilliseconds = 300,
         DefaultTemplateId = PlainTemplate,
+        Variables = // VAR-009, C3.2 decision 2
+        [
+            new VariableDefinition { Name = "preacher", Kind = VariableKind.Text, Choices = ["Pastor Sam", "Pastor Lee"] },
+            new VariableDefinition { Name = "catechismQuestion", Kind = VariableKind.LongText },
+            new VariableDefinition { Name = "catechismAnswer", Kind = VariableKind.LongText },
+        ],
     };
 
     private static CategoryList Categories() => new()
@@ -161,7 +170,38 @@ public static class SampleLibrary
             ("Blessing", ["Go in peace"]),
             ("Goodbye", ["See you next week"])),
         SermonOutline(),
+        Catechism(),
     ];
+
+    /// <summary>
+    /// The weekly catechism slide: the question in bold over the answer, two boxes filled from Long text Variables
+    /// (VAR-010; C3.2). Both boxes take the body box's text defaults at their own place.
+    /// </summary>
+    private static Show Catechism()
+    {
+        var show = Presentation(38, "Catechism", ("Question and answer", []));
+        static SlideTextBox Box(int id, RectRelative geometry, string name, RunFormat? format) => new()
+        {
+            Id = Fixed<SlideTextBox>(id),
+            TemplateBoxName = Body,
+            Geometry = geometry,
+            Content = new RichText { Paragraphs = [new Paragraph { Inlines = [new TokenRun { Token = new VariableToken { Name = name }, Format = format }] }] },
+        };
+        return show with
+        {
+            Slides =
+            [
+                show.Slides[0] with
+                {
+                    TextBoxes =
+                    [
+                        Box(3801, new RectRelative(0.08, 0.06, 0.84, 0.24), "catechismQuestion", new RunFormat { Bold = true }),
+                        Box(3802, new RectRelative(0.08, 0.34, 0.84, 0.5), "catechismAnswer", null),
+                    ],
+                },
+            ],
+        };
+    }
 
     /// <summary>
     /// An outline as the church types it: numbered points with "◦" sub-items in a left-aligned box, and one underlined
@@ -290,6 +330,7 @@ public static class SampleLibrary
                         Slides = [welcome.Slides[0] with { TextBoxes = [welcome.Slides[0].TextBoxes[0] with { Content = Lines("Announcements", "Coffee after the service") }] }],
                     },
                 },
+                Reference(49, 38),
                 Reference(47, 34),
                 Reference(48, 35),
             ],
@@ -297,6 +338,9 @@ public static class SampleLibrary
             [
                 new Variable { Name = "preacher", Value = "Pastor Sam" },
                 new Variable { Name = "sermonTitle", Value = "Light for the Path" },
+                // Heidelberg Catechism Q&A 1, the 1879 translation (public domain).
+                new Variable { Name = "catechismQuestion", Value = "What is thy only comfort\nin life and death?" },
+                new Variable { Name = "catechismAnswer", Value = "That I with body and soul,\nboth in life and death,\nam not my own, but belong\nunto my faithful Saviour\nJesus Christ." },
             ],
         };
     }

@@ -270,6 +270,37 @@ public class SchemaAndValidationTests
     public void LIVE_030_a_crossfade_of_100_or_1000_ms_passes(int ms) =>
         Assert.Empty(SaveValidation.Validate(new LibrarySettings { CrossfadeMilliseconds = ms }));
 
+    [Theory]
+    [InlineData("sermon title")]
+    [InlineData("")]
+    public void VAR_009_a_library_variable_name_that_breaks_the_name_rule_is_refused(string name) =>
+        Assert.Single(SaveValidation.Validate(new LibrarySettings { Variables = [new VariableDefinition { Name = name }] }));
+
+    [Fact]
+    public void VAR_009_library_variable_names_used_twice_ignoring_case_are_refused() =>
+        Assert.Single(SaveValidation.Validate(new LibrarySettings
+        {
+            Variables = [new VariableDefinition { Name = "preacher" }, new VariableDefinition { Name = "Preacher" }],
+        }));
+
+    [Fact]
+    public void VAR_009_choices_on_a_long_text_variable_are_refused() =>
+        Assert.Single(SaveValidation.Validate(new LibrarySettings
+        {
+            Variables = [new VariableDefinition { Name = "answer", Kind = VariableKind.LongText, Choices = ["a"] }],
+        }));
+
+    [Fact]
+    public void VAR_009_a_good_library_variable_list_passes() =>
+        Assert.Empty(SaveValidation.Validate(new LibrarySettings
+        {
+            Variables =
+            [
+                new VariableDefinition { Name = "preacher", Choices = ["Pastor Sam"] },
+                new VariableDefinition { Name = "answer", Kind = VariableKind.LongText },
+            ],
+        }));
+
     // ---- TPL-001: Template Box rules for hand-edited files (C3.1 decision 7) ----
 
     private static TemplateBox Box(string name, double x = 0.1, double y = 0.1, double w = 0.5, double h = 0.5, bool copyright = false) =>
