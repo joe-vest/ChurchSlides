@@ -49,6 +49,21 @@ public interface ICommandApi
     /// <summary>Go Live or Rehearse: show the selection, or the first displayable slide (LIVE-009, MODE-005).</summary>
     void StartPresenting(ServiceMode mode, CommandOrigin origin);
 
-    /// <summary>Back to not presenting, with the last slide selected (LIVE-018).</summary>
+    /// <summary>Back to not presenting, with the last slide selected (LIVE-018). Stops audio.</summary>
     void StopPresenting(CommandOrigin origin);
+
+    /// <summary>
+    /// The current Show's track from Trim Start (ACT-024), only at its first displayable slide (AUD-021). Nothing if the
+    /// same Show's track already plays (AUD-016); any other track stops first (AUD-015).
+    /// </summary>
+    void StartAudio(CommandOrigin origin);
+
+    /// <summary>Stops the playing track, from any item (ACT-025, AUD-013).</summary>
+    void StopAudio(CommandOrigin origin);
+
+    /// <summary>
+    /// Restart or Play (AUD-013): the first displayable slide of the playing track's item, else the current item if
+    /// its Show has audio, else the last played item; then its track from Trim Start.
+    /// </summary>
+    void RestartAudio(CommandOrigin origin);
 }

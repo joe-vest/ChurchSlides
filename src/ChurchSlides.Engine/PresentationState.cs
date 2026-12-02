@@ -78,6 +78,10 @@ public enum PresentationEventKind
 
     /// <summary>The only event when presenting stops: no SlideEnded or ShowEnded.</summary>
     PresentingStopped,
+
+    /// <summary>A track reached Trim End or the file's end (ACT-016). Carries the item that played it. Not raised by
+    /// Stop, another start or an operator item change.</summary>
+    AudioEnded,
 }
 
 /// <summary>

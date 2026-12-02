@@ -1,6 +1,7 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
+using ChurchSlides.Engine.Audio;
 using Kind = ChurchSlides.Engine.PresentationEventKind;
 
 namespace ChurchSlides.Engine;
@@ -11,12 +12,16 @@ namespace ChurchSlides.Engine;
 /// ItemChanged (item change only) → SlideEnded → ShowEnded (item change only) → <see cref="StateChanged"/> →
 /// ShowStarted (item change only) → SlideDisplayed. A command issued by a listener is queued and runs after the
 /// current command finishes (ARCH 6.3). A throwing listener goes to <c>onListenerError</c> and the move goes on (SAFE-006).
+/// With an <see cref="IAudioPlayer"/>, the session also owns the audio rules (ARCH 6.5): an operator change of item stops
+/// audio before ItemChanged (DEC-020), and Cues reported by the poller move slides as Automation (AUD-006, AUD-017).
 /// </summary>
 public sealed class PresentationSession : ICommandApi
 {
     private readonly Func<Id<Show>, Show?> _findShow;
     private readonly Action<Exception> _onListenerError;
+    private readonly AudioController? _audio;
     private readonly Queue<Action> _queue = new();
+    private AudioStatus _lastAudio = AudioStatus.None;
     private bool _running;
 
     // The last sequence that held the current slide: its order gives a removed slide's old neighbours (LIVE-041).
@@ -24,10 +29,16 @@ public sealed class PresentationSession : ICommandApi
 
     /// <param name="findShow">Looks up catalog Shows; null means missing (SVC-026).</param>
     /// <param name="onListenerError">Receives exceptions thrown by listeners (the App logs them).</param>
-    public PresentationSession(Service service, Func<Id<Show>, Show?> findShow, Action<Exception> onListenerError)
+    /// <param name="audio">Plays Show audio; null means no audio (AUD-020).</param>
+    public PresentationSession(
+        Service service,
+        Func<Id<Show>, Show?> findShow,
+        Action<Exception> onListenerError,
+        IAudioPlayer? audio = null)
     {
         _findShow = findShow;
         _onListenerError = onListenerError;
+        _audio = audio is null ? null : new AudioController(audio);
         _anchor = ServiceSequence.Build(service, findShow);
         State = new PresentationState { Service = service, Sequence = _anchor };
     }
@@ -39,6 +50,14 @@ public sealed class PresentationSession : ICommandApi
 
     /// <summary>Every step of a move. Audio and Actions hook in here.</summary>
     public event Action<PresentationEvent>? EventRaised;
+
+    /// <summary>The audio indicator's status (AUD-013): start, stop, end, position reports and notices.</summary>
+    public event Action<AudioStatus>? AudioChanged;
+
+    public AudioStatus Audio => _audio?.Status ?? AudioStatus.None;
+
+    /// <summary>The file time of the playing track's next Cue, or null. Safe to read from the poller's thread.</summary>
+    public TimeSpan? NextCueAt => _audio?.NextCueAt;
 
     private ServiceSequence Sequence => State.Sequence;
 
@@ -108,6 +127,7 @@ public sealed class PresentationSession : ICommandApi
     public void StopPresenting(CommandOrigin origin) => Run(() =>
     {
         if (!State.IsPresenting) return;
+        StopAudioNow();
         SetState(State with
         {
             IsPresenting = false,
@@ -119,6 +139,72 @@ public sealed class PresentationSession : ICommandApi
         });
         Raise(Kind.PresentingStopped, null, null, origin);
     });
+
+    public void StartAudio(CommandOrigin origin) => Run(() =>
+    {
+        if (_audio is null || !State.IsPresenting || State.CurrentRemoved || State.Current is not { } current) return;
+        if (AudioItem(current.ItemId) is not { } item || Sequence.FirstDisplayableOf(current.ItemId) != current) return; // AUD-021
+        if (_audio.PlayingShow == item.Show!.Id) return; // AUD-016
+
+        _audio.Play(current.ItemId, item.Show);
+        NotifyAudio();
+    });
+
+    public void StopAudio(CommandOrigin origin) => Run(StopAudioNow);
+
+    public void RestartAudio(CommandOrigin origin) => Run(() =>
+    {
+        if (_audio is null || !State.IsPresenting) return;
+        var currentWithAudio = State.CurrentRemoved || State.Current is not { } c ? null : AudioItem(c.ItemId)?.ItemId;
+        if ((_audio.PlayingItem ?? currentWithAudio ?? _audio.LastItem) is not { } itemId) return;
+        if (AudioItem(itemId) is not { } item || Sequence.FirstDisplayableOf(itemId) is not { } first) return;
+
+        MoveTo(first, origin);
+        _audio.Play(itemId, item.Show!);
+        NotifyAudio();
+    });
+
+    /// <summary>
+    /// The poller saw the position reach the next Cue, or its once-a-second tick (C4.1 decision 5). Cues move slides only
+    /// while their item is current (AUD-017); a Cue to a slide that is gone does nothing.
+    /// </summary>
+    public void ReportAudioPosition() => Run(() =>
+    {
+        if (_audio is null) return;
+        if (_audio.CrossCues() is { } slideId && _audio.PlayingItem is { } itemId && State.Current?.ItemId == itemId)
+        {
+            var slide = new SlideRef(itemId, slideId);
+            if (Sequence.Contains(slide)) MoveTo(slide, CommandOrigin.Automation);
+        }
+
+        NotifyAudio();
+    });
+
+    /// <summary>The player ended (reported on this thread by the App). Reaching the end raises AudioEnded (ACT-016).</summary>
+    public void ReportAudioEnded(AudioEndReason reason) => Run(() =>
+    {
+        if (_audio is null) return;
+        if (_audio.Ended(reason) is { } itemId) Raise(Kind.AudioEnded, itemId, null, CommandOrigin.Automation);
+        NotifyAudio();
+    });
+
+    private void StopAudioNow()
+    {
+        _audio?.Stop();
+        NotifyAudio();
+    }
+
+    /// <summary>An item whose Show has an Audio Track, or null.</summary>
+    private SequenceItem? AudioItem(Id<ServiceItem> itemId) =>
+        Sequence.Items.FirstOrDefault(i => i.ItemId == itemId && i.Show?.Audio is not null);
+
+    /// <summary>Raises <see cref="AudioChanged"/> if the status differs from the last one raised.</summary>
+    private void NotifyAudio()
+    {
+        if (_audio is null || _audio.Status is var status && status == _lastAudio) return;
+        _lastAudio = status;
+        Notify(AudioChanged, status);
+    }
 
     private void Run(Action command)
     {
@@ -145,12 +231,14 @@ public sealed class PresentationSession : ICommandApi
         var itemChanged = from?.ItemId != to.ItemId;
         if (from is { } f)
         {
+            if (itemChanged && origin == CommandOrigin.Operator) StopAudioNow(); // ACT-005 step 1, DEC-020
             if (itemChanged) Raise(Kind.ItemChanged, to.ItemId, to.SlideId, origin);
             Raise(Kind.SlideEnded, f.ItemId, f.SlideId, origin);
             if (itemChanged) Raise(Kind.ShowEnded, f.ItemId, null, origin);
         }
 
         SetState(State with { Current = to, CurrentRemoved = false });
+        if (itemChanged && to.ItemId == _audio?.PlayingItem) _audio.CrossCues(); // Cues passed while away aren't replayed (AUD-017)
         Entered(to, itemChanged, origin);
     }
 

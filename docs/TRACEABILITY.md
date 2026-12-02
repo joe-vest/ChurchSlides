@@ -114,23 +114,23 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-001 | MUST | C4.1 | todo |
 | AUD-002 | MUST | C4.1 | todo |
 | AUD-003 | MUST | C4.1 | todo |
-| AUD-004 | MUST | C4.1 | todo |
-| AUD-005 | MUST | C4.1 | todo |
-| AUD-006 | MUST | C4.1 | todo |
+| AUD-004 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-005 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-006 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
 | AUD-007 | MUST | C4.1 | todo |
 | AUD-008 | MUST | C4.2 | todo |
 | AUD-009 | MUST | C4.2 | todo |
 | AUD-010 | MUST | C4.2 | todo |
 | AUD-011 | MUST | C4.2 | todo |
 | AUD-012 | COULD | C4.2 | todo |
-| AUD-013 | MUST | C4.1 | todo |
-| AUD-014 | MUST | C4.1 | todo |
-| AUD-015 | MUST | C4.1 | todo |
-| AUD-016 | MUST | C4.1 | todo |
-| AUD-017 | MUST | C4.1 | todo |
+| AUD-013 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-014 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-015 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-016 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-017 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
 | AUD-018 | MUST | C4.1 | todo |
-| AUD-019 | SHOULD | C4.1 | todo |
-| AUD-020 | MUST | C4.1 | todo |
+| AUD-019 | SHOULD | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-020 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
 | TMR-001 | MUST | C5.1 | todo |
 | TMR-002 | MUST | C5.1 | todo |
 | TMR-003 | MUST | C5.1 | todo |
@@ -157,7 +157,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-013 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C1.5b: re-going to the current slide fires nothing) |
 | ACT-014 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
 | ACT-015 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
-| ACT-016 | SHOULD | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
+| ACT-016 | SHOULD | C1.3c, C4.1, C5.2 | partial (C1.3c: allowed levels checked on save; C4.1a: AudioEnded event only at a track's end) |
 | ACT-020 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-021 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-022 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
@@ -283,6 +283,6 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
 | ACT-006 | MUST | C5.2 | todo |
 | ACT-033 | MUST | C1.3c, C5.2 | partial (C1.3c: Normal command in the model; C1.5b SetScreen(Normal); run from Actions in C5.2) |
-| AUD-021 | MUST | C4.1 | todo |
+| AUD-021 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
 | TMR-017 | MUST | C5.1 | todo |
 | CCLI-018 | MUST | C6.1 | todo |
