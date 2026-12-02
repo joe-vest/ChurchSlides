@@ -39,7 +39,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SHOW-003 | MUST | C2.4 | done (C2.4c: Details tab, Save refuses an empty title, ShowEditorShellTests.SHOW_003_*) |
 | SHOW-004 | MUST | C2.4 | done (C2.4a: ShowFactory gives the Kind's placement, CatalogEditingTests.SHOW_004_*; C2.4c: Copyright placement on the Details tab, ShowEditorShellTests.SHOW_004_*) |
 | SHOW-005 | MUST | C2.4 | done (C2.4c: Default Template on the Details tab, ShowEditorShellTests.SHOW_005_*) |
-| SHOW-006 | MUST | C2.4 | partial (C2.4c: empty Audio tab; contents in C4.2) |
+| SHOW-006 | MUST | C2.4, C4.2 | done (C2.4c Audio tab; C4.2b its contents: file, trim, start box, timeline, transport, Cue list, preview, ShowEditorWindowTests.AUD_009_SAFE_006_*) |
 | SHOW-007 | MUST | C2.4 | partial (C2.4c: empty Actions tab; contents in C5.2) |
 | SLD-001 | MUST | C1.1 | done (C1.1: types and file format; C2.6b: Canvas setting 16:10, 16:9, 4:3, SettingsViewModelTests.SLD_004_*) |
 | SLD-002 | MUST | C2.1 | done (C2.1a: Placement.Canvas, SlideVisual; PlacementTests, golden pillarbox-16x9. The Output window shows it in C2.2) |
@@ -118,10 +118,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-005 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_005_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
 | AUD-006 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AS_03_AUD_006_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
 | AUD-007 | MUST | C4.1 | done (the item opens at its first displayable slide, C1.5; C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*: audio starts only there) |
-| AUD-008 | MUST | C4.2 | partial (C4.2a: Space taps the next slide's Cue while playing, one undo step each, AudioTabViewModelTests.AUD_008_*, AudioEditingTests.AUD_008_*; view in C4.2b) |
-| AUD-009 | MUST | C4.2 | partial (C4.2a: dropped Cue and trim markers are one undo step, the trim stops a second apart, AudioTabViewModelTests.AUD_009_*; timeline in C4.2b) |
-| AUD-010 | MUST | C4.2 | partial (C4.2a: click plays from the point, the preview follows Cues by crossing as live (CueCrossing shared with AudioController), AudioTabViewModelTests.AUD_010_*, AudioEditingTests.AUD_010_*, CueCrossingTests.AUD_010_*; view in C4.2b) |
-| AUD-011 | MUST | C4.2 | partial (C4.2a: m:ss.f format and parsing, typed Cues and trims, nudges, clamping, CueTimeTests.AUD_011_*, AudioEditingTests.AUD_011_*, AudioTabViewModelTests.AUD_011_*; view in C4.2b) |
+| AUD-008 | MUST | C4.2 | done (C4.2a: Space taps the next slide's Cue while playing, one undo step each, AudioTabViewModelTests.AUD_008_*, AudioEditingTests.AUD_008_*; C4.2b: Space on the Audio tab, not in a text field, key repeat ignored; owner checklist docs/checklists/C4.2.md) |
+| AUD-009 | MUST | C4.2 | done (C4.2a: dropped Cue and trim markers are one undo step, the trim stops a second apart, AudioTabViewModelTests.AUD_009_*; C4.2b: CueTimeline with draggable Cue and trim markers, labels on two alternating rows, CueTimelineTests.AUD_009_*) |
+| AUD-010 | MUST | C4.2 | done (C4.2a: click plays from the point, the preview follows Cues by crossing as live (CueCrossing shared with AudioController), AudioTabViewModelTests.AUD_010_*, AudioEditingTests.AUD_010_*, CueCrossingTests.AUD_010_*; C4.2b: timeline click seeks, the editors' own player shared by handles and blocked while the service's audio plays, CueTimelineTests.AUD_010_*, CompositionTests.AUD_010_*) |
+| AUD-011 | MUST | C4.2 | done (C4.2a: m:ss.f format and parsing, typed Cues and trims, nudges, clamping, CueTimeTests.AUD_011_*, AudioEditingTests.AUD_011_*, AudioTabViewModelTests.AUD_011_*; C4.2b: position text, nudge buttons, Cue and trim fields) |
 | AUD-012 | COULD | C4.2 | out of C4.2 (decision 13: no waveform) |
 | AUD-013 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_013_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: Play / Restart and Stop in the toolbar, the indicator from any item, ♪ on the header, OperatorViewModelTests.AUD_013_*) |
 | AUD-014 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_014_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: OperatorViewModelTests.AUD_013_play_on_an_item_*) |

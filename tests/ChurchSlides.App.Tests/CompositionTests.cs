@@ -550,4 +550,64 @@ public sealed class CompositionTests : IDisposable
         composition.Dispose(); // the session goes: audio stops
         Assert.Equal(["play media/audio/river-of-grace.mp3 0-end", "stop"], log);
     });
+    [Fact]
+    public void AUD_010_editor_audio_is_blocked_while_the_service_audio_plays() => OnUiThread(() =>
+    {
+        var serviceLog = new List<string>();
+        var editorLog = new List<string>();
+        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, new FakeClock(), [OneDisplay],
+            new FileLog(Path.Combine(LocalFolder, "logs", "app.log")), audio: new FakeAudioPlayer(serviceLog.Add), editorAudio: new FakeAudioPlayer(editorLog.Add));
+        var editor = composition.AudioTools()!.Player;
+        var blockedChanges = 0;
+        editor.BlockedChanged += () => blockedChanges++;
+        var song = LibraryRelativePath.Create("media/audio/river-of-grace.mp3");
+        Assert.True(editor.Play(song, TimeSpan.FromSeconds(3), null).IsStarted);
+
+        var session = composition.Session!;
+        var item = session.State.Sequence.Items.Single(i => i.Show?.Title == "River of Grace");
+        session.StartPresenting(ServiceMode.Live, CommandOrigin.Operator);
+        session.GoToItem(item.ItemId, CommandOrigin.Operator);
+        session.StartAudio(CommandOrigin.Operator); // the operator's Play stops the editor's (C4.2 decision 5)
+
+        Assert.True(editor.IsBlocked);
+        Assert.False(editor.IsPlaying);
+        Assert.Equal(["play media/audio/river-of-grace.mp3 3-end", "stop"], editorLog);
+        Assert.False(editor.Play(song, TimeSpan.Zero, null).IsStarted);
+
+        session.StopAudio(CommandOrigin.Operator);
+        Assert.False(editor.IsBlocked);
+        Assert.Equal(2, blockedChanges);
+        Assert.True(editor.Play(song, TimeSpan.Zero, null).IsStarted);
+    });
+
+    [Fact]
+    public void AUD_010_one_editor_play_takes_the_editor_player_from_another_which_sees_it_end() => OnUiThread(() =>
+    {
+        var editorLog = new List<string>();
+        var player = new FakeAudioPlayer(editorLog.Add);
+        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, new FakeClock(), [OneDisplay],
+            new FileLog(Path.Combine(LocalFolder, "logs", "app.log")), editorAudio: player);
+        var first = composition.AudioTools()!.Player;
+        var second = composition.AudioTools()!.Player;
+        var firstEnded = 0;
+        var secondEnded = 0;
+        first.Ended += _ => firstEnded++;
+        second.Ended += _ => secondEnded++;
+        var song = LibraryRelativePath.Create("media/audio/river-of-grace.mp3");
+
+        first.Play(song, TimeSpan.Zero, null);
+        player.Position = TimeSpan.FromSeconds(12);
+        second.Play(song, TimeSpan.FromSeconds(40), null);
+
+        Assert.Equal(1, firstEnded);
+        Assert.False(first.IsPlaying);
+        Assert.Equal(TimeSpan.FromSeconds(12), first.Position); // where it was taken over
+        Assert.True(second.IsPlaying);
+        first.Stop(); // not its playback any more
+        Assert.True(second.IsPlaying);
+
+        player.RunOut(); // the end comes on the player's thread: marshalled to the editor that plays
+        Dispatching.Until(() => secondEnded == 1);
+        Assert.Equal(1, firstEnded);
+    });
 }

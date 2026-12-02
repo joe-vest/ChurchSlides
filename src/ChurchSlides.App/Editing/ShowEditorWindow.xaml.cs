@@ -34,6 +34,7 @@ public partial class ShowEditorWindow : Window
     private readonly FileLog log;
     private readonly SlideTextEditor editor = new();
     private readonly DispatcherTimer autosave;
+    private readonly DispatcherTimer audioTick;
     private PreRenderWindow? renders;
     private Size canvas;
     private RenderModel? pictureModel;
@@ -99,10 +100,19 @@ public partial class ShowEditorWindow : Window
             editor.FlushPause();
             vm.Deactivated();
         };
+        audioTick = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromMilliseconds(30) };
+        audioTick.Tick += (_, _) => vm.Audio.Tick();
+        WireTimeline();
+        vm.Audio.PropertyChanged += OnAudioChanged;
+        SyncAudio(string.Empty);
+
         Closing += OnClosing;
         Closed += (_, _) =>
         {
             autosave.Stop();
+            audioTick.Stop();
+            vm.Audio.PropertyChanged -= OnAudioChanged;
+            vm.Audio.Dispose(); // playback stops with the window (decision 5)
             vm.EditorReload -= LoadEditor;
             vm.PropertyChanged -= OnChanged;
         };
@@ -577,6 +587,78 @@ public partial class ShowEditorWindow : Window
         e.Handled = true;
         editor.FlushPause();
         BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateSource();
+    }
+
+    // ---- Audio tab (C4.2) ----
+
+    private AudioTabViewModel AudioVm => vm.Audio;
+
+    private void WireTimeline()
+    {
+        Timeline.Seeked += at => AudioVm.Seek(at);
+        Timeline.CueMoved += (slide, at) => Do(() => AudioVm.MoveCue(slide, at));
+        Timeline.TrimStartMoved += at => Do(() => AudioVm.MoveTrimStart(at));
+        Timeline.TrimEndMoved += at => Do(() => AudioVm.MoveTrimEnd(at));
+        Timeline.CueClicked += slide => AudioVm.SelectedRowIndex = AudioVm.Rows.ToList().FindIndex(r => r.SlideId == slide);
+    }
+
+    private void OnAudioChanged(object? sender, PropertyChangedEventArgs e) => SyncAudio(e.PropertyName ?? string.Empty);
+
+    /// <summary>The timeline, play head, tick timer and preview follow the tab's view-model.</summary>
+    private void SyncAudio(string property)
+    {
+        var all = property.Length == 0;
+        if (all || property is nameof(AudioTabViewModel.SelectedRowIndex))
+        {
+            Timeline.Length = AudioVm.Length;
+            Timeline.TrimStart = AudioVm.TrimStart;
+            Timeline.TrimEnd = AudioVm.TrimEnd;
+            Timeline.Markers = AudioVm.Markers;
+            Timeline.Selected = AudioVm.SelectedRow?.SlideId;
+            Timeline.InvalidateVisual();
+        }
+        if (all || property is nameof(AudioTabViewModel.IsPlaying) or nameof(AudioTabViewModel.Position))
+        {
+            Timeline.SetPosition(AudioVm.Position, AudioVm.IsPlaying);
+            audioTick.IsEnabled = AudioVm.IsPlaying;
+        }
+        if (all || property is nameof(AudioTabViewModel.PreviewSlideIndex))
+        {
+            var i = AudioVm.PreviewSlideIndex;
+            AudioPreview.DataContext = i >= 0 && i < vm.Slides.Count ? vm.Slides[i] : null;
+        }
+    }
+
+    private void OnChooseAudio(object sender, RoutedEventArgs e) => Do(AudioVm.ChooseFile);
+
+    private void OnRemoveAudio(object sender, RoutedEventArgs e) => Do(AudioVm.Remove);
+
+    private void OnAudioPlay(object sender, RoutedEventArgs e) => AudioVm.Play();
+
+    private void OnAudioStop(object sender, RoutedEventArgs e) => AudioVm.Stop();
+
+    private void OnNudge(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string step })
+            Do(() => AudioVm.Nudge(double.Parse(step, CultureInfo.InvariantCulture)));
+    }
+
+    private void OnClearCue(object sender, RoutedEventArgs e) => Do(AudioVm.ClearCue);
+
+    /// <summary>Leaving the Audio tab stops the editor's playback (decision 5).</summary>
+    private void OnTabChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, Tabs) && !ReferenceEquals(Tabs.SelectedItem, AudioTab))
+            AudioVm.Leave();
+    }
+
+    /// <summary>Space on the Audio tab while playing taps the next slide's Cue (decision 3); not while typing a time, and key repeat is ignored.</summary>
+    private void OnTabsKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Space || !ReferenceEquals(Tabs.SelectedItem, AudioTab) || !AudioVm.IsPlaying) return;
+        if (Keyboard.FocusedElement is TextBox) return;
+        e.Handled = true;
+        if (!e.IsRepeat) Do(() => AudioVm.Tap());
     }
 
     /// <summary>For the editors list: whether this window edits the Show.</summary>

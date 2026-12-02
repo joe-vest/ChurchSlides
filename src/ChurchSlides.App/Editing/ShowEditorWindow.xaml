@@ -90,7 +90,7 @@
         </Border>
 
         <!-- C2.4 decision 11: Slides, Details, Audio, Actions. -->
-        <TabControl x:Name="Tabs" Background="#202124" BorderThickness="0" Padding="0">
+        <TabControl x:Name="Tabs" Background="#202124" BorderThickness="0" Padding="0" SelectionChanged="OnTabChanged" PreviewKeyDown="OnTabsKey">
             <TabItem Header="Slides">
                 <DockPanel Background="#202124" TextElement.Foreground="#E8EAED">
                     <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
@@ -318,9 +318,127 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- SHOW-006, SHOW-007: empty until C4.2 and C5.2. -->
-            <TabItem Header="Audio">
-                <TextBlock Text="Audio comes in a later version." Margin="24" Foreground="#9AA0A6" />
+            <!-- Audio (C4.2 decision 1, SHOW-006): the file, trim and start check box; the timeline; transport; Cues and preview. -->
+            <TabItem x:Name="AudioTab" Header="Audio">
+                <DockPanel DataContext="{Binding Audio}" Background="#202124" TextElement.Foreground="#E8EAED">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,10,12,0">
+                        <TextBlock Text="Audio file" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="{Binding FileText}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding LengthText}" Foreground="#9AA0A6" Margin="12,0" VerticalAlignment="Center" />
+                        <Button Content="Choose file…" Click="OnChooseAudio" IsEnabled="{Binding CanChooseFile}" Style="{StaticResource ToolButton}"
+                                ToolTip="An MP3 file, copied into the Library. On a Show with audio it replaces the file and keeps the trim and Cues." />
+                        <Button Content="Remove" Click="OnRemoveAudio" IsEnabled="{Binding HasAudio}" Style="{StaticResource ToolButton}"
+                                ToolTip="Removes the audio, its Cues and the start Action" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,8,12,0" IsEnabled="{Binding HasAudio}">
+                        <TextBlock Text="Trim start" Style="{StaticResource FieldLabel}" />
+                        <TextBox Width="80" Text="{Binding TrimStartText, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey"
+                                 ToolTip="Typed as 0:02.4 or 2.4; empty for none">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TrimStartError}" Value="True">
+                                            <Setter Property="BorderBrush" Value="#F28B82" />
+                                            <Setter Property="BorderThickness" Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                        <TextBlock Text="Trim end" Style="{StaticResource FieldLabel}" Margin="24,0,12,0" />
+                        <TextBox Width="80" Text="{Binding TrimEndText, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey"
+                                 ToolTip="Typed as 3:58.0; empty for the file's end. At least a second after Trim start.">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding TrimEndError}" Value="True">
+                                            <Setter Property="BorderBrush" Value="#F28B82" />
+                                            <Setter Property="BorderThickness" Value="2" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                        <!-- ACT-042, decision 9. -->
+                        <CheckBox Content="Start the audio when the Show starts" IsChecked="{Binding StartsWithShow}" Foreground="#E8EAED"
+                                  Margin="24,0,0,0" VerticalAlignment="Center" Focusable="False" />
+                        <TextBlock Text="Until Actions arrive in a later version, the operator presses Play." Foreground="#9AA0A6"
+                                   Margin="12,0" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- A missing file, a failed play, the Skipped-marks note (SAFE-006, decision 10). -->
+                    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Notices}" Margin="12,6,12,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Foreground="#FDD663" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <editing:CueTimeline x:Name="Timeline" DockPanel.Dock="Top" Height="96" Margin="12,8,12,0" />
+
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,8,12,0">
+                        <Button Content="▶ Play" Click="OnAudioPlay" IsEnabled="{Binding CanPlay}" Style="{StaticResource ToolButton}"
+                                ToolTip="From Trim start to Trim end" />
+                        <Button Content="■ Stop" Click="OnAudioStop" IsEnabled="{Binding IsPlaying}" Style="{StaticResource ToolButton}" />
+                        <TextBlock Text="{Binding PositionText}" FontFamily="Consolas" FontSize="16" Width="80" Margin="12,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding PlayOffReason}" Foreground="#FDD663" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Space sets the next slide's Cue while playing. Click the timeline to play from there; drag a marker to move it."
+                                   Foreground="#9AA0A6" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid Margin="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <!-- Nudge and clear the selected row's Cue (decision 6). -->
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0" IsEnabled="{Binding HasAudio}">
+                                <TextBlock Text="Selected slide's Cue" Style="{StaticResource FieldLabel}" />
+                                <Button Content="−0.5" Tag="-0.5" Click="OnNudge" Style="{StaticResource ToolButton}" ToolTip="Half a second earlier" />
+                                <Button Content="−0.1" Tag="-0.1" Click="OnNudge" Style="{StaticResource ToolButton}" ToolTip="A tenth of a second earlier" />
+                                <Button Content="+0.1" Tag="0.1" Click="OnNudge" Style="{StaticResource ToolButton}" ToolTip="A tenth of a second later" />
+                                <Button Content="+0.5" Tag="0.5" Click="OnNudge" Style="{StaticResource ToolButton}" ToolTip="Half a second later" />
+                                <Button Content="Clear Cue" Click="OnClearCue" Style="{StaticResource ToolButton}" Margin="12,0,0,0" />
+                            </StackPanel>
+                            <ListBox x:Name="CueList" ItemsSource="{Binding Rows}" SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
+                                     Background="#202124" Foreground="#E8EAED" BorderBrush="#3C4043" HorizontalContentAlignment="Stretch"
+                                     IsEnabled="{Binding HasAudio}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type editing:CueRow}">
+                                        <DockPanel x:Name="Row">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="28" Foreground="#9AA0A6" VerticalAlignment="Center" />
+                                            <TextBox x:Name="CueBox" DockPanel.Dock="Right" Width="80" Text="{Binding CueText, UpdateSourceTrigger=LostFocus}"
+                                                     KeyDown="OnFieldKey" ToolTip="The Cue: 1:23.4, 83.4 or 1:23; empty clears it" />
+                                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsFirst}" Value="True">
+                                                <Setter TargetName="CueBox" Property="IsReadOnly" Value="True" />
+                                                <Setter TargetName="CueBox" Property="Foreground" Value="#5F6368" />
+                                                <Setter TargetName="CueBox" Property="ToolTip" Value="The first slide shows when the audio starts" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                <Setter TargetName="CueBox" Property="BorderBrush" Value="#F28B82" />
+                                                <Setter TargetName="CueBox" Property="BorderThickness" Value="2" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsOutsideTrim}" Value="True">
+                                                <Setter TargetName="Row" Property="Opacity" Value="0.5" />
+                                                <Setter TargetName="Row" Property="ToolTip" Value="This Cue is outside the trim and never fires" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                        <!-- The slide the Cues show at the position (decision 4). -->
+                        <Border x:Name="AudioPreview" Grid.Column="1" Width="320" Height="200" Background="Black" Margin="12,0,0,0" VerticalAlignment="Top">
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                        </Border>
+                    </Grid>
+                </DockPanel>
             </TabItem>
             <TabItem Header="Actions">
                 <TextBlock Text="Actions come in a later version." Margin="24" Foreground="#9AA0A6" />

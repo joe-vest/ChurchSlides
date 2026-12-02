@@ -1,0 +1,142 @@
+using System.Windows;
+using ChurchSlides.App.Editing;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Rendering.Tests;
+
+namespace ChurchSlides.App.Tests.Editing;
+
+/// <summary>The cue editor's timeline (C4.2b): 816 px wide, so the 800 px track holds a 400 s file at 2 px a second.</summary>
+public sealed class CueTimelineTests
+{
+    private static readonly Id<Slide> Verse = Id<Slide>.New();
+    private static readonly Id<Slide> Chorus = Id<Slide>.New();
+    private static readonly Id<Slide> Bridge = Id<Slide>.New();
+
+    private static CueTimeline Build()
+    {
+        var timeline = new CueTimeline
+        {
+            Length = TimeSpan.FromSeconds(400),
+            Markers =
+            [
+                new TimelineCue(Chorus, 3, "Chorus", TimeSpan.FromSeconds(60), false),
+                new TimelineCue(Verse, 2, "Verse 1", TimeSpan.FromSeconds(20), false),
+                new TimelineCue(Bridge, 4, "Bridge", TimeSpan.FromSeconds(62), true),
+            ],
+        };
+        timeline.Measure(new Size(816, 96));
+        timeline.Arrange(new Rect(0, 0, 816, 96));
+        return timeline;
+    }
+
+    private static Point At(double seconds) => new(CueTimeline.Inset + seconds * 2, 50);
+
+    [Fact]
+    public void AUD_010_positions_map_to_x_and_back_clamped_to_the_file() => Sta.Run(() =>
+    {
+        var timeline = Build();
+
+        Assert.Equal(CueTimeline.Inset + 120, timeline.XOf(TimeSpan.FromSeconds(60)));
+        Assert.Equal(TimeSpan.FromSeconds(60), timeline.TimeAt(CueTimeline.Inset + 120));
+        Assert.Equal(TimeSpan.Zero, timeline.TimeAt(-50));
+        Assert.Equal(TimeSpan.FromSeconds(400), timeline.TimeAt(5000));
+        Assert.Equal(CueTimeline.Inset + 800, timeline.XOf(TimeSpan.FromSeconds(900)));
+    });
+
+    [Fact]
+    public void AUD_010_a_click_away_from_the_markers_is_a_seek() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        var seeks = new List<TimeSpan>();
+        timeline.Seeked += seeks.Add;
+        var moved = 0;
+        timeline.CueMoved += (_, _) => moved++;
+
+        timeline.Press(At(100));
+        timeline.Release(At(100));
+
+        Assert.Equal([TimeSpan.FromSeconds(100)], seeks);
+        Assert.Equal(0, moved);
+    });
+
+    [Fact]
+    public void AUD_009_a_dragged_marker_reports_once_on_release() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        var moves = new List<(Id<Slide>, TimeSpan)>();
+        timeline.CueMoved += (slide, at) => moves.Add((slide, at));
+        var seeks = 0;
+        timeline.Seeked += _ => seeks++;
+
+        timeline.Press(At(20));
+        timeline.Drag(At(25));
+        timeline.Drag(At(30));
+        Assert.Empty(moves);
+        timeline.Release(At(30));
+
+        Assert.Equal([(Verse, TimeSpan.FromSeconds(30))], moves);
+        Assert.Equal(0, seeks);
+    });
+
+    [Fact]
+    public void AUD_009_a_marker_clicked_without_moving_selects_it_and_the_nearest_marker_wins() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        var clicked = new List<Id<Slide>>();
+        timeline.CueClicked += clicked.Add;
+        var moved = 0;
+        timeline.CueMoved += (_, _) => moved++;
+
+        timeline.Press(At(61.5)); // 3 px from the Chorus at 60 s, 1 px from the Bridge at 62 s
+        timeline.Drag(new Point(At(61.5).X + 1, 50)); // under the drag threshold
+        timeline.Release(At(61.5));
+
+        Assert.Equal([Bridge], clicked);
+        Assert.Equal(0, moved);
+    });
+
+    [Fact]
+    public void AUD_009_trim_markers_drag_and_report_their_own_event() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        timeline.TrimStart = TimeSpan.FromSeconds(5);
+        timeline.TrimEnd = TimeSpan.FromSeconds(350);
+        var starts = new List<TimeSpan>();
+        var ends = new List<TimeSpan>();
+        timeline.TrimStartMoved += starts.Add;
+        timeline.TrimEndMoved += ends.Add;
+
+        timeline.Press(At(5));
+        timeline.Drag(At(10));
+        timeline.Release(At(10));
+        timeline.Press(At(350));
+        timeline.Drag(At(300));
+        timeline.Release(At(300));
+
+        Assert.Equal([TimeSpan.FromSeconds(10)], starts);
+        Assert.Equal([TimeSpan.FromSeconds(300)], ends);
+    });
+
+    [Fact]
+    public void AUD_009_labels_are_in_time_order_on_alternating_rows() => Sta.Run(() =>
+    {
+        var labels = Build().Labels();
+
+        Assert.Equal([(Verse, 0), (Chorus, 1), (Bridge, 0)], labels.Select(l => (l.Cue.SlideId, l.Row)));
+    });
+
+    [Fact]
+    public void SAFE_006_without_a_length_the_timeline_takes_no_clicks() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        timeline.Length = null;
+        var seeks = 0;
+        timeline.Seeked += _ => seeks++;
+
+        timeline.Press(At(100));
+        timeline.Release(At(100));
+
+        Assert.Equal(0, seeks);
+    });
+}

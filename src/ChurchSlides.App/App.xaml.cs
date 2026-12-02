@@ -69,7 +69,7 @@ public partial class App : Application
         }
 
         var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
-        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write));
+        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
 
         vm = new OperatorViewModel(composition, log);
         readout = new SystemReadout(composition.Frames);

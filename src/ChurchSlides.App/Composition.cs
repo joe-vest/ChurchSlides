@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
@@ -34,6 +35,7 @@ public sealed class Composition : IDisposable
     private readonly SlideModels models;
     private readonly PresentingPower power = new();
     private readonly IAudioPlayer? audio;
+    private readonly IAudioPlayer? editorPlayer;
     private readonly CuePoller? poller;
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
@@ -46,7 +48,9 @@ public sealed class Composition : IDisposable
     /// Plays Show audio for every session (C4.1); owned and disposed here. Null means no audio (AUD-020): tests pass a
     /// fake or nothing, never a real sound device.
     /// </param>
-    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true, IAudioPlayer? audio = null)
+    /// <param name="editorAudio">The Show editors' own player (C4.2 decision 5), owned and disposed here; null turns their playback off.</param>
+    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true,
+        IAudioPlayer? audio = null, IAudioPlayer? editorAudio = null)
     {
         this.log = log;
         this.clock = clock;
@@ -59,6 +63,9 @@ public sealed class Composition : IDisposable
             audio.Ended += reason => dispatcher.BeginInvoke(() => Session?.ReportAudioEnded(reason));
             poller = new CuePoller(audio, () => Session?.NextCueAt, new DispatcherSynchronizationContext(dispatcher), () => Session?.ReportAudioPosition());
         }
+        editorPlayer = editorAudio;
+        if (editorAudio is not null)
+            EditorAudio = new EditorAudio(editorAudio, dispatcher);
         Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
 
@@ -128,6 +135,9 @@ public sealed class Composition : IDisposable
     /// <summary>Today and now, for presets such as the coming Sunday (CLAUDE.md rule 10).</summary>
     public IClock Clock => clock;
 
+    /// <summary>The Show editors' player, blocked while the service's audio plays (C4.2 decision 5); null when there is none.</summary>
+    public EditorAudio? EditorAudio { get; }
+
     /// <summary>The open Service's session, or null when the Library has no Service.</summary>
     public PresentationSession? Session { get; private set; }
 
@@ -189,6 +199,14 @@ public sealed class Composition : IDisposable
 
     /// <summary>Copies a chosen image into the Library's media/images/ (LIB-003; the slide background override, C3.1 decision 13).</summary>
     public MediaImport ImportImage(string path) => MediaFiles.Import(Library.Layout, path, MediaFileKind.Image);
+
+    /// <summary>Copies a chosen MP3 into <c>media/audio/</c> (LIB-003, C4.2 decision 8).</summary>
+    public MediaImport ImportAudio(string path) => MediaFiles.Import(Library.Layout, path, MediaFileKind.Audio);
+
+    /// <summary>A Show editor's Audio tab tools: its own handle on the editors' player, file lengths, import. Null without a player.</summary>
+    public EditorAudioTools? AudioTools() => EditorAudio is { } shared
+        ? new EditorAudioTools(shared.NewHandle(), path => AudioFiles.LengthOf(path.ResolveUnder(Library.Layout.Root)), ImportAudio)
+        : null;
 
     /// <summary>After a Template editor save: the Template goes into the loaded Library, then as for any own change.</summary>
     internal void ApplySavedTemplate(Template template)
@@ -331,6 +349,7 @@ public sealed class Composition : IDisposable
         CloseSession();
         poller?.Dispose();
         (audio as IDisposable)?.Dispose();
+        (editorPlayer as IDisposable)?.Dispose();
         power.Dispose();
         RenderThread.Dispose();
     }
@@ -375,11 +394,12 @@ public sealed class Composition : IDisposable
 
     private void OnState(PresentationState state) => power.Set(state.IsPresenting);
 
-    /// <summary>Audio started: the poller watches its position until it stops (C4.1 decision 5).</summary>
+    /// <summary>Audio started: the poller watches its position until it stops (C4.1 decision 5), and the editors may not play (C4.2 decision 5).</summary>
     private void OnAudio(AudioStatus status)
     {
         if (status.IsPlaying)
             poller?.Wake();
+        EditorAudio?.SetBlocked(status.IsPlaying);
     }
 
     private void CloseSession()
@@ -389,6 +409,7 @@ public sealed class Composition : IDisposable
         Session.StateChanged -= OnState;
         Session.AudioChanged -= OnAudio;
         audio?.Stop(); // the session is going: nothing may play on without it
+        EditorAudio?.SetBlocked(false);
         driver?.Dispose();
         recorder?.Dispose();
         power.Set(false);

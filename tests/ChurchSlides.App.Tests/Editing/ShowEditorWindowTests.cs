@@ -7,6 +7,7 @@ using ChurchSlides.App.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.App.Tests.Services;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Engine.Tests;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Rendering.Tests;
@@ -223,6 +224,50 @@ public sealed class ShowEditorWindowTests : IDisposable
 
         prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AUD_009_SAFE_006_the_audio_tab_builds_with_a_cued_show_and_with_a_missing_file(bool fileThere) => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        var player = new FakeAudioPlayer(_ => { });
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log,
+            editorAudio: player);
+        var song = composition.Loaded.Shows.Single(s => s.Title == "River of Grace"); // three Cues; its MP3 is not in the sample
+        var tools = new EditorAudioTools(composition.AudioTools()!.Player, _ => fileThere ? TimeSpan.FromMinutes(4) : null, composition.ImportAudio);
+        var vm = new ShowEditorViewModel(composition.EditShow(song.Id, out _)!, composition.Loaded, new FakePrompts(), audio: tools);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        var tabs = (TabControl)window.FindName("Tabs");
+        tabs.SelectedItem = window.FindName("AudioTab");
+        window.UpdateLayout();
+
+        var timeline = (CueTimeline)window.FindName("Timeline");
+        Assert.True(timeline.ActualWidth > 100);
+        Assert.Equal(3, timeline.Markers.Count);
+        Assert.Equal(3, ((ListBox)window.FindName("CueList")).Items.Count);
+        if (fileThere)
+        {
+            Assert.Equal(TimeSpan.FromMinutes(4), timeline.Length);
+            timeline.Press(new Point(timeline.XOf(TimeSpan.FromSeconds(30)), 60)); // a click plays from there
+            Assert.True(vm.Audio.IsPlaying);
+            Assert.True(timeline.IsPlaying);
+            Assert.Equal(1, vm.Audio.PreviewSlideIndex); // the Cue at 20 s
+            tabs.SelectedIndex = 0; // leaving the tab stops it
+            Assert.False(player.IsPlaying);
+        }
+        else
+        {
+            Assert.Null(timeline.Length);
+            Assert.Contains("Audio file missing: media/audio/river-of-grace.mp3", vm.Audio.Notices);
+            Assert.False(vm.Audio.CanPlay);
+        }
+
+        window.Close();
+        Assert.False(window.IsVisible);
     });
 
     private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject
