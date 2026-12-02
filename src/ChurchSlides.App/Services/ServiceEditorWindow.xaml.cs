@@ -238,6 +238,9 @@ public partial class ServiceEditorWindow : Window
         EditSlides(SlideList.ItemContainerGenerator.IndexFromContainer(row));
     }
 
+    /// <summary>Edit slides… at a slide, for the operator window's Edit… (LIVE-042).</summary>
+    public void EditSlidesAt(int slideIndex) => EditSlides(slideIndex);
+
     private void EditSlides(int slideIndex)
     {
         CommitTyping();

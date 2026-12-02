@@ -422,6 +422,35 @@ public sealed class ServiceEditorViewModel : ObservableObject
         ReplaceSelected(result.Value);
     }
 
+    /// <summary>Selects the item, as clicking it does. False when the Service has no such item (LIVE-042).</summary>
+    public bool SelectItem(Id<ServiceItem> itemId)
+    {
+        var index = Service.Items.Select(i => i.Id).ToList().IndexOf(itemId);
+        if (index < 0) return false;
+        ItemIndex = index;
+        return true;
+    }
+
+    /// <summary>
+    /// The operator window's Skip or Include (LIVE-043, C3.4 decisions 3-5): the change is one undo step, then the Service is
+    /// saved at once. When there are other unsaved changes, asks first whether to save them with it. True when saved.
+    /// </summary>
+    public bool SkipAndSave(Id<ServiceItem> itemId, Id<Slide> slideId, bool skipped)
+    {
+        if (!SelectItem(itemId) || SelectedItem is not ShowItem || SelectedShow is not { } show) return false;
+        var slideIndex = show.Slides.ToList().FindIndex(s => s.Id == slideId);
+        if (skipped && !CanSkip)
+        {
+            prompts.ShowError(SkipRules.CuedAudioReason);
+            return false;
+        }
+        if (IsDirty && !prompts.Confirm($"The Service editor has unsaved changes to \"{Service.Name}\". Save them with this change?", "Save all"))
+            return false;
+
+        SetSkipped(slideIndex, skipped);
+        return Save();
+    }
+
     /// <summary>The skips go back to the catalog Show's current Skipped marks (SVC-028).</summary>
     public void ResetToCatalog()
     {

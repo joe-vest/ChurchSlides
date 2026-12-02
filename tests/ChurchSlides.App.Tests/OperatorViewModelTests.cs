@@ -1,5 +1,8 @@
 using System.Windows.Threading;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Rendering.Tests;
@@ -52,6 +55,17 @@ public sealed class OperatorViewModelTests : IDisposable
         test(vm, composition);
     });
 
+    private static System.Windows.Controls.Button? ButtonFor(System.Windows.DependencyObject root, SlideRow row)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is System.Windows.Controls.Button { DataContext: SlideRow found } button && found == row) return button;
+            if (ButtonFor(child, row) is { } nested) return nested;
+        }
+        return null;
+    }
+
     private static PresentationState State(Composition composition) => composition.Session!.State;
 
     private static ServiceItemRow Row(OperatorViewModel vm, Func<ServiceItemRow, bool> match) => vm.Items.First(match);
@@ -72,6 +86,92 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.Equal(sequence.Items[0].Show!.Title, first.Title);
         Assert.Equal(sequence.Items[0].Show!.Slides[0].Label, first.Slides[0].Label);
     });
+
+    [Fact]
+    public void LIVE_042_edit_raises_the_request_for_the_slide_with_its_place_in_the_show() => WithViewModel((vm, composition) =>
+    {
+        var grace = Row(vm, r => r.Title == "Amazing Grace");
+        var requests = new List<(Id<Service> Service, SlideRef Slide, int Index)>();
+        vm.EditSlideRequested += (service, slide, index) => requests.Add((service, slide, index));
+
+        vm.EditSlideCommand.Execute(grace.Slides[1]);
+
+        var (service, slide, index) = Assert.Single(requests);
+        Assert.Equal(State(composition).Service.Id, service);
+        Assert.Equal(grace.Slides[1].Ref, slide);
+        Assert.Equal(1, index);
+    });
+
+    [Fact]
+    public void LIVE_043_skip_on_a_shown_slide_and_include_on_a_skipped_one() => WithViewModel((vm, composition) =>
+    {
+        var grace = Row(vm, r => r.Title == "Amazing Grace");
+        var requests = new List<(Id<Service> Service, SlideRef Slide, bool Skipped)>();
+        vm.SkipRequested += (service, slide, skipped) => requests.Add((service, slide, skipped));
+        Assert.False(grace.Slides[0].IsSkipped);
+        Assert.True(grace.Slides[2].IsSkipped); // the catalog marks Verse 3 Skipped
+
+        vm.SetSkippedCommand.Execute(grace.Slides[0]);
+        vm.SetSkippedCommand.Execute(grace.Slides[2]);
+
+        Assert.Equal([(State(composition).Service.Id, grace.Slides[0].Ref, true), (State(composition).Service.Id, grace.Slides[2].Ref, false)], requests);
+    });
+
+    [Fact]
+    public void SVC_025_LIVE_043_skip_is_disabled_with_the_reason_on_a_cued_show() => WithViewModel((vm, _) =>
+    {
+        var cued = Row(vm, r => r.Title == "River of Grace");
+        var requests = 0;
+        vm.SkipRequested += (_, _, _) => requests++;
+
+        Assert.All(cued.Slides, s => Assert.Equal(SkipRules.CuedAudioReason, s.SkipBlockedReason));
+        Assert.False(vm.SetSkippedCommand.CanExecute(cued.Slides[0]));
+        Assert.True(vm.EditSlideCommand.CanExecute(cued.Slides[0])); // Edit… stays allowed
+        Assert.Null(Row(vm, r => r.Title == "Amazing Grace").Slides[0].SkipBlockedReason);
+        Assert.Equal(0, requests);
+    });
+
+    [Fact]
+    public void LIVE_042_LIVE_043_the_slide_context_menu_has_edit_and_skip_or_include_with_the_reason_when_disabled() => WithViewModel((vm, composition) =>
+    {
+        var window = new MainWindow(vm, new SystemReadout(composition.Frames), composition.CurrentPreview, composition.NextPreview)
+        {
+            Left = -20000,
+            Top = -20000,
+            WindowState = System.Windows.WindowState.Normal,
+            ShowActivated = false,
+        };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        var grace = Row(vm, r => r.Title == "Amazing Grace");
+        var cued = Row(vm, r => r.Title == "River of Grace");
+
+        List<System.Windows.Controls.MenuItem> MenuOf(SlideRow row)
+        {
+            Dispatching.Until(() => ButtonFor(window, row) is not null);
+            var menu = ButtonFor(window, row)!.ContextMenu!;
+            menu.PlacementTarget = ButtonFor(window, row);
+            menu.IsOpen = true;
+            Dispatching.Until(() => menu.IsOpen);
+            var items = menu.Items.OfType<System.Windows.Controls.MenuItem>().ToList();
+            menu.IsOpen = false;
+            return items;
+        }
+
+        var shown = MenuOf(grace.Slides[0]);
+        Assert.Equal(["Edit…", "Skip"], shown.Select(i => i.Header));
+        Assert.All(shown, i => Assert.True(i.IsEnabled));
+        Assert.Equal("Include", MenuOf(grace.Slides[2])[1].Header); // Verse 3 is Skipped
+        var blocked = MenuOf(cued.Slides[0]);
+        Assert.True(blocked[0].IsEnabled);
+        Assert.False(blocked[1].IsEnabled);
+        Assert.Equal(SkipRules.CuedAudioReason, blocked[1].ToolTip);
+        window.Close();
+    });
+
+    [Fact]
+    public void LIVE_043_no_menu_on_placeholders_and_missing_shows_because_they_have_no_slide_rows() => WithViewModel((vm, _) =>
+        Assert.All(vm.Items.Where(r => r.Status is "Empty Placeholder" or "Missing show"), r => Assert.Empty(r.Slides)));
 
     [Fact]
     public void LIVE_006_item_rows_show_their_status_kind_and_modified_flag() => WithViewModel((vm, _) =>

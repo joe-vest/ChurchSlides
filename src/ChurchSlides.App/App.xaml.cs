@@ -80,6 +80,8 @@ public partial class App : Application
         var services = serviceEditors = new ServiceEditors(composition, shows);
         vm.ServicesRequested += services.OpenServices;
         vm.EditServiceRequested += id => services.Open(id, main);
+        vm.EditSlideRequested += (service, slide, index) => services.EditFromOperator(service, slide.ItemId, index, main);
+        vm.SkipRequested += (service, slide, skipped) => services.SkipFromOperator(service, slide.ItemId, slide.SlideId, skipped, main);
         var templates = templateEditors = new TemplateEditors(composition, log);
         vm.TemplatesRequested += templates.OpenTemplates;
         vm.SettingsRequested += () => OpenSettings(paths);

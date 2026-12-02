@@ -74,6 +74,36 @@ public sealed class ServiceEditors : IDisposable
         window.Show();
     }
 
+    /// <summary>
+    /// The operator window's Edit… (LIVE-042, C3.4 decision 1): the Service editor opens (or comes forward) with the item
+    /// selected, then its Edit slides… runs at that slide. The editor stays open.
+    /// </summary>
+    public void EditFromOperator(Id<Service> serviceId, Id<ServiceItem> itemId, int slideIndex, Window? owner)
+    {
+        Open(serviceId, owner);
+        if (open.FirstOrDefault(w => w.Edits(serviceId)) is not { } window || !window.ViewModel.SelectItem(itemId)) return;
+        window.EditSlidesAt(slideIndex);
+    }
+
+    /// <summary>
+    /// The operator window's Skip or Include (LIVE-043, C3.4 decisions 3 and 4): through the open Service editor when there
+    /// is one, else a short-lived edit session. Saves at once. True when saved.
+    /// </summary>
+    public bool SkipFromOperator(Id<Service> serviceId, Id<ServiceItem> itemId, Id<Slide> slideId, bool skipped, Window? owner)
+    {
+        if (open.FirstOrDefault(w => w.Edits(serviceId)) is { } window)
+            return window.ViewModel.SkipAndSave(itemId, slideId, skipped);
+        var skipping = new ServiceSkipping(
+            id =>
+            {
+                var session = composition.EditService(id, out var problem);
+                return (session, problem);
+            },
+            composition.Loaded,
+            composition.Drafts);
+        return skipping.SetSkipped(serviceId, itemId, slideId, skipped, new ServicePrompts(owner));
+    }
+
     /// <summary>Edit slides…: the catalog Song in the ordinary Show editor, or a copy editor on the Service's draft.</summary>
     private void OpenSlides(SlideEditOpening opening, ServiceEditorWindow owner)
     {

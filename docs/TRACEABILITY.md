@@ -277,8 +277,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
-| LIVE-042 | SHOULD | C3.4 | todo (owner, 2026-12-01) |
-| LIVE-043 | SHOULD | C3.4 | todo (owner, 2026-12-01) |
+| LIVE-042 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.EditSlideCommand, slide context menu in MainWindow.xaml, ServiceEditors.EditFromOperator, ServiceEditorViewModel.SelectItem, ServiceEditorWindow.EditSlidesAt, OperatorViewModelTests.LIVE_042_*, ServiceOperatorEditingTests.LIVE_042_* |
+| LIVE-043 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.SetSkippedCommand, SlideRow.SkipBlockedReason, ServiceEditorViewModel.SkipAndSave, ServiceSkipping, ServiceEditors.SkipFromOperator, OperatorViewModelTests.LIVE_043_*, ServiceOperatorEditingTests.LIVE_043_*, CompositionTests.LIVE_043_LIVE_040_* |
 | MODE-005 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; C2.2c: Go Live and Rehearse buttons, Mode badge, OperatorViewModelTests.MODE_005_*) |
 | ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
 | ACT-006 | MUST | C5.2 | todo |

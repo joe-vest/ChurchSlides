@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 
@@ -21,11 +22,14 @@ public sealed class ServiceItemRow : ObservableObject
         IsModified = item is ShowCopyItem;
         (Title, Kind, Status) = Describe(item, sequence);
         var slides = sequence.Show?.Slides ?? [];
+        var blocked = sequence.Show is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason : null;
         Slides = [.. sequence.Slides.Select((s, n) => new SlideRow(
             new SlideRef(item.Id, s.SlideId),
             SlideText(slides.FirstOrDefault(x => x.Id == s.SlideId), n),
             s.IsSkipped,
-            thumbnail))];
+            thumbnail,
+            Math.Max(0, slides.AsEnumerable().Select((x, i) => (x.Id, i)).FirstOrDefault(x => x.Id == s.SlideId).i),
+            blocked))];
     }
 
     /// <summary>An item's title, Kind and status, as the operator window and the Service editor show them (LIVE-006, SVC-026).</summary>
@@ -65,7 +69,7 @@ public sealed class ServiceItemRow : ObservableObject
 }
 
 /// <summary>One slide in the operator's list: label, thumbnail (loaded when first shown), Skipped, current, selected.</summary>
-public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<SlideRef, Task<ImageSource?>> load) : ObservableObject
+public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<SlideRef, Task<ImageSource?>> load, int index = 0, string? skipBlockedReason = null) : ObservableObject
 {
     private bool isCurrent;
     private bool isSelected;
@@ -75,6 +79,12 @@ public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<
     public SlideRef Ref { get; } = slide;
     public Id<Slide> SlideId => Ref.SlideId;
     public string Label { get; } = label;
+
+    /// <summary>The slide's place in its Show (from 0), for opening the slide editor at it (LIVE-042).</summary>
+    public int Index { get; } = index;
+
+    /// <summary>Why Skip and Include are off for this slide's Show: the cued-audio rule (SVC-025, LIVE-043); null when they work.</summary>
+    public string? SkipBlockedReason { get; } = skipBlockedReason;
 
     /// <summary>Greyed with a SKIPPED badge (LIVE-017).</summary>
     public bool IsSkipped { get; } = isSkipped;

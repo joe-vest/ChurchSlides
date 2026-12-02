@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4a done, C3.4b next)
+Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4a and C3.4b done, owner checklist next)
 
 ## Chunks
 
@@ -32,7 +32,7 @@ Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4a done, C3.4b next)
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
 | C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md passed 2026-12-01 (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
 | C3.3 | Service Templates and Placeholders | done, owner checklist passed 2026-12-02 (fix-ups in d199c93): plan agreed 2026-12-01 (docs/plans/C3.3.md). C3.3a done: ServiceCopying.ToTemplate, ShowItems.ClearToPlaceholder, ServiceItems.NewPlaceholder/EditPlaceholder, LoadedLibrary Service Templates, ServiceTemplateOperations, ServiceOperations.CreateFromTemplate, sample "Sunday Morning" + Communion liturgy, acceptance AS-01 (547 domain, 171 storage, 145 engine, 379 app tests). C3.3b done: Services window New with Start from and a Service Templates tab (Rename, Delete), Service editor Add and Edit Placeholder, fill mode on the search (per-filter locks, restored on leaving), Clear to Placeholder, "for ..." note, Save as Service Template (547 domain, 171 storage, 145 engine, 400 app tests). Owner runs docs/checklists/C3.3.md. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
-| C3.4 | Operator right-click and font size steps | plan agreed 2026-12-02 (docs/plans/C3.4.md). C3.4a done: font size steps (FontSizeSteps, A▲ A▼ in the Show and Template editors, Ctrl+] / Ctrl+[; SLD-021c). C3.4b operator right-click next (LIVE-042, LIVE-043) |
+| C3.4 | Operator right-click and font size steps | plan agreed 2026-12-02 (docs/plans/C3.4.md). C3.4a done: font size steps (FontSizeSteps, A▲ A▼ in the Show and Template editors, Ctrl+] / Ctrl+[; SLD-021c). C3.4b done: operator slide right-click ▸ Edit… (Service editor at the item, then the slide editor; LIVE-042) and Skip / Include (saves at once, through the open Service editor or a short-lived edit session; LIVE-043), 431 app tests. Owner runs docs/checklists/C3.4.md |
 | C4.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -149,6 +149,10 @@ Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4a done, C3.4b next)
   - Enter in a list paragraph with text is left to the control (decision 9). Until the next reload (any toolbar command, or reopening the slide), a later list at the same level that was split from this one by deeper items keeps its old start number in the editor; the Output and thumbnails are right.
 - From C3.1Ma:
   - `ListEditorTests.SLD_024_enter_in_a_list_paragraph_with_text_is_left_to_the_control_which_carries_the_list_on` failed once in a full `dotnet test` run and passed on every rerun. C3.2b saw it again (the Enter command needs keyboard focus, which windows in parallel tests take) and changed the list key tests to insert the break through the caret position instead of the command.
+- From C3.4b:
+  - The context menu, Edit… and the Service editor's "Save all" question are covered by tests and a menu smoke test; `ServiceEditors` (windows) has no automated test, so the checklist covers Edit… with the Service editor already open.
+  - Skip with no editor open, and a crash draft of that Service: the skip saves the file and the draft is put back (it then reads as changed elsewhere when the Service editor offers it).
+  - Skip and Include on the operator list show no confirmation or notice; the row greys at once (LIVE-040). A refused or failed save shows its error over the operator window.
 - From C3.3b:
   - The dialogs (New with Start from, Add Placeholder, Save as Service Template) are plain code-built windows (`Dialog` in `ServicePrompts.cs`); view-models are tested with fake prompts, nobody has used the dialogs on screen yet. The checklist covers them.
   - Clicking a Placeholder moves the focus to the search box (arrow keys in the list keep it there); Ctrl+Up/Down and Delete work as before when the list has the focus.

@@ -380,6 +380,30 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void LIVE_043_LIVE_040_skipping_the_current_slide_keeps_the_output_and_next_moves_on() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var session = composition.Session!;
+        var grace = session.State.Sequence.Items.First(i => i.Show?.Title == "Amazing Grace");
+        var first = new SlideRef(grace.ItemId, grace.Slides[0].SlideId);
+        var second = new SlideRef(grace.ItemId, grace.Slides[1].SlideId);
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        session.GoToSlide(new SlideTarget(first.SlideId, first.ItemId), CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+
+        var log = new FileLog(Path.Combine(LocalFolder, "logs", "editors.log"));
+        using var editors = new ServiceEditors(composition, new ShowEditors(composition, log));
+        Assert.True(editors.SkipFromOperator(SampleLibrary.ServiceId, first.ItemId, first.SlideId, skipped: true, owner: null));
+
+        Assert.Equal(first, session.State.Current); // LIVE-017: it stays on the Output
+        Assert.True(session.State.Sequence.Items.First(i => i.ItemId == grace.ItemId).Slides[0].IsSkipped);
+        session.Next(CommandOrigin.Operator);
+        Assert.Equal(second, session.State.Current);
+        var saved = composition.Library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!;
+        Assert.Contains(first.SlideId, ((ShowItem)saved.Items.First(i => i.Id == first.ItemId)).SkippedSlideIds);
+    });
+
+    [Fact]
     public void LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size() => OnUiThread(() =>
     {
         using var composition = Build(new FakeClock());

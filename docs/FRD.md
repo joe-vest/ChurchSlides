@@ -644,7 +644,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 |---|---|---|
 | LIVE-040 | SHOULD | Edits saved during presentation (for example fixing a typo) appear on the Output the next time that slide is displayed. If the edited slide is current, it refreshes after the save. The refresh doesn't fire `SlideDisplayed`. |
 | LIVE-041 | MUST | If the current slide or item is removed while presenting, the Output keeps showing what it shows. Next goes to the slide that followed the removed one, and Previous to the one that preceded it. |
-| LIVE-042 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Edit…**, which opens that item's slides in the slide editor at that slide, without going through the Service editor. The SVC-022 rules apply (a Presentation is forked into a Show Copy; a Song asks catalog or copy). |
+| LIVE-042 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Edit…**, which opens the Service editor at that item and the slide editor at that slide in one step. The SVC-022 rules apply (a Presentation is forked into a Show Copy; a Song asks catalog or copy). |
 | LIVE-043 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Skip** or **Include** for this Service (SVC-021), disabled with the reason for a Show with audio cues (SVC-025). |
 
 ---
@@ -864,3 +864,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C3.3 (owner, plan agreed 2026-12-01): VAR-004 note and SVC-005 additions: Save as Service Template clears Variable values (the app makes no defaults) and leaves out Show Copies whose catalog Show no longer exists, telling the user first.
 - Owner, 2026-12-02 (after the C3.3 checklist): SVC-002 adds a blank slide for one Service only (a Show Copy with no origin). New Service presets the very next Sunday, a week ahead on a Sunday (SVC-003, no wording change). The operator window's item buttons show ◀◀ and ▶▶ (LIVE-016, no wording change).
 - Owner, 2026-12-01 (after C3.2b): new SHOULD requirements, not yet given a chunk: SLD-021c (larger and smaller buttons beside the font size), LIVE-042 (right-click a slide in the operator window: Edit…), LIVE-043 (right-click a slide in the operator window: Skip or Include). Planned as chunk C3.4, after C3.3.
+- Owner, 2026-12-02 (C3.4 plan): LIVE-042 reworded. Edit… opens the Service editor at the item and then the slide editor at the slide (was: "without going through the Service editor"). The point was no extra clicks, not no window. The Service editor stays open.

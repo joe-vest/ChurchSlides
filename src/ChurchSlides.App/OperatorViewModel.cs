@@ -51,6 +51,18 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         LogoCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Logo, Operator), () => IsPresenting);
         ClickSlideCommand = new RelayCommand<SlideRow>(ClickSlide);
         ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
+        EditSlideCommand = new RelayCommand<SlideRow>(row =>
+        {
+            if (row is not null && session is { } open)
+                EditSlideRequested?.Invoke(open.State.Service.Id, row.Ref, row.Index);
+        });
+        SetSkippedCommand = new RelayCommand<SlideRow>(
+            row =>
+            {
+                if (row is not null && session is { } open)
+                    SkipRequested?.Invoke(open.State.Service.Id, row.Ref, !row.IsSkipped);
+            },
+            row => row is { SkipBlockedReason: null });
         CatalogCommand = new RelayCommand(() => CatalogRequested?.Invoke());
         TemplatesCommand = new RelayCommand(() => TemplatesRequested?.Invoke());
         ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
@@ -84,6 +96,20 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     /// <summary>The item's first displayable slide (LIVE-016); nothing for an item with none (LIVE-006).</summary>
     public IRelayCommand<ServiceItemRow> ClickItemCommand { get; }
+
+    /// <summary>Right-click ▸ Edit… (LIVE-042, C3.4 decision 1): the app opens the Service editor at the item and the slide editor at the slide.</summary>
+    public IRelayCommand<SlideRow> EditSlideCommand { get; }
+
+    public event Action<Id<Service>, SlideRef, int>? EditSlideRequested;
+
+    /// <summary>
+    /// Right-click ▸ Skip, or Include on a Skipped slide (LIVE-043, C3.4 decision 3): the app changes the Service and saves
+    /// it at once. Off for a Show with cued audio (SVC-025). Allowed while presenting (decision 6).
+    /// </summary>
+    public IRelayCommand<SlideRow> SetSkippedCommand { get; }
+
+    /// <summary>The Service, the slide, and whether it is to be Skipped (true) or Included (false).</summary>
+    public event Action<Id<Service>, SlideRef, bool>? SkipRequested;
 
     /// <summary>Catalog (C2.4 decision 2): the app opens the Catalog window. Allowed while presenting; a save updates the Output (LIVE-040).</summary>
     public IRelayCommand CatalogCommand { get; }

@@ -105,7 +105,31 @@
         <DataTemplate x:Key="SlideTemplate" DataType="{x:Type app:SlideRow}">
             <Button Style="{StaticResource PlainButton}" Margin="0,0,8,8"
                     Command="{Binding DataContext.ClickSlideCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                    CommandParameter="{Binding}">
+                    CommandParameter="{Binding}"
+                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ListBox}}">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="SlideMenu">
+                        <MenuItem x:Name="EditMenuItem" Header="Edit…"
+                                  Command="{Binding PlacementTarget.Tag.EditSlideCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                        <Separator />
+                        <MenuItem x:Name="SkipMenuItem" ToolTipService.ShowOnDisabled="True"
+                                  Command="{Binding PlacementTarget.Tag.SetSkippedCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  ToolTip="{Binding PlacementTarget.DataContext.SkipBlockedReason, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                            <MenuItem.Style>
+                                <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                    <Setter Property="Header" Value="Skip" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PlacementTarget.DataContext.IsSkipped, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Value="True">
+                                            <Setter Property="Header" Value="Include" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </MenuItem.Style>
+                        </MenuItem>
+                    </ContextMenu>
+                </Button.ContextMenu>
                 <StackPanel Width="164">
                     <Border x:Name="Frame" BorderThickness="2" BorderBrush="Transparent" Background="Black" Height="104">
                         <Grid>
