@@ -75,6 +75,8 @@ Last updated: 2026-12-01 (C3.3b done, owner checklist next; then C3.4)
   - **LIVE-043:** right-click a slide in the operator window ▸ **Skip** / **Include** for this Service (SVC-021, SVC-025). Plan note: decide whether it saves the Service at once and what happens when the Service is open in an editor with unsaved changes.
   - **SLD-021c:** small larger / smaller buttons beside the font size box (Show editor; the Template editor's size box too, for the box default). Plan note: step through the size list as common editors do; WPF's own IncreaseFontSize / DecreaseFontSize (Ctrl+] / Ctrl+[) are blocked in `SlideTextEditor` today and could become the shortcuts.
 
+- Owner, 2026-12-02 (after the C3.3 checklist, commit d199c93, whose message cites LIVE-020 by mistake: the item buttons are LIVE-016): New Service defaults to the very next Sunday; **Add blank slide** in the Service editor (SVC-002); Clear to Placeholder message reworded; the operator's item buttons are ◀◀ and ▶▶. "Everything else looks good": the C3.3 checklist passed.
+
 ## Open FRD questions
 
 | Question | Needed by |
