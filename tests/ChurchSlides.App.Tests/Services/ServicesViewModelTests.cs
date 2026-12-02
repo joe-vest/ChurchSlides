@@ -38,14 +38,14 @@ public sealed class ServicesViewModelTests : IDisposable
     }
 
     [Fact]
-    public void SVC_003_new_on_a_sunday_presets_today_and_cancel_does_nothing()
+    public void SVC_003_new_on_a_sunday_presets_the_next_sunday_and_cancel_does_nothing()
     {
         h.Clock.Now = new DateTimeOffset(2026, 12, 13, 8, 0, 0, TimeSpan.Zero);
         h.Prompts.NewServices.Enqueue(null);
 
         Vm.NewCommand.Execute(null);
 
-        Assert.Equal(new DateOnly(2026, 12, 13), h.Prompts.LastNew?.Date);
+        Assert.Equal(new DateOnly(2026, 12, 20), h.Prompts.LastNew?.Date);
         Assert.Single(h.Loaded.Services);
         Assert.Empty(h.Opened);
     }

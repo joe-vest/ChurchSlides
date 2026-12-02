@@ -155,6 +155,8 @@ public partial class ServiceEditorWindow : Window
 
     private void OnReset(object sender, RoutedEventArgs e) => Do(vm.ResetToCatalog);
 
+    private void OnAddBlank(object sender, RoutedEventArgs e) => Do(vm.AddBlankSlide);
+
     private void OnAddPlaceholder(object sender, RoutedEventArgs e) => Do(vm.AddPlaceholder);
 
     private void OnEditPlaceholder(object sender, RoutedEventArgs e) => Do(vm.EditPlaceholder);

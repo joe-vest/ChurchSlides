@@ -393,7 +393,7 @@ Library/
 | ID | Priority | Requirement |
 |---|---|---|
 | SVC-001 | MUST | A Service has a name, a date, an ordered list of Service Items, Variables, Timers, service-level Actions, and a Mode (Rehearse by default). |
-| SVC-002 | MUST | Service Items can be added (from the Catalog via search, as a Placeholder, or as a Scripture Item), removed, and reordered. |
+| SVC-002 | MUST | Service Items can be added (from the Catalog via search, as a Placeholder, as a blank slide for this Service only (owner, 2026-12-02), or as a Scripture Item), removed, and reordered. |
 | SVC-003 | MUST | Services can be created blank, created from a Service Template, duplicated, renamed, and deleted. |
 | SVC-004 | MUST | The Service list sorts by date, newest first. |
 | SVC-005 | SHOULD | A "Save as Service Template" action turns a Service into a Service Template. Show Copies become Show References to their catalog Show. Filled Placeholders that remember their label and filter (SVC-033) become Placeholders again. Scripture Items become Scripture Item stubs (SVC-030). Variable values are cleared (VAR-004). A Show Copy whose catalog Show no longer exists is left out, and the user is told before saving. |

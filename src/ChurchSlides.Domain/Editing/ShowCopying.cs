@@ -1,4 +1,5 @@
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
 
 namespace ChurchSlides.Domain.Editing;
 
@@ -25,6 +26,16 @@ public static class ShowCopying
             OriginShowId = catalogShow.Id,
         };
     }
+
+    /// <summary>
+    /// A Service-only item with one blank slide and no catalog Show (owner, 2026-12-02): a Show Copy with no origin, so it
+    /// can't be reverted and Save as Service Template leaves it out.
+    /// </summary>
+    public static ShowCopyItem NewBlank(string title, TemplateSet templates) => new()
+    {
+        Id = Id<ServiceItem>.New(),
+        LocalShow = ShowFactory.New(title, ShowKind.Presentation, default, templates),
+    };
 
     public static bool CanRevert(ShowCopyItem copy) => copy.OriginShowId is not null;
 

@@ -279,6 +279,13 @@ public sealed class ServiceEditorViewModel : ObservableObject
         Change(ServiceItems.Replace(Service, filled), filled.Id);
     }
 
+    /// <summary>Add blank slide: a Service-only item with one empty slide, after the selected item, selected (one undo step).</summary>
+    public void AddBlankSlide()
+    {
+        var item = ShowCopying.NewBlank("Blank slide", library.TemplateSet);
+        Change(ServiceItems.Insert(Service, itemIndex + 1, item), item.Id);
+    }
+
     // ---- Placeholders (SVC-002, SVC-031, SVC-033; C3.3 decisions 8-10) ----
 
     /// <summary>Add Placeholder…: asks for a label, Category and Kind, then inserts it after the selected item (one undo step).</summary>
@@ -324,7 +331,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public void ClearToPlaceholder()
     {
         if (!CanClear || SelectedItem is not ShowItem item) return;
-        if (item is ShowCopyItem && !prompts.Confirm("Your changes to this copy for this Service are lost.", "Clear")) return;
+        if (item is ShowCopyItem && !prompts.Confirm("If you clear to placeholder, you will lose the changes you made to these slides.", "Clear")) return;
         ReplaceSelected(ShowItems.ClearToPlaceholder(item));
     }
 

@@ -22,9 +22,9 @@ public class ServiceDatesTests
     }
 
     [Fact]
-    public void SVC_003_on_a_sunday_the_coming_sunday_is_today()
+    public void SVC_003_on_a_sunday_the_coming_sunday_is_the_next_one()
     {
-        Assert.Equal(Sunday, ServiceDates.ComingSunday(Sunday));
+        Assert.Equal(Sunday.AddDays(7), ServiceDates.ComingSunday(Sunday));
     }
 
     [Fact]

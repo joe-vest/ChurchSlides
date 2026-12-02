@@ -54,6 +54,29 @@ public sealed class ServicePlaceholderTests : IDisposable
     }
 
     [Fact]
+    public void SVC_002_add_blank_slide_inserts_a_service_only_item_after_the_selection_as_one_undo_step()
+    {
+        var vm = h.Edit();
+        vm.ItemIndex = 1;
+
+        vm.AddBlankSlide();
+
+        var added = Assert.IsType<ShowCopyItem>(vm.Service.Items[2]);
+        Assert.Null(added.OriginShowId);
+        Assert.Single(added.LocalShow.Slides);
+        Assert.Equal(2, vm.ItemIndex);
+        Assert.Single(vm.Slides);
+        Assert.True(vm.CanEditSlides);
+        Assert.False(vm.CanRevert);
+
+        Assert.True(vm.Save());
+        Assert.IsType<ShowCopyItem>(h.OnDisk(vm.ServiceId).Items[2]);
+
+        vm.Undo();
+        Assert.Equal(10, vm.Service.Items.Length);
+    }
+
+    [Fact]
     public void SVC_002_add_placeholder_cancel_and_an_empty_label_change_nothing()
     {
         var vm = h.Edit();
@@ -215,7 +238,7 @@ public sealed class ServicePlaceholderTests : IDisposable
         h.Prompts.Confirms.Enqueue(false);
         vm.ClearToPlaceholder();
         Assert.IsType<ShowCopyItem>(vm.Service.Items[index]);
-        Assert.Contains("Your changes to this copy for this Service are lost.", h.Prompts.Asked[^1]);
+        Assert.Contains("If you clear to placeholder, you will lose the changes you made to these slides.", h.Prompts.Asked[^1]);
 
         h.Prompts.Confirms.Enqueue(true);
         vm.ClearToPlaceholder();

@@ -149,6 +149,8 @@
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
                         <TextBlock DockPanel.Dock="Top" Text="Items" Style="{StaticResource ColumnHeading}" />
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Add blank slide" Click="OnAddBlank" Style="{StaticResource ToolButton}"
+                                    ToolTip="A slide for this Service only, to edit (Edit slides…)" />
                             <Button Content="Add Placeholder…" Click="OnAddPlaceholder" Style="{StaticResource ToolButton}"
                                     ToolTip="An empty slot to fill each week from the Catalog" />
                             <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding CanRemove}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
