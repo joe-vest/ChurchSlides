@@ -67,12 +67,13 @@ public sealed class SlideTextEditor : RichTextBox
         Bind(EditingCommands.ToggleNumbering, () => ToggleList(ListKind.Number));
         Bind(EditingCommands.IncreaseIndentation, () => ChangeIndent(1));
         Bind(EditingCommands.DecreaseIndentation, () => ChangeIndent(-1));
+        Bind(EditingCommands.IncreaseFontSize, () => StepFontSize(1));
+        Bind(EditingCommands.DecreaseFontSize, () => StepFontSize(-1));
         // Formatting the model can't store (C2.3 decision 16), and per-paragraph alignment (decision 8).
         foreach (var blocked in new[]
                  {
                      EditingCommands.AlignLeft, EditingCommands.AlignCenter, EditingCommands.AlignRight, EditingCommands.AlignJustify,
-                     EditingCommands.IncreaseFontSize, EditingCommands.DecreaseFontSize, EditingCommands.ToggleSubscript,
-                     EditingCommands.ToggleSuperscript,
+                     EditingCommands.ToggleSubscript, EditingCommands.ToggleSuperscript,
                  })
         {
             Bind(blocked, () => { });
@@ -141,6 +142,28 @@ public sealed class SlideTextEditor : RichTextBox
     {
         var relative = Math.Round(Math.Clamp(points, MinFontSize, MaxFontSize) / ReferenceLines, 6);
         FormatSelection(f => (f ?? RunFormat.None) with { FontSize = relative }, TextElement.FontSizeProperty, relative * canvasHeight);
+    }
+
+    /// <summary>
+    /// One step larger (<paramref name="direction"/> above 0) or smaller (SLD-021c). Each run steps from its own size, text
+    /// with none from the Template default; with a caret the next typed text takes the stepped size.
+    /// </summary>
+    public void StepFontSize(int direction)
+    {
+        var (start, end) = Caret;
+        if (start == end)
+        {
+            SetFontSize(FontSizeSteps.Step(SelectionFormat.FontSize ?? defaults.FontSizeRelative * ReferenceLines, direction));
+            return;
+        }
+        var model = Model;
+        var widened = RichTextEdit.ExpandToTokens(model, start, end);
+        Replace(RichTextEdit.Format(model, start, end, f =>
+        {
+            var points = (f?.FontSize ?? defaults.FontSizeRelative) * ReferenceLines;
+            var relative = Math.Round(FontSizeSteps.Step(points, direction) / ReferenceLines, 6);
+            return (f ?? RunFormat.None) with { FontSize = relative };
+        }), widened);
     }
 
     /// <summary>A color as <c>#RRGGBB</c>, or null for the Template default (removes the run's color, decision 6).</summary>

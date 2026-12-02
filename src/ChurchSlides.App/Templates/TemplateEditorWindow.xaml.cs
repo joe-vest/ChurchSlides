@@ -23,7 +23,6 @@ namespace ChurchSlides.App.Templates;
 /// </summary>
 public partial class TemplateEditorWindow : Window
 {
-    private static readonly double[] Sizes = [24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 90, 100, 110, 120, 140, 160];
 
     private readonly TemplateEditorViewModel vm;
     private readonly RenderThread thread;
@@ -45,7 +44,7 @@ public partial class TemplateEditorWindow : Window
         DataContext = vm;
 
         FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
-        SizeBox.ItemsSource = Sizes;
+        SizeBox.ItemsSource = FontSizeSteps.Sizes;
         FitBox.ItemsSource = Enum.GetValues<BackgroundFit>().Select(f => new EditorChoice<BackgroundFit>(f, f.ToString())).ToList();
         PictureFitBox.ItemsSource = FitBox.ItemsSource;
         HAlignBox.ItemsSource = Enum.GetValues<HorizontalAlign>().Select(a => new EditorChoice<HorizontalAlign>(a, a.ToString())).ToList();
@@ -278,6 +277,10 @@ public partial class TemplateEditorWindow : Window
         e.Handled = true;
         TypedSize();
     }
+
+    private void OnLarger(object sender, RoutedEventArgs e) => vm.StepFontSize(1);
+
+    private void OnSmaller(object sender, RoutedEventArgs e) => vm.StepFontSize(-1);
 
     private void OnSizeLostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {

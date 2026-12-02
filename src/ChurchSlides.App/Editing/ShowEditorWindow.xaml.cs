@@ -23,7 +23,6 @@ namespace ChurchSlides.App.Editing;
 /// </summary>
 public partial class ShowEditorWindow : Window
 {
-    private static readonly double[] Sizes = [24, 28, 32, 36, 40, 48, 56, 64, 72, 80, 90, 100, 110, 120, 140, 160];
     private static readonly double[] Spacings = [0.8, 1.0, 1.2, 1.5, 2.0];
 
     /// <summary>The drag and drop format of a slide being moved in the list: its index.</summary>
@@ -51,7 +50,7 @@ public partial class ShowEditorWindow : Window
         DataContext = vm;
 
         FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
-        SizeBox.ItemsSource = Sizes;
+        SizeBox.ItemsSource = FontSizeSteps.Sizes;
         HAlignBox.ItemsSource = new[] { "Align: Template", "Left", "Center", "Right" };
         VAlignBox.ItemsSource = new[] { "Vertical: Template", "Top", "Middle", "Bottom" };
         SpacingBox.ItemsSource = new[] { "Spacing: Template" }.Concat(Spacings.Select(s => s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
@@ -432,6 +431,10 @@ public partial class ShowEditorWindow : Window
         else
             MessageBox.Show(this, "Type a color as #RRGGBB, for example #FFD700.", "ChurchSlides");
     }
+
+    private void OnLarger(object sender, RoutedEventArgs e) => Do(() => editor.StepFontSize(1));
+
+    private void OnSmaller(object sender, RoutedEventArgs e) => Do(() => editor.StepFontSize(-1));
 
     private void OnBold(object sender, RoutedEventArgs e) => Do(editor.ToggleBold);
 

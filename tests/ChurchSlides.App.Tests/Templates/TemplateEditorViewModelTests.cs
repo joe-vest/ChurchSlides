@@ -218,6 +218,19 @@ public sealed class TemplateEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SLD_021c_template_box_size_steps_and_undoes() => Run("Hymns", vm =>
+    {
+        vm.FontSize = 72;
+        vm.StepFontSize(1);
+        Assert.Equal(80, vm.FontSize, 6);
+        vm.StepFontSize(-1);
+        vm.StepFontSize(-1);
+        Assert.Equal(64, vm.FontSize, 6);
+        vm.Undo();
+        Assert.Equal(72, vm.FontSize, 6);
+    });
+
+    [Fact]
     public void SAFE_003_undo_of_a_drag_restores_the_geometry_and_redo_brings_it_back() => Run("Hymns", vm =>
     {
         var before = vm.Template.Boxes[0].Geometry;

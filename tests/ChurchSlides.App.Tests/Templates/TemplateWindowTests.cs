@@ -79,6 +79,12 @@ public sealed class TemplateWindowTests : IDisposable
         Assert.Equal(2, overlay.Children.OfType<Rectangle>().Count());
         Assert.Equal(0, ((ListBox)window.FindName("BoxList")).SelectedIndex);
 
+        // SLD-021c: the size buttons step the box default.
+        var size = vm.FontSize;
+        ((ButtonBase)window.FindName("LargerButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.True(vm.FontSize > size);
+        vm.Undo();
+
         vm.X = 20;
         Assert.True(vm.IsDirty);
         fake.Close.Enqueue(CloseChoice.Cancel);

@@ -120,6 +120,59 @@ public class SlideTextEditorTests
     });
 
     [Fact]
+    public void SLD_021c_larger_steps_each_run_from_its_own_size() => WithEditor(Doc(P(T("ab", new RunFormat { FontSize = 40.0 / 1080 }), T("cd", new RunFormat { FontSize = 100.0 / 1080 }))), (_, editor) =>
+    {
+        editor.Select(0, 4);
+        editor.StepFontSize(1);
+        var runs = editor.Model.Paragraphs[0].Inlines.Cast<TextRun>().ToList();
+        Assert.Equal(48.0 / 1080, runs[0].Format!.FontSize!.Value, 6);
+        Assert.Equal(110.0 / 1080, runs[1].Format!.FontSize!.Value, 6);
+        Assert.Equal((0, 4), editor.Caret);
+    });
+
+    [Fact]
+    public void SLD_021c_unset_size_steps_from_the_template_default() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
+    {
+        var start = editor.SelectionFormat.FontSize!.Value;
+        editor.Select(0, 3);
+        editor.StepFontSize(1);
+        Assert.Equal(FontSizeSteps.Step(start, 1), editor.SelectionFormat.FontSize!.Value, 1);
+    });
+
+    [Fact]
+    public void SLD_021c_with_no_selection_sets_the_typing_size() => WithEditor(Doc(P(T("abc"))), (host, editor) =>
+    {
+        var start = editor.SelectionFormat.FontSize!.Value;
+        editor.Select(3, 3);
+        editor.StepFontSize(1);
+        host.Type("x");
+        var last = editor.Model.Paragraphs[0].Inlines.Cast<TextRun>().Last();
+        Assert.Equal("x", last.Text);
+        Assert.Equal(FontSizeSteps.Step(start, 1) / 1080, last.Format!.FontSize!.Value, 4);
+    });
+
+    [Fact]
+    public void SLD_021c_ctrl_bracket_shortcuts_step_the_size() => WithEditor(Doc(P(T("abc", new RunFormat { FontSize = 72.0 / 1080 }))), (_, editor) =>
+    {
+        editor.Select(0, 3);
+        EditingCommands.IncreaseFontSize.Execute(null, editor);
+        Assert.Equal(80, editor.SelectionFormat.FontSize);
+        EditingCommands.DecreaseFontSize.Execute(null, editor);
+        EditingCommands.DecreaseFontSize.Execute(null, editor);
+        Assert.Equal(64, editor.SelectionFormat.FontSize);
+    });
+
+    [Fact]
+    public void SLD_021c_one_step_is_one_undo_step() => WithEditor(Doc(P(T("abc", new RunFormat { FontSize = 72.0 / 1080 }))), (_, editor) =>
+    {
+        var paused = 0;
+        editor.TextPaused += (_, _) => paused++;
+        editor.Select(0, 3);
+        editor.StepFontSize(1);
+        Assert.Equal(1, paused);
+    });
+
+    [Fact]
     public void SLD_021_font_family_sets_the_range() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
     {
         editor.Select(1, 2);
@@ -240,10 +293,10 @@ public class SlideTextEditorTests
     // ---- Keys (decisions 8, 13, 16) ----
 
     [Fact]
-    public void SLD_021_alignment_and_size_keys_do_nothing() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
+    public void SLD_021_alignment_and_script_keys_do_nothing() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
     {
         editor.Select(0, 3);
-        foreach (var command in new[] { EditingCommands.AlignCenter, EditingCommands.AlignRight, EditingCommands.IncreaseFontSize, EditingCommands.ToggleSubscript })
+        foreach (var command in new[] { EditingCommands.AlignCenter, EditingCommands.AlignRight, EditingCommands.ToggleSubscript })
             command.Execute(null, editor);
         AssertRich(Doc(P(T("abc"))), editor.Model);
         Assert.Equal(TextAlignment.Center, editor.Document.TextAlignment);

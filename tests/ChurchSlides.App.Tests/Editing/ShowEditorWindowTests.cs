@@ -100,6 +100,13 @@ public sealed class ShowEditorWindowTests : IDisposable
         Dispatching.Until(() => editor.IsVisible && window.FindName("Picture") is Image { Source: not null });
         Assert.Equal(vm.CurrentSlide.TextBoxes[0].Content.ToPlainText(), editor.Model.ToPlainText());
 
+        // SLD-021c: the size buttons step the selection.
+        editor.Select(0, editor.Model.ToPlainText().Length);
+        ((ButtonBase)window.FindName("LargerButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Equal(72, editor.SelectionFormat.FontSize); // from the Template's 70.2
+        ((ButtonBase)window.FindName("SmallerButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Equal(64, editor.SelectionFormat.FontSize);
+
         editor.Select(0, editor.Model.ToPlainText().Length);
         editor.ReplaceSelection(RichText.Empty); // through the editor, as typing would
         Assert.True(vm.IsDirty);

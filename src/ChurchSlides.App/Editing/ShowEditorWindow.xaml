@@ -100,6 +100,8 @@
                                       IsTextSearchEnabled="True" DropDownClosed="OnFontChosen" KeyDown="OnFontKey" />
                             <ComboBox x:Name="SizeBox" Width="64" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Size (points of a 1080-line screen)"
                                       DropDownClosed="OnSizeChosen" KeyDown="OnSizeKey" />
+                            <Button x:Name="LargerButton" Content="A▲" Click="OnLarger" Style="{StaticResource ToolButton}" ToolTip="Larger (Ctrl+])" />
+                            <Button x:Name="SmallerButton" Content="A▼" Click="OnSmaller" Style="{StaticResource ToolButton}" ToolTip="Smaller (Ctrl+[)" />
                             <ToggleButton x:Name="ColorButton" Style="{StaticResource ToolToggle}" ToolTip="Color">
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="ColorSwatch" Width="14" Height="14" BorderBrush="#9AA0A6" BorderThickness="1" Margin="0,0,4,0" />

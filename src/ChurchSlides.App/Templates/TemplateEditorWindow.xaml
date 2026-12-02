@@ -141,6 +141,8 @@
                 <StackPanel Orientation="Horizontal" Margin="0,4">
                     <ComboBox x:Name="SizeBox" Width="70" IsEditable="True" ToolTip="Size (points of a 1080-line screen)"
                               DropDownClosed="OnSizeChosen" KeyDown="OnSizeKey" LostKeyboardFocus="OnSizeLostFocus" />
+                    <Button x:Name="LargerButton" Content="A▲" Click="OnLarger" Style="{StaticResource ToolButton}" ToolTip="Larger" />
+                    <Button x:Name="SmallerButton" Content="A▼" Click="OnSmaller" Style="{StaticResource ToolButton}" ToolTip="Smaller" />
                     <editing:ColorPicker x:Name="TextColor" ToolTip="Color" />
                     <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" Style="{StaticResource ToolToggle}" ToolTip="Bold" />
                     <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" Style="{StaticResource ToolToggle}" ToolTip="Italic" />

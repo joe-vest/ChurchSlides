@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4 plan agreed, C3.4a next)
+Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4a done, C3.4b next)
 
 ## Chunks
 
@@ -32,7 +32,7 @@ Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4 plan agreed, C3.4a n
 | C3.1M | Picture Boxes | done (docs/plans/C3.1M.md): C3.1Ma model, resolver and renderer done (every existing golden unchanged; new golden picture.png; sample logo on the "Sermon outline" title slide; 505 domain, 164 storage, 112 rendering, 343 app tests). C3.1Mb editors done (Show editor: Add picture…, select, move, resize, Fit, Delete box; Template editor: picture rows, Position, Fit, Remove; 359 app tests). Owner checklist docs/checklists/C3.1M.md passed (2026-12-01) |
 | C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md passed 2026-12-01 (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
 | C3.3 | Service Templates and Placeholders | done, owner checklist passed 2026-12-02 (fix-ups in d199c93): plan agreed 2026-12-01 (docs/plans/C3.3.md). C3.3a done: ServiceCopying.ToTemplate, ShowItems.ClearToPlaceholder, ServiceItems.NewPlaceholder/EditPlaceholder, LoadedLibrary Service Templates, ServiceTemplateOperations, ServiceOperations.CreateFromTemplate, sample "Sunday Morning" + Communion liturgy, acceptance AS-01 (547 domain, 171 storage, 145 engine, 379 app tests). C3.3b done: Services window New with Start from and a Service Templates tab (Rename, Delete), Service editor Add and Edit Placeholder, fill mode on the search (per-filter locks, restored on leaving), Clear to Placeholder, "for ..." note, Save as Service Template (547 domain, 171 storage, 145 engine, 400 app tests). Owner runs docs/checklists/C3.3.md. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
-| C3.4 | Operator right-click and font size steps | plan agreed 2026-12-02 (docs/plans/C3.4.md), execution next: C3.4a font size steps, C3.4b operator right-click (LIVE-042, LIVE-043, SLD-021c) |
+| C3.4 | Operator right-click and font size steps | plan agreed 2026-12-02 (docs/plans/C3.4.md). C3.4a done: font size steps (FontSizeSteps, A▲ A▼ in the Show and Template editors, Ctrl+] / Ctrl+[; SLD-021c). C3.4b operator right-click next (LIVE-042, LIVE-043) |
 | C4.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)

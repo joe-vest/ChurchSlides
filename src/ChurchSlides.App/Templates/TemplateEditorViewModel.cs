@@ -242,6 +242,9 @@ public sealed class TemplateEditorViewModel : ObservableObject
         });
     }
 
+    /// <summary>One step larger or smaller through the size list (SLD-021c); one undo step like setting the size.</summary>
+    public void StepFontSize(int direction) => FontSize = FontSizeSteps.Step(FontSize, direction);
+
     /// <summary><c>#RRGGBB</c>; anything else is ignored.</summary>
     public string ColorHex
     {
