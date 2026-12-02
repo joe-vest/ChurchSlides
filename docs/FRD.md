@@ -64,7 +64,7 @@ Target environment for reference: the church projector is 1440×900 (16:10). The
 | DEC-014 | Folder sync is done by an external tool (Google Drive for Desktop in mirror mode). The app doesn't do its own network sync. It only has to behave safely in a synced folder. | The shared Drive folder works already. The app only needs to avoid conflicts. |
 | DEC-015 | Editing happens on both machines (home and church). Neither machine is read-only. | Someone might build a Service at church. |
 | DEC-016 | Only one output display. There's no stage display, NDI, or multi-output. | Not needed. |
-| DEC-017 | Only one Timer is expected to be visible at a time, but Timers are named objects and several may exist in a Service. | Supports the looping countdown use case. |
+| DEC-017 | Only one Timer is expected to be visible at a time, but Timers are named objects and several may exist. | Supports the looping countdown use case. |
 | DEC-018 | Only one audio track plays at a time. | Simplicity. |
 | DEC-019 | The phone remote can't change Rehearse or Live mode. | Product owner requirement. |
 | DEC-020 | Audio stops when the **operator** changes to a different Service Item (Next/Previous crossing an item boundary, Next item, Previous item, or clicking another item or a slide in another item, from the operator UI, hotkeys, clicker, or phone remote). It does **not** stop when the change is caused by an Action or a Cue. | Jumping out of a song means the operator has abandoned it. Automation authors keep full control and can add `StopAudio` explicitly. Resolves Q-003. |
@@ -89,15 +89,15 @@ Use these names exactly.
 | Template Box | `TemplateBox` | A named, positioned text region inside a Template, with default formatting. |
 | Category | `Category` | A flat label. Each Show has exactly one. Categories drive default Templates and Placeholder filtering. One built-in Category, Scripture, always exists (CAT-010). |
 | Tag | `Tag` | Optional, many per Show. `[COULD]` |
-| Service | `Service` | One dated run order. It holds an ordered list of Service Items, Variables, Timers, service-level actions, and a mode (Rehearse or Live). |
+| Service | `Service` | One dated run order. It holds an ordered list of Service Items, Variables, service-level actions, and a mode (Rehearse or Live). |
 | Service Item | `ServiceItem` | One entry in a Service. It has one of four forms: Show Reference, Show Copy, Placeholder, or Scripture. |
 | Show Reference | `ServiceItemKind.ShowReference` | A Service Item pointing to a catalog Show. It may carry a list of skipped slides. |
 | Show Copy | `ServiceItemKind.ShowCopy` | A Service Item holding its own Service-local copy of a Show, created by forking a reference. |
 | Placeholder | `ServiceItemKind.Placeholder` | An unfilled slot in a Service, optionally restricted to a Category and/or Kind. It is filled by choosing a Show. The word means only this. |
 | Scripture Item | `ServiceItemKind.Scripture` | A Service Item that generates Service-local slides from a Bible passage. |
-| Service Template | `ServiceTemplate` | A blueprint for creating new Services: Service Items (including Placeholders), variable definitions, Timer definitions, and service-level actions. |
+| Service Template | `ServiceTemplate` | A blueprint for creating new Services: Service Items (including Placeholders), variable definitions, and service-level actions. |
 | Variable | `Variable` | A named value defined on a Service, such as `preacher`. Slides reference it with a token. |
-| Timer | `Timer` | A named countdown object defined on a Service. It keeps running independently of which slide is displayed. |
+| Timer | `Timer` | A named countdown object defined once for the Library. It keeps running independently of which slide is displayed. |
 | Action | `Action` | A trigger, an optional delay, and an ordered list of Commands. |
 | Trigger | `Trigger` | The event that fires an Action. |
 | Command | `Command` | One operation an Action performs. |
@@ -132,10 +132,10 @@ Library
 │       ├── AudioTrack? (with Cue[])
 │       └── Action[]
 ├── Template[]
+├── Timer[] (in library.json)
 ├── ServiceTemplate[]
 ├── Service[]
 │   ├── Variable[]
-│   ├── Timer[]
 │   ├── Action[] (service-level)
 │   └── ServiceItem[] (ordered; each may carry Action[])
 │       ├── ShowReference → Show (+ skipped slide IDs)
@@ -202,7 +202,7 @@ record Cue(Guid SlideId, TimeSpan Position); // Position = absolute file time
 
 record Service(
   Guid Id, string Name, DateOnly Date, ServiceMode Mode,   // Mode is saved in the Service state file (LIB-013)
-  List<ServiceItem> Items, List<Variable> Variables, List<Timer> Timers,
+  List<ServiceItem> Items, List<Variable> Variables,
   List<Action> Actions, Guid? CreatedFromServiceTemplateId);
 
 record ServiceItem(
@@ -223,7 +223,7 @@ record ScriptureSpec(
 
 record Variable(string Name, string Value);
 
-record Timer(
+record Timer(                     // in library.json (TMR-001)
   string Name, TimerType Type, TimeOnly? TargetClockTime, TimeSpan? Duration,
   TimerEndBehavior EndBehavior, int WarningThresholdSeconds, string? WarningColorHex,
   bool AutoStartOnDisplay);
@@ -457,7 +457,7 @@ Library/
 
 | ID | Priority | Requirement |
 |---|---|---|
-| TMR-001 | MUST | A Timer is a named object defined on a Service (or a Service Template, from which it is copied). Timer names follow the Variable rules (VAR-001): case-insensitive, unique within a Service, letters, digits, and underscores only. |
+| TMR-001 | MUST | A Timer is a named object defined once for the Library (in `library.json`). Every Service can show and start any of them. Timer names follow the Variable rules (VAR-001): case-insensitive, unique in the Library, letters, digits, and underscores only. |
 | TMR-002 | MUST | Timer types: **Countdown to clock time** (target time of day, such as 10:00) and **Countdown duration** (for example 5:00). |
 | TMR-003 | MUST | Timer states: Stopped, Running, Expired. |
 | TMR-004 | MUST | Once started, a Timer keeps running regardless of which slide is displayed or whether it's visible. Several slides showing the same Timer show the same value. |
@@ -866,3 +866,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Owner, 2026-12-01 (after C3.2b): new SHOULD requirements, not yet given a chunk: SLD-021c (larger and smaller buttons beside the font size), LIVE-042 (right-click a slide in the operator window: Edit…), LIVE-043 (right-click a slide in the operator window: Skip or Include). Planned as chunk C3.4, after C3.3.
 - Owner, 2026-12-02 (C3.4 plan): LIVE-042 reworded. Edit… opens the Service editor at the item and then the slide editor at the slide (was: "without going through the Service editor"). The point was no extra clicks, not no window. The Service editor stays open.
 - C4.1 (owner, plan agreed 2026-12-02): AUD-018 note added. Cues use the output's reported position with no latency offset; at the church that is about 87 ms before the sound is heard, under the ~125 ms people notice. Listen for it at G4.
+- C5.1c (owner, plan agreed 2026-12-02, after trying C5.1b): Timers are defined once for the Library, not per Service. TMR-001 reworded; DEC-017, the glossary (Service, Service Template, Timer) and the data model updated. Timer state stays per presentation (TMR-017).

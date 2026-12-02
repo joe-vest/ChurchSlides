@@ -131,7 +131,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-018 | MUST | C4.1 | partial (C4.1b: position is the output's played position plus the start, no latency offset (FRD note), primed reads after a seek, 10 ms poller, NAudioPlayerTests.AUD_018_*, PrimedReaderTests.AUD_018_*, CuePollerTests.AUD_018_*; heard on the church PC at G4) |
 | AUD-019 | SHOULD | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_016_another_show_with_the_same_file_*) |
 | AUD-020 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_020_*; IPlaybackClock for a later video player) |
-| TMR-001 | MUST | C5.1 | done (C5.1a: ServiceTimers add/define/remove, ServiceTimersTests.TMR_001_*; C5.1b: the Service editor's Timers tab, ServiceTimersTabTests.TMR_001_*, ServiceWindowTests.TMR_001_*) |
+| TMR-001 | MUST | C5.1, C5.1c | partial (reworded 2026-12-02: Library-wide, C5.1c; before: C5.1a: ServiceTimers add/define/remove, ServiceTimersTests.TMR_001_*; C5.1b: the Service editor's Timers tab, ServiceTimersTabTests.TMR_001_*, ServiceWindowTests.TMR_001_*) |
 | TMR-002 | MUST | C5.1 | done (C5.1a: both types and typed times, TimerTests.TMR_002_*, TimerFormatTests.TMR_002_*; C5.1b: typed in the Timers tab, ServiceTimersTabTests.TMR_002_*) |
 | TMR-003 | MUST | C5.1 | done (C5.1a: TimerState, TimerTests.TMR_012_*, TMR_005_TMR_007_*, TMR_017_*) |
 | TMR-004 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_004_*, OutputDriverTests.TMR_004_*; C5.1b: every stage group draws its slots, OutputStageTests.TMR_010_*, LIVE_032_*) |
