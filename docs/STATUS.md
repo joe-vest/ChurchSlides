@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-02 (C5.1a done)
+Last updated: 2026-12-02 (C5.1b done)
 
 ## Chunks
 
@@ -35,7 +35,7 @@ Last updated: 2026-12-02 (C5.1a done)
 | C3.4 | Operator right-click and font size steps | done, owner checklist docs/checklists/C3.4.md passed 2026-12-02. Plan agreed 2026-12-02 (docs/plans/C3.4.md). C3.4a done: font size steps (FontSizeSteps, A▲ A▼ in the Show and Template editors, Ctrl+] / Ctrl+[; SLD-021c). C3.4b done: operator slide right-click ▸ Edit… (Service editor at the item, then the slide editor; LIVE-042) and Skip / Include (saves at once, through the open Service editor or a short-lived edit session; LIVE-043), 431 app tests. |
 | C4.1 | Audio engine and cue controller | plan agreed 2026-12-02 (docs/plans/C4.1.md). C4.1a done (the audio rules on a fake player: `IAudioPlayer`, `AudioController`, `AudioStatus`, `StartAudio` / `StopAudio` / `RestartAudio` on the session, AudioEnded event; 180 engine tests). C4.1b done: `NAudioPlayer` (Mp3FileReader primed after the seek, Trim End in samples, WasapiPlayer shared 50 ms following the default device), `CuePoller` (10 ms thread, posts only when a Cue is due or each second), the toolbar indicator with Play / Restart and Stop, ♪ on the playing item, audio notices; `scripts/add-test-audio.ps1`; 18 audio tests, 438 app tests. Deviations in the plan. Owner checklist docs/checklists/C4.1.md passed 2026-12-02, except the device change (deferred, see Follow-ups). Owner, after trying it: Restart only while a track plays (AUD-001..007, AUD-013..021, DEC-020) |
 | C4.2 | Audio and cue editor UI | plan agreed 2026-12-02 (docs/plans/C4.2.md): C4.2a headless (cue editing rules, Audio tab view-model), C4.2b view (timeline, tab, editor player, checklist). Tap is Space while playing, editor has its own player blocked while the service plays, first Cue clears Skipped marks, no waveform (AUD-008..012, ACT-042, SVC-025). C4.2a done: `AudioEditing` and `CueTime` (Domain), `CueCrossing` (Engine, now used by `AudioController`), `AudioTabViewModel` with `IEditorAudio` / `EditorAudioTools`, `IEditorPrompts.ChooseAudio`; 583 domain, 182 engine, 457 app tests. Deviations in the plan. C4.2b done: `CueTimeline` (one drawn element, play head as a moved child visual), the Audio tab, `EditorAudio` (one second `NAudioPlayer` shared by every editor through per-editor handles, blocked while the service's audio plays), `AudioFiles.LengthOf`, `Composition.ImportAudio` / `AudioTools`; `scripts/add-test-audio.ps1` deleted; 20 audio, 468 app tests. Owner runs docs/checklists/C4.2.md (then G4 at the church) |
-| C5.1 | Timers | plan agreed 2026-12-02 (docs/plans/C5.1.md): C5.1a headless (TimerFormat, ServiceTimers, TimerService in the session, StartTimer/StopTimer, TimerExpired event, IOutputSurface.ShowTimers), C5.1b view (live slots as small bitmaps with shadow, right-aligned digit cells sized to the Timer, SecondTicker, Timers tab, checklist). No operator Timer controls; names fixed after Add (TMR-001..017). C5.1a done: `TimerFormat`, `ServiceTimers` (Domain), `TimerService`, `TimerValues`, `SecondAlignment`, `StartTimer` / `StopTimer` / `TickTimers` on the session, TimerExpired event, `ShowTimers` through `OutputDriver` (`OutputStage` draws nothing yet); 656 domain, 232 engine tests. Deviations in the plan. C5.1b next |
+| C5.1 | Timers | plan agreed 2026-12-02 (docs/plans/C5.1.md): C5.1a headless (TimerFormat, ServiceTimers, TimerService in the session, StartTimer/StopTimer, TimerExpired event, IOutputSurface.ShowTimers), C5.1b view (live slots as small bitmaps with shadow, right-aligned digit cells sized to the Timer, SecondTicker, Timers tab, checklist). No operator Timer controls; names fixed after Add (TMR-001..017). C5.1a done: `TimerFormat`, `ServiceTimers` (Domain), `TimerService`, `TimerValues`, `SecondAlignment`, `StartTimer` / `StopTimer` / `TickTimers` on the session, TimerExpired event, `ShowTimers` through `OutputDriver`; 656 domain, 232 engine tests. C5.1b done: Timer slots reserve widest-digit cells (`TextLayout`), `TimerSlot` draws each value right-aligned into a small bitmap with the warning color and the box's shadow, `OutputStage` live layer per slide group (only changed slots redrawn; Clear hides it; fades carry it; redraws over 10 ms logged), `SecondTicker`, the Service editor's Timers tab (`ServiceTimersViewModel`, `ServiceTimerRow`); 131 rendering, 480 app tests. Deviations in the plan. Owner runs docs/checklists/C5.1.md; G5 waits for C5.2 |
 | C5.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -105,7 +105,6 @@ Last updated: 2026-12-02 (C5.1a done)
   - C9.3: ReadyToRun for x86-64-v1, composite with the framework (the church CPU rejects most of the default code). Check the startup method count, imitating the old CPU on the development PC first.
 
 - From C2.1a:
-  - The renderer reserves a Timer's width with the placeholder `0:00:00` (`TextLayout.TimerPlaceholder`). C5.1 should check that the slot is wide enough for its fixed-cell digits (and the minus sign), and widen the placeholder if not.
   - An unreadable color in a resolved model falls back (text white, solid background black) rather than throwing. The pre-service check (C6.2) could report bad colors, if the editors can ever produce them.
 - From C2.1b:
   - Nothing removes old copies from `cache\images\` (one per image and size, so they pile up when the output resolution changes or images are replaced). Add a size cap or an age sweep at startup, perhaps in C9.2.
@@ -118,8 +117,7 @@ Last updated: 2026-12-02 (C5.1a done)
   - PLT-005: working set reached about 430 MB after presenting the sample Service with a 4K Output on the development PC (S6 peaked at 304 MB). Check the church PC's figure at G1 (its Output is smaller); if it is high there too, look at the pre-render window and caches in C9.2.
   - The operator list doesn't show a missing Show's title (the Service only holds its Id). The pre-service check (C6.2) or C2.5 could remember it.
 - From the owner's FreeShow screenshots (2026-11-30, local only in `temp/`):
-  - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits are drawn by C5.1, which must draw the shadow on its live slot too.
-  - C5.1: FreeShow Timers have names with spaces ("Start Service at 10:30 AM"), a separate overtime color and a Flash option. Ours follow the Variable name rule and have one warning color; check with the owner that this is enough.
+  - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits draw the shadow too (C5.1b).
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill. Planned in docs/plans/C3.2.md.
   - Done in C3.1M: the sermon title slide's logo is a Picture Box.
 - From C2.3a: `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` failed once while every test project ran at once, then passed alone and in two full runs. It looks timing-sensitive under load; make it wait on the event instead of a fixed time if it fails again.
@@ -178,7 +176,7 @@ Last updated: 2026-12-02 (C5.1a done)
   - `dotnet format` (the analyzers pass) crashes inside Roslyn with an access violation on this PC; `dotnet format whitespace` and `style` run clean. Retry after the next SDK update.
 - From C3.1c:
   - A slide background image is copied into `media/images/` when chosen, so Discard (or Undo) leaves it unused until the LIB-012 clean-up.
-  - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots (C5.1) don't draw a shadow yet.
+  - Deferred by the owner (2026-12-01): check the shadow's look and pre-render time ("with shadow" log lines) on the church projector at the next visit. Remove the tick if shadowed slides lag. Timer slots draw the box's shadow too (C5.1b).
   - The Show editor's new slide background row is covered by view-model tests, the existing window smoke test and the checklist; nobody has clicked it on screen yet.
 - Id<T> uses `Activator`/`MakeGenericType` in its converter factory. Fine now, revisit if trimming or AOT is ever wanted.
 - First schema bump: add its migration step and an end-to-end test that opens an older file through `FolderLibrary` (C1.3 only tests the chain with fake steps, because every kind is still version 1).

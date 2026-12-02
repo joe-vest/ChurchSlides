@@ -118,7 +118,7 @@ public static class SlideRenderer
     /// SLD-025: drawn into the text layer here, at pre-render, so a fade costs nothing more. Offsets and blur are fractions
     /// of canvas height; the color's alpha is the shadow's opacity.
     /// </summary>
-    private static DropShadowEffect? ShadowEffect(Shadow? shadow, int canvasHeight)
+    internal static DropShadowEffect? ShadowEffect(Shadow? shadow, int canvasHeight)
     {
         if (shadow is null) return null;
         var color = Paint.Color(shadow.ColorHex, Colors.Black);

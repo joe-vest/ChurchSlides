@@ -9,10 +9,12 @@ using ChurchSlides.Domain.Resolution;
 namespace ChurchSlides.Rendering;
 
 /// <summary>
-/// Where a Timer's digits go (TMR-010). C2.1 reserves the space; C5.1 draws the value each second.
-/// <see cref="Bounds"/> is in canvas pixels.
+/// Where a Timer's digits go (TMR-010): the space reserved for its usual longest value. <see cref="Bounds"/> and
+/// <see cref="Baseline"/> are in canvas pixels. Each digit takes a cell <see cref="DigitWidth"/> wide (the font's
+/// widest digit), so digits keep their places as the value changes (C5.1 decision 3). <see cref="Shadow"/> is the
+/// box's, drawn with the digits as with the baked text.
 /// </summary>
-public sealed record LiveSlot(RenderTimerRun Timer, Rect Bounds, HorizontalAlign Align);
+public sealed record LiveSlot(RenderTimerRun Timer, Rect Bounds, HorizontalAlign Align, double Baseline, double DigitWidth, Shadow? Shadow);
 
 /// <summary>
 /// One laid-out paragraph (SLD-024). <see cref="Origin"/> is the top-left of its text, after the indent; the list
@@ -35,8 +37,8 @@ public sealed record LaidOutBox(
 /// </summary>
 public static class TextLayout
 {
-    /// <summary>Reserves a Timer's width. Wide enough for <c>h:mm:ss</c>, the longest common value (TMR-009).</summary>
-    public const string TimerPlaceholder = "0:00:00";
+    /// <summary>A Timer's reserve when its run has none.</summary>
+    private const string DefaultReserve = "0:00";
 
     /// <summary>The space between a list marker's right edge and the text, as a fraction of the marker's font size.</summary>
     private const double MarkerGap = 0.3;
@@ -66,6 +68,7 @@ public static class TextLayout
         {
             var indent = box.Paragraphs[i].Indent * box.IndentStep * height;
             var (plain, ranges) = pieces[i];
+            plain = WidestDigits(plain, ranges, height);
             var text = NewText(plain.Length == 0 ? " " : plain, first, height); // an empty paragraph keeps one line's height
             text.MaxTextWidth = Math.Max(1, bounds.Width - indent);
             text.TextAlignment = alignment;
@@ -95,7 +98,11 @@ public static class TextLayout
             }
             paragraphs.Add(new LaidOutParagraph(text, at, marker, markerAt));
             foreach (var (start, length, run) in ranges.Where(r => r.Run is RenderTimerRun))
-                slots.Add(new LiveSlot((RenderTimerRun)run, text.BuildHighlightGeometry(at, start, length)?.Bounds ?? Rect.Empty, box.HAlign));
+            {
+                var slot = text.BuildHighlightGeometry(at, start, length)?.Bounds ?? Rect.Empty;
+                var baseline = slot.IsEmpty ? 0 : slot.Top + text.Baseline; // a Timer is alone in its box (TMR-009), so its line is the first
+                slots.Add(new LiveSlot((RenderTimerRun)run, slot, box.HAlign, baseline, WidestDigit(run.Style, height).Width, box.Shadow));
+            }
             y += text.Height;
         }
 
@@ -104,7 +111,39 @@ public static class TextLayout
         return new LaidOutBox(box, paragraphs.MoveToImmutable(), origin, width, totalHeight, overflows, slots.ToImmutable());
     }
 
-    /// <summary>A paragraph's text (a Timer as its placeholder) and where each run sits in it.</summary>
+    /// <summary>
+    /// The font's widest digit and its advance width, in canvas pixels (C5.1 decision 3). Kerning aside, a value drawn in
+    /// cells this wide fits the reserve written with this digit.
+    /// </summary>
+    public static (char Digit, double Width) WidestDigit(RunStyle style, double canvasHeight)
+    {
+        var widest = ('0', 0.0);
+        for (var d = '0'; d <= '9'; d++)
+        {
+            var width = NewText(d.ToString(), style, canvasHeight).WidthIncludingTrailingWhitespace;
+            if (width > widest.Item2) widest = (d, width);
+        }
+        return widest;
+    }
+
+    /// <summary>Writes each Timer's reserve with its font's widest digit, so the slot is as wide as its digit cells.</summary>
+    private static string WidestDigits(string plain, List<(int Start, int Length, RenderRun Run)> ranges, double canvasHeight)
+    {
+        if (!ranges.Any(r => r.Run is RenderTimerRun))
+            return plain;
+        var chars = plain.ToCharArray();
+        foreach (var (start, length, run) in ranges.Where(r => r.Run is RenderTimerRun))
+        {
+            var digit = WidestDigit(run.Style, canvasHeight).Digit;
+            for (var i = start; i < start + length; i++)
+            {
+                if (char.IsAsciiDigit(chars[i])) chars[i] = digit;
+            }
+        }
+        return new string(chars);
+    }
+
+    /// <summary>A paragraph's text (a Timer as its reserve, <see cref="RenderTimerRun.Reserve"/>) and where each run sits in it.</summary>
     private static (string Plain, List<(int Start, int Length, RenderRun Run)> Ranges) Pieces(RenderParagraph paragraph)
     {
         var plain = new StringBuilder();
@@ -114,7 +153,7 @@ public static class TextLayout
             var piece = run switch
             {
                 RenderTextRun textRun => textRun.Text,
-                RenderTimerRun => TimerPlaceholder,
+                RenderTimerRun timer => timer.Reserve.Length == 0 ? DefaultReserve : timer.Reserve,
                 _ => "",
             };
             if (piece.Length == 0)
@@ -125,7 +164,7 @@ public static class TextLayout
         return (plain.ToString(), ranges);
     }
 
-    private static FormattedText NewText(string text, RunStyle style, double canvasHeight) =>
+    internal static FormattedText NewText(string text, RunStyle style, double canvasHeight) =>
         new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, TypefaceOf(style),
             Math.Max(1, style.FontSize * canvasHeight), Paint.Brush(style.ColorHex), 1.0);
 
@@ -153,6 +192,6 @@ public static class TextLayout
         };
     }
 
-    private static Typeface TypefaceOf(RunStyle s) => new(new FontFamily(s.FontFamily),
+    internal static Typeface TypefaceOf(RunStyle s) => new(new FontFamily(s.FontFamily),
         s.Italic ? FontStyles.Italic : FontStyles.Normal, s.Bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal);
 }

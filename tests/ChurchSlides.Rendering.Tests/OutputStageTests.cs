@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Timers;
 using static ChurchSlides.Rendering.Tests.Models;
 
 namespace ChurchSlides.Rendering.Tests;
@@ -348,6 +349,97 @@ public sealed class OutputStageTests : IDisposable
         Assert.Equal(2, stats.Dropped);
         Assert.Equal(50.0, stats.LongestMs, 0.1);
     }
+
+    private static RenderModel Countdown(string background = "#C00000") => Slide(Solid(background), Box(Main,
+        [Para(new RenderTimerRun { TimerName = "Countdown", Style = Style(0.2), Reserve = "0:00", WarningThresholdSeconds = 60, WarningColorHex = "#FFFF00" })]));
+
+    private static TimerValues Values(string text, bool warning = false) =>
+        new([new KeyValuePair<string, TimerDisplay>("countdown", new TimerDisplay(text, warning, TimerState.Running))]);
+
+    [Fact]
+    public void TMR_010_LIVE_032_a_tick_redraws_only_the_slot_with_no_swap_and_no_fade() => OnUiThread(() =>
+    {
+        var stage = new OutputStage(NewWindow());
+        var swaps = 0;
+        var redraws = 0;
+        stage.Swapped += (_, _) => swaps++;
+        stage.TimersRedrawn += _ => redraws++;
+        stage.ShowTimers(Values("5:00"));
+        Shown(stage, Countdown(), ScreenState.Normal, Transition.Cut);
+        var slide = stage.Showing.Slide;
+        Assert.Equal("5:00", stage.TimerTexts["Countdown"]);
+        Assert.True(PixelsOtherThan(Snapshot(stage), Red) > 0, "the digits are drawn");
+
+        stage.ShowTimers(Values("4:59"));
+        stage.ShowTimers(Values("4:59"));
+
+        Assert.Equal("4:59", stage.TimerTexts["Countdown"]);
+        Assert.Equal(1, swaps);
+        Assert.Equal(1, redraws); // the same value again draws nothing
+        Assert.False(stage.IsFading);
+        Assert.Same(slide, stage.Showing.Slide);
+    });
+
+    [Fact]
+    public void TMR_006_the_warning_color_alone_redraws_the_slot() => OnUiThread(() =>
+    {
+        var stage = new OutputStage(NewWindow());
+        stage.ShowTimers(Values(":60"));
+        Shown(stage, Countdown("#000000"), ScreenState.Normal, Transition.Cut);
+        var redraws = 0;
+        stage.TimersRedrawn += _ => redraws++;
+
+        stage.ShowTimers(Values(":60", warning: true));
+
+        Assert.Equal(1, redraws);
+        Assert.True(PixelsOtherThan(Snapshot(stage), Colors.Black) > 0);
+    });
+
+    [Fact]
+    public void LIVE_011_clear_hides_the_timer_with_the_text() => OnUiThread(() =>
+    {
+        var stage = new OutputStage(NewWindow());
+        stage.ShowTimers(Values("5:00"));
+
+        Shown(stage, Countdown(), ScreenState.Clear, Transition.Cut);
+        stage.ShowTimers(Values("4:59"));
+
+        Assert.Equal(0, PixelsOtherThan(Snapshot(stage), Red));
+    });
+
+    [Fact]
+    public void LIVE_032_a_fade_brings_the_incoming_slides_timer_already_drawn() => OnUiThread(() =>
+    {
+        var window = NewWindow();
+        var stage = new OutputStage(window);
+        var host = Hosted(stage);
+        stage.ShowTimers(Values("2:00"));
+        Shown(stage, Numbered(1), ScreenState.Normal, Transition.Cut);
+        var countdown = Countdown();
+        Rendered(window, countdown);
+
+        stage.Show(countdown, ScreenState.Normal, new Transition(TimeSpan.FromMilliseconds(200)));
+        Assert.True(stage.IsFading);
+        Assert.Equal("2:00", stage.TimerTexts["Countdown"]);
+        stage.ShowTimers(Values("1:59")); // a tick mid-fade redraws the fading-in slot
+        Assert.Equal("1:59", stage.TimerTexts["Countdown"]);
+        Dispatching.Until(() => !stage.IsFading);
+
+        Assert.Equal("1:59", stage.TimerTexts["Countdown"]);
+        host.Close();
+    });
+
+    [Fact]
+    public void TMR_010_a_timer_the_values_dont_name_stays_empty() => OnUiThread(() =>
+    {
+        var stage = new OutputStage(NewWindow());
+        stage.ShowTimers(new TimerValues([]));
+
+        Shown(stage, Countdown(), ScreenState.Normal, Transition.Cut);
+
+        Assert.Empty(stage.TimerTexts);
+        Assert.Equal(0, PixelsOtherThan(Snapshot(stage), Red));
+    });
 
     /// <summary>A slide the renderer refuses: a negative font size gives a negative line height.</summary>
     private static RenderModel Unrenderable() => Slide(Solid("#000000"), Box(Main, Lines("Broken", Style(size: -1)), lineSpacing: 2));

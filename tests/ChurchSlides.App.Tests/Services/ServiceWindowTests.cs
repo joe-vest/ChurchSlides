@@ -68,6 +68,27 @@ public sealed class ServiceWindowTests
     });
 
     [Fact]
+    public void TMR_001_the_service_editor_has_a_timers_tab_with_a_row_per_timer() => OnUiThread(h =>
+    {
+        var vm = h.Edit();
+        h.Prompts.Texts.Enqueue("Countdown");
+        vm.Timers.Add();
+        var window = new ServiceEditorWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        var tab = Find<TabItem>(window, "TimersTab");
+        Assert.Equal("Timers", tab.Header);
+        tab.IsSelected = true;
+        Dispatching.Until(() => TryFind<ItemsControl>(window, "TimerList") is { Items.Count: 1 } list &&
+                                list.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter { IsLoaded: true });
+
+        h.Prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+        Assert.False(window.IsVisible);
+    });
+
+    [Fact]
     public void SVC_003_the_services_window_lists_the_service_templates_on_its_second_tab() => OnUiThread(h =>
     {
         var window = new ServicesWindow(h.ViewModel) { Left = -20000, Top = -20000, ShowActivated = false };

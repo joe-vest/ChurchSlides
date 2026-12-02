@@ -37,6 +37,7 @@ public sealed class Composition : IDisposable
     private readonly IAudioPlayer? audio;
     private readonly IAudioPlayer? editorPlayer;
     private readonly CuePoller? poller;
+    private readonly SecondTicker ticker;
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
     private CanvasAspect aspect;
@@ -93,7 +94,11 @@ public sealed class Composition : IDisposable
         CurrentPreview.RenderFailed += e => log.Error("Preview render failed", e);
         NextPreview.RenderFailed += e => log.Error("Preview render failed", e);
         OutputStage.Swapped += (_, time) => log.Write(string.Create(CultureInfo.InvariantCulture, $"Output swap {time.TotalMilliseconds:F0} ms after Show"));
+        OutputStage.TimersRedrawn += time => LogSlowRedraw("Output", time);
+        CurrentPreview.TimersRedrawn += time => LogSlowRedraw("Current Preview", time);
+        NextPreview.TimersRedrawn += time => LogSlowRedraw("Next Preview", time);
         RefreshLogo();
+        ticker = new SecondTicker(clock, () => Session?.TickTimers(), dispatcher); // the session ignores ticks while not presenting
 
         Watcher.Start();
         if (Loaded.Services.Count > 0)
@@ -346,12 +351,20 @@ public sealed class Composition : IDisposable
     public void Dispose()
     {
         Watcher.Dispose();
+        ticker.Dispose();
         CloseSession();
         poller?.Dispose();
         (audio as IDisposable)?.Dispose();
         (editorPlayer as IDisposable)?.Dispose();
         power.Dispose();
         RenderThread.Dispose();
+    }
+
+    /// <summary>C5.1 decision 4: a Timer slot redraw over 10 ms is logged, to be read on the church PC.</summary>
+    private void LogSlowRedraw(string stage, TimeSpan time)
+    {
+        if (time.TotalMilliseconds > 10)
+            log.Write(string.Create(CultureInfo.InvariantCulture, $"{stage} Timer redraw {time.TotalMilliseconds:F1} ms"));
     }
 
     /// <summary>A new pre-render window for the output size and canvas aspect (C2.1b follow-up), then everything re-sent.</summary>

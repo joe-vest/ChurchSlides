@@ -58,7 +58,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-022 | MUST | C2.3 | done (C2.3b/c: WPF RichTextBox as SlideTextEditor inside ShowEditorWindow) |
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | SHOULD | C3.1L | done (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb: FlowConverter lists, toolbar buttons, Tab/Shift+Tab/Enter/Backspace, paste keeps lists, ListEditorTests.SLD_024_*, EditorClipboardTests.SLD_024_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
-| SLD-025 | SHOULD | C3.1 | done (C3.1c: the Template editor Shadow tick, TemplateEditorViewModelTests.SLD_025_*; drawn at pre-render, SlideRendererTests.SLD_025_*, golden shadow.png; pre-render time in the log, PreRenderTests.SLD_025_*). Owner checks the look and time on the church PC |
+| SLD-025 | SHOULD | C3.1 | done (C3.1c: the Template editor Shadow tick, TemplateEditorViewModelTests.SLD_025_*; drawn at pre-render, SlideRendererTests.SLD_025_*, golden shadow.png; pre-render time in the log, PreRenderTests.SLD_025_*; C5.1b: on Timer slots too, TimerSlotTests.SLD_025_*, golden timer-slot.png). Owner checks the look and time on the church PC |
 | SLD-025a | COULD | backlog | todo (text outline) |
 | SLD-026 | MUST | C2.3 | done (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; C3.1Lb: list lines and their text start agree, EditorAgreementTests.SLD_026_list_*; C2.3c: canvas is the renderer's picture, ShowEditorViewModelTests.SLD_026_*, ShowEditorWindowTests.SLD_026_*) |
 | SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
@@ -131,20 +131,20 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-018 | MUST | C4.1 | partial (C4.1b: position is the output's played position plus the start, no latency offset (FRD note), primed reads after a seek, 10 ms poller, NAudioPlayerTests.AUD_018_*, PrimedReaderTests.AUD_018_*, CuePollerTests.AUD_018_*; heard on the church PC at G4) |
 | AUD-019 | SHOULD | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_016_another_show_with_the_same_file_*) |
 | AUD-020 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_020_*; IPlaybackClock for a later video player) |
-| TMR-001 | MUST | C5.1 | partial (C5.1a: ServiceTimers add/define/remove, ServiceTimersTests.TMR_001_*; Timers tab in C5.1b) |
-| TMR-002 | MUST | C5.1 | partial (C5.1a: both types and typed times, TimerTests.TMR_002_*, TimerFormatTests.TMR_002_*; Timers tab in C5.1b) |
+| TMR-001 | MUST | C5.1 | done (C5.1a: ServiceTimers add/define/remove, ServiceTimersTests.TMR_001_*; C5.1b: the Service editor's Timers tab, ServiceTimersTabTests.TMR_001_*, ServiceWindowTests.TMR_001_*) |
+| TMR-002 | MUST | C5.1 | done (C5.1a: both types and typed times, TimerTests.TMR_002_*, TimerFormatTests.TMR_002_*; C5.1b: typed in the Timers tab, ServiceTimersTabTests.TMR_002_*) |
 | TMR-003 | MUST | C5.1 | done (C5.1a: TimerState, TimerTests.TMR_012_*, TMR_005_TMR_007_*, TMR_017_*) |
-| TMR-004 | MUST | C5.1 | partial (C5.1a: TimerTests.TMR_004_*, OutputDriverTests.TMR_004_*; slots drawn in C5.1b) |
-| TMR-005 | MUST | C5.1 | partial (C5.1a: TimerTests.TMR_005_*, TimerFormatTests.TMR_005_*; Timers tab in C5.1b) |
-| TMR-006 | MUST | C5.1 | partial (C5.1a: warning flag and defaults, TimerTests.TMR_006_*, ServiceTimersTests.TMR_006_*; color on the slot and tab in C5.1b) |
+| TMR-004 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_004_*, OutputDriverTests.TMR_004_*; C5.1b: every stage group draws its slots, OutputStageTests.TMR_010_*, LIVE_032_*) |
+| TMR-005 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_005_*, TimerFormatTests.TMR_005_*; C5.1b: Timers tab, ServiceTimersTabTests.TMR_002_TMR_005_*; minus keeps its place, TimerSlotTests.TMR_010_*) |
+| TMR-006 | MUST | C5.1 | done (C5.1a: warning flag and defaults, TimerTests.TMR_006_*, ServiceTimersTests.TMR_006_*; C5.1b: color on the slot, TimerSlotTests.TMR_006_*, golden timer-slot.png, OutputStageTests.TMR_006_*; tab, ServiceTimersTabTests.TMR_006_*) |
 | TMR-007 | MUST | C5.1 | done (C5.1a: TimerExpired event once per start, TimerTests.TMR_007_*, TMR_005_TMR_007_*; its Actions are ACT-015 in C5.2) |
 | TMR-008 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_008_*) |
-| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; C5.1a: display format, TimerFormatTests.TMR_009_*; drawn on the slide in C5.1b) |
-| TMR-010 | MUST | C5.1 | partial (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; C5.1a: Reserve on the run, values apart from the state, TimerFormatTests.TMR_010_*, TimerTests.TMR_010_*; digits drawn in C5.1b) |
-| TMR-011 | MUST | C5.1 | partial (C5.1a: whole-second ends and alignment arithmetic, TimerTests.TMR_011_*, SecondAlignmentTests.TMR_011_*; SecondTicker in C5.1b) |
+| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; C5.1a: display format, TimerFormatTests.TMR_009_*; C5.1b: drawn in its slot, TimerSlotTests, OutputStageTests.TMR_010_*) |
+| TMR-010 | MUST | C5.1 | done (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; C5.1a: Reserve on the run, values apart from the state, TimerFormatTests.TMR_010_*, TimerTests.TMR_010_*; C5.1b: widest-digit cells, right-aligned, TimerSlotTests.TMR_010_*; only changed slots redrawn, no swap, OutputStageTests.TMR_010_*) |
+| TMR-011 | MUST | C5.1 | done (C5.1a: whole-second ends and alignment arithmetic, TimerTests.TMR_011_*, SecondAlignmentTests.TMR_011_*; C5.1b: SecondTicker, SecondTickerTests.TMR_011_*) |
 | TMR-012 | MUST | C5.1 | done (C5.1a: StartTimer / StopTimer on the session, TimerTests.TMR_012_*; run from Actions as ACT-029/030 in C5.2) |
-| TMR-013 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_*, ServiceTimersTests.TMR_013_*; tab checkbox with TMR-001 in C5.1b) |
-| TMR-014 | MUST | C5.1 | partial (C5.1a: TimerTests.TMR_014_*; shown on slots in C5.1b) |
+| TMR-013 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_*, ServiceTimersTests.TMR_013_*; C5.1b: Start when displayed in the tab, ServiceTimersTabTests.TMR_002_TMR_005_TMR_006_TMR_013_*) |
+| TMR-014 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_014_*; C5.1b: Stopped values drawn like any other, OutputStageTests.TMR_010_*) |
 | TMR-015 | COULD | C5.1 | todo |
 | TMR-016 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_TMR_016_*, TMR_016_MODE_002_*) |
 | ACT-001 | MUST | C5.2 | todo |
@@ -209,7 +209,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-009 | MUST | C1.5 | done (C1.5b) |
 | LIVE-016 | MUST | C1.5 | done (C1.5a sequence, C1.5b session; C2.2c: item buttons and header click, two-level list, OperatorViewModelTests.LIVE_016_*) |
 | LIVE-010 | MUST | C2.2 | done (C2.2b: OutputStageTests.LIVE_010_*; C2.2c: Black button and B / `.` hotkeys) |
-| LIVE-011 | MUST | C2.2 | done (C2.2b: Clear keeps the background, OutputStageTests.LIVE_011_*; C2.2c: Clear button and Esc / C hotkeys) |
+| LIVE-011 | MUST | C2.2 | done (C2.2b: Clear keeps the background, OutputStageTests.LIVE_011_*; C2.2c: Clear button and Esc / C hotkeys; C5.1b: Clear hides Timer slots too, OutputStageTests.LIVE_011_clear_hides_the_timer_*) |
 | LIVE-012 | MUST | C2.2 | done (C2.1b: LogoLayer fits the logo in the canvas on black, none set is black; C2.2b: OutputStageTests.LIVE_012_*; C2.2c: Logo button and L hotkey; C2.6a: a saved logo reaches the Logo screen at once, CompositionTests.LIVE_012_*; C2.6b: Choose… and Remove, SettingsViewModelTests.LIVE_012_*) |
 | LIVE-013 | MUST | C2.2 | done (C1.5b toggle logic; C2.2b: screen states are exclusive frames, OutputStageTests.LIVE_013_*; C2.2c: the active button is highlighted, OperatorViewModelTests.LIVE_013_*) |
 | LIVE-014 | MUST | C1.5 | done (C1.5b) |
@@ -220,7 +220,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-023 | COULD | C2.2 | todo |
 | LIVE-030 | MUST | C2.2 | done (C2.2a: crossfade clamped to 100-1000 ms, OutputDriverTests.LIVE_030_*; C2.2b: two-group crossfade, OutputStageTests.LIVE_030_*; C2.6a: library.json refuses a crossfade outside 100-1000 ms, SchemaAndValidationTests.LIVE_030_*, saved Cut applies at the next change, CompositionTests.LIVE_030_*; C2.6b: Cut / Crossfade and the duration slider, SettingsViewModelTests.LIVE_030_*) |
 | LIVE-031 | MUST | C2.2 | done (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*; G0 kept the crossfade; C2.6b: the setting stays visible) |
-| LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage) |
+| LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage; C5.1b: Timer ticks never swap or fade, a fade carries the slot, OutputStageTests.TMR_010_LIVE_032_*, LIVE_032_*) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
 | LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*; C2.5c: a fork saved while presenting stays on its slide, CompositionTests.LIVE_040_AS_06_*) |
 | REM-001 | SHOULD | C8.1 | todo |

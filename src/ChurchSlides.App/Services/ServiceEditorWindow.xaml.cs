@@ -114,6 +114,26 @@ public partial class ServiceEditorWindow : Window
         if (sender is FrameworkElement { DataContext: ServiceVariableRow row }) Do(() => vm.RemoveVariable(row.Name));
     }
 
+    private void OnAddTimer(object sender, RoutedEventArgs e) => Do(vm.Timers.Add);
+
+    private void OnDefineTimer(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ServiceTimerRow row }) Do(() => vm.Timers.Define(row.Name));
+    }
+
+    private void OnRemoveTimer(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ServiceTimerRow row }) Do(() => vm.Timers.Remove(row.Name));
+    }
+
+    /// <summary>Enter in a Timer's time field commits it, as leaving the field does.</summary>
+    private void OnTimerFieldKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not TextBox box) return;
+        BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateSource();
+        e.Handled = true;
+    }
+
     /// <summary>Opening the Variables tab puts the caret in the first not-filled value (decision 9).</summary>
     private void OnTabChanged(object sender, SelectionChangedEventArgs e)
     {
