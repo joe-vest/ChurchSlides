@@ -35,21 +35,7 @@ public static class ServiceVariables
     /// </summary>
     public static ImmutableArray<VariableRow> Rows(Service service, Func<Id<Show>, Show?> findShow, LibrarySettings settings)
     {
-        var used = new Dictionary<string, List<Id<ServiceItem>>>(VariableNames.Comparer);
-        var order = new List<string>(); // first spellings, in order of first use
-        foreach (var item in service.Items)
-        {
-            if (ShowOf(item, findShow) is not { } show) continue;
-            foreach (var name in NamesIn(show)) // one per name, so an item is listed once
-            {
-                if (!used.TryGetValue(name, out var items))
-                {
-                    used.Add(name, items = []);
-                    order.Add(name);
-                }
-                items.Add(item.Id);
-            }
-        }
+        var (order, used) = ServiceTokens.Usage(service, findShow, NameOf);
 
         var rows = ImmutableArray.CreateBuilder<VariableRow>();
         foreach (var name in order)
@@ -86,24 +72,15 @@ public static class ServiceVariables
     {
         var existing = service.Variables.FirstOrDefault(v => VariableNames.Comparer.Equals(v.Name, name));
         if (existing is null) return service;
-        var isUsed = service.Items.Any(i => ShowOf(i, findShow) is { } show && NamesIn(show).Contains(name, VariableNames.Comparer));
+        var isUsed = service.Items.Any(i => ServiceTokens.ShowOf(i, findShow) is { } show && NamesIn(show).Contains(name, VariableNames.Comparer));
         return isUsed ? service : service with { Variables = service.Variables.Remove(existing) };
     }
 
     /// <summary>The Variable names a Show's slides use, in order of first use, one per name ignoring case.</summary>
-    public static IEnumerable<string> NamesIn(Show show) => show.Slides
-        .SelectMany(s => s.TextBoxes)
-        .SelectMany(b => NamesIn(b.Content))
-        .Distinct(VariableNames.Comparer);
+    public static IEnumerable<string> NamesIn(Show show) => ServiceTokens.NamesIn(show, NameOf);
 
     /// <summary>The Variable names one text uses, in order of first use, one per name ignoring case.</summary>
-    public static IEnumerable<string> NamesIn(RichText text) => (text.Paragraphs.IsDefault ? [] : text.Paragraphs)
-        .SelectMany(p => p.Inlines)
-        .OfType<TokenRun>()
-        .Select(t => t.Token)
-        .OfType<VariableToken>()
-        .Select(v => v.Name)
-        .Distinct(VariableNames.Comparer);
+    public static IEnumerable<string> NamesIn(RichText text) => ServiceTokens.NamesIn(text, NameOf);
 
     /// <summary>
     /// The names the Show editor's Insert ▸ Variable menu offers (C3.2 decision 10): the Library list's and those used on
@@ -111,7 +88,7 @@ public static class ServiceVariables
     /// </summary>
     public static ImmutableArray<string> InsertNames(LibrarySettings settings, IEnumerable<Show> shows, IEnumerable<Service> services)
     {
-        var serviceShows = services.SelectMany(s => s.Items).Select(i => ShowOf(i, _ => null)).OfType<Show>();
+        var serviceShows = services.SelectMany(s => s.Items).Select(i => ServiceTokens.ShowOf(i, _ => null)).OfType<Show>();
         return [.. settings.Variables.Select(d => d.Name)
             .Concat(shows.Concat(serviceShows).SelectMany(NamesIn))
             .Distinct(VariableNames.Comparer)
@@ -122,12 +99,5 @@ public static class ServiceVariables
     public static VariableDefinition? Find(LibrarySettings settings, string name) =>
         settings.Variables.FirstOrDefault(d => VariableNames.Comparer.Equals(d.Name, name));
 
-    /// <summary>The Show an item plays: a catalog Show, a Show Copy, or generated Scripture; null otherwise.</summary>
-    private static Show? ShowOf(ServiceItem item, Func<Id<Show>, Show?> findShow) => item switch
-    {
-        ShowReferenceItem r => findShow(r.ShowId),
-        ShowCopyItem c => c.LocalShow,
-        ScriptureItem s => s.Generated,
-        _ => null,
-    };
+    private static string? NameOf(Token token) => (token as VariableToken)?.Name;
 }

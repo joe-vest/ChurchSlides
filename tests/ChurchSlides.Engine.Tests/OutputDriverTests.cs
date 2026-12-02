@@ -1,5 +1,8 @@
+using ChurchSlides.Domain.Time;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Engine.Timers;
 using static ChurchSlides.Engine.CommandOrigin;
 using static ChurchSlides.Engine.Tests.TestLibrary;
 
@@ -16,6 +19,9 @@ public class OutputDriverTests
     private sealed class FakeSurface : IOutputSurface
     {
         public readonly List<string> Log = [];
+        public readonly List<TimerValues> Timers = [];
+
+        public void ShowTimers(TimerValues timers) => Timers.Add(timers);
 
         public void Show(RenderModel? slide, ScreenState screen, Transition transition) =>
             Log.Add($"Show {Slide(slide)} {screen} {(int)transition.Duration.TotalMilliseconds}");
@@ -43,7 +49,7 @@ public class OutputDriverTests
         {
             _settings = settings ?? Settings();
             var loaded = LoadedLibrary.Load(Lib.Library);
-            Session = new PresentationSession(loaded.FindService(I<Service>(1))!, loaded.FindShow, e => throw e);
+            Session = new PresentationSession(loaded.FindService(I<Service>(1))!, loaded.FindShow, e => throw e, new SystemClock());
             Driver = new OutputDriver(Session, new SlideModels(loaded), () => _settings, Output, Current, Next);
         }
 
@@ -66,6 +72,28 @@ public class OutputDriverTests
             Driver.Dispose();
             Lib.Dispose();
         }
+    }
+
+    [Fact]
+    public void TMR_004_TMR_010_timer_values_reach_all_three_surfaces_at_the_start_and_on_each_change_without_a_swap()
+    {
+        using var rig = new Rig();
+        FakeSurface[] surfaces = [rig.Output, rig.Current, rig.Next];
+        Assert.All(surfaces, s => Assert.Single(s.Timers));
+
+        var service = rig.Session.State.Service with { Timers = [ServiceTimers.NewTimer("Loop")] };
+        rig.Session.Refresh(service);
+        rig.Live();
+        foreach (var s in surfaces) s.Timers.Clear();
+
+        rig.Session.StartTimer("Loop", Operator);
+
+        Assert.All(surfaces, s => Assert.Equal(TimerState.Running, Assert.Single(s.Timers).Find("loop")!.State));
+        Assert.All(surfaces, s => Assert.Empty(s.Log));
+
+        rig.Driver.Dispose();
+        rig.Session.StopTimer("Loop", Operator);
+        Assert.All(surfaces, s => Assert.Single(s.Timers));
     }
 
     [Fact]

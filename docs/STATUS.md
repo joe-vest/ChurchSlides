@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-02 (C5.1 plan agreed)
+Last updated: 2026-12-02 (C5.1a done)
 
 ## Chunks
 
@@ -35,7 +35,7 @@ Last updated: 2026-12-02 (C5.1 plan agreed)
 | C3.4 | Operator right-click and font size steps | done, owner checklist docs/checklists/C3.4.md passed 2026-12-02. Plan agreed 2026-12-02 (docs/plans/C3.4.md). C3.4a done: font size steps (FontSizeSteps, A▲ A▼ in the Show and Template editors, Ctrl+] / Ctrl+[; SLD-021c). C3.4b done: operator slide right-click ▸ Edit… (Service editor at the item, then the slide editor; LIVE-042) and Skip / Include (saves at once, through the open Service editor or a short-lived edit session; LIVE-043), 431 app tests. |
 | C4.1 | Audio engine and cue controller | plan agreed 2026-12-02 (docs/plans/C4.1.md). C4.1a done (the audio rules on a fake player: `IAudioPlayer`, `AudioController`, `AudioStatus`, `StartAudio` / `StopAudio` / `RestartAudio` on the session, AudioEnded event; 180 engine tests). C4.1b done: `NAudioPlayer` (Mp3FileReader primed after the seek, Trim End in samples, WasapiPlayer shared 50 ms following the default device), `CuePoller` (10 ms thread, posts only when a Cue is due or each second), the toolbar indicator with Play / Restart and Stop, ♪ on the playing item, audio notices; `scripts/add-test-audio.ps1`; 18 audio tests, 438 app tests. Deviations in the plan. Owner checklist docs/checklists/C4.1.md passed 2026-12-02, except the device change (deferred, see Follow-ups). Owner, after trying it: Restart only while a track plays (AUD-001..007, AUD-013..021, DEC-020) |
 | C4.2 | Audio and cue editor UI | plan agreed 2026-12-02 (docs/plans/C4.2.md): C4.2a headless (cue editing rules, Audio tab view-model), C4.2b view (timeline, tab, editor player, checklist). Tap is Space while playing, editor has its own player blocked while the service plays, first Cue clears Skipped marks, no waveform (AUD-008..012, ACT-042, SVC-025). C4.2a done: `AudioEditing` and `CueTime` (Domain), `CueCrossing` (Engine, now used by `AudioController`), `AudioTabViewModel` with `IEditorAudio` / `EditorAudioTools`, `IEditorPrompts.ChooseAudio`; 583 domain, 182 engine, 457 app tests. Deviations in the plan. C4.2b done: `CueTimeline` (one drawn element, play head as a moved child visual), the Audio tab, `EditorAudio` (one second `NAudioPlayer` shared by every editor through per-editor handles, blocked while the service's audio plays), `AudioFiles.LengthOf`, `Composition.ImportAudio` / `AudioTools`; `scripts/add-test-audio.ps1` deleted; 20 audio, 468 app tests. Owner runs docs/checklists/C4.2.md (then G4 at the church) |
-| C5.1 | Timers | plan agreed 2026-12-02 (docs/plans/C5.1.md): C5.1a headless (TimerFormat, ServiceTimers, TimerService in the session, StartTimer/StopTimer, TimerExpired event, IOutputSurface.ShowTimers), C5.1b view (live slots as small bitmaps with shadow, right-aligned digit cells sized to the Timer, SecondTicker, Timers tab, checklist). No operator Timer controls; names fixed after Add (TMR-001..017) |
+| C5.1 | Timers | plan agreed 2026-12-02 (docs/plans/C5.1.md): C5.1a headless (TimerFormat, ServiceTimers, TimerService in the session, StartTimer/StopTimer, TimerExpired event, IOutputSurface.ShowTimers), C5.1b view (live slots as small bitmaps with shadow, right-aligned digit cells sized to the Timer, SecondTicker, Timers tab, checklist). No operator Timer controls; names fixed after Add (TMR-001..017). C5.1a done: `TimerFormat`, `ServiceTimers` (Domain), `TimerService`, `TimerValues`, `SecondAlignment`, `StartTimer` / `StopTimer` / `TickTimers` on the session, TimerExpired event, `ShowTimers` through `OutputDriver` (`OutputStage` draws nothing yet); 656 domain, 232 engine tests. Deviations in the plan. C5.1b next |
 | C5.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -92,6 +92,8 @@ Last updated: 2026-12-02 (C5.1 plan agreed)
 | Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |
 
 ## Follow-ups (found, out of scope of the chunk that found them)
+
+- From C5.1a: one full `dotnet test` run (right after `dotnet format`) exited 1 and reported only 74 passed, 0 failed, for App.Tests (normally 468), as if the test host stopped early. The reason was not captured. Not reproduced in the next 10 runs. If it happens again, keep the whole output (`--blame` names the running test).
 
 - From C4.1 (owner, 2026-12-02): changing the Windows default output device mid-song is not yet checked. Check it before or at G4: does the sound follow the new device (stream routing), or stop with "Audio stopped: output device changed"?
 - From G0 (details in docs/SPIKE-RESULTS.md, "Open items"):

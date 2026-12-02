@@ -1,3 +1,4 @@
+using ChurchSlides.Domain.Time;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
@@ -86,7 +87,7 @@ public class AudioControllerTests
         public Rig()
         {
             Player = new FakeAudioPlayer(Log.Add);
-            Session = new PresentationSession(Standard(), id => Shows.GetValueOrDefault(id), e => throw e, Player);
+            Session = new PresentationSession(Standard(), id => Shows.GetValueOrDefault(id), e => throw e, new SystemClock(), Player);
             Session.StateChanged += s => Log.Add($"= {Fmt(s.Current)}");
             Session.EventRaised += e =>
             {
@@ -651,7 +652,7 @@ public class AudioControllerTests
     public void AUD_020_the_session_runs_with_no_audio_player()
     {
         var shows = new[] { SongA, SongB, Talk, SongD, SongE }.ToDictionary(s => s.Id);
-        var session = new PresentationSession(Standard(), id => shows.GetValueOrDefault(id), e => throw e);
+        var session = new PresentationSession(Standard(), id => shows.GetValueOrDefault(id), e => throw e, new SystemClock());
         session.StartPresenting(ServiceMode.Live, Operator);
 
         session.StartAudio(Automation);

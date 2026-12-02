@@ -66,4 +66,10 @@ public interface ICommandApi
     /// its Show has audio, else the last played item; then its track from Trim Start.
     /// </summary>
     void RestartAudio(CommandOrigin origin);
+
+    /// <summary>Starts a Stopped or restarts an Expired Timer; a Running one carries on (ACT-029, TMR-012).</summary>
+    void StartTimer(string name, CommandOrigin origin);
+
+    /// <summary>Returns a Timer to Stopped and resets it (ACT-030, TMR-012).</summary>
+    void StopTimer(string name, CommandOrigin origin);
 }

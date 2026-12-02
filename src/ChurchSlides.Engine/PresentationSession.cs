@@ -1,7 +1,10 @@
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
+using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine.Audio;
+using ChurchSlides.Engine.Timers;
 using Kind = ChurchSlides.Engine.PresentationEventKind;
 
 namespace ChurchSlides.Engine;
@@ -14,12 +17,15 @@ namespace ChurchSlides.Engine;
 /// current command finishes (ARCH 6.3). A throwing listener goes to <c>onListenerError</c> and the move goes on (SAFE-006).
 /// With an <see cref="IAudioPlayer"/>, the session also owns the audio rules (ARCH 6.5): an operator change of item stops
 /// audio before ItemChanged (DEC-020), and Cues reported by the poller move slides as Automation (AUD-006, AUD-017).
+/// The session also owns the Timers (ARCH 6.4): displaying a slide starts them (TMR-013), and <see cref="TickTimers"/>,
+/// called each whole second, updates their values without a new state (TMR-010).
 /// </summary>
 public sealed class PresentationSession : ICommandApi
 {
     private readonly Func<Id<Show>, Show?> _findShow;
     private readonly Action<Exception> _onListenerError;
     private readonly AudioController? _audio;
+    private readonly TimerService _timers;
     private readonly Queue<Action> _queue = new();
     private AudioStatus _lastAudio = AudioStatus.None;
     private bool _running;
@@ -29,11 +35,13 @@ public sealed class PresentationSession : ICommandApi
 
     /// <param name="findShow">Looks up catalog Shows; null means missing (SVC-026).</param>
     /// <param name="onListenerError">Receives exceptions thrown by listeners (the App logs them).</param>
+    /// <param name="clock">The time the Timers count by.</param>
     /// <param name="audio">Plays Show audio; null means no audio (AUD-020).</param>
     public PresentationSession(
         Service service,
         Func<Id<Show>, Show?> findShow,
         Action<Exception> onListenerError,
+        IClock clock,
         IAudioPlayer? audio = null)
     {
         _findShow = findShow;
@@ -41,6 +49,8 @@ public sealed class PresentationSession : ICommandApi
         _audio = audio is null ? null : new AudioController(audio);
         _anchor = ServiceSequence.Build(service, findShow);
         State = new PresentationState { Service = service, Sequence = _anchor };
+        _timers = new TimerService(clock, service);
+        Timers = _timers.Values();
     }
 
     public PresentationState State { get; private set; }
@@ -59,6 +69,12 @@ public sealed class PresentationSession : ICommandApi
     /// <summary>The file time of the playing track's next Cue, or null. Safe to read from the poller's thread.</summary>
     public TimeSpan? NextCueAt => _audio?.NextCueAt;
 
+    /// <summary>What every Timer shows. Updated while presenting; not part of <see cref="State"/> (TMR-010).</summary>
+    public TimerValues Timers { get; private set; }
+
+    /// <summary>Some Timer's text, warning or state changed.</summary>
+    public event Action<TimerValues>? TimersChanged;
+
     private ServiceSequence Sequence => State.Sequence;
 
     /// <summary>
@@ -76,6 +92,8 @@ public sealed class PresentationSession : ICommandApi
             Selected = State.Selected is { } s && sequence.Contains(s) ? s : null,
             CurrentRemoved = State.Current is { } c && !sequence.Contains(c),
         });
+        _timers.Reconcile(service);
+        NotifyTimers();
     });
 
     public void Next(CommandOrigin origin) => Run(() => MoveTo(State.NextSlide, origin));
@@ -119,6 +137,7 @@ public sealed class PresentationSession : ICommandApi
         if (State.IsPresenting) return;
         var start = State.Selected ?? Sequence.FirstDisplayable();
 
+        ResetTimers(); // TMR-017
         Raise(Kind.ServiceStarted, null, null, origin);
         SetState(State with { IsPresenting = true, Mode = mode, Selected = null, Current = start, Screen = ScreenState.Normal });
         if (start is { } s) Entered(s, itemChanged: true, origin);
@@ -128,6 +147,7 @@ public sealed class PresentationSession : ICommandApi
     {
         if (!State.IsPresenting) return;
         StopAudioNow();
+        ResetTimers(); // TMR-017
         SetState(State with
         {
             IsPresenting = false,
@@ -188,6 +208,57 @@ public sealed class PresentationSession : ICommandApi
         NotifyAudio();
     });
 
+    public void StartTimer(string name, CommandOrigin origin) => Run(() =>
+    {
+        if (!State.IsPresenting) return;
+        _timers.Start(name);
+        NotifyTimers();
+    });
+
+    public void StopTimer(string name, CommandOrigin origin) => Run(() =>
+    {
+        if (!State.IsPresenting) return;
+        _timers.Stop(name);
+        NotifyTimers();
+    });
+
+    /// <summary>
+    /// The App's tick on each whole second (TMR-011). Updates the values and raises TimerExpired for each Timer that
+    /// reached zero (TMR-007). Nothing while not presenting.
+    /// </summary>
+    public void TickTimers() => Run(() =>
+    {
+        if (!State.IsPresenting) return;
+        var expired = _timers.Tick();
+        NotifyTimers();
+        foreach (var name in expired)
+            Notify(EventRaised, new PresentationEvent(Kind.TimerExpired, null, null, CommandOrigin.Automation) { TimerName = name });
+    });
+
+    private void ResetTimers()
+    {
+        _timers.Reset();
+        NotifyTimers();
+    }
+
+    /// <summary>Starts the Stopped Timers a slide shows, whatever the screen state (TMR-013, C5.1 decision 6).</summary>
+    private void DisplayTimers(SlideRef slide)
+    {
+        var show = Sequence.Items.FirstOrDefault(i => i.ItemId == slide.ItemId)?.Show;
+        if (show?.Slides.FirstOrDefault(s => s.Id == slide.SlideId) is not { } found) return;
+        foreach (var name in ServiceTimers.NamesOn(found)) _timers.Display(name);
+        NotifyTimers();
+    }
+
+    /// <summary>Raises <see cref="TimersChanged"/> if some value differs from the last ones raised.</summary>
+    private void NotifyTimers()
+    {
+        var values = _timers.Values();
+        if (values.SameAs(Timers)) return;
+        Timers = values;
+        Notify(TimersChanged, values);
+    }
+
     private void StopAudioNow()
     {
         _audio?.Stop();
@@ -244,6 +315,7 @@ public sealed class PresentationSession : ICommandApi
 
     private void Entered(SlideRef slide, bool itemChanged, CommandOrigin origin)
     {
+        DisplayTimers(slide);
         if (itemChanged) Raise(Kind.ShowStarted, slide.ItemId, null, origin);
         Raise(Kind.SlideDisplayed, slide.ItemId, slide.SlideId, origin);
     }

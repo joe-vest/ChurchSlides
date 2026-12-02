@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Text;
+using ChurchSlides.Domain.Time;
 
 namespace ChurchSlides.Domain.Resolution;
 
@@ -157,6 +158,7 @@ public static class SlideResolver
                 {
                     Style = style,
                     TimerName = timer.Name,
+                    Reserve = TimerFormat.Reserve(timer),
                     WarningThresholdSeconds = timer.WarningThresholdSeconds,
                     WarningColorHex = timer.WarningColorHex,
                 };

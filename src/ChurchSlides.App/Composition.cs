@@ -149,7 +149,7 @@ public sealed class Composition : IDisposable
         if (Loaded.FindService(serviceId) is not { } service)
             return;
         CloseSession();
-        var session = new PresentationSession(service, Loaded.FindShow, e => log.Error("Presentation listener failed", e), audio);
+        var session = new PresentationSession(service, Loaded.FindShow, e => log.Error("Presentation listener failed", e), clock, audio);
         Session = session;
         driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);

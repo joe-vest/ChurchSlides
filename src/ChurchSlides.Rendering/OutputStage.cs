@@ -6,6 +6,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Timers;
 
 namespace ChurchSlides.Rendering;
 
@@ -105,6 +106,11 @@ public sealed class OutputStage : Viewbox, IOutputSurface
 
     /// <summary>The Logo screen's layer (from <see cref="LogoLayer"/>). Null shows black (LIVE-012).</summary>
     public void SetLogo(BackgroundLayer? layer) => logo = layer;
+
+    /// <summary>The Timer slots stay empty until C5.1b draws them.</summary>
+    public void ShowTimers(TimerValues timers)
+    {
+    }
 
     public void Show(RenderModel? slide, ScreenState screen, Transition transition)
     {

@@ -82,14 +82,21 @@ public enum PresentationEventKind
     /// <summary>A track reached Trim End or the file's end (ACT-016). Carries the item that played it. Not raised by
     /// Stop, another start or an operator item change.</summary>
     AudioEnded,
+
+    /// <summary>A Running Timer reached zero (ACT-015, TMR-007). Carries only <see cref="PresentationEvent.TimerName"/>.</summary>
+    TimerExpired,
 }
 
 /// <summary>
 /// One step of a move. SlideEnded and ShowEnded carry the slide and item being left, ItemChanged, ShowStarted and
-/// SlideDisplayed the ones entered. Show events have no slide; ServiceStarted and PresentingStopped have neither.
+/// SlideDisplayed the ones entered. Show events have no slide; ServiceStarted, PresentingStopped and TimerExpired have neither.
 /// </summary>
 public sealed record PresentationEvent(
     PresentationEventKind Kind,
     Id<ServiceItem>? ItemId,
     Id<Slide>? SlideId,
-    CommandOrigin Origin);
+    CommandOrigin Origin)
+{
+    /// <summary>Set on <see cref="PresentationEventKind.TimerExpired"/> only.</summary>
+    public string? TimerName { get; init; }
+}

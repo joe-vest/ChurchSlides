@@ -131,22 +131,22 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-018 | MUST | C4.1 | partial (C4.1b: position is the output's played position plus the start, no latency offset (FRD note), primed reads after a seek, 10 ms poller, NAudioPlayerTests.AUD_018_*, PrimedReaderTests.AUD_018_*, CuePollerTests.AUD_018_*; heard on the church PC at G4) |
 | AUD-019 | SHOULD | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_016_another_show_with_the_same_file_*) |
 | AUD-020 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_020_*; IPlaybackClock for a later video player) |
-| TMR-001 | MUST | C5.1 | todo |
-| TMR-002 | MUST | C5.1 | todo |
-| TMR-003 | MUST | C5.1 | todo |
-| TMR-004 | MUST | C5.1 | todo |
-| TMR-005 | MUST | C5.1 | todo |
-| TMR-006 | MUST | C5.1 | todo |
-| TMR-007 | MUST | C5.1 | todo |
-| TMR-008 | MUST | C5.1 | todo |
-| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; display format in C5.1) |
-| TMR-010 | MUST | C5.1 | partial (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; digits each second in C5.1) |
-| TMR-011 | MUST | C5.1 | todo |
-| TMR-012 | MUST | C5.1 | todo |
-| TMR-013 | MUST | C5.1 | todo |
-| TMR-014 | MUST | C5.1 | todo |
+| TMR-001 | MUST | C5.1 | partial (C5.1a: ServiceTimers add/define/remove, ServiceTimersTests.TMR_001_*; Timers tab in C5.1b) |
+| TMR-002 | MUST | C5.1 | partial (C5.1a: both types and typed times, TimerTests.TMR_002_*, TimerFormatTests.TMR_002_*; Timers tab in C5.1b) |
+| TMR-003 | MUST | C5.1 | done (C5.1a: TimerState, TimerTests.TMR_012_*, TMR_005_TMR_007_*, TMR_017_*) |
+| TMR-004 | MUST | C5.1 | partial (C5.1a: TimerTests.TMR_004_*, OutputDriverTests.TMR_004_*; slots drawn in C5.1b) |
+| TMR-005 | MUST | C5.1 | partial (C5.1a: TimerTests.TMR_005_*, TimerFormatTests.TMR_005_*; Timers tab in C5.1b) |
+| TMR-006 | MUST | C5.1 | partial (C5.1a: warning flag and defaults, TimerTests.TMR_006_*, ServiceTimersTests.TMR_006_*; color on the slot and tab in C5.1b) |
+| TMR-007 | MUST | C5.1 | done (C5.1a: TimerExpired event once per start, TimerTests.TMR_007_*, TMR_005_TMR_007_*; its Actions are ACT-015 in C5.2) |
+| TMR-008 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_008_*) |
+| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; C5.1a: display format, TimerFormatTests.TMR_009_*; drawn on the slide in C5.1b) |
+| TMR-010 | MUST | C5.1 | partial (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; C5.1a: Reserve on the run, values apart from the state, TimerFormatTests.TMR_010_*, TimerTests.TMR_010_*; digits drawn in C5.1b) |
+| TMR-011 | MUST | C5.1 | partial (C5.1a: whole-second ends and alignment arithmetic, TimerTests.TMR_011_*, SecondAlignmentTests.TMR_011_*; SecondTicker in C5.1b) |
+| TMR-012 | MUST | C5.1 | done (C5.1a: StartTimer / StopTimer on the session, TimerTests.TMR_012_*; run from Actions as ACT-029/030 in C5.2) |
+| TMR-013 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_*, ServiceTimersTests.TMR_013_*; tab checkbox with TMR-001 in C5.1b) |
+| TMR-014 | MUST | C5.1 | partial (C5.1a: TimerTests.TMR_014_*; shown on slots in C5.1b) |
 | TMR-015 | COULD | C5.1 | todo |
-| TMR-016 | MUST | C5.1 | todo |
+| TMR-016 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_TMR_016_*, TMR_016_MODE_002_*) |
 | ACT-001 | MUST | C5.2 | todo |
 | ACT-002 | MUST | C5.2 | partial (C1.1 model, C1.2b id remap; processor in C5.2) |
 | ACT-003 | MUST | C5.2 | todo |
@@ -156,7 +156,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-012 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
 | ACT-013 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C1.5b: re-going to the current slide fires nothing) |
 | ACT-014 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
-| ACT-015 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
+| ACT-015 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.1a: TimerExpired event; Actions in C5.2) |
 | ACT-016 | SHOULD | C1.3c, C4.1, C5.2 | partial (C1.3c: allowed levels checked on save; C4.1a: AudioEnded event only at a track's end) |
 | ACT-020 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-021 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
@@ -167,12 +167,12 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-026 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-027 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-028 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-029 | MUST | C5.2 | todo |
-| ACT-030 | MUST | C5.2 | todo |
+| ACT-029 | MUST | C5.2 | partial (C5.1a: session command StartTimer; run from Actions in C5.2) |
+| ACT-030 | MUST | C5.2 | partial (C5.1a: session command StopTimer; run from Actions in C5.2) |
 | ACT-031 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-032 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-040 | MUST | C5.2 | todo |
-| ACT-041 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
+| ACT-041 | MUST | C5.2 | partial (C1.5b session command; C5.1a: unknown Timer names do nothing, TimerTests.ACT_041_*; run from Actions in C5.2) |
 | ACT-042 | MUST | C5.2 | partial (C4.2a: attaching audio adds ShowStarted → StartAudio, the Audio tab's check box adds or removes exactly that Action, AudioEditingTests.ACT_042_*; it runs once C5.2 runs Actions) |
 | ACT-043 | SHOULD | C5.2 | todo |
 | ACT-044 | MUST NOT | C5.2 | todo |
@@ -284,5 +284,5 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-006 | MUST | C5.2 | todo |
 | ACT-033 | MUST | C1.3c, C5.2 | partial (C1.3c: Normal command in the model; C1.5b SetScreen(Normal); run from Actions in C5.2) |
 | AUD-021 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*) |
-| TMR-017 | MUST | C5.1 | todo |
+| TMR-017 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_017_*) |
 | CCLI-018 | MUST | C6.1 | todo |

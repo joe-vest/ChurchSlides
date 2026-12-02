@@ -81,6 +81,10 @@ public sealed record RenderTextRun : RenderRun
 public sealed record RenderTimerRun : RenderRun
 {
     public required string TimerName { get; init; }
+
+    /// <summary>The Timer's usual longest value, as zeros: the width its slot reserves (<see cref="Time.TimerFormat.Reserve"/>).</summary>
+    public string Reserve { get; init; } = "";
+
     public int WarningThresholdSeconds { get; init; }
     public string? WarningColorHex { get; init; }
 }

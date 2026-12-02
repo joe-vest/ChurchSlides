@@ -1,6 +1,7 @@
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
+using ChurchSlides.Engine.Timers;
 
 namespace ChurchSlides.Engine;
 
@@ -9,7 +10,8 @@ namespace ChurchSlides.Engine;
 /// screen state go to the Output with the Library's transition, and to the current Preview with a Cut; the next slide
 /// goes to the next Preview, Normal and Cut (LIVE-003, LIVE-008). Not presenting, all three are black (LIVE-018).
 /// Only changes are sent, so a state that leaves the slide and screen alone (an edit elsewhere) sends nothing.
-/// A removed current slide sends nothing, so the Output keeps its frame (LIVE-041).
+/// A removed current slide sends nothing, so the Output keeps its frame (LIVE-041). Timer values go to all three as
+/// they change, apart from the slides, so a tick never swaps or fades one (TMR-010, LIVE-032).
 /// </summary>
 public sealed class OutputDriver : IDisposable
 {
@@ -46,16 +48,29 @@ public sealed class OutputDriver : IDisposable
         _currentPreview = currentPreview;
         _nextPreview = nextPreview;
 
+        OnTimers(session.Timers);
         Send(session.State, Transition.Cut, force: true); // black at startup, no fade
         session.StateChanged += OnState;
+        session.TimersChanged += OnTimers;
     }
 
     /// <summary>Re-sends everything with a Cut, after an edit changed the current slide's model (LIVE-040).</summary>
     public void RefreshCurrent() => Send(_session.State, Transition.Cut, force: true);
 
-    public void Dispose() => _session.StateChanged -= OnState;
+    public void Dispose()
+    {
+        _session.StateChanged -= OnState;
+        _session.TimersChanged -= OnTimers;
+    }
 
     private void OnState(PresentationState state) => Send(state, FromSettings(), force: false);
+
+    private void OnTimers(TimerValues timers)
+    {
+        _output.ShowTimers(timers);
+        _currentPreview.ShowTimers(timers);
+        _nextPreview.ShowTimers(timers);
+    }
 
     private void Send(PresentationState state, Transition transition, bool force)
     {

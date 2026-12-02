@@ -1,6 +1,7 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
+using ChurchSlides.Domain.Time;
 using ChurchSlides.Storage;
 using static ChurchSlides.Engine.CommandOrigin;
 using static ChurchSlides.Engine.Tests.TestLibrary;
@@ -13,7 +14,7 @@ public class ServiceStateRecorderTests
     private static readonly DateOnly Day = new(2026, 12, 6);
 
     private static PresentationSession Session() =>
-        new(Service(1, Day, Ref(100, 10)), id => null, e => throw e);
+        new(Service(1, Day, Ref(100, 10)), id => null, e => throw e, new SystemClock());
 
     [Theory]
     [InlineData(ServiceMode.Live)]
