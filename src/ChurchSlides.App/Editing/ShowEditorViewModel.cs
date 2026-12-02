@@ -39,6 +39,9 @@ public interface IEditorPrompts
     /// <summary>A background image: a PNG, JPEG or BMP file (C3.1 decisions 6, 13). Null when cancelled.</summary>
     string? ChooseImage();
 
+    /// <summary>An MP3 file for the Show's audio (C4.2 decision 8, AUD-001). Null when cancelled.</summary>
+    string? ChooseAudio();
+
     void ShowError(string message);
 }
 
@@ -155,20 +158,23 @@ public sealed class ShowEditorViewModel : ObservableObject
         LoadedLibrary library,
         IEditorPrompts prompts,
         Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
-        Func<string, MediaImport>? importImage = null)
-        : this(new CatalogShowTarget(session), library, prompts, thumbnails, importImage: importImage)
+        Func<string, MediaImport>? importImage = null,
+        EditorAudioTools? audio = null)
+        : this(new CatalogShowTarget(session), library, prompts, thumbnails, importImage: importImage, audio: audio)
     {
     }
 
     /// <param name="slideIndex">The slide to open at (C2.5 decision 10).</param>
     /// <param name="importImage">Copies a chosen background image into the Library (LIB-003); null turns Choose image… off.</param>
+    /// <param name="audio">The Audio tab's player, file lengths and import (C4.2); null turns playback and Choose file… off.</param>
     public ShowEditorViewModel(
         IShowEditTarget target,
         LoadedLibrary library,
         IEditorPrompts prompts,
         Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
         int slideIndex = 0,
-        Func<string, MediaImport>? importImage = null)
+        Func<string, MediaImport>? importImage = null,
+        EditorAudioTools? audio = null)
     {
         this.target = target;
         this.library = library;
@@ -178,6 +184,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         ClearSlideBackgroundCommand = new RelayCommand(() => SetSlideBackground(null), () => HasSlideBackground);
 
         draftNotice = target.OfferDraft(prompts);
+        Audio = new AudioTabViewModel(() => Show, ChangeDetails, prompts, audio);
         StartOver(slideIndex);
     }
 
@@ -189,6 +196,9 @@ public sealed class ShowEditorViewModel : ObservableObject
     public Id<Show> ShowId => Show.Id;
 
     public IShowEditTarget Target => target;
+
+    /// <summary>The Audio tab (C4.2). Its changes are undo steps here; <see cref="Refresh"/> refreshes it.</summary>
+    public AudioTabViewModel Audio { get; }
 
     public bool IsDirty => target.IsDirty;
 
@@ -878,6 +888,7 @@ public sealed class ShowEditorViewModel : ObservableObject
             OnPropertyChanged(name);
         }
         ClearSlideBackgroundCommand.NotifyCanExecuteChanged();
+        Audio.Refresh();
         if (reloadEditor) EditorReload?.Invoke(Caret);
     }
 

@@ -1,5 +1,5 @@
-using System.Collections.Immutable;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 
 namespace ChurchSlides.Engine.Audio;
@@ -19,10 +19,7 @@ internal sealed class AudioController(IAudioPlayer player)
     private long _nextCueTicks = -1;
 
     /// <summary>Cues are read when the track starts, kept in order, inside the trim (C4.1 decision 4).</summary>
-    private sealed record Track(Id<ServiceItem> ItemId, Show Show, ImmutableArray<Cue> Cues, TimeSpan? Length)
-    {
-        public int NextCue { get; set; }
-    }
+    private sealed record Track(Id<ServiceItem> ItemId, Show Show, CueCrossing Cues, TimeSpan? Length);
 
     public Id<ServiceItem>? PlayingItem => _track?.ItemId;
 
@@ -48,14 +45,12 @@ internal sealed class AudioController(IAudioPlayer player)
         StopTrack();
         LastItem = itemId;
 
-        var from = audio.TrimStart ?? TimeSpan.Zero;
-        var until = audio.TrimEnd is { } end && end > from ? end : (TimeSpan?)null;
+        var (from, until) = AudioEditing.PlayRange(audio);
         var result = player.Play(audio.MediaPath, from, until);
         _notice = result.FailureNotice;
         if (!result.IsStarted) return;
 
-        ImmutableArray<Cue> cues = [.. audio.Cues.Where(c => c.Position >= from && (until is null || c.Position < until)).OrderBy(c => c.Position)];
-        _track = new Track(itemId, show, cues, until ?? result.Length);
+        _track = new Track(itemId, show, new CueCrossing(audio), until ?? result.Length);
         PublishNextCue();
     }
 
@@ -74,13 +69,7 @@ internal sealed class AudioController(IAudioPlayer player)
     {
         if (_track is not { } t) return null;
 
-        var position = player.Position;
-        Id<Slide>? last = null;
-        while (t.NextCue < t.Cues.Length && t.Cues[t.NextCue].Position <= position)
-        {
-            last = t.Cues[t.NextCue++].SlideId;
-        }
-
+        var last = t.Cues.Cross(player.Position);
         PublishNextCue();
         return last;
     }
@@ -114,7 +103,7 @@ internal sealed class AudioController(IAudioPlayer player)
 
     private void PublishNextCue()
     {
-        var ticks = _track is { } t && t.NextCue < t.Cues.Length ? t.Cues[t.NextCue].Position.Ticks : -1;
+        var ticks = _track?.Cues.NextAt?.Ticks ?? -1;
         Interlocked.Exchange(ref _nextCueTicks, ticks);
     }
 }

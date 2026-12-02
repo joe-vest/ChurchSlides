@@ -204,5 +204,7 @@ internal sealed class FakeServicePrompts : IServicePrompts
 
     public string? ChooseImage() => throw new NotSupportedException("The Service editor asks for no images.");
 
+    public string? ChooseAudio() => throw new NotSupportedException("The Service editor asks for no audio.");
+
     public void ShowError(string message) => Errors.Add(message);
 }

@@ -39,6 +39,12 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
 
     public virtual string? ChooseImage() => OpenImage("Choose the background image");
 
+    public string? ChooseAudio()
+    {
+        var dialog = new OpenFileDialog { Title = "Choose the audio file", Filter = "MP3 audio (*.mp3)|*.mp3" };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
     /// <summary>A PNG, JPEG or BMP file, or null when cancelled.</summary>
     protected string? OpenImage(string title)
     {

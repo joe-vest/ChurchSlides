@@ -103,7 +103,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-022 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5c Edit slides…: Presentations fork on the first change, Songs ask (Q-002), copy editor on the Service draft, ServiceSlideEditingTests.AS_06_SVC_022_*, SVC_022_*, ShowEditorWindowTests.SVC_022_*, CompositionTests.LIVE_040_AS_06_*) |
 | SVC-023 | MUST | C1.2, C2.5 | done (C1.2b data kept; C2.5b "Modified for this Service" on Show Copies; C2.5c set by a fork, ServiceSlideEditingTests.AS_06_SVC_022_SVC_023_*) |
 | SVC-024 | SHOULD | C2.5 | done (C1.2b logic; C2.5c Revert to catalog version, confirmed, disabled when the catalog Show is gone, ServiceSlideEditingTests.SVC_024_*) |
-| SVC-025 | MUST | C1.2, C1.3c, C2.5 | done (C1.2b logic, C1.3c InForce; C2.4c catalog Skip disabled; C2.5b Service Skip/Include disabled with the reason, ServiceEditorViewModelTests.SVC_025_*) |
+| SVC-025 | MUST | C1.2, C1.3c, C2.5 | done (C1.2b logic, C1.3c InForce; C2.4c catalog Skip disabled; C2.5b Service Skip/Include disabled with the reason, ServiceEditorViewModelTests.SVC_025_*; C4.2a: the first Cue clears the catalog Skipped marks with a note, AudioEditingTests.SVC_025_*, AudioTabViewModelTests.SVC_025_*) |
 | SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: Missing show, passed over; C2.5b: editor label, move and remove, ServiceEditorViewModelTests.SVC_026_*); pre-service check C6.2 |
 | SVC-030 | MUST | C3.3 | logic done (C1.2b instantiate; C3.3a ServiceOperations.CreateFromTemplate, sample "Sunday Morning", SundayBuildTests.AS_01_*); C3.3b: Services window New with Start from, ServicesViewModelTests.SVC_003_* |
 | SVC-031 | MUST | C3.3 | partial (C3.3a: ServiceItems.NewPlaceholder/EditPlaceholder, fill through the search with the Placeholder filters, ServiceItemsTests.SVC_031_*, SundayBuildTests.AS_01_*); C3.3b: fill mode in the Service editor, ShowSearchViewModel EnterFill/ExitFill, ServicePlaceholderTests.SVC_031_*, ServiceWindowTests.SVC_031_* |
@@ -118,11 +118,11 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-005 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_005_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
 | AUD-006 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AS_03_AUD_006_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
 | AUD-007 | MUST | C4.1 | done (the item opens at its first displayable slide, C1.5; C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*: audio starts only there) |
-| AUD-008 | MUST | C4.2 | todo |
-| AUD-009 | MUST | C4.2 | todo |
-| AUD-010 | MUST | C4.2 | todo |
-| AUD-011 | MUST | C4.2 | todo |
-| AUD-012 | COULD | C4.2 | todo |
+| AUD-008 | MUST | C4.2 | partial (C4.2a: Space taps the next slide's Cue while playing, one undo step each, AudioTabViewModelTests.AUD_008_*, AudioEditingTests.AUD_008_*; view in C4.2b) |
+| AUD-009 | MUST | C4.2 | partial (C4.2a: dropped Cue and trim markers are one undo step, the trim stops a second apart, AudioTabViewModelTests.AUD_009_*; timeline in C4.2b) |
+| AUD-010 | MUST | C4.2 | partial (C4.2a: click plays from the point, the preview follows Cues by crossing as live (CueCrossing shared with AudioController), AudioTabViewModelTests.AUD_010_*, AudioEditingTests.AUD_010_*, CueCrossingTests.AUD_010_*; view in C4.2b) |
+| AUD-011 | MUST | C4.2 | partial (C4.2a: m:ss.f format and parsing, typed Cues and trims, nudges, clamping, CueTimeTests.AUD_011_*, AudioEditingTests.AUD_011_*, AudioTabViewModelTests.AUD_011_*; view in C4.2b) |
+| AUD-012 | COULD | C4.2 | out of C4.2 (decision 13: no waveform) |
 | AUD-013 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_013_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: Play / Restart and Stop in the toolbar, the indicator from any item, ♪ on the header, OperatorViewModelTests.AUD_013_*) |
 | AUD-014 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_014_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: OperatorViewModelTests.AUD_013_play_on_an_item_*) |
 | AUD-015 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_015_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: one output at a time, NAudioPlayerTests.AUD_002_*) |
@@ -173,7 +173,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-032 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
 | ACT-040 | MUST | C5.2 | todo |
 | ACT-041 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-042 | MUST | C5.2 | todo |
+| ACT-042 | MUST | C5.2 | partial (C4.2a: attaching audio adds ShowStarted → StartAudio, the Audio tab's check box adds or removes exactly that Action, AudioEditingTests.ACT_042_*; it runs once C5.2 runs Actions) |
 | ACT-043 | SHOULD | C5.2 | todo |
 | ACT-044 | MUST NOT | C5.2 | todo |
 | MODE-001 | MUST | C1.3c, C6.1 | partial (C1.3c: Mode lives in the state file, not the Service) |

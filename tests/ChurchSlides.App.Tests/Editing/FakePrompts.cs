@@ -10,6 +10,7 @@ internal sealed class FakePrompts : IEditorPrompts
     public Queue<bool> Drafts { get; } = new();
     public Queue<string?> Names { get; } = new();
     public Queue<string?> Images { get; } = new();
+    public Queue<string?> AudioFiles { get; } = new();
     public List<string> Asked { get; } = [];
     public List<string> Errors { get; } = [];
 
@@ -41,6 +42,12 @@ internal sealed class FakePrompts : IEditorPrompts
     {
         Asked.Add("image");
         return Images.Dequeue();
+    }
+
+    public string? ChooseAudio()
+    {
+        Asked.Add("audio");
+        return AudioFiles.Dequeue();
     }
 
     public void ShowError(string message) => Errors.Add(message);
