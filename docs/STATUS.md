@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4 done, checklist passed; C4.1 next)
+Last updated: 2026-12-02 (C3.4 done, checklist passed; C4.1 plan agreed, C4.1a next)
 
 ## Chunks
 
@@ -33,7 +33,8 @@ Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4 done, checklist pass
 | C3.2 | Variables UI | done, owner checklist docs/checklists/C3.2.md passed 2026-12-01 (docs/plans/C3.2.md, agreed 2026-12-01): C3.2a done: Library Variable list in library.json (VariableDefinition, VariableListEditing, save checks), ServiceVariables (form rows, set, remove, Insert names), line breaks as newlines in text runs and values, new golden linebreak.png, sample Show "Catechism" with the Library list and values (532 domain, 170 storage, 116 rendering, 359 app tests). C3.2b done: Settings ▸ Variables tab (Add, Remove, Kind, Choices), the Service editor's Variables tab (one row per Variable used, drop-downs, tall Long text boxes, Tab between values, not-filled count in the tab header, "too long for its box" mark, Long text thumbnail, Remove on unused rows, each value one undo step), Insert ▸ Variable submenu, Shift+Enter line breaks in the slide editor (379 app tests) |
 | C3.3 | Service Templates and Placeholders | done, owner checklist passed 2026-12-02 (fix-ups in d199c93): plan agreed 2026-12-01 (docs/plans/C3.3.md). C3.3a done: ServiceCopying.ToTemplate, ShowItems.ClearToPlaceholder, ServiceItems.NewPlaceholder/EditPlaceholder, LoadedLibrary Service Templates, ServiceTemplateOperations, ServiceOperations.CreateFromTemplate, sample "Sunday Morning" + Communion liturgy, acceptance AS-01 (547 domain, 171 storage, 145 engine, 379 app tests). C3.3b done: Services window New with Start from and a Service Templates tab (Rename, Delete), Service editor Add and Edit Placeholder, fill mode on the search (per-filter locks, restored on leaving), Clear to Placeholder, "for ..." note, Save as Service Template (547 domain, 171 storage, 145 engine, 400 app tests). Owner runs docs/checklists/C3.3.md. No Service Template editor (Save as Service Template replaces by name); Variable values cleared on Save as |
 | C3.4 | Operator right-click and font size steps | done, owner checklist docs/checklists/C3.4.md passed 2026-12-02. Plan agreed 2026-12-02 (docs/plans/C3.4.md). C3.4a done: font size steps (FontSizeSteps, A▲ A▼ in the Show and Template editors, Ctrl+] / Ctrl+[; SLD-021c). C3.4b done: operator slide right-click ▸ Edit… (Service editor at the item, then the slide editor; LIVE-042) and Skip / Include (saves at once, through the open Service editor or a short-lived edit session; LIVE-043), 431 app tests. |
-| C4.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C4.1 | Audio engine and cue controller | plan agreed 2026-12-02 (docs/plans/C4.1.md), execution next: C4.1a engine headless (review gate), C4.1b NAudio player and operator controls (AUD-001..007, AUD-013..021, DEC-020) |
+| C4.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -76,6 +77,8 @@ Last updated: 2026-12-02 (C3.3 done, checklist passed; C3.4 done, checklist pass
   - **SLD-021c:** small larger / smaller buttons beside the font size box (Show editor; the Template editor's size box too, for the box default). Plan note: step through the size list as common editors do; WPF's own IncreaseFontSize / DecreaseFontSize (Ctrl+] / Ctrl+[) are blocked in `SlideTextEditor` today and could become the shortcuts.
 
 - Owner, 2026-12-02 (after the C3.3 checklist, commit d199c93, whose message cites LIVE-020 by mistake: the item buttons are LIVE-016): New Service defaults to the very next Sunday; **Add blank slide** in the Service editor (SVC-002); Clear to Placeholder message reworded; the operator's item buttons are ◀◀ and ▶▶. "Everything else looks good": the C3.3 checklist passed.
+
+- Owner, 2026-12-02 (C4.1 plan): until C5.2 runs Actions, audio starts from the operator's **Play** button only. **No latency offset**: Cues use the output's reported position (about 87 ms before the heard sound at the church, under the ~125 ms people notice and fine for lyrics); AUD-018 gets a note in C4.1b; listen for it at G4. Stop presenting stops audio. Replaces the G0 note that C4.1 must choose a measured or by-ear offset.
 
 ## Open FRD questions
 
