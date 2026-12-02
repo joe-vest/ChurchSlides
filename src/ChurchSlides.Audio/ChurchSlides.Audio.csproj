@@ -5,9 +5,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ChurchSlides.Audio.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
     <ProjectReference Include="..\ChurchSlides.Engine\ChurchSlides.Engine.csproj" />
   </ItemGroup>
 
 </Project>
-

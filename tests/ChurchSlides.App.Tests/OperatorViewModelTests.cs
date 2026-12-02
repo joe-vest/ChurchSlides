@@ -8,6 +8,8 @@ using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Audio;
+using ChurchSlides.Engine.Tests;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -49,11 +51,11 @@ public sealed class OperatorViewModelTests : IDisposable
     }
 
     /// <summary>Runs a test on an STA thread with a dispatcher, against a fresh composition and view-model.</summary>
-    private void WithViewModel(Action<OperatorViewModel, Composition> test) => Sta.Run(() =>
+    private void WithViewModel(Action<OperatorViewModel, Composition> test, IAudioPlayer? audio = null) => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         var log = new FileLog(Path.Combine(LocalFolder, "logs", "app.log"));
-        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, clock, [OneDisplay], log);
+        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, clock, [OneDisplay], log, audio: audio);
         using var vm = new OperatorViewModel(composition, log);
         test(vm, composition);
     });
@@ -432,4 +434,158 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.Equal(1, services);
         Assert.Equal([SampleLibrary.ServiceId], edited);
     });
+
+    private const string PlaySong = "play media/audio/river-of-grace.mp3 0-end";
+
+    /// <summary>Presents and goes to the cued sample song (River of Grace) as the operator.</summary>
+    private static ServiceItemRow PresentTheSong(OperatorViewModel vm)
+    {
+        if (!vm.IsPresenting)
+            vm.GoLiveCommand.Execute(null);
+        var song = Row(vm, r => r.Title == "River of Grace");
+        vm.ClickItemCommand.Execute(song);
+        return song;
+    }
+
+    [Fact]
+    public void AUD_013_indicator_shows_the_playing_show_from_another_item()
+    {
+        var player = new FakeAudioPlayer(_ => { });
+        WithViewModel((vm, composition) =>
+        {
+            Assert.False(vm.IsAudioPlaying);
+            Assert.Equal("", vm.AudioText);
+            var song = PresentTheSong(vm);
+            vm.PlayAudioCommand.Execute(null);
+            player.Position = TimeSpan.FromSeconds(83);
+            composition.Session!.ReportAudioPosition();
+
+            var other = vm.Items.First(r => r != song && r.Slides.Count > 0);
+            composition.Session.GoToItem(other.ItemId, CommandOrigin.Automation); // an Automation move keeps the song (DEC-020)
+
+            Assert.True(other.IsCurrent);
+            Assert.True(vm.IsAudioPlaying);
+            Assert.Equal("River of Grace  1:23 / 4:00", vm.AudioText);
+            Assert.True(vm.StopAudioCommand.CanExecute(null));
+            Assert.Equal("Restart", vm.PlayAudioLabel);
+        }, player);
+    }
+
+    [Fact]
+    public void AUD_013_play_on_an_item_with_audio_restart_and_stop_while_playing()
+    {
+        var log = new List<string>();
+        var player = new FakeAudioPlayer(log.Add);
+        WithViewModel((vm, composition) =>
+        {
+            vm.GoLiveCommand.Execute(null);
+            Assert.False(vm.ShowsPlayAudio); // the first item has no audio and nothing has played
+            var song = PresentTheSong(vm);
+
+            Assert.True(vm.ShowsPlayAudio);
+            Assert.Equal("Play", vm.PlayAudioLabel);
+            Assert.False(vm.StopAudioCommand.CanExecute(null));
+            vm.PlayAudioCommand.Execute(null);
+            Assert.Equal("Restart", vm.PlayAudioLabel);
+            Assert.True(vm.StopAudioCommand.CanExecute(null));
+
+            vm.NextCommand.Execute(null);
+            vm.PlayAudioCommand.Execute(null); // Restart: back to the first slide, playing from Trim Start
+            Assert.Equal(song.Slides[0].Ref, State(composition).Current);
+
+            vm.StopAudioCommand.Execute(null);
+            Assert.False(vm.IsAudioPlaying);
+            Assert.Equal("Play", vm.PlayAudioLabel);
+
+            vm.PlayAudioCommand.Execute(null);
+            vm.NextItemCommand.Execute(null); // the operator moves on: audio stops (DEC-020), Restart stays offered
+            Assert.False(vm.IsAudioPlaying);
+            Assert.True(vm.ShowsPlayAudio);
+            Assert.Equal("Restart", vm.PlayAudioLabel);
+            vm.PlayAudioCommand.Execute(null);
+            Assert.True(song.IsCurrent);
+            Assert.True(vm.IsAudioPlaying);
+
+            Assert.Equal([PlaySong, "stop", PlaySong, "stop", PlaySong, "stop", PlaySong], log);
+        }, player);
+    }
+
+    [Fact]
+    public void AUD_013_header_marks_the_playing_item() => WithViewModel((vm, _) =>
+    {
+        var song = PresentTheSong(vm);
+        Assert.False(song.IsAudioPlaying);
+
+        vm.PlayAudioCommand.Execute(null);
+
+        Assert.True(song.IsAudioPlaying);
+        Assert.Single(vm.Items, r => r.IsAudioPlaying);
+        vm.StopAudioCommand.Execute(null);
+        Assert.DoesNotContain(vm.Items, r => r.IsAudioPlaying);
+    }, new FakeAudioPlayer(_ => { }));
+
+    [Fact]
+    public void SAFE_006_missing_audio_file_shows_the_notice()
+    {
+        var player = new FakeAudioPlayer(_ => { });
+        player.Missing.Add("media/audio/river-of-grace.mp3");
+        WithViewModel((vm, _) =>
+        {
+            var song = PresentTheSong(vm);
+
+            vm.PlayAudioCommand.Execute(null);
+
+            Assert.Contains("Audio file missing: media/audio/river-of-grace.mp3", vm.Notices);
+            Assert.False(vm.IsAudioPlaying);
+            vm.NextCommand.Execute(null); // the slides go on
+            Assert.True(song.Slides[1].IsCurrent);
+        }, player);
+    }
+
+    [Fact]
+    public void SAFE_006_device_change_shows_audio_stopped()
+    {
+        var player = new FakeAudioPlayer(_ => { });
+        WithViewModel((vm, _) =>
+        {
+            PresentTheSong(vm);
+            vm.PlayAudioCommand.Execute(null);
+
+            player.RunOut(AudioEndReason.DeviceChanged); // the composition posts the end to the UI thread
+            Dispatching.Until(() => !vm.IsAudioPlaying);
+
+            Assert.Contains("Audio stopped: output device changed", vm.Notices);
+            Assert.True(vm.IsPresenting);
+        }, player);
+    }
+
+    [Fact]
+    public void AUD_013_the_toolbar_has_the_audio_indicator() => WithViewModel((vm, composition) =>
+    {
+        var window = new MainWindow(vm, new SystemReadout(composition.Frames), composition.CurrentPreview, composition.NextPreview)
+        {
+            Left = -20000,
+            Top = -20000,
+            WindowState = WindowState.Normal,
+            ShowActivated = false,
+        };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        var play = (Button)window.FindName("PlayAudioButton");
+        var stop = (Button)window.FindName("StopAudioButton");
+
+        Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("AudioNote")).Visibility);
+        Assert.Equal(Visibility.Collapsed, play.Visibility);
+        Assert.Equal(Visibility.Collapsed, stop.Visibility);
+
+        PresentTheSong(vm);
+        vm.PlayAudioCommand.Execute(null);
+        Dispatching.For(20);
+
+        Assert.Equal(Visibility.Visible, play.Visibility);
+        Assert.Equal("Restart", play.Content);
+        Assert.Equal(Visibility.Visible, stop.Visibility);
+        Assert.StartsWith("River of Grace", ((TextBlock)window.FindName("AudioText")).Text);
+        window.Close();
+    }, new FakeAudioPlayer(_ => { }));
 }

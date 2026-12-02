@@ -23,6 +23,7 @@
     <!-- The STA and dispatcher helpers are shared with the Rendering tests rather than copied. -->
     <Compile Include="..\ChurchSlides.Rendering.Tests\Sta.cs" Link="Shared\Sta.cs" />
     <Compile Include="..\ChurchSlides.Rendering.Tests\Dispatching.cs" Link="Shared\Dispatching.cs" />
+    <Compile Include="..\ChurchSlides.Engine.Tests\FakeAudioPlayer.cs" Link="Shared\FakeAudioPlayer.cs" />
   </ItemGroup>
 
   <ItemGroup>

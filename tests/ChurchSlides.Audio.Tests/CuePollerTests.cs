@@ -1,0 +1,89 @@
+using ChurchSlides.Domain;
+using ChurchSlides.Engine.Audio;
+
+namespace ChurchSlides.Audio.Tests;
+
+/// <summary>The poller's posting rule (C4.1 decision 5), one <c>Poll</c> at a time with no thread and no sound.</summary>
+public sealed class CuePollerTests
+{
+    private readonly FakePlayer player = new();
+    private readonly CountingContext context = new();
+    private TimeSpan? nextCue;
+    private int reports;
+
+    private CuePoller Poller() => new(player, () => nextCue, context, () => reports++);
+
+    private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
+
+    [Fact]
+    public void AUD_018_posts_only_when_a_cue_is_due_or_each_second()
+    {
+        using var poller = Poller();
+        player.IsPlaying = true;
+        nextCue = Ms(2500);
+
+        var posts = new List<int>();
+        for (var ms = 0; ms <= 3000; ms += 10)
+        {
+            player.Position = Ms(ms);
+            if (ms == 2600)
+                nextCue = Ms(4000); // the session crossed the Cue
+            var before = context.Posts;
+            Assert.True(poller.Poll());
+            if (context.Posts > before)
+                posts.Add(ms);
+        }
+
+        Assert.Equal([0, 1000, 2000, 2500, 3000], posts); // the first second, each second, the Cue once
+        Assert.Equal(5, reports);
+    }
+
+    [Fact]
+    public void AUD_018_nothing_is_posted_while_nothing_plays()
+    {
+        using var poller = Poller();
+        nextCue = Ms(0);
+
+        Assert.False(poller.Poll());
+        Assert.Equal(0, context.Posts);
+    }
+
+    [Fact]
+    public void AUD_013_after_a_restart_the_same_cue_is_posted_again()
+    {
+        using var poller = Poller();
+        player.IsPlaying = true;
+        nextCue = Ms(500);
+        player.Position = Ms(600);
+        poller.Poll();
+
+        player.Position = Ms(0); // Restart: back to Trim Start, same Cues
+        poller.Poll();
+        player.Position = Ms(600);
+        poller.Poll();
+
+        Assert.Equal(2, context.Posts); // the Cue, then the same Cue again
+    }
+
+    private sealed class CountingContext : SynchronizationContext
+    {
+        public int Posts { get; private set; }
+
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            Posts++;
+            d(state);
+        }
+    }
+
+    private sealed class FakePlayer : IAudioPlayer
+    {
+        public TimeSpan Position { get; set; }
+        public bool IsPlaying { get; set; }
+
+        public event Action<AudioEndReason>? Ended { add { } remove { } }
+
+        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until) => throw new NotSupportedException();
+        public void Stop() => throw new NotSupportedException();
+    }
+}

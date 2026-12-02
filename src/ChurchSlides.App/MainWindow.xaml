@@ -165,8 +165,11 @@
                     <Border x:Name="Header" Background="#303134" Padding="6,4" Margin="0,0,0,6">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="28" FontWeight="Bold" />
-                            <!-- The audio badge slot, empty until C4.1. -->
-                            <Border DockPanel.Dock="Right" Width="24" />
+                            <!-- ♪ while this item's audio plays (C4.1 decision 10). -->
+                            <Border DockPanel.Dock="Right" Width="24">
+                                <TextBlock Text="♪" Foreground="#81C995" HorizontalAlignment="Right" ToolTip="Audio playing"
+                                           Visibility="{Binding IsAudioPlaying, Converter={StaticResource Visible}}" />
+                            </Border>
                             <TextBlock DockPanel.Dock="Right" Text="Modified for this Service" Foreground="#8AB4F8" Margin="12,0,0,0"
                                        Visibility="{Binding IsModified, Converter={StaticResource Visible}}" />
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="#F28B82" Margin="12,0,0,0" />
@@ -200,8 +203,27 @@
                     <Button Content="Go Live" Command="{Binding GoLiveCommand}" Tag="{Binding IsLive}" Style="{StaticResource LiveButton}" />
                     <Button Content="Rehearse" Command="{Binding RehearseCommand}" Tag="{Binding IsRehearsing}" Style="{StaticResource RehearseButton}" />
                 </StackPanel>
-                <!-- The audio indicator slot, always visible, empty until C4.1. -->
-                <TextBlock DockPanel.Dock="Right" Text="♪" Foreground="#5F6368" FontSize="16" Margin="12,0" VerticalAlignment="Center" ToolTip="Audio" />
+                <!-- The audio indicator, always visible (AUD-013, C4.1 decision 10): grey ♪ with nothing playing; the playing
+                     Show, its time, Restart and Stop while playing, from any item; Play on a current item with audio. -->
+                <StackPanel x:Name="AudioIndicator" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="AudioNote" Text="♪" FontSize="16" VerticalAlignment="Center" ToolTip="Audio">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#5F6368" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAudioPlaying}" Value="True">
+                                        <Setter Property="Foreground" Value="#81C995" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock x:Name="AudioText" Text="{Binding AudioText}" Margin="6,0,4,0" VerticalAlignment="Center" />
+                    <Button x:Name="PlayAudioButton" Content="{Binding PlayAudioLabel}" Command="{Binding PlayAudioCommand}" Style="{StaticResource ToolButton}"
+                            Visibility="{Binding ShowsPlayAudio, Converter={StaticResource Visible}}" />
+                    <Button x:Name="StopAudioButton" Content="Stop" Command="{Binding StopAudioCommand}" Style="{StaticResource ToolButton}"
+                            Visibility="{Binding IsAudioPlaying, Converter={StaticResource Visible}}" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <ComboBox Width="260" Margin="0,0,12,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedService}" IsEnabled="{Binding CanChooseService}" />

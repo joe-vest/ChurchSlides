@@ -52,6 +52,18 @@ public class DependencyRuleTests
         Assert.Equal(Allowed.Keys.Order().ToArray(), onDisk);
     }
 
+    /// <summary>check.ps1 runs <c>dotnet test</c> on the solution, so a test project left out of it would never run.</summary>
+    [Fact]
+    public void Every_test_project_is_in_the_solution()
+    {
+        var root = Path.GetDirectoryName(SrcDir())!;
+        var solution = File.ReadAllText(Path.Combine(root, "ChurchSlides.slnx"));
+        var testProjects = Directory.GetDirectories(Path.Combine(root, "tests")).Select(d => Path.GetFileName(d)!).ToArray();
+
+        Assert.Contains("ChurchSlides.Audio.Tests", testProjects);
+        Assert.All(testProjects, name => Assert.Contains($"tests/{name}/{name}.csproj", solution));
+    }
+
     [Theory]
     [MemberData(nameof(Projects))]
     public void Project_references_only_allowed_projects(string project)

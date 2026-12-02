@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using Microsoft.Win32;
+using ChurchSlides.Audio;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Services;
 using ChurchSlides.App.Settings;
@@ -68,7 +69,7 @@ public partial class App : Application
         }
 
         var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
-        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext);
+        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write));
 
         vm = new OperatorViewModel(composition, log);
         readout = new SystemReadout(composition.Frames);

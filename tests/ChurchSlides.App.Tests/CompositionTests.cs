@@ -12,6 +12,7 @@ using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Tests;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -522,5 +523,31 @@ public sealed class CompositionTests : IDisposable
         composition.SetOutputDisplay(null);
         Assert.Equal(second, composition.Placement.Display);
         Assert.Equal(3, placements.Count);
+    });
+
+    [Fact]
+    public void AS_03_a_cued_song_advances_the_output() => OnUiThread(() =>
+    {
+        var log = new List<string>();
+        var player = new FakeAudioPlayer(log.Add);
+        var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, new FakeClock(), [OneDisplay],
+            new FileLog(Path.Combine(LocalFolder, "logs", "app.log")), audio: player);
+        var session = composition.Session!;
+        var song = session.State.Sequence.Items.Single(i => i.Show?.Title == "River of Grace");
+        session.StartPresenting(ServiceMode.Live, CommandOrigin.Operator);
+        session.GoToItem(song.ItemId, CommandOrigin.Operator);
+        session.StartAudio(CommandOrigin.Operator); // Play (C4.1 decision 1)
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        var first = composition.OutputStage.Showing.Slide;
+
+        player.Position = TimeSpan.FromSeconds(20.5); // past the second slide's Cue at 20 s: the poller thread sees it
+
+        var second = new SlideRef(song.ItemId, song.Slides[1].SlideId);
+        Dispatching.Until(() => session.State.Current == second);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is { } now && !ReferenceEquals(now, first));
+        Assert.Equal(TimeSpan.FromSeconds(20.5), session.Audio.Position);
+
+        composition.Dispose(); // the session goes: audio stops
+        Assert.Equal(["play media/audio/river-of-grace.mp3 0-end", "stop"], log);
     });
 }

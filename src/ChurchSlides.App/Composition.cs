@@ -6,7 +6,9 @@ using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Time;
+using ChurchSlides.Audio;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Audio;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -18,7 +20,8 @@ namespace ChurchSlides.App;
 /// <summary>
 /// Builds the app's objects by hand, once, at startup (C2.2 decision 3: no DI container). Build it on the UI thread:
 /// Library changes and display changes are applied there. Windows are not made here, so a test can build the whole
-/// graph. <see cref="Dispose"/> stops things in order: the watcher, then the session and stages, then the render thread.
+/// graph. <see cref="Dispose"/> stops things in order: the watcher, then the session and stages (audio stops), the Cue
+/// poller and the player, then the render thread.
 /// </summary>
 public sealed class Composition : IDisposable
 {
@@ -30,6 +33,8 @@ public sealed class Composition : IDisposable
     private readonly Dispatcher dispatcher;
     private readonly SlideModels models;
     private readonly PresentingPower power = new();
+    private readonly IAudioPlayer? audio;
+    private readonly CuePoller? poller;
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
     private CanvasAspect aspect;
@@ -37,12 +42,23 @@ public sealed class Composition : IDisposable
     private IReadOnlyList<DisplayInfo> displays;
 
     /// <param name="residentNext">Keep the next slide unseen in the Output (decision 9); off with <c>--no-resident-next</c>.</param>
-    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true)
+    /// <param name="audio">
+    /// Plays Show audio for every session (C4.1); owned and disposed here. Null means no audio (AUD-020): tests pass a
+    /// fake or nothing, never a real sound device.
+    /// </param>
+    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true, IAudioPlayer? audio = null)
     {
         this.log = log;
         this.clock = clock;
         this.displays = displays;
         dispatcher = Dispatcher.CurrentDispatcher;
+        this.audio = audio;
+        if (audio is not null)
+        {
+            // The player and the poller run on other threads: both reach the session on this one (STATUS, C0.4b).
+            audio.Ended += reason => dispatcher.BeginInvoke(() => Session?.ReportAudioEnded(reason));
+            poller = new CuePoller(audio, () => Session?.NextCueAt, new DispatcherSynchronizationContext(dispatcher), () => Session?.ReportAudioPosition());
+        }
         Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
 
@@ -123,11 +139,12 @@ public sealed class Composition : IDisposable
         if (Loaded.FindService(serviceId) is not { } service)
             return;
         CloseSession();
-        var session = new PresentationSession(service, Loaded.FindShow, e => log.Error("Presentation listener failed", e));
+        var session = new PresentationSession(service, Loaded.FindShow, e => log.Error("Presentation listener failed", e), audio);
         Session = session;
         driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
         session.StateChanged += OnState;
+        session.AudioChanged += OnAudio;
         SessionOpened?.Invoke(session);
     }
 
@@ -312,6 +329,8 @@ public sealed class Composition : IDisposable
     {
         Watcher.Dispose();
         CloseSession();
+        poller?.Dispose();
+        (audio as IDisposable)?.Dispose();
         power.Dispose();
         RenderThread.Dispose();
     }
@@ -356,11 +375,20 @@ public sealed class Composition : IDisposable
 
     private void OnState(PresentationState state) => power.Set(state.IsPresenting);
 
+    /// <summary>Audio started: the poller watches its position until it stops (C4.1 decision 5).</summary>
+    private void OnAudio(AudioStatus status)
+    {
+        if (status.IsPlaying)
+            poller?.Wake();
+    }
+
     private void CloseSession()
     {
         if (Session is null)
             return;
         Session.StateChanged -= OnState;
+        Session.AudioChanged -= OnAudio;
+        audio?.Stop(); // the session is going: nothing may play on without it
         driver?.Dispose();
         recorder?.Dispose();
         power.Set(false);

@@ -9,17 +9,19 @@ namespace ChurchSlides.App;
 
 /// <summary>
 /// One Service Item in the operator's list (LIVE-004, LIVE-016; C2.2 decision 7): a header with its number, title,
-/// Kind, status and Modified flag, and its slides beneath.
+/// Kind, status and Modified flag, a ♪ while its audio plays, and its slides beneath.
 /// </summary>
 public sealed class ServiceItemRow : ObservableObject
 {
     private bool isCurrent;
+    private bool isAudioPlaying;
 
     public ServiceItemRow(int number, ServiceItem item, SequenceItem sequence, Func<SlideRef, Task<ImageSource?>> thumbnail)
     {
         Number = number;
         ItemId = item.Id;
         IsModified = item is ShowCopyItem;
+        HasAudio = sequence.Show?.Audio is not null;
         (Title, Kind, Status) = Describe(item, sequence);
         var slides = sequence.Show?.Slides ?? [];
         var slideIds = slides.Select(x => x.Id).ToList();
@@ -60,6 +62,16 @@ public sealed class ServiceItemRow : ObservableObject
     public bool IsModified { get; }
 
     public IReadOnlyList<SlideRow> Slides { get; }
+
+    /// <summary>Its Show has an Audio Track: the toolbar offers Play while it is current (AUD-013).</summary>
+    public bool HasAudio { get; }
+
+    /// <summary>The playing track belongs to this item: ♪ on the header (C4.1 decision 10).</summary>
+    public bool IsAudioPlaying
+    {
+        get => isAudioPlaying;
+        set => SetProperty(ref isAudioPlaying, value);
+    }
 
     /// <summary>The current slide is in this item.</summary>
     public bool IsCurrent

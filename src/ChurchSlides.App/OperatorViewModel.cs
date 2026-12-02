@@ -7,6 +7,7 @@ using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Audio;
 
 namespace ChurchSlides.App;
 
@@ -33,6 +34,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private string? placementNotice;
     private string? unavailableNotice;
     private string? deletedNotice;
+    private AudioStatus audio = AudioStatus.None;
+    private Id<ServiceItem>? lastAudioItem;
 
     public OperatorViewModel(Composition composition, FileLog log)
     {
@@ -49,6 +52,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         BlackCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Black, Operator), () => IsPresenting);
         ClearCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Clear, Operator), () => IsPresenting);
         LogoCommand = new RelayCommand(() => session?.ToggleScreen(ScreenState.Logo, Operator), () => IsPresenting);
+        PlayAudioCommand = new RelayCommand(() => session?.RestartAudio(Operator), CanPlayAudio);
+        StopAudioCommand = new RelayCommand(() => session?.StopAudio(Operator), () => audio.IsPlaying);
         ClickSlideCommand = new RelayCommand<SlideRow>(ClickSlide);
         ClickItemCommand = new RelayCommand<ServiceItemRow>(ClickItem);
         EditSlideCommand = new RelayCommand<SlideRow>(row =>
@@ -90,6 +95,16 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand BlackCommand { get; }
     public IRelayCommand ClearCommand { get; }
     public IRelayCommand LogoCommand { get; }
+
+    /// <summary>
+    /// Play on the current item when its Show has audio that isn't playing; Restart while a track plays or after one
+    /// played, from any item (AUD-013, C4.1 decision 10). One command: the session goes to the song's first slide and
+    /// plays from Trim Start. Off while that item has been removed from the Service.
+    /// </summary>
+    public IRelayCommand PlayAudioCommand { get; }
+
+    /// <summary>Stops the playing track, from any item (AUD-013).</summary>
+    public IRelayCommand StopAudioCommand { get; }
 
     /// <summary>Displays the slide while presenting (LIVE-004, LIVE-017), only selects it otherwise (DEC-021).</summary>
     public IRelayCommand<SlideRow> ClickSlideCommand { get; }
@@ -202,8 +217,26 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     public bool IsLogo => State?.Screen == ScreenState.Logo;
 
-    /// <summary>Output fallback (LIVE-002), Library unavailable, Service deleted.</summary>
-    public IReadOnlyList<string> Notices => [.. new[] { placementNotice, unavailableNotice, deletedNotice }.OfType<string>()];
+    /// <summary>A track plays: the indicator shows it, wherever the operator is (AUD-013).</summary>
+    public bool IsAudioPlaying => audio.IsPlaying;
+
+    /// <summary>"Amazing Grace  1:23 / 4:05" while playing; empty otherwise (the ♪ stays, grey).</summary>
+    public string AudioText => audio is { IsPlaying: true } a
+        ? $"{a.ShowTitle}  {Clock(a.Position)}{(a.Length is { } length ? " / " + Clock(length) : "")}"
+        : "";
+
+    /// <summary>The Play / Restart button shows while presenting when there is a song to go to.</summary>
+    public bool ShowsPlayAudio => IsPresenting && AudioTarget is not null;
+
+    public string PlayAudioLabel => !audio.IsPlaying && CurrentItemHasAudio ? "Play" : "Restart";
+
+    /// <summary>Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed.</summary>
+    public IReadOnlyList<string> Notices => [.. new[] { placementNotice, unavailableNotice, deletedNotice, audio.Notice }.OfType<string>()];
+
+    private bool CurrentItemHasAudio => State is { Current: { } current, CurrentRemoved: false } && Row(current.ItemId)?.HasAudio == true;
+
+    /// <summary>The item Play / Restart goes to, as the session chooses it: the playing one, the current one, the last played.</summary>
+    private Id<ServiceItem>? AudioTarget => audio.ItemId ?? (CurrentItemHasAudio ? State?.Current?.ItemId : lastAudioItem);
 
     private PresentationState? State => session?.State;
 
@@ -227,6 +260,12 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         };
         command.Execute(null);
     }
+
+    private bool CanPlayAudio() => IsPresenting && AudioTarget is { } target && Row(target) is not null;
+
+    private ServiceItemRow? Row(Id<ServiceItem> itemId) => Items.FirstOrDefault(i => i.ItemId == itemId);
+
+    private static string Clock(TimeSpan time) => string.Create(CultureInfo.CurrentCulture, $"{(int)time.TotalMinutes}:{time.Seconds:00}");
 
     public void Dispose()
     {
@@ -262,17 +301,23 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         Detach();
         session = opened;
         session.StateChanged += OnState;
+        session.AudioChanged += OnAudio;
         deletedNotice = null;
+        lastAudioItem = null;
         selectedService = Services.FirstOrDefault(s => s.Id == opened.State.Service.Id);
         OnPropertyChanged(nameof(SelectedService));
         OnPropertyChanged(nameof(Notices));
         OnState(opened.State);
+        OnAudio(opened.Audio);
     }
 
     private void Detach()
     {
         if (session is not null)
+        {
             session.StateChanged -= OnState;
+            session.AudioChanged -= OnAudio;
+        }
         session = null;
         shownSequence = null;
     }
@@ -306,6 +351,25 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsLogo));
         foreach (var command in new[] { GoLiveCommand, RehearseCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
             command.NotifyCanExecuteChanged();
+        OnAudio(audio);
+    }
+
+    /// <summary>The indicator, its buttons, the header ♪ and the audio notice (AUD-013, C4.1 decision 10).</summary>
+    private void OnAudio(AudioStatus status)
+    {
+        var noticeChanged = status.Notice != audio.Notice;
+        audio = status;
+        lastAudioItem = status.ItemId ?? lastAudioItem;
+        foreach (var item in Items)
+            item.IsAudioPlaying = item.ItemId == status.ItemId;
+        OnPropertyChanged(nameof(IsAudioPlaying));
+        OnPropertyChanged(nameof(AudioText));
+        OnPropertyChanged(nameof(ShowsPlayAudio));
+        OnPropertyChanged(nameof(PlayAudioLabel));
+        if (noticeChanged)
+            OnPropertyChanged(nameof(Notices));
+        PlayAudioCommand.NotifyCanExecuteChanged();
+        StopAudioCommand.NotifyCanExecuteChanged();
     }
 
     private async Task<ImageSource?> ThumbnailAsync(SlideRef slide)

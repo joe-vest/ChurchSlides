@@ -111,26 +111,26 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-033 | SHOULD | C3.3 | partial (C3.3a: ShowItems.ClearToPlaceholder, SkipRulesTests.SVC_033_*); C3.3b: Clear to Placeholder, ServicePlaceholderTests.SVC_033_* |
 | SVC-034 | MUST | C1.5, C3.3 | done (C1.5a: passed over in the sequence, ServiceSequenceTests.LIVE_006_SVC_034_*; checked in C3.3a) |
 | SVC-035 | MUST | C3.3 | done (C1.2b; C3.3a ServiceCopyingTests.SVC_035_*, ServiceTemplateOperationsTests.SVC_035_*) |
-| AUD-001 | MUST | C4.1 | todo |
-| AUD-002 | MUST | C4.1 | todo |
-| AUD-003 | MUST | C4.1 | todo |
-| AUD-004 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-005 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-006 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-007 | MUST | C4.1 | todo |
+| AUD-001 | MUST | C4.1 | done in C4.1b: NAudioPlayer on Mp3FileReader (MP3 only, decision 8), NAudioPlayerTests, real playback checked on the development PC |
+| AUD-002 | MUST | C4.1 | done in C4.1b: WasapiPlayer shared 50 ms on the default device with stream routing, no volume or device choice; Stop disposes the output, NAudioPlayerTests.AUD_002_* |
+| AUD-003 | MUST | C4.1 | done in C4.1b: TrimmedProvider ends in samples at Trim End, play seeks to Trim Start, TrimmedProviderTests.AUD_003_*, NAudioPlayerTests.AUD_003_* |
+| AUD-004 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_004_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: CuePoller posts when NextCueAt is due, CompositionTests.AS_03_*) |
+| AUD-005 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_005_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
+| AUD-006 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AS_03_AUD_006_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
+| AUD-007 | MUST | C4.1 | done (the item opens at its first displayable slide, C1.5; C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*: audio starts only there) |
 | AUD-008 | MUST | C4.2 | todo |
 | AUD-009 | MUST | C4.2 | todo |
 | AUD-010 | MUST | C4.2 | todo |
 | AUD-011 | MUST | C4.2 | todo |
 | AUD-012 | COULD | C4.2 | todo |
-| AUD-013 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-014 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-015 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-016 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-017 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-018 | MUST | C4.1 | todo |
-| AUD-019 | SHOULD | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
-| AUD-020 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-013 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_013_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: Play / Restart and Stop in the toolbar, the indicator from any item, ♪ on the header, OperatorViewModelTests.AUD_013_*) |
+| AUD-014 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_014_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: OperatorViewModelTests.AUD_013_play_on_an_item_*) |
+| AUD-015 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_015_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: one output at a time, NAudioPlayerTests.AUD_002_*) |
+| AUD-016 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_016_*) |
+| AUD-017 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_017_*) |
+| AUD-018 | MUST | C4.1 | partial (C4.1b: position is the output's played position plus the start, no latency offset (FRD note), primed reads after a seek, 10 ms poller, NAudioPlayerTests.AUD_018_*, PrimedReaderTests.AUD_018_*, CuePollerTests.AUD_018_*; heard on the church PC at G4) |
+| AUD-019 | SHOULD | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_016_another_show_with_the_same_file_*) |
+| AUD-020 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_020_*; IPlaybackClock for a later video player) |
 | TMR-001 | MUST | C5.1 | todo |
 | TMR-002 | MUST | C5.1 | todo |
 | TMR-003 | MUST | C5.1 | todo |
@@ -258,7 +258,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*; C3.1b: whole-Template history, 50 steps, TemplateEditorViewModelTests.SAFE_003_*) |
 | SAFE-004 | SHOULD | C9.1 | todo |
 | SAFE-005 | SHOULD | C9.1 | todo |
-| SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself) |
+| SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself; C4.1b: a missing or unplayable audio file or a device change shows a notice and presenting goes on, OperatorViewModelTests.SAFE_006_*, NAudioPlayerTests.SAFE_006_*) |
 | SAFE-007 | MUST NOT | C9.1 | todo |
 | IMP-001 | COULD | C9.5 (deferred) | todo |
 | IMP-002 | COULD | C9.5 (deferred) | todo |
@@ -283,6 +283,6 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
 | ACT-006 | MUST | C5.2 | todo |
 | ACT-033 | MUST | C1.3c, C5.2 | partial (C1.3c: Normal command in the model; C1.5b SetScreen(Normal); run from Actions in C5.2) |
-| AUD-021 | MUST | C4.1 | partial (C4.1a: engine rules on a fake player, AudioControllerTests; C4.1b: NAudio player and operator controls) |
+| AUD-021 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*) |
 | TMR-017 | MUST | C5.1 | todo |
 | CCLI-018 | MUST | C6.1 | todo |
