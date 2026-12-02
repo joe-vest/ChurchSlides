@@ -22,13 +22,14 @@ public sealed class ServiceItemRow : ObservableObject
         IsModified = item is ShowCopyItem;
         (Title, Kind, Status) = Describe(item, sequence);
         var slides = sequence.Show?.Slides ?? [];
+        var slideIds = slides.Select(x => x.Id).ToList();
         var blocked = sequence.Show is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason : null;
         Slides = [.. sequence.Slides.Select((s, n) => new SlideRow(
             new SlideRef(item.Id, s.SlideId),
             SlideText(slides.FirstOrDefault(x => x.Id == s.SlideId), n),
             s.IsSkipped,
             thumbnail,
-            Math.Max(0, slides.AsEnumerable().Select((x, i) => (x.Id, i)).FirstOrDefault(x => x.Id == s.SlideId).i),
+            Math.Max(0, slideIds.IndexOf(s.SlideId)),
             blocked))];
     }
 

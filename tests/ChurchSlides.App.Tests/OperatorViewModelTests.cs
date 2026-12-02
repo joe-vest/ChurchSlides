@@ -1,3 +1,6 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
@@ -55,12 +58,12 @@ public sealed class OperatorViewModelTests : IDisposable
         test(vm, composition);
     });
 
-    private static System.Windows.Controls.Button? ButtonFor(System.Windows.DependencyObject root, SlideRow row)
+    private static Button? ButtonFor(DependencyObject root, SlideRow row)
     {
-        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
-            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
-            if (child is System.Windows.Controls.Button { DataContext: SlideRow found } button && found == row) return button;
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is Button { DataContext: SlideRow found } button && found == row) return button;
             if (ButtonFor(child, row) is { } nested) return nested;
         }
         return null;
@@ -138,7 +141,7 @@ public sealed class OperatorViewModelTests : IDisposable
         {
             Left = -20000,
             Top = -20000,
-            WindowState = System.Windows.WindowState.Normal,
+            WindowState = WindowState.Normal,
             ShowActivated = false,
         };
         window.Show();
@@ -146,14 +149,14 @@ public sealed class OperatorViewModelTests : IDisposable
         var grace = Row(vm, r => r.Title == "Amazing Grace");
         var cued = Row(vm, r => r.Title == "River of Grace");
 
-        List<System.Windows.Controls.MenuItem> MenuOf(SlideRow row)
+        List<MenuItem> MenuOf(SlideRow row)
         {
             Dispatching.Until(() => ButtonFor(window, row) is not null);
             var menu = ButtonFor(window, row)!.ContextMenu!;
             menu.PlacementTarget = ButtonFor(window, row);
             menu.IsOpen = true;
             Dispatching.Until(() => menu.IsOpen);
-            var items = menu.Items.OfType<System.Windows.Controls.MenuItem>().ToList();
+            var items = menu.Items.OfType<MenuItem>().ToList();
             menu.IsOpen = false;
             return items;
         }
