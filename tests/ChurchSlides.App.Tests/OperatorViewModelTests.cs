@@ -498,15 +498,12 @@ public sealed class OperatorViewModelTests : IDisposable
             Assert.Equal("Play", vm.PlayAudioLabel);
 
             vm.PlayAudioCommand.Execute(null);
-            vm.NextItemCommand.Execute(null); // the operator moves on: audio stops (DEC-020), Restart stays offered
+            vm.NextItemCommand.Execute(null); // the operator moves on: audio stops (DEC-020)
             Assert.False(vm.IsAudioPlaying);
-            Assert.True(vm.ShowsPlayAudio);
-            Assert.Equal("Restart", vm.PlayAudioLabel);
-            vm.PlayAudioCommand.Execute(null);
-            Assert.True(song.IsCurrent);
-            Assert.True(vm.IsAudioPlaying);
+            Assert.False(vm.ShowsPlayAudio); // Restart only while playing (owner, 2026-12-02)
+            Assert.False(vm.PlayAudioCommand.CanExecute(null));
 
-            Assert.Equal([PlaySong, "stop", PlaySong, "stop", PlaySong, "stop", PlaySong], log);
+            Assert.Equal([PlaySong, "stop", PlaySong, "stop", PlaySong, "stop"], log);
         }, player);
     }
 

@@ -35,7 +35,6 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private string? unavailableNotice;
     private string? deletedNotice;
     private AudioStatus audio = AudioStatus.None;
-    private Id<ServiceItem>? lastAudioItem;
 
     public OperatorViewModel(Composition composition, FileLog log)
     {
@@ -97,9 +96,9 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand LogoCommand { get; }
 
     /// <summary>
-    /// Play on the current item when its Show has audio that isn't playing; Restart while a track plays or after one
-    /// played, from any item (AUD-013, C4.1 decision 10). One command: the session goes to the song's first slide and
-    /// plays from Trim Start. Off while that item has been removed from the Service.
+    /// Play on the current item when its Show has audio that isn't playing; Restart only while a track plays, from any
+    /// item (AUD-013, C4.1 decision 10). One command: the session goes to the song's first slide and plays from Trim
+    /// Start. Off while the playing item has been removed from the Service.
     /// </summary>
     public IRelayCommand PlayAudioCommand { get; }
 
@@ -235,8 +234,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     private bool CurrentItemHasAudio => State is { Current: { } current, CurrentRemoved: false } && Row(current.ItemId)?.HasAudio == true;
 
-    /// <summary>The item Play / Restart goes to, as the session chooses it: the playing one, the current one, the last played.</summary>
-    private Id<ServiceItem>? AudioTarget => audio.ItemId ?? (CurrentItemHasAudio ? State?.Current?.ItemId : lastAudioItem);
+    /// <summary>The item Play / Restart goes to: the playing one, else the current one if its Show has audio.</summary>
+    private Id<ServiceItem>? AudioTarget => audio.ItemId ?? (CurrentItemHasAudio ? State?.Current?.ItemId : null);
 
     private PresentationState? State => session?.State;
 
@@ -303,7 +302,6 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         session.StateChanged += OnState;
         session.AudioChanged += OnAudio;
         deletedNotice = null;
-        lastAudioItem = null;
         selectedService = Services.FirstOrDefault(s => s.Id == opened.State.Service.Id);
         OnPropertyChanged(nameof(SelectedService));
         OnPropertyChanged(nameof(Notices));
@@ -359,7 +357,6 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     {
         var noticeChanged = status.Notice != audio.Notice;
         audio = status;
-        lastAudioItem = status.ItemId ?? lastAudioItem;
         foreach (var item in Items)
             item.IsAudioPlaying = item.ItemId == status.ItemId;
         OnPropertyChanged(nameof(IsAudioPlaying));
