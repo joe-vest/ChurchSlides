@@ -34,6 +34,12 @@ public sealed record PresentationState
 
     public ScreenState Screen { get; init; }
 
+    /// <summary>
+    /// The item whose Actions the loop guard paused (ACT-040): its slides', its Show's and its own Actions don't run
+    /// until the current item changes. The operator window shows a notice while it is set.
+    /// </summary>
+    public Id<ServiceItem>? ActionsPausedItemId { get; init; }
+
     /// <summary>"Item 4 of 9": 1-based, counting every item. Null with no current slide or a removed one.</summary>
     public int? ItemNumber => Position?.Item + 1;
 

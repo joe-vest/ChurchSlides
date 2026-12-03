@@ -70,6 +70,24 @@ public class ServiceCopyingTests
     }
 
     [Fact]
+    public void ACT_002_a_service_level_go_to_slide_in_an_item_follows_the_new_item_id()
+    {
+        var template = SampleData.ServiceTemplate();
+        var slide = I<Slide>(7);
+        var jump = new TriggeredAction
+        {
+            Trigger = new ServiceStarted(),
+            Commands = [new GoToSlide { Target = new SlideTarget(slide, template.Items[1].Id) }, new GoToSlide { Target = new SlideTarget(slide) }],
+        };
+
+        var service = ServiceCopying.FromTemplate(template with { Actions = [jump] }, "x", Date);
+
+        var targets = Assert.Single(service.Actions).Commands.Cast<GoToSlide>().Select(g => g.Target).ToList();
+        Assert.Equal(new SlideTarget(slide, service.Items[1].Id), targets[0]);
+        Assert.Equal(new SlideTarget(slide), targets[1]); // "within this Show" stays so
+    }
+
+    [Fact]
     public void SVC_035_the_template_is_never_changed_by_creating_or_editing_a_service()
     {
         var template = TemplateWithItemAction();

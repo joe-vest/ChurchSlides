@@ -147,34 +147,34 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TMR-014 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_014_*; C5.1b: Stopped values drawn like any other, OutputStageTests.TMR_010_*) |
 | TMR-015 | COULD | C5.1 | todo |
 | TMR-016 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_TMR_016_*, TMR_016_MODE_002_*) |
-| ACT-001 | MUST | C5.2 | todo |
-| ACT-002 | MUST | C5.2 | partial (C1.1 model, C1.2b id remap; processor in C5.2) |
-| ACT-003 | MUST | C5.2 | todo |
-| ACT-004 | MUST | C5.2 | todo |
-| ACT-010 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
-| ACT-011 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
-| ACT-012 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
-| ACT-013 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C1.5b: re-going to the current slide fires nothing) |
-| ACT-014 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save) |
-| ACT-015 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.1a: TimerExpired event; Actions in C5.2) |
-| ACT-016 | SHOULD | C1.3c, C4.1, C5.2 | partial (C1.3c: allowed levels checked on save; C4.1a: AudioEnded event only at a track's end) |
-| ACT-020 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-021 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-022 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-023 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-024 | MUST | C5.2 | todo |
-| ACT-025 | MUST | C5.2 | todo |
-| ACT-026 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-027 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-028 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-029 | MUST | C5.2 | partial (C5.1a: session command StartTimer; run from Actions in C5.2) |
-| ACT-030 | MUST | C5.2 | partial (C5.1a: session command StopTimer; run from Actions in C5.2) |
-| ACT-031 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-032 | MUST | C5.2 | partial (C1.5b session command; run from Actions in C5.2) |
-| ACT-040 | MUST | C5.2 | todo |
-| ACT-041 | MUST | C5.2 | partial (C1.5b session command; C5.1a: unknown Timer names do nothing, TimerTests.ACT_041_*; run from Actions in C5.2) |
-| ACT-042 | MUST | C5.2 | partial (C4.2a: attaching audio adds ShowStarted → StartAudio, the Audio tab's check box adds or removes exactly that Action, AudioEditingTests.ACT_042_*; it runs once C5.2 runs Actions) |
-| ACT-043 | SHOULD | C5.2 | todo |
+| ACT-001 | MUST | C5.2 | partial (C5.2a: run with delays, ActionTests.ACT_001_*; editing in C5.2b) |
+| ACT-002 | MUST | C5.2 | partial (C1.1 model, C1.2b id remap, C5.2a: run at every level, ServiceCopyingTests.ACT_002_*; editing in C5.2b) |
+| ACT-003 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_003_*) |
+| ACT-004 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_004_*) |
+| ACT-010 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs after the first state, ActionTests.ACT_010_*; editor offers in C5.2b) |
+| ACT-011 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_011_*; editor offers in C5.2b) |
+| ACT-012 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_011_ACT_012_*; editor offers in C5.2b) |
+| ACT-013 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C1.5b, C5.2a: runs, ActionTests.ACT_013_*; editor offers in C5.2b) |
+| ACT-014 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_013_ACT_014_*; editor offers in C5.2b) |
+| ACT-015 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.1a event; C5.2a: runs, ActionTests.ACT_015_*; editor offers in C5.2b) |
+| ACT-016 | SHOULD | C1.3c, C4.1, C5.2 | partial (C1.3c: allowed levels checked on save; C4.1a event; C5.2a: runs while its item is current, ActionTests.ACT_016_*; editor offers in C5.2b) |
+| ACT-020 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_020_*) |
+| ACT-021 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_021_*) |
+| ACT-022 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_022_*) |
+| ACT-023 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_023_*) |
+| ACT-024 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_024_*) |
+| ACT-025 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_025_*) |
+| ACT-026 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_026_*) |
+| ACT-027 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_027_*) |
+| ACT-028 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_028_*) |
+| ACT-029 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_029_*) |
+| ACT-030 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_030_*) |
+| ACT-031 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_031_*) |
+| ACT-032 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_032_*) |
+| ACT-040 | MUST | C5.2 | partial (C5.2a: guard and pause in the engine, ActionTests.ACT_040_*; operator notice in C5.2c) |
+| ACT-041 | MUST | C5.2 | partial (C1.5b, C5.1a, C5.2a: missing targets do nothing, ActionTests.ACT_041_*; the pre-service check is C6.2) |
+| ACT-042 | MUST | C5.2 | partial (C4.2a: attaching audio adds ShowStarted → StartAudio, AudioEditingTests.ACT_042_*; C5.2a runs it) |
+| ACT-043 | SHOULD | C5.2 | partial (C5.2a: PendingActions, NextActionDue, ActionTests.ACT_043_*; toolbar line in C5.2c) |
 | ACT-044 | MUST NOT | C5.2 | todo |
 | MODE-001 | MUST | C1.3c, C6.1 | partial (C1.3c: Mode lives in the state file, not the Service) |
 | MODE-002 | MUST | C6.1 | todo |
@@ -280,9 +280,9 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-042 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.EditSlideCommand, slide context menu in MainWindow.xaml, ServiceEditors.EditFromOperator, ServiceEditorViewModel.SelectItem, ServiceEditorWindow.EditSlidesAt, OperatorViewModelTests.LIVE_042_*, ServiceOperatorEditingTests.LIVE_042_* |
 | LIVE-043 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.SetSkippedCommand, SlideRow.SkipBlockedReason, ServiceEditorViewModel.SkipAndSave, ServiceSkipping, ServiceEditors.SkipFromOperator, OperatorViewModelTests.LIVE_043_*, ServiceOperatorEditingTests.LIVE_043_*, CompositionTests.LIVE_043_LIVE_040_* |
 | MODE-005 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; C2.2c: Go Live and Rehearse buttons, Mode badge, OperatorViewModelTests.MODE_005_*) |
-| ACT-005 | MUST | C1.5, C5.2 | partial (C1.5b event order done; Actions run in C5.2) |
-| ACT-006 | MUST | C5.2 | todo |
-| ACT-033 | MUST | C1.3c, C5.2 | partial (C1.3c: Normal command in the model; C1.5b SetScreen(Normal); run from Actions in C5.2) |
+| ACT-005 | MUST | C1.5, C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_005_*) |
+| ACT-006 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_006_*) |
+| ACT-033 | MUST | C1.3c, C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_033_*) |
 | AUD-021 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*) |
 | TMR-017 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_017_*) |
 | CCLI-018 | MUST | C6.1 | todo |

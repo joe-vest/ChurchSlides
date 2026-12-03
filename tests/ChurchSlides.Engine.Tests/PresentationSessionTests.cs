@@ -301,13 +301,13 @@ public class PresentationSessionTests
     }
 
     [Fact]
-    public void ACT_005_LIVE_009_go_live_fires_service_started_then_shows_the_slide_then_show_started_and_slide_displayed()
+    public void ACT_005_ACT_010_LIVE_009_go_live_shows_the_slide_then_fires_service_started_show_started_and_slide_displayed()
     {
         var rig = new Rig(Standard());
 
         rig.Session.StartPresenting(ServiceMode.Rehearse, Operator);
 
-        Assert.Equal(["ServiceStarted", "= 1:1", "ShowStarted 1", "SlideDisplayed 1:1"], rig.Take());
+        Assert.Equal(["= 1:1", "ServiceStarted", "ShowStarted 1", "SlideDisplayed 1:1"], rig.Take());
     }
 
     [Fact]
@@ -429,7 +429,7 @@ public class PresentationSessionTests
 
         rig.Session.StartPresenting(ServiceMode.Live, Operator);
 
-        Assert.Equal(["ServiceStarted", "= 4:7", "ShowStarted 4", "SlideDisplayed 4:7"], rig.Take());
+        Assert.Equal(["= 4:7", "ServiceStarted", "ShowStarted 4", "SlideDisplayed 4:7"], rig.Take());
         Assert.True(rig.State.IsPresenting);
         Assert.Equal(ServiceMode.Live, rig.State.Mode);
         Assert.Null(rig.State.Selected);
@@ -447,7 +447,7 @@ public class PresentationSessionTests
 
         rig.Session.StartPresenting(ServiceMode.Rehearse, Operator);
 
-        Assert.Equal(["ServiceStarted", "= none"], rig.Take());
+        Assert.Equal(["= none", "ServiceStarted"], rig.Take());
         Assert.True(rig.State.IsPresenting);
 
         rig.Session.Previous(Operator);

@@ -3,6 +3,7 @@ using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Time;
+using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
 using ChurchSlides.Engine.Timers;
 using Kind = ChurchSlides.Engine.PresentationEventKind;
@@ -19,17 +20,21 @@ namespace ChurchSlides.Engine;
 /// audio before ItemChanged (DEC-020), and Cues reported by the poller move slides as Automation (AUD-006, AUD-017).
 /// The session also owns the Timers (ARCH 6.4): displaying a slide starts them (TMR-013), and <see cref="TickTimers"/>,
 /// called each whole second, updates their values without a new state (TMR-010).
+/// The session runs Actions too (ARCH 6.3): each step's zero-delay Actions finish inside the step, moves they make wait
+/// for the running command, and delayed ones wait for <see cref="RunDueActions"/>.
 /// </summary>
-public sealed class PresentationSession : ICommandApi
+public sealed class PresentationSession : ICommandApi, IActionHost
 {
     private readonly Func<Id<Show>, Show?> _findShow;
     private readonly Func<IEnumerable<CountdownTimer>> _libraryTimers;
     private readonly Action<Exception> _onListenerError;
     private readonly AudioController? _audio;
     private readonly TimerService _timers;
+    private readonly ActionProcessor _actions;
     private readonly Queue<Action> _queue = new();
     private AudioStatus _lastAudio = AudioStatus.None;
     private bool _running;
+    private bool _inline;
 
     // The last sequence that held the current slide: its order gives a removed slide's old neighbours (LIVE-041).
     private ServiceSequence _anchor;
@@ -37,7 +42,7 @@ public sealed class PresentationSession : ICommandApi
     /// <param name="findShow">Looks up catalog Shows; null means missing (SVC-026).</param>
     /// <param name="libraryTimers">The Library's Timers (TMR-001), read again on each <see cref="Refresh"/>.</param>
     /// <param name="onListenerError">Receives exceptions thrown by listeners (the App logs them).</param>
-    /// <param name="clock">The time the Timers count by.</param>
+    /// <param name="clock">The time the Timers and delayed Actions count by.</param>
     /// <param name="audio">Plays Show audio; null means no audio (AUD-020).</param>
     public PresentationSession(
         Service service,
@@ -55,6 +60,7 @@ public sealed class PresentationSession : ICommandApi
         State = new PresentationState { Service = service, Sequence = _anchor };
         _timers = new TimerService(clock, libraryTimers());
         Timers = _timers.Values();
+        _actions = new ActionProcessor(this, clock, onListenerError);
     }
 
     public PresentationState State { get; private set; }
@@ -79,6 +85,15 @@ public sealed class PresentationSession : ICommandApi
     /// <summary>Some Timer's text, warning or state changed.</summary>
     public event Action<TimerValues>? TimersChanged;
 
+    /// <summary>The delayed Actions waiting, soonest first (ACT-043). Not part of <see cref="State"/>.</summary>
+    public IReadOnlyList<PendingAction> PendingActions => _actions.PendingActions;
+
+    /// <summary>A delayed Action was scheduled, ran or was cancelled.</summary>
+    public event Action<IReadOnlyList<PendingAction>>? PendingActionsChanged;
+
+    /// <summary>When the soonest delayed Action is due, or null. The App wakes then and calls <see cref="RunDueActions"/>.</summary>
+    public DateTimeOffset? NextActionDue => _actions.NextDue;
+
     private ServiceSequence Sequence => State.Sequence;
 
     /// <summary>
@@ -100,21 +115,21 @@ public sealed class PresentationSession : ICommandApi
         NotifyTimers();
     });
 
-    public void Next(CommandOrigin origin) => Run(() => MoveTo(State.NextSlide, origin));
+    public void Next(CommandOrigin origin) => Run(origin, () => MoveTo(State.NextSlide, origin));
 
-    public void Previous(CommandOrigin origin) => Run(() => MoveTo(
+    public void Previous(CommandOrigin origin) => Run(origin, () => MoveTo(
         State.Current is { } c ? Step(Sequence, c, -1) : null,
         origin));
 
-    public void NextItem(CommandOrigin origin) => Run(() => MoveTo(
+    public void NextItem(CommandOrigin origin) => Run(origin, () => MoveTo(
         State.NextItemId is { } item ? Sequence.FirstDisplayableOf(item) : null,
         origin));
 
-    public void PreviousItem(CommandOrigin origin) => Run(() => MoveTo(
+    public void PreviousItem(CommandOrigin origin) => Run(origin, () => MoveTo(
         State.Current is { } c ? ItemStep(Sequence, c.ItemId, -1) : null,
         origin));
 
-    public void GoToSlide(SlideTarget target, CommandOrigin origin) => Run(() =>
+    public void GoToSlide(SlideTarget target, CommandOrigin origin) => Run(origin, () =>
     {
         if ((target.ItemId ?? State.Current?.ItemId) is not { } item) return;
         var slide = new SlideRef(item, target.SlideId);
@@ -122,12 +137,12 @@ public sealed class PresentationSession : ICommandApi
     });
 
     public void GoToItem(Id<ServiceItem> itemId, CommandOrigin origin) =>
-        Run(() => MoveTo(Sequence.FirstDisplayableOf(itemId), origin));
+        Run(origin, () => MoveTo(Sequence.FirstDisplayableOf(itemId), origin));
 
     public void ToggleScreen(ScreenState screen, CommandOrigin origin) =>
-        Run(() => Screen(State.Screen == screen ? ScreenState.Normal : screen));
+        Run(origin, () => Screen(State.Screen == screen ? ScreenState.Normal : screen));
 
-    public void SetScreen(ScreenState screen, CommandOrigin origin) => Run(() => Screen(screen));
+    public void SetScreen(ScreenState screen, CommandOrigin origin) => Run(origin, () => Screen(screen));
 
     public void Select(Id<ServiceItem> itemId, Id<Slide>? slideId, CommandOrigin origin) => Run(() =>
     {
@@ -136,20 +151,21 @@ public sealed class PresentationSession : ICommandApi
         if (slide is { } s && Sequence.Contains(s) && s != State.Selected) SetState(State with { Selected = s });
     });
 
-    public void StartPresenting(ServiceMode mode, CommandOrigin origin) => Run(() =>
+    public void StartPresenting(ServiceMode mode, CommandOrigin origin) => Run(origin, () =>
     {
         if (State.IsPresenting) return;
         var start = State.Selected ?? Sequence.FirstDisplayable();
 
         ResetTimers(); // TMR-017
-        Raise(Kind.ServiceStarted, null, null, origin);
         SetState(State with { IsPresenting = true, Mode = mode, Selected = null, Current = start, Screen = ScreenState.Normal });
+        Raise(Kind.ServiceStarted, null, null, origin); // after the first state, so its Actions can act (C5.2 decision 6)
         if (start is { } s) Entered(s, itemChanged: true, origin);
     });
 
-    public void StopPresenting(CommandOrigin origin) => Run(() =>
+    public void StopPresenting(CommandOrigin origin) => Run(origin, () =>
     {
         if (!State.IsPresenting) return;
+        _actions.CancelAll(); // ACT-004
         StopAudioNow();
         ResetTimers(); // TMR-017
         SetState(State with
@@ -160,11 +176,12 @@ public sealed class PresentationSession : ICommandApi
             Current = null,
             CurrentRemoved = false,
             Screen = ScreenState.Normal,
+            ActionsPausedItemId = null,
         });
         Raise(Kind.PresentingStopped, null, null, origin);
     });
 
-    public void StartAudio(CommandOrigin origin) => Run(() =>
+    public void StartAudio(CommandOrigin origin) => Run(origin, () =>
     {
         if (_audio is null || !State.IsPresenting || State.CurrentRemoved || State.Current is not { } current) return;
         if (AudioItem(current.ItemId) is not { } item || Sequence.FirstDisplayableOf(current.ItemId) != current) return; // AUD-021
@@ -174,9 +191,9 @@ public sealed class PresentationSession : ICommandApi
         NotifyAudio();
     });
 
-    public void StopAudio(CommandOrigin origin) => Run(StopAudioNow);
+    public void StopAudio(CommandOrigin origin) => Run(origin, StopAudioNow);
 
-    public void RestartAudio(CommandOrigin origin) => Run(() =>
+    public void RestartAudio(CommandOrigin origin) => Run(origin, () =>
     {
         if (_audio is null || !State.IsPresenting) return;
         var currentWithAudio = State.CurrentRemoved || State.Current is not { } c ? null : AudioItem(c.ItemId)?.ItemId;
@@ -212,14 +229,14 @@ public sealed class PresentationSession : ICommandApi
         NotifyAudio();
     });
 
-    public void StartTimer(string name, CommandOrigin origin) => Run(() =>
+    public void StartTimer(string name, CommandOrigin origin) => Run(origin, () =>
     {
         if (!State.IsPresenting) return;
         _timers.Start(name);
         NotifyTimers();
     });
 
-    public void StopTimer(string name, CommandOrigin origin) => Run(() =>
+    public void StopTimer(string name, CommandOrigin origin) => Run(origin, () =>
     {
         if (!State.IsPresenting) return;
         _timers.Stop(name);
@@ -236,7 +253,13 @@ public sealed class PresentationSession : ICommandApi
         var expired = _timers.Tick();
         NotifyTimers();
         foreach (var name in expired)
-            Notify(EventRaised, new PresentationEvent(Kind.TimerExpired, null, null, CommandOrigin.Automation) { TimerName = name });
+            Raise(new PresentationEvent(Kind.TimerExpired, null, null, CommandOrigin.Automation) { TimerName = name });
+    });
+
+    /// <summary>The App's wake at <see cref="NextActionDue"/>: runs the delayed Actions whose time has come (C5.2 decision 4).</summary>
+    public void RunDueActions() => Run(() =>
+    {
+        if (State.IsPresenting) _actions.RunDue();
     });
 
     private void ResetTimers()
@@ -281,8 +304,22 @@ public sealed class PresentationSession : ICommandApi
         Notify(AudioChanged, status);
     }
 
+    /// <summary>A command from the API. Operator input empties the loop guard's window (ACT-040).</summary>
+    private void Run(CommandOrigin origin, Action command) => Run(() =>
+    {
+        if (origin == CommandOrigin.Operator) _actions.OperatorInput();
+        command();
+    });
+
     private void Run(Action command)
     {
+        if (_inline)
+        {
+            _inline = false; // a listener's command inside this one is queued again
+            command();
+            return;
+        }
+
         _queue.Enqueue(command);
         if (_running) return; // queued behind the command that is running (ARCH 6.3)
 
@@ -304,6 +341,7 @@ public sealed class PresentationSession : ICommandApi
 
         var from = State.Current;
         var itemChanged = from?.ItemId != to.ItemId;
+        _actions.Leaving(itemChanged); // before the steps: delays they start belong to where the move lands (ACT-004)
         if (from is { } f)
         {
             if (itemChanged && origin == CommandOrigin.Operator) StopAudioNow(); // ACT-005 step 1, DEC-020
@@ -312,7 +350,12 @@ public sealed class PresentationSession : ICommandApi
             if (itemChanged) Raise(Kind.ShowEnded, f.ItemId, null, origin);
         }
 
-        SetState(State with { Current = to, CurrentRemoved = false });
+        SetState(State with
+        {
+            Current = to,
+            CurrentRemoved = false,
+            ActionsPausedItemId = itemChanged ? null : State.ActionsPausedItemId, // ACT-040
+        });
         if (itemChanged && to.ItemId == _audio?.PlayingItem) _audio.CrossCues(); // Cues passed while away aren't replayed (AUD-017)
         Entered(to, itemChanged, origin);
     }
@@ -393,7 +436,40 @@ public sealed class PresentationSession : ICommandApi
     }
 
     private void Raise(PresentationEventKind kind, Id<ServiceItem>? item, Id<Slide>? slide, CommandOrigin origin) =>
-        Notify(EventRaised, new PresentationEvent(kind, item, slide, origin));
+        Raise(new PresentationEvent(kind, item, slide, origin));
+
+    /// <summary>Tells the listeners, then runs the step's Actions (ACT-005).</summary>
+    private void Raise(PresentationEvent e)
+    {
+        Notify(EventRaised, e);
+        _actions.Fire(e);
+    }
+
+    PresentationState IActionHost.State => State;
+
+    ICommandApi IActionHost.Commands => this;
+
+    void IActionHost.Inline(Action call)
+    {
+        _inline = true;
+        try
+        {
+            call();
+        }
+        finally
+        {
+            _inline = false;
+        }
+    }
+
+    void IActionHost.Defer(Action run) => _queue.Enqueue(run);
+
+    void IActionHost.PauseItem(Id<ServiceItem> itemId)
+    {
+        if (State.ActionsPausedItemId != itemId) SetState(State with { ActionsPausedItemId = itemId });
+    }
+
+    void IActionHost.PendingChanged() => Notify(PendingActionsChanged, _actions.PendingActions);
 
     private void Notify<T>(Action<T>? handlers, T value)
     {
