@@ -14,7 +14,7 @@ public class ServiceStateRecorderTests
     private static readonly DateOnly Day = new(2026, 12, 6);
 
     private static PresentationSession Session() =>
-        new(Service(1, Day, Ref(100, 10)), id => null, e => throw e, new SystemClock());
+        new(Service(1, Day, Ref(100, 10)), id => null, () => [], e => throw e, new SystemClock());
 
     [Theory]
     [InlineData(ServiceMode.Live)]

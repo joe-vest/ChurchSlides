@@ -81,7 +81,7 @@ public class PresentationSessionTests
         public Rig(Service service)
         {
             var shows = Catalog.ToDictionary(s => s.Id);
-            Session = new PresentationSession(service, id => shows.GetValueOrDefault(id), Errors.Add, new SystemClock());
+            Session = new PresentationSession(service, id => shows.GetValueOrDefault(id), () => [], Errors.Add, new SystemClock());
             Session.StateChanged += s => Log.Add($"= {Fmt(s.Current)}");
             Session.EventRaised += e =>
             {

@@ -17,7 +17,6 @@ public sealed record Service
     [JsonRequired] public DateOnly Date { get; init; }
     [JsonRequired] public ImmutableArray<ServiceItem> Items { get; init; } = [];
     [JsonRequired] public ImmutableArray<Variable> Variables { get; init; } = [];
-    [JsonRequired] public ImmutableArray<CountdownTimer> Timers { get; init; } = [];
     [JsonRequired] public ImmutableArray<TriggeredAction> Actions { get; init; } = [];
     public Id<ServiceTemplate>? CreatedFromServiceTemplateId { get; init; }
 }
@@ -112,7 +111,7 @@ public sealed record Variable
     [JsonRequired] public string Value { get; init; } = "";
 }
 
-/// <summary>Glossary "Timer" (TMR-001). Named CountdownTimer in code to avoid System.Threading.Timer.</summary>
+/// <summary>Glossary "Timer" (TMR-001), defined once for the Library (<see cref="LibrarySettings.Timers"/>). Named CountdownTimer in code to avoid System.Threading.Timer.</summary>
 public sealed record CountdownTimer
 {
     [JsonRequired] public string Name { get; init; } = "";
@@ -133,6 +132,5 @@ public sealed record ServiceTemplate
     [JsonRequired] public string Name { get; init; } = "";
     [JsonRequired] public ImmutableArray<ServiceItem> Items { get; init; } = [];
     [JsonRequired] public ImmutableArray<Variable> Variables { get; init; } = [];
-    [JsonRequired] public ImmutableArray<CountdownTimer> Timers { get; init; } = [];
     [JsonRequired] public ImmutableArray<TriggeredAction> Actions { get; init; } = [];
 }

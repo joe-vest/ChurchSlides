@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
@@ -149,10 +150,10 @@ public static class SlideResolver
         if (inline is not TokenRun { Token: var token })
             return new RenderTextRun { Style = style, Text = ((TextRun)inline).Text };
 
-        if (token is TimerToken timerToken && context.Service is { } timerService)
+        // TMR-001: Timers are the Library's, so a Show viewed outside a Service gets its live slot too (C5.1c).
+        if (token is TimerToken timerToken)
         {
-            var timer = timerService.Timers.FirstOrDefault(t => VariableNames.Comparer.Equals(t.Name, timerToken.Name));
-            if (timer is not null)
+            if (TimerListEditing.Find(context.Library, timerToken.Name) is { } timer)
             {
                 return new RenderTimerRun
                 {
@@ -163,8 +164,11 @@ public static class SlideResolver
                     WarningColorHex = timer.WarningColorHex,
                 };
             }
-            problems.Add(new TimerUndefined(timerToken.Name));
-            return new RenderTextRun { Style = style, Text = "" };
+            if (context.Service is not null)
+            {
+                problems.Add(new TimerUndefined(timerToken.Name));
+                return new RenderTextRun { Style = style, Text = "" };
+            }
         }
 
         return new RenderTextRun { Style = style, Text = ResolveTokenText(token, context, problems) };

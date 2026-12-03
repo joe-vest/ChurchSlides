@@ -23,6 +23,7 @@ namespace ChurchSlides.Engine;
 public sealed class PresentationSession : ICommandApi
 {
     private readonly Func<Id<Show>, Show?> _findShow;
+    private readonly Func<IEnumerable<CountdownTimer>> _libraryTimers;
     private readonly Action<Exception> _onListenerError;
     private readonly AudioController? _audio;
     private readonly TimerService _timers;
@@ -34,22 +35,25 @@ public sealed class PresentationSession : ICommandApi
     private ServiceSequence _anchor;
 
     /// <param name="findShow">Looks up catalog Shows; null means missing (SVC-026).</param>
+    /// <param name="libraryTimers">The Library's Timers (TMR-001), read again on each <see cref="Refresh"/>.</param>
     /// <param name="onListenerError">Receives exceptions thrown by listeners (the App logs them).</param>
     /// <param name="clock">The time the Timers count by.</param>
     /// <param name="audio">Plays Show audio; null means no audio (AUD-020).</param>
     public PresentationSession(
         Service service,
         Func<Id<Show>, Show?> findShow,
+        Func<IEnumerable<CountdownTimer>> libraryTimers,
         Action<Exception> onListenerError,
         IClock clock,
         IAudioPlayer? audio = null)
     {
         _findShow = findShow;
+        _libraryTimers = libraryTimers;
         _onListenerError = onListenerError;
         _audio = audio is null ? null : new AudioController(audio);
         _anchor = ServiceSequence.Build(service, findShow);
         State = new PresentationState { Service = service, Sequence = _anchor };
-        _timers = new TimerService(clock, service);
+        _timers = new TimerService(clock, libraryTimers());
         Timers = _timers.Values();
     }
 
@@ -80,7 +84,7 @@ public sealed class PresentationSession : ICommandApi
     /// <summary>
     /// Rebuilds the sequence after the Service or a Show changed and re-anchors by (item, slide). A current slide that
     /// is still there stays, with no events (LIVE-040). One that is gone stays current, marked removed (LIVE-041).
-    /// A removed selection is cleared.
+    /// A removed selection is cleared. The Library's Timers are read again (C5.1c decision 8): a Settings save comes here too.
     /// </summary>
     public void Refresh(Service service) => Run(() =>
     {
@@ -92,7 +96,7 @@ public sealed class PresentationSession : ICommandApi
             Selected = State.Selected is { } s && sequence.Contains(s) ? s : null,
             CurrentRemoved = State.Current is { } c && !sequence.Contains(c),
         });
-        _timers.Reconcile(service);
+        _timers.Reconcile(_libraryTimers());
         NotifyTimers();
     });
 
@@ -246,7 +250,7 @@ public sealed class PresentationSession : ICommandApi
     {
         var show = Sequence.Items.FirstOrDefault(i => i.ItemId == slide.ItemId)?.Show;
         if (show?.Slides.FirstOrDefault(s => s.Id == slide.SlideId) is not { } found) return;
-        foreach (var name in ServiceTimers.NamesOn(found)) _timers.Display(name);
+        foreach (var name in TimerListEditing.NamesOn(found)) _timers.Display(name);
         NotifyTimers();
     }
 

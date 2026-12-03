@@ -5,7 +5,7 @@ using ChurchSlides.Domain.Text;
 
 namespace ChurchSlides.Domain.Editing;
 
-/// <summary>The walk over the tokens on a Service's slides that the Variables form and the Timers tab share.</summary>
+/// <summary>The walk over the tokens on slides that the Variables form and the Timers list share.</summary>
 internal static class ServiceTokens
 {
     /// <summary>The names one text's tokens of a kind use, in order of first use, one per name ignoring case.</summary>

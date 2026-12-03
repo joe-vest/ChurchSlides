@@ -1,5 +1,6 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Storage.Samples;
@@ -20,7 +21,7 @@ public class SampleLibraryTests
         var scan = library.Monitor.Scan();
         Assert.Empty(scan.Problems);
         Assert.All(library.Shows.LoadAll(), f => Assert.Equal(LoadStatus.Ok, f.Result.Status));
-        Assert.Equal(10, library.Shows.LoadAll().Count);
+        Assert.Equal(11, library.Shows.LoadAll().Count);
         Assert.Equal(3, library.Templates.LoadAll().Count);
         var service = Assert.Single(library.Services.LoadAll()).Result.Value!;
         Assert.Equal(SampleLibrary.ServiceId, service.Id);
@@ -153,5 +154,40 @@ public class SampleLibraryTests
         Assert.Equal(["preacher", "sermonTitle", "catechismQuestion", "catechismAnswer"], template.Variables.Select(v => v.Name));
         Assert.All(template.Variables, v => Assert.Equal("", v.Value)); // VAR-004
         Assert.Equal(2, library.Shows.LoadAll().Count(f => f.Result.Value!.CategoryId == liturgy));
+    }
+
+    [Fact]
+    public void TMR_001_TMR_009_the_sample_library_has_two_timers_and_a_service_countdown_show_first_in_the_service_and_its_template()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var timers = library.Settings.Load().Result.Value!.Timers;
+        Assert.Equal(["ServiceStart", "FiveMinutes"], timers.Select(t => t.Name));
+        Assert.Equal(
+            new CountdownTimer
+            {
+                Name = "ServiceStart",
+                Type = TimerType.CountdownToClockTime,
+                TargetClockTime = new TimeOnly(10, 30),
+                EndBehavior = TimerEndBehavior.HoldAtZero,
+                WarningThresholdSeconds = 60,
+                WarningColorHex = "#FF0000",
+                AutoStartOnDisplay = true,
+            },
+            timers[0]);
+        Assert.Equal(TimeSpan.FromMinutes(5), timers[1].Duration);
+
+        var show = library.Shows.Load(SampleLibrary.ServiceCountdownId)!.Result.Value!;
+        Assert.Equal("Service countdown", show.Title);
+        var boxes = Assert.Single(show.Slides).TextBoxes;
+        Assert.Contains(boxes, b => b.Content.Paragraphs.SelectMany(p => p.Inlines).OfType<TokenRun>().Any(t => t.Token is TimerToken { Name: "ServiceStart" }));
+        Assert.All(boxes, b => Assert.True(TokenRules.TimerIsAlone(b.Content))); // TMR-009
+
+        var first = (ShowReferenceItem)library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!.Items[0];
+        var templateFirst = (ShowReferenceItem)library.ServiceTemplates.Load(SampleLibrary.ServiceTemplateId)!.Result.Value!.Items[0];
+        Assert.Equal(show.Id, first.ShowId);
+        Assert.Equal(show.Id, templateFirst.ShowId);
     }
 }

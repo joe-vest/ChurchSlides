@@ -27,11 +27,11 @@ internal sealed record EnvelopeHeader
 public static class SchemaVersions
 {
     public const int Show = 1;
-    public const int Service = 1;
+    public const int Service = 2; // C5.1c: Timers moved to the Library
     public const int Template = 1;
-    public const int ServiceTemplate = 1;
+    public const int ServiceTemplate = 2; // C5.1c: Timers moved to the Library
     public const int CategoryList = 1;
-    public const int LibrarySettings = 1;
+    public const int LibrarySettings = 2; // C5.1c: Timers moved to the Library
     public const int ServiceState = 1;
 
     public static int Current<T>()

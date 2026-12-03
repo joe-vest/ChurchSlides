@@ -95,94 +95,6 @@
                 </Grid>
             </StackPanel>
         </DataTemplate>
-
-        <!-- A typed time that doesn't parse turns its field red (C5.1 decision 10). -->
-        <Style x:Key="BadField" TargetType="Border">
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Margin" Value="4,0,16,0" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <!-- A Timers row (C5.1 decision 9): the type and its time, at zero, warning, start when displayed, Used in, Define or Remove. -->
-        <DataTemplate x:Key="TimerTemplate" DataType="{x:Type services:ServiceTimerRow}">
-            <Border BorderBrush="#DADCE0" BorderThickness="1" CornerRadius="3" Padding="10,8" Margin="4,0,4,8">
-                <StackPanel>
-                    <DockPanel Margin="0,0,0,4">
-                        <Button DockPanel.Dock="Right" Content="Define" Click="OnDefineTimer" Style="{StaticResource ToolButton}" Margin="0"
-                                Visibility="{Binding IsNotDefined, Converter={StaticResource Visible}}" />
-                        <Button DockPanel.Dock="Right" Content="Remove" Click="OnRemoveTimer" Style="{StaticResource ToolButton}" Margin="0"
-                                Visibility="{Binding CanRemove, Converter={StaticResource Visible}}" />
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding UsedIn, StringFormat=Used in: {0}}" Foreground="#5F6368" Margin="12,0"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <TextBlock Text="⚠ not defined" Foreground="#B06000" Margin="12,0,0,0" VerticalAlignment="Center"
-                                       Visibility="{Binding IsNotDefined, Converter={StaticResource Visible}}" />
-                        </StackPanel>
-                    </DockPanel>
-                    <StackPanel Visibility="{Binding IsDefined, Converter={StaticResource Visible}}">
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <RadioButton Content="Countdown to clock time" IsChecked="{Binding IsClock}" VerticalAlignment="Center" />
-                            <Border>
-                                <Border.Style>
-                                    <Style TargetType="Border" BasedOn="{StaticResource BadField}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsTargetBad}" Value="True">
-                                                <Setter Property="BorderBrush" Value="#C5221F" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <TextBox Text="{Binding TargetText, UpdateSourceTrigger=LostFocus}" Width="90" Padding="2,3" ToolTip="10:30, 10:30 AM or 22:00" IsEnabled="{Binding IsClock}"
-                                         KeyDown="OnTimerFieldKey" />
-                            </Border>
-                            <RadioButton Content="Countdown duration" IsChecked="{Binding IsDuration}" VerticalAlignment="Center" />
-                            <Border>
-                                <Border.Style>
-                                    <Style TargetType="Border" BasedOn="{StaticResource BadField}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsDurationBad}" Value="True">
-                                                <Setter Property="BorderBrush" Value="#C5221F" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <TextBox Text="{Binding DurationText, UpdateSourceTrigger=LostFocus}" Width="90" Padding="2,3" ToolTip="5:00, 1:30:00 or a number of minutes" IsEnabled="{Binding IsDuration}"
-                                         KeyDown="OnTimerFieldKey" />
-                            </Border>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="At zero:" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <RadioButton Content="Hold at zero" IsChecked="{Binding HoldsAtZero}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                            <RadioButton Content="Count on below zero (-:05)" IsChecked="{Binding ContinuesNegative}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                            <TextBlock Text="Warning at" VerticalAlignment="Center" />
-                            <Border>
-                                <Border.Style>
-                                    <Style TargetType="Border" BasedOn="{StaticResource BadField}">
-                                        <Setter Property="Margin" Value="8,0" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsWarningBad}" Value="True">
-                                                <Setter Property="BorderBrush" Value="#C5221F" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <TextBox Text="{Binding WarningText, UpdateSourceTrigger=LostFocus}" Width="70" Padding="2,3" ToolTip="1:00 or a number of seconds"
-                                         KeyDown="OnTimerFieldKey" />
-                            </Border>
-                            <TextBlock Text="in" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox ItemsSource="{Binding WarningColors}" SelectedItem="{Binding WarningColor}" Width="150" VerticalAlignment="Center" />
-                            <CheckBox Content="Start when displayed" IsChecked="{Binding AutoStart}" VerticalAlignment="Center" Margin="24,0,0,0" />
-                            <TextBlock Text="Nothing else starts a Timer yet, so this one won&apos;t run." Foreground="#B06000" VerticalAlignment="Center" Margin="12,0,0,0"
-                                       Visibility="{Binding CannotStart, Converter={StaticResource Visible}}" />
-                        </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </DataTemplate>
     </Window.Resources>
 
     <!-- C2.5 decisions 6-9. DataContext: ServiceEditorViewModel. -->
@@ -329,33 +241,6 @@
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl x:Name="VariableList" ItemsSource="{Binding Variables}" ItemTemplate="{StaticResource VariableTemplate}"
                                           KeyboardNavigation.TabNavigation="Continue" />
-                        </ScrollViewer>
-                    </Grid>
-                </DockPanel>
-            </TabItem>
-            <!-- TMR-001, C5.1 decision 9 (sketch in docs/plans/C5.1.md): the Service's Timers, then names the slides use that it doesn't define. -->
-            <TabItem x:Name="TimersTab" Header="{Binding Timers.Header}">
-                <DockPanel DataContext="{Binding Timers}">
-                    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,8">
-                        <Button Content="Add Timer…" Click="OnAddTimer" Style="{StaticResource ToolButton}" />
-                        <TextBlock Text="Timers start when a slide showing them is displayed." Foreground="#5F6368" VerticalAlignment="Center"
-                                   HorizontalAlignment="Right" />
-                    </DockPanel>
-                    <Grid>
-                        <TextBlock Text="This Service has no Timers. Add one, then put it on a slide with Insert ▸ Timer…" Foreground="#5F6368" Margin="4">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Rows.Count}" Value="0">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="TimerList" ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource TimerTemplate}" />
                         </ScrollViewer>
                     </Grid>
                 </DockPanel>

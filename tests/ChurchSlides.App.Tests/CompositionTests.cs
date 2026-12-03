@@ -69,6 +69,29 @@ public sealed class CompositionTests : IDisposable
         Directory.GetFiles(LibraryFolder, "*", SearchOption.AllDirectories).ToDictionary(f => f, File.GetLastWriteTimeUtc);
 
     [Fact]
+    public void LIB_004_TMR_001_a_timer_dropped_from_an_older_service_is_logged_unless_the_library_has_it() => OnUiThread(() =>
+    {
+        // As the C5.1b app wrote it: version 1 with Timers on the Service. ServiceStart is in the sample library.json.
+        var path = Directory.GetFiles(Path.Combine(LibraryFolder, "services")).Single();
+        var envelope = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        envelope["schemaVersion"] = 1;
+        envelope["data"]!["timers"] = System.Text.Json.Nodes.JsonNode.Parse("""
+            [
+              { "name": "ServiceStart", "type": "CountdownDuration", "duration": "00:05:00", "endBehavior": "HoldAtZero", "warningThresholdSeconds": 0, "autoStartOnDisplay": true },
+              { "name": "Sermon", "type": "CountdownDuration", "duration": "00:30:00", "endBehavior": "HoldAtZero", "warningThresholdSeconds": 0, "autoStartOnDisplay": true }
+            ]
+            """);
+        File.WriteAllText(path, envelope.ToJsonString());
+
+        using (var composition = Build(new FakeClock()))
+            Assert.Equal(SampleLibrary.ServiceId, composition.Session!.State.Service.Id);
+
+        var log = File.ReadAllText(Path.Combine(LocalFolder, "logs", "app.log"));
+        Assert.Contains("Timer \"Sermon\"", log);
+        Assert.DoesNotContain("Timer \"ServiceStart\"", log);
+    });
+
+    [Fact]
     public void LIVE_009_presents_the_sample_service_end_to_end_and_shuts_down_cleanly() => OnUiThread(() =>
     {
         var before = LibraryFiles();
@@ -333,7 +356,7 @@ public sealed class CompositionTests : IDisposable
         using var composition = Build(new FakeClock());
         var session = composition.Session!;
         var events = new List<PresentationEvent>();
-        var welcome = session.State.Sequence.Items[0];
+        var welcome = session.State.Sequence.Items[1];
         var slide = new SlideRef(welcome.ItemId, welcome.Slides[0].SlideId);
         session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
         session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);
@@ -343,7 +366,7 @@ public sealed class CompositionTests : IDisposable
         session.EventRaised += events.Add;
 
         var edit = composition.EditService(SampleLibrary.ServiceId, out var problem) ?? throw new InvalidOperationException(problem);
-        var services = new ServiceEditorViewModel(edit, composition.Loaded, composition.Search, new FakeServicePrompts()) { ItemIndex = 0 };
+        var services = new ServiceEditorViewModel(edit, composition.Loaded, composition.Search, new FakeServicePrompts()) { ItemIndex = 1 };
         var opening = Assert.IsType<SlideEditOpening.ServiceCopy>(services.EditSlides());
         var copy = new ShowEditorViewModel(opening.Target, composition.Loaded, new FakePrompts());
         copy.SetText(new RichText { Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = "Welcome, friends" }] }] }, 16, 16);
@@ -362,7 +385,7 @@ public sealed class CompositionTests : IDisposable
     {
         using var composition = Build(new FakeClock());
         var session = composition.Session!;
-        var welcome = session.State.Sequence.Items[0];
+        var welcome = session.State.Sequence.Items[1];
         var slide = new SlideRef(welcome.ItemId, welcome.Slides[1].SlideId); // "Today": "with {{preacher}}"
         session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
         session.GoToSlide(new SlideTarget(slide.SlideId, slide.ItemId), CommandOrigin.Operator);

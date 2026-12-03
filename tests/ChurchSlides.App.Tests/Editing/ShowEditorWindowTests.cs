@@ -128,7 +128,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         var servicePrompts = new FakeServicePrompts();
         var services = new ServiceEditorViewModel(composition.EditService(SampleLibrary.ServiceId, out _)!, composition.Loaded, composition.Search, servicePrompts)
         {
-            ItemIndex = 0,
+            ItemIndex = 1, // Welcome
         };
         var target = Assert.IsType<SlideEditOpening.ServiceCopy>(services.EditSlides()).Target;
         var window = new ShowEditorWindow(new ShowEditorViewModel(target, composition.Loaded, new FakePrompts()), composition.RenderThread, composition.Images, log)
@@ -147,7 +147,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         editor.Select(0, editor.Model.ToPlainText().Length);
         editor.ReplaceSelection(RichText.Empty);
         editor.FlushPause();
-        Assert.IsType<ShowCopyItem>(services.Service.Items[0]);
+        Assert.IsType<ShowCopyItem>(services.Service.Items[1]);
         Assert.EndsWith("●", window.Title);
 
         servicePrompts.Close.Enqueue(CloseChoice.Discard);

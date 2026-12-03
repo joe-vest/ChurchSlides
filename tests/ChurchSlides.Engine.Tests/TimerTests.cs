@@ -10,7 +10,7 @@ using Kind = ChurchSlides.Engine.PresentationEventKind;
 
 namespace ChurchSlides.Engine.Tests;
 
-/// <summary>The Timers as the session runs them, on a clock the test moves (C5.1a).</summary>
+/// <summary>The Library's Timers as the session runs them, on a clock the test moves (C5.1a, C5.1c).</summary>
 public class TimerTests
 {
     private sealed class FakeClock : IClock
@@ -24,9 +24,9 @@ public class TimerTests
         new DateTimeOffset(2026, 12, 6, hour, minute, 0, TimeSpan.FromHours(-5)).AddSeconds(second);
 
     private static CountdownTimer Countdown(string name = "Loop", int seconds = 300) =>
-        ServiceTimers.NewTimer(name) with { Duration = TimeSpan.FromSeconds(seconds) };
+        TimerListEditing.NewTimer(name) with { Duration = TimeSpan.FromSeconds(seconds) };
 
-    private static CountdownTimer ClockTimer(string name = "Start", int hour = 10, int minute = 0) => ServiceTimers.NewTimer(name) with
+    private static CountdownTimer ClockTimer(string name = "Start", int hour = 10, int minute = 0) => TimerListEditing.NewTimer(name) with
     {
         Type = TimerType.CountdownToClockTime,
         Duration = null,
@@ -50,12 +50,14 @@ public class TimerTests
         public readonly List<string> Expired = [];
         public int Changes;
         public readonly PresentationSession Session;
+        public LibrarySettings Settings;
 
         public Rig(params CountdownTimer[] timers)
         {
-            var service = TestLibrary.Service(1, new DateOnly(2026, 12, 6), Ref(100, 10), Ref(101, 11)) with { Timers = [.. timers] };
+            Settings = new LibrarySettings { Timers = [.. timers] };
+            var service = TestLibrary.Service(1, new DateOnly(2026, 12, 6), Ref(100, 10), Ref(101, 11));
             Show[] shows = [Announcements, Countdowns];
-            Session = new PresentationSession(service, id => shows.FirstOrDefault(s => s.Id == id), e => throw e, Clock);
+            Session = new PresentationSession(service, id => shows.FirstOrDefault(s => s.Id == id), () => Settings.Timers, e => throw e, Clock);
             Session.TimersChanged += _ => { Changes++; Log.Add("Timers"); };
             Session.StateChanged += _ => Log.Add("State");
             Session.EventRaised += e =>
@@ -491,9 +493,14 @@ public class TimerTests
         Assert.Equal("1:00", rig.Text("Start"));
     }
 
-    // ---- Edits while presenting (C5.1 decision 8, LIVE-040) ----
+    // ---- Settings saved while presenting (C5.1 decision 8, C5.1c decision 8, LIVE-040) ----
 
-    private static void Edit(Rig rig, Func<Service, Service> change) => rig.Session.Refresh(change(rig.Session.State.Service));
+    /// <summary>A Settings save: the Library's Timers change, and the App refreshes the session (LIVE-040).</summary>
+    private static void Edit(Rig rig, Func<LibrarySettings, LibrarySettings> change)
+    {
+        rig.Settings = change(rig.Settings);
+        rig.Session.Refresh(rig.Session.State.Service);
+    }
 
     [Fact]
     public void LIVE_040_a_running_timer_keeps_its_start_and_takes_the_new_duration()
@@ -501,7 +508,7 @@ public class TimerTests
         var rig = Running(Countdown());
         rig.Pass(60);
 
-        Edit(rig, s => ServiceTimers.SetDuration(s, "Loop", TimeSpan.FromMinutes(10)));
+        Edit(rig, s => TimerListEditing.SetDuration(s, "Loop", TimeSpan.FromMinutes(10)));
 
         Assert.Equal(("9:00", TimerState.Running), (rig.Text(), rig.State()));
     }
@@ -512,7 +519,7 @@ public class TimerTests
         var rig = Running(Countdown());
         rig.Pass(60);
 
-        Edit(rig, s => ServiceTimers.SetDuration(s, "Loop", TimeSpan.FromSeconds(30)));
+        Edit(rig, s => TimerListEditing.SetDuration(s, "Loop", TimeSpan.FromSeconds(30)));
         Assert.Empty(rig.Expired);
 
         rig.Pass(3);
@@ -525,7 +532,7 @@ public class TimerTests
         var rig = Running(Countdown());
         rig.Pass(30);
 
-        Edit(rig, s => ServiceTimers.SetTarget(ServiceTimers.SetType(s, "Loop", TimerType.CountdownToClockTime), "Loop", new TimeOnly(10, 15)));
+        Edit(rig, s => TimerListEditing.SetTarget(TimerListEditing.SetType(s, "Loop", TimerType.CountdownToClockTime), "Loop", new TimeOnly(10, 15)));
 
         Assert.Equal(("16:30", TimerState.Running), (rig.Text(), rig.State()));
     }
@@ -536,7 +543,7 @@ public class TimerTests
         var rig = Running(Countdown(seconds: 2));
         rig.Pass(3);
 
-        Edit(rig, s => ServiceTimers.SetDuration(s, "Loop", TimeSpan.FromMinutes(10)));
+        Edit(rig, s => TimerListEditing.SetDuration(s, "Loop", TimeSpan.FromMinutes(10)));
         rig.Pass(1);
 
         Assert.Equal((":00", TimerState.Expired), (rig.Text(), rig.State()));

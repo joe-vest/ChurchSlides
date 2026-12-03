@@ -5,7 +5,7 @@ using ChurchSlides.Domain.Time;
 namespace ChurchSlides.Engine.Timers;
 
 /// <summary>
-/// The Service's Timers while presenting (ARCH 6.4), for <see cref="PresentationSession"/>, which calls it inside its
+/// The Library's Timers while presenting (ARCH 6.4), for <see cref="PresentationSession"/>, which calls it inside its
 /// command queue. Every end time sits on a whole second of the clock (C5.1 decision 1), so values change together on
 /// the system's second and never drift (TMR-011). Nothing here is saved (TMR-017).
 /// </summary>
@@ -17,19 +17,19 @@ internal sealed class TimerService
 
     private sealed record Runtime(TimerState State, DateTimeOffset StartedAt, DateTimeOffset EndsAt);
 
-    public TimerService(IClock clock, Service service)
+    public TimerService(IClock clock, IEnumerable<CountdownTimer> timers)
     {
         _clock = clock;
-        Reconcile(service);
+        Reconcile(timers);
     }
 
     /// <summary>
-    /// Takes the Service's definitions (C5.1 decision 8). A Running Timer keeps its start and recomputes its end, an
+    /// Takes the Library's definitions (C5.1 decision 8, C5.1c decision 8). A Running Timer keeps its start and recomputes its end, an
     /// Expired one stays as it is, a removed one is dropped and a new one is Stopped.
     /// </summary>
-    public void Reconcile(Service service)
+    public void Reconcile(IEnumerable<CountdownTimer> timers)
     {
-        _timers = [.. service.Timers.DistinctBy(t => t.Name, VariableNames.Comparer)];
+        _timers = [.. timers.DistinctBy(t => t.Name, VariableNames.Comparer)];
         foreach (var (name, runtime) in _started.ToArray())
         {
             if (Find(name) is not { } timer) _started.Remove(name);

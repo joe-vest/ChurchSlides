@@ -16,10 +16,10 @@ namespace ChurchSlides.App.Tests.Services;
 /// </summary>
 public sealed class ServiceSlideEditingTests : IDisposable
 {
-    private const int Welcome = 0;
-    private const int AmazingGrace = 1;
-    private const int MorningLight = 2;
-    private const int WelcomeCopy = 6;
+    private const int Welcome = 1;
+    private const int AmazingGrace = 2;
+    private const int MorningLight = 3;
+    private const int WelcomeCopy = 7;
 
     private readonly ServicesHarness h = new();
 
@@ -187,7 +187,7 @@ public sealed class ServiceSlideEditingTests : IDisposable
         Assert.IsType<ShowCopyItem>(vm.Service.Items[Welcome]);
         Assert.False(vm.CanRemove);
         vm.RemoveItem();
-        Assert.Equal(10, vm.Service.Items.Length);
+        Assert.Equal(11, vm.Service.Items.Length);
         Assert.False(vm.CanRevert);
         Assert.Equal(ServiceEditorViewModel.CopyOpenReason, vm.RevertToolTip);
 

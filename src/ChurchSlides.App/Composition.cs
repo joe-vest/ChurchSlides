@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
@@ -13,6 +14,7 @@ using ChurchSlides.Engine.Audio;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
+using ChurchSlides.Storage.Migration;
 using ChurchSlides.Storage.Search;
 using ChurchSlides.Storage.Watching;
 
@@ -70,8 +72,10 @@ public sealed class Composition : IDisposable
         Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
 
-        Library = new FolderLibrary(libraryFolder);
+        var droppedTimers = new HashSet<string>(VariableNames.Comparer);
+        Library = new FolderLibrary(libraryFolder, migrations: LibraryMigrations.Create(name => droppedTimers.Add(name)));
         Loaded = LoadedLibrary.Load(Library);
+        LogDroppedTimers(droppedTimers);
         models = new SlideModels(Loaded);
         Search.Load(Loaded.Shows);
         Library.Monitor.Scan(); // the startup state, so the watcher reports only later changes (C1.4a)
@@ -154,7 +158,7 @@ public sealed class Composition : IDisposable
         if (Loaded.FindService(serviceId) is not { } service)
             return;
         CloseSession();
-        var session = new PresentationSession(service, Loaded.FindShow, e => log.Error("Presentation listener failed", e), clock, audio);
+        var session = new PresentationSession(service, Loaded.FindShow, () => Loaded.Settings.Timers, e => log.Error("Presentation listener failed", e), clock, audio);
         Session = session;
         driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
@@ -358,6 +362,16 @@ public sealed class Composition : IDisposable
         (editorPlayer as IDisposable)?.Dispose();
         power.Dispose();
         RenderThread.Dispose();
+    }
+
+    /// <summary>
+    /// C5.1c decision 2: a Timer a version 1 Service or Service Template had, and the Library list lacks, gets one log
+    /// line, so it can be added again in Settings.
+    /// </summary>
+    private void LogDroppedTimers(IEnumerable<string> names)
+    {
+        foreach (var name in names.Where(n => TimerListEditing.Find(Loaded.Settings, n) is null))
+            log.Write($"Timer \"{name}\" was on a Service from an older version and isn't in the Library's Timers: add it in Settings ▸ Timers.");
     }
 
     /// <summary>C5.1 decision 4: a Timer slot redraw over 10 ms is logged, to be read on the church PC.</summary>

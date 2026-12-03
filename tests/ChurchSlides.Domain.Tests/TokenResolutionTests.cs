@@ -79,18 +79,24 @@ public class TokenResolutionTests
 
     // ---- Timers ---------------------------------------------------------------------------
 
-    [Fact]
-    public void A_timer_token_becomes_a_live_run_carrying_the_timers_warning_settings()
+    private static readonly CountdownTimer ServiceStart = new()
     {
-        var timer = new CountdownTimer
-        {
-            Name = "ServiceStart",
-            Type = TimerType.CountdownDuration,
-            Duration = TimeSpan.FromMinutes(10),
-            WarningThresholdSeconds = 60,
-            WarningColorHex = "#FF0000",
-        };
-        var model = Resolve(Rich(Tok(new TimerToken { Name = "servicestart" }, new RunFormat { Bold = true })), ServiceWith(timers: [timer]));
+        Name = "ServiceStart",
+        Type = TimerType.CountdownDuration,
+        Duration = TimeSpan.FromMinutes(10),
+        WarningThresholdSeconds = 60,
+        WarningColorHex = "#FF0000",
+    };
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TMR_001_a_timer_token_becomes_a_live_run_from_the_library_list_with_or_without_a_service(bool inService)
+    {
+        var model = Resolve(
+            Rich(Tok(new TimerToken { Name = "servicestart" }, new RunFormat { Bold = true })),
+            inService ? ServiceWith() : null,
+            library: new LibrarySettings { Timers = [ServiceStart] });
 
         var run = Assert.IsType<RenderTimerRun>(model.TextBoxes[0].Paragraphs[0].Runs[0]);
         Assert.Equal("ServiceStart", run.TimerName);
@@ -101,9 +107,9 @@ public class TokenResolutionTests
     }
 
     [Fact]
-    public void An_undefined_timer_renders_nothing_and_is_reported()
+    public void TMR_009_an_undefined_timer_in_a_service_renders_nothing_and_is_reported()
     {
-        var model = Resolve(Rich(Tok(new TimerToken { Name = "Ghost" })), ServiceWith());
+        var model = Resolve(Rich(Tok(new TimerToken { Name = "Ghost" })), ServiceWith(), library: new LibrarySettings { Timers = [ServiceStart] });
 
         Assert.Equal("", TextOf(model.TextBoxes[0]));
         Assert.Equal([new TimerUndefined("Ghost")], model.Problems.ToArray());

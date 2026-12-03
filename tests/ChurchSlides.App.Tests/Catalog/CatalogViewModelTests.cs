@@ -59,7 +59,7 @@ public sealed class CatalogViewModelTests : IDisposable
 
         Assert.Equal(h.CategoryNamed("Communion liturgy"), h.Prompts.LastPreset);
         Assert.Empty(h.Opened);
-        Assert.Equal(10, h.Loaded.Shows.Count);
+        Assert.Equal(11, h.Loaded.Shows.Count);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class CatalogViewModelTests : IDisposable
         Vm.NewSongCommand.Execute(null);
 
         Assert.Equal([CatalogOperations.EmptyTitleReason], h.Prompts.Errors);
-        Assert.Equal(10, h.Loaded.Shows.Count);
+        Assert.Equal(11, h.Loaded.Shows.Count);
     }
 
     [Fact]

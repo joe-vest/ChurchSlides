@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "id": "00000000-0000-0000-0000-000000000008",
     "name": "Sunday Morning",
@@ -37,16 +37,6 @@
       {
         "name": "preacher",
         "value": "TBD"
-      }
-    ],
-    "timers": [
-      {
-        "name": "ServiceStart",
-        "type": "CountdownDuration",
-        "duration": "00:10:00",
-        "endBehavior": "HoldAtZero",
-        "warningThresholdSeconds": 0,
-        "autoStartOnDisplay": true
       }
     ],
     "actions": [

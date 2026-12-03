@@ -27,7 +27,7 @@ public static class SaveValidation
         if (string.IsNullOrWhiteSpace(service.Name)) problems.Add("Service: the name is empty.");
         CheckItems(service.Items, problems);
         CheckActions(service.Actions, ActionLevel.Service, "Service", problems);
-        CheckNames(service.Variables.Select(v => v.Name), service.Timers.Select(t => t.Name), problems);
+        CheckNameSet(service.Variables.Select(v => v.Name), "Variable", problems);
         return problems;
     }
 
@@ -38,7 +38,7 @@ public static class SaveValidation
         if (string.IsNullOrWhiteSpace(template.Name)) problems.Add("Service Template: the name is empty.");
         CheckItems(template.Items, problems);
         CheckActions(template.Actions, ActionLevel.ServiceTemplate, "Service Template", problems);
-        CheckNames(template.Variables.Select(v => v.Name), template.Timers.Select(t => t.Name), problems);
+        CheckNameSet(template.Variables.Select(v => v.Name), "Variable", problems);
         return problems;
     }
 
@@ -116,6 +116,7 @@ public static class SaveValidation
         if (settings.CrossfadeMilliseconds is < MinCrossfadeMilliseconds or > MaxCrossfadeMilliseconds)
             problems.Add($"Library settings: the crossfade must be {MinCrossfadeMilliseconds} to {MaxCrossfadeMilliseconds} ms.");
         CheckNameSet(settings.Variables.Select(d => d.Name), "Variable", problems);
+        CheckNameSet(settings.Timers.Select(t => t.Name), "Timer", problems); // TMR-001
         foreach (var definition in settings.Variables.Where(d => d.Kind != VariableKind.Text && !d.Choices.IsDefaultOrEmpty))
             problems.Add($"Variable \"{definition.Name}\": only Text Variables can have choices.");
         return problems;
@@ -127,13 +128,7 @@ public static class SaveValidation
     public static IReadOnlyList<string> Validate(ServiceState state) =>
         state.ServiceId.IsEmpty ? ["Service state: the Service Id is empty."] : [];
 
-    /// <summary>VAR-001, TMR-001: valid characters, and no two Variables (or two Timers) with the same name, ignoring case.</summary>
-    private static void CheckNames(IEnumerable<string> variables, IEnumerable<string> timers, List<string> problems)
-    {
-        CheckNameSet(variables, "Variable", problems);
-        CheckNameSet(timers, "Timer", problems);
-    }
-
+    /// <summary>VAR-001, TMR-001: valid characters, and no two names of a kind the same, ignoring case.</summary>
     private static void CheckNameSet(IEnumerable<string> names, string kind, List<string> problems)
     {
         var seen = new HashSet<string>(VariableNames.Comparer);

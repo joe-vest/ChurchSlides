@@ -257,7 +257,7 @@ public class ReviewChangesTests
         },
         {
             "duplicate Timer",
-            l => l.Services.Save(Service() with { Timers = [Timer("Start"), Timer("START")] }, null),
+            l => l.Settings.Save(new LibrarySettings { Timers = [Timer("Start"), Timer("START")] }, null),
             "Timer \"START\""
         },
         {
@@ -267,7 +267,7 @@ public class ReviewChangesTests
         },
         {
             "invalid Timer characters",
-            l => l.ServiceTemplates.Save(ServiceTemplate() with { Timers = [Timer("a:b")] }, null),
+            l => l.Settings.Save(new LibrarySettings { Timers = [Timer("a:b")] }, null),
             "Timer \"a:b\""
         },
         {
@@ -297,8 +297,8 @@ public class ReviewChangesTests
     public void VAR_001_a_variable_and_a_timer_may_share_a_name()
     {
         using var temp = new TempFolder();
-        var service = Service() with { Variables = [new Variable { Name = "Start" }], Timers = [Timer("Start")] };
+        var settings = new LibrarySettings { Variables = [new VariableDefinition { Name = "Start" }], Timers = [Timer("Start")] };
 
-        Assert.True(new FolderLibrary(temp.Path).Services.Save(service, null).Succeeded);
+        Assert.True(new FolderLibrary(temp.Path).Settings.Save(settings, null).Succeeded);
     }
 }

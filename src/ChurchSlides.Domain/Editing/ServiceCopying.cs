@@ -20,7 +20,6 @@ public static class ServiceCopying
             Date = date,
             Items = [.. template.Items.Select(item => Remap(item, ids))],
             Variables = template.Variables,
-            Timers = template.Timers,
             Actions = ids.Map(template.Actions),
             CreatedFromServiceTemplateId = template.Id,
         };
@@ -48,7 +47,7 @@ public static class ServiceCopying
     /// Placeholder again, keeping its Actions and Template override; a Show Copy becomes a Show Reference to its catalog
     /// Show with its skip list; a Scripture Item becomes a stub (reference empty, Generated dropped). References and
     /// Placeholders stay. A Show Copy whose catalog Show no longer exists (or that has no origin) is left out and
-    /// reported. Item Ids are new and Actions follow them. Timers and Actions are copied; every Variable keeps its name
+    /// reported. Item Ids are new and Actions follow them. Actions are copied; every Variable keeps its name
     /// and loses its value (VAR-004). <paramref name="existingId"/> is the template being replaced, if any.
     /// </summary>
     public static ToTemplateResult ToTemplate(
@@ -71,7 +70,6 @@ public static class ServiceCopying
                 Name = name,
                 Items = [.. kept.Select(item => Remap(item, ids))],
                 Variables = [.. service.Variables.Select(v => v with { Value = "" })],
-                Timers = service.Timers,
                 Actions = ids.Map(service.Actions),
             },
             leftOut);

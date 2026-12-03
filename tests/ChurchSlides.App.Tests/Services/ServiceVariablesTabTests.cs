@@ -140,7 +140,7 @@ public sealed class ServiceVariablesTabTests : IDisposable
             return Task.FromResult<ImageSource?>(null);
         });
         Assert.Contains(drawn, m => TextOf(m).Contains("That I with body and soul", StringComparison.Ordinal)); // the catechism row's thumbnail
-        vm.ItemIndex = 0; // Welcome
+        vm.ItemIndex = 1; // Welcome
         drawn.Clear();
 
         Row(vm, "preacher").Value = "Pastor Lee";

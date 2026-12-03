@@ -15,7 +15,7 @@ public class SlideModelsTests
     {
         var loaded = LoadedLibrary.Load(lib.Library);
         var service = loaded.FindService(I<Service>(1))!;
-        return (new SlideModels(loaded), new PresentationSession(service, loaded.FindShow, e => throw e, new SystemClock()));
+        return (new SlideModels(loaded), new PresentationSession(service, loaded.FindShow, () => [], e => throw e, new SystemClock()));
     }
 
     private static SlideRef R(int item, int slide) => new(I<ServiceItem>(item), I<Slide>(slide));

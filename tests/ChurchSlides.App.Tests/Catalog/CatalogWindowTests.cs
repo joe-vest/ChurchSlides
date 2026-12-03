@@ -23,7 +23,7 @@ public sealed class CatalogWindowTests
         Dispatching.Until(() => window.IsLoaded);
 
         var list = Find<ListBox>(window);
-        Assert.Equal(10, list.Items.Count);
+        Assert.Equal(11, list.Items.Count);
         h.ViewModel.Search.Text = "doxo";
         Dispatching.Until(() => list.Items.Count == 1);
         Assert.Same(h.ViewModel.Search.Selected, list.SelectedItem);

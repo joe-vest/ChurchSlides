@@ -114,13 +114,12 @@ internal static class Fx
             Position = position,
         };
 
-    public static Service ServiceWith(IEnumerable<Variable>? variables = null, IEnumerable<CountdownTimer>? timers = null) => new()
+    public static Service ServiceWith(IEnumerable<Variable>? variables = null) => new()
     {
         Id = I<Service>(1),
         Name = "Sunday",
         Date = new DateOnly(2026, 12, 6),
         Variables = [.. variables ?? []],
-        Timers = [.. timers ?? []],
     };
 
     /// <summary>Compares rich text by value (records compare their arrays by reference).</summary>

@@ -34,10 +34,10 @@ public sealed class ServiceWindowTests
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
 
-        Assert.Equal(10, Find<ListBox>(window, "ItemList").Items.Count);
-        vm.ItemIndex = 1;
+        Assert.Equal(11, Find<ListBox>(window, "ItemList").Items.Count);
+        vm.ItemIndex = 2; // Amazing Grace
         Dispatching.Until(() => Find<ListBox>(window, "SlideList").Items.Count == 4);
-        Assert.Equal(10, Find<ListBox>(window, "List").Items.Count); // the Catalog search
+        Assert.Equal(11, Find<ListBox>(window, "List").Items.Count); // the Catalog search
 
         window.Close();
         Assert.False(window.IsVisible);
@@ -61,27 +61,6 @@ public sealed class ServiceWindowTests
         Assert.Equal(Visibility.Visible, Find<ComboBox>((ContentPresenter)list.ItemContainerGenerator.ContainerFromIndex(1), "ChoiceBox").Visibility);
         Assert.Equal(Visibility.Visible, Find<TextBox>((ContentPresenter)list.ItemContainerGenerator.ContainerFromIndex(3), "LongBox").Visibility);
         Dispatching.Until(() => FocusManager.GetFocusedElement(window) is FrameworkElement { DataContext: ServiceVariableRow { Name: "preacher" } });
-
-        h.Prompts.Close.Enqueue(CloseChoice.Discard);
-        window.Close();
-        Assert.False(window.IsVisible);
-    });
-
-    [Fact]
-    public void TMR_001_the_service_editor_has_a_timers_tab_with_a_row_per_timer() => OnUiThread(h =>
-    {
-        var vm = h.Edit();
-        h.Prompts.Texts.Enqueue("Countdown");
-        vm.Timers.Add();
-        var window = new ServiceEditorWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
-        window.Show();
-        Dispatching.Until(() => window.IsLoaded);
-
-        var tab = Find<TabItem>(window, "TimersTab");
-        Assert.Equal("Timers", tab.Header);
-        tab.IsSelected = true;
-        Dispatching.Until(() => TryFind<ItemsControl>(window, "TimerList") is { Items.Count: 1 } list &&
-                                list.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter { IsLoaded: true });
 
         h.Prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();
@@ -113,7 +92,7 @@ public sealed class ServiceWindowTests
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
 
-        vm.ItemIndex = 3; // the sample's "Response song" Placeholder
+        vm.ItemIndex = 4; // the sample's "Response song" Placeholder
         Dispatching.Until(() => TryFind<Button>(window, "AddButton") is { Content: "Fill" });
 
         Assert.Equal("Fill from the Catalog", Find<TextBlock>(window, "SearchHeadingText").Text);

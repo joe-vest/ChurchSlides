@@ -6,7 +6,7 @@ using ChurchSlides.Domain.Text;
 namespace ChurchSlides.Storage.Samples;
 
 /// <summary>
-/// A realistic Library for trying the app before the editors exist (C2.2 decision 4): three Templates, seven Shows and one
+/// A realistic Library for trying the app before the editors exist (C2.2 decision 4): three Templates, eleven Shows and one
 /// Service with every item status the Service view shows. Song texts are public domain or made up. Ids are fixed, so
 /// tests can find things. The audio file of the cued song is not included (audio arrives in C4.1).
 /// </summary>
@@ -35,6 +35,9 @@ public static class SampleLibrary
     public static Id<Show> CommunionLiturgyAId { get; } = Fixed<Show>(39);
 
     public static Id<Show> CommunionLiturgyBId { get; } = Fixed<Show>(40);
+
+    /// <summary>The Presentation "Service countdown": the ServiceStart Timer over a welcome line (TMR-009, C5.1c decision 9).</summary>
+    public static Id<Show> ServiceCountdownId { get; } = Fixed<Show>(41);
 
     private static readonly Id<Template> HymnsTemplate = Fixed<Template>(20);
     private static readonly Id<Template> WorshipTemplate = Fixed<Template>(21);
@@ -108,6 +111,29 @@ public static class SampleLibrary
             new VariableDefinition { Name = "preacher", Kind = VariableKind.Text, Choices = ["Pastor Sam", "Pastor Lee"] },
             new VariableDefinition { Name = "catechismQuestion", Kind = VariableKind.LongText },
             new VariableDefinition { Name = "catechismAnswer", Kind = VariableKind.LongText },
+        ],
+        Timers = // TMR-001, C5.1c decision 9
+        [
+            new CountdownTimer
+            {
+                Name = "ServiceStart",
+                Type = TimerType.CountdownToClockTime,
+                TargetClockTime = new TimeOnly(10, 30),
+                EndBehavior = TimerEndBehavior.HoldAtZero,
+                WarningThresholdSeconds = 60,
+                WarningColorHex = "#FF0000",
+                AutoStartOnDisplay = true,
+            },
+            new CountdownTimer
+            {
+                Name = "FiveMinutes",
+                Type = TimerType.CountdownDuration,
+                Duration = TimeSpan.FromMinutes(5),
+                EndBehavior = TimerEndBehavior.HoldAtZero,
+                WarningThresholdSeconds = 60,
+                WarningColorHex = "#FF0000",
+                AutoStartOnDisplay = true,
+            },
         ],
     };
 
@@ -188,6 +214,7 @@ public static class SampleLibrary
         Liturgy(40, "Communion liturgy B",
             ("Invitation", ["Lift up your hearts.", "We lift them up to the Lord."]),
             ("Words", ["Drink of this, all of you;", "this is my blood, shed for you."])),
+        ServiceCountdown(),
     ];
 
     private static Show Liturgy(int n, string title, params (string Label, string[] Lines)[] slides) =>
@@ -212,6 +239,7 @@ public static class SampleLibrary
             Name = "Sunday Morning",
             Items =
             [
+                Reference(66, 41),
                 Reference(60, 33),
                 Slot(61, "Opening song", null, ShowKind.Song),
                 Slot(62, "Hymn", Hymns, null),
@@ -253,6 +281,36 @@ public static class SampleLibrary
                     [
                         Box(3801, new RectRelative(0.08, 0.06, 0.84, 0.24), "catechismQuestion", new RunFormat { Bold = true }),
                         Box(3802, new RectRelative(0.08, 0.34, 0.84, 0.5), "catechismAnswer", null),
+                    ],
+                },
+            ],
+        };
+    }
+
+    /// <summary>
+    /// The countdown before the service: the Timer alone in a large box (TMR-009) over a welcome line in a second box,
+    /// both at the body box's text defaults (C5.1c decision 9).
+    /// </summary>
+    private static Show ServiceCountdown()
+    {
+        var show = Presentation(41, "Service countdown", ("Countdown", []));
+        static SlideTextBox Box(int id, RectRelative geometry, IEnumerable<Inline> inlines) => new()
+        {
+            Id = Fixed<SlideTextBox>(id),
+            TemplateBoxName = Body,
+            Geometry = geometry,
+            Content = new RichText { Paragraphs = [new Paragraph { Inlines = [.. inlines] }] },
+        };
+        return show with
+        {
+            Slides =
+            [
+                show.Slides[0] with
+                {
+                    TextBoxes =
+                    [
+                        Box(4101, new RectRelative(0.1, 0.12, 0.8, 0.46), [new TokenRun { Token = new TimerToken { Name = "ServiceStart" }, Format = new RunFormat { FontSize = 0.2, Bold = true } }]),
+                        Box(4102, new RectRelative(0.1, 0.64, 0.8, 0.2), [new TextRun { Text = "Welcome! The service begins soon." }]),
                     ],
                 },
             ],
@@ -370,6 +428,7 @@ public static class SampleLibrary
             Date = new DateOnly(2026, 12, 6),
             Items =
             [
+                Reference(50, 41),
                 Reference(40, 33),
                 Reference(41, 30),
                 Reference(42, 31),

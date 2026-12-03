@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "id": "00000000-0000-0000-0000-000000000007",
     "name": "Sunday Morning",
@@ -142,25 +142,6 @@
       {
         "name": "sermon_title",
         "value": ""
-      }
-    ],
-    "timers": [
-      {
-        "name": "ServiceStart",
-        "type": "CountdownToClockTime",
-        "targetClockTime": "10:00:00",
-        "endBehavior": "ContinueNegative",
-        "warningThresholdSeconds": 60,
-        "warningColorHex": "#FF0000",
-        "autoStartOnDisplay": true
-      },
-      {
-        "name": "Offering",
-        "type": "CountdownDuration",
-        "duration": "00:05:00",
-        "endBehavior": "HoldAtZero",
-        "warningThresholdSeconds": 0,
-        "autoStartOnDisplay": false
       }
     ],
     "actions": [

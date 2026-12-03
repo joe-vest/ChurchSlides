@@ -50,6 +50,17 @@ public sealed record LibrarySettings
         get => Variables.IsDefaultOrEmpty ? null : Variables;
         init => Variables = value ?? [];
     }
+
+    /// <summary>The Library's Timers (TMR-001, C5.1c decision 1): every Service can show and start any of them.</summary>
+    [JsonIgnore] public ImmutableArray<CountdownTimer> Timers { get; init; } = [];
+
+    /// <summary>Written only when there are some, like <see cref="Variables"/>.</summary>
+    [JsonInclude, JsonPropertyName("timers")]
+    internal ImmutableArray<CountdownTimer>? TimersInFile
+    {
+        get => Timers.IsDefaultOrEmpty ? null : Timers;
+        init => Timers = value ?? [];
+    }
 }
 
 /// <summary>How a Variable's value is filled in a Service (VAR-009, VAR-010).</summary>

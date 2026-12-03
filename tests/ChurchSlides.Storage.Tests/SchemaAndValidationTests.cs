@@ -1,5 +1,6 @@
 using ChurchSlides.Domain;
 using System.Text.Json.Nodes;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Storage.Migration;
@@ -247,15 +248,111 @@ public class SchemaAndValidationTests
     }
 
     [Fact]
-    public void Decision_7_schema_versions_are_still_all_one_so_no_real_migration_runs_yet()
+    public void LIB_004_the_C5_1c_versions_move_timers_from_services_to_the_library()
     {
-        // When this fails, a kind has been bumped: add its migration step and an end-to-end load test (STATUS follow-up).
+        // When this fails, a kind has been bumped again: add its migration step and an end-to-end load test.
         Assert.Equal(1, SchemaVersions.Current<Show>());
-        Assert.Equal(1, SchemaVersions.Current<Service>());
+        Assert.Equal(2, SchemaVersions.Current<Service>());
         Assert.Equal(1, SchemaVersions.Current<Template>());
-        Assert.Equal(1, SchemaVersions.Current<ServiceTemplate>());
+        Assert.Equal(2, SchemaVersions.Current<ServiceTemplate>());
         Assert.Equal(1, SchemaVersions.Current<CategoryList>());
-        Assert.Equal(1, SchemaVersions.Current<LibrarySettings>());
+        Assert.Equal(2, SchemaVersions.Current<LibrarySettings>());
+    }
+
+    // ---- LIB-004, TMR-001: the v1 -> v2 steps (C5.1c decision 2) ----
+
+    private const string TimersV1 = """
+        [
+          { "name": "Countdown", "type": "CountdownDuration", "duration": "00:05:00", "endBehavior": "HoldAtZero", "warningThresholdSeconds": 60, "autoStartOnDisplay": true },
+          { "name": "Sermon", "type": "CountdownDuration", "duration": "00:30:00", "endBehavior": "HoldAtZero", "warningThresholdSeconds": 0, "autoStartOnDisplay": true }
+        ]
+        """;
+
+    /// <summary>A file as the C5.1b app wrote it: version 1, with a "timers" list.</summary>
+    private static void WriteVersion1(string path, string current, bool withTimers = true)
+    {
+        var envelope = JsonNode.Parse(current)!.AsObject();
+        envelope["schemaVersion"] = 1;
+        if (withTimers) envelope["data"]!["timers"] = JsonNode.Parse(TimersV1);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, envelope.ToJsonString());
+    }
+
+    [Fact]
+    public void LIB_004_TMR_001_a_version_1_service_opens_without_its_timers_and_reports_their_names()
+    {
+        using var temp = new TempFolder();
+        var service = Samples.Service();
+        var path = temp.Combine("services", $"{service.Id}.json");
+        WriteVersion1(path, VersionedFile.Serialize(service));
+        var dropped = new List<string>();
+
+        var loaded = new FolderLibrary(temp.Path, migrations: LibraryMigrations.Create(dropped.Add)).Services.Load(service.Id)!;
+
+        Assert.Equal(LoadStatus.Ok, loaded.Result.Status);
+        Assert.Equal(1, loaded.Result.FileVersion);
+        Assert.Equal(service.Name, loaded.Result.Value!.Name);
+        Assert.Equal(["Countdown", "Sermon"], dropped);
+    }
+
+    [Fact]
+    public void LIB_004_TMR_001_a_migrated_service_saves_as_version_2_without_timers()
+    {
+        using var temp = new TempFolder();
+        var service = Samples.Service();
+        var path = temp.Combine("services", $"{service.Id}.json");
+        WriteVersion1(path, VersionedFile.Serialize(service));
+        var lib = new FolderLibrary(temp.Path);
+        var loaded = lib.Services.Load(service.Id)!;
+
+        Assert.True(lib.Services.Save(loaded.Result.Value! with { Name = "Renamed" }, loaded.Stamp).Succeeded);
+
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"schemaVersion\": 2", text);
+        Assert.DoesNotContain("timers", text);
+    }
+
+    [Fact]
+    public void LIB_004_TMR_001_a_version_1_service_template_opens_without_its_timers_and_reports_their_names()
+    {
+        using var temp = new TempFolder();
+        var template = Samples.ServiceTemplate();
+        WriteVersion1(temp.Combine("service-templates", $"{template.Id}.json"), VersionedFile.Serialize(template));
+        var dropped = new List<string>();
+
+        var loaded = new FolderLibrary(temp.Path, migrations: LibraryMigrations.Create(dropped.Add)).ServiceTemplates.Load(template.Id)!;
+
+        Assert.Equal(template.Name, loaded.Result.Value!.Name);
+        Assert.Equal(["Countdown", "Sermon"], dropped);
+    }
+
+    [Fact]
+    public void LIB_004_a_version_1_service_without_timers_reports_nothing()
+    {
+        using var temp = new TempFolder();
+        var service = Samples.Service();
+        WriteVersion1(temp.Combine("services", $"{service.Id}.json"), VersionedFile.Serialize(service), withTimers: false);
+        var dropped = new List<string>();
+
+        var loaded = new FolderLibrary(temp.Path, migrations: LibraryMigrations.Create(dropped.Add)).Services.Load(service.Id)!;
+
+        Assert.NotNull(loaded.Result.Value);
+        Assert.Empty(dropped);
+    }
+
+    [Fact]
+    public void LIB_004_a_version_1_library_json_opens_unchanged()
+    {
+        using var temp = new TempFolder();
+        var settings = new LibrarySettings { CcliLicenseNumber = "42", Variables = [new VariableDefinition { Name = "preacher" }] };
+        WriteVersion1(temp.Combine("library.json"), VersionedFile.Serialize(settings), withTimers: false);
+
+        var loaded = new FolderLibrary(temp.Path).Settings.Load();
+
+        Assert.Equal(1, loaded.Result.FileVersion);
+        Assert.Equal("42", loaded.Result.Value!.CcliLicenseNumber);
+        Assert.Equal("preacher", Assert.Single(loaded.Result.Value.Variables).Name);
+        Assert.Empty(loaded.Result.Value.Timers);
     }
 
     [Theory]
@@ -281,6 +378,15 @@ public class SchemaAndValidationTests
         Assert.Single(SaveValidation.Validate(new LibrarySettings
         {
             Variables = [new VariableDefinition { Name = "preacher" }, new VariableDefinition { Name = "Preacher" }],
+        }));
+
+    [Theory]
+    [InlineData("Service Start", "Countdown")]
+    [InlineData("Countdown", "COUNTDOWN")]
+    public void TMR_001_library_timer_names_that_break_the_name_rule_or_repeat_are_refused(string first, string second) =>
+        Assert.Single(SaveValidation.Validate(new LibrarySettings
+        {
+            Timers = [TimerListEditing.NewTimer(first), TimerListEditing.NewTimer(second)],
         }));
 
     [Fact]

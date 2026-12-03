@@ -264,25 +264,6 @@ internal static class SampleData
             },
         ],
         Variables = [new Variable { Name = "preacher", Value = "Pastor Sam" }, new Variable { Name = "sermon_title" }],
-        Timers =
-        [
-            new CountdownTimer
-            {
-                Name = "ServiceStart",
-                Type = TimerType.CountdownToClockTime,
-                TargetClockTime = new TimeOnly(10, 0),
-                EndBehavior = TimerEndBehavior.ContinueNegative,
-                WarningThresholdSeconds = 60,
-                WarningColorHex = "#FF0000",
-            },
-            new CountdownTimer
-            {
-                Name = "Offering",
-                Type = TimerType.CountdownDuration,
-                Duration = TimeSpan.FromMinutes(5),
-                AutoStartOnDisplay = false,
-            },
-        ],
         Actions =
         [
             EveryCommand(),
@@ -310,7 +291,6 @@ internal static class SampleData
             new ScriptureItem { Id = I<ServiceItem>(202), Scripture = new ScriptureSpec { BibleId = "esv", Reference = "Ps 23" } },
         ],
         Variables = [new Variable { Name = "preacher", Value = "TBD" }],
-        Timers = [new CountdownTimer { Name = "ServiceStart", Type = TimerType.CountdownDuration, Duration = TimeSpan.FromMinutes(10) }],
         Actions = [new TriggeredAction { Trigger = new TimerExpired { TimerName = "ServiceStart" }, Commands = [new GoToItem { ItemId = I<ServiceItem>(201) }] }],
     };
 
@@ -342,5 +322,24 @@ internal static class SampleData
         DefaultTemplateId = I<Template>(3),
         CcliReportingPeriodStart = new DateOnly(2026, 1, 1),
         CcliReportingPeriodEnd = new DateOnly(2026, 12, 31),
+        Timers =
+        [
+            new CountdownTimer
+            {
+                Name = "ServiceStart",
+                Type = TimerType.CountdownToClockTime,
+                TargetClockTime = new TimeOnly(10, 0),
+                EndBehavior = TimerEndBehavior.ContinueNegative,
+                WarningThresholdSeconds = 60,
+                WarningColorHex = "#FF0000",
+            },
+            new CountdownTimer
+            {
+                Name = "Offering",
+                Type = TimerType.CountdownDuration,
+                Duration = TimeSpan.FromMinutes(5),
+                AutoStartOnDisplay = false,
+            },
+        ],
     };
 }

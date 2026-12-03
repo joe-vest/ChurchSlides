@@ -58,8 +58,7 @@ public abstract record SlideEditOpening(int SlideIndex)
 /// Scripture Items and missing Shows can be moved and removed, nothing else. C2.5c adds Edit slides (SVC-022) through
 /// <see cref="ServiceShowCopyTarget"/>, Revert to catalog version (SVC-024) and the copy editor rules: while one is open
 /// Undo and Redo are off and its item can't be removed, reset or reverted (decision 13). C3.2b adds the Variables tab
-/// (VAR-007): a row per Variable the slides use, each value change one undo step. C5.1b adds the Timers tab
-/// (<see cref="ServiceTimersViewModel"/>, TMR-001). Use on the UI thread.
+/// (VAR-007): a row per Variable the slides use, each value change one undo step. Use on the UI thread.
 /// </summary>
 public sealed class ServiceEditorViewModel : ObservableObject
 {
@@ -81,7 +80,6 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private (ServiceItem? Item, Show? Show, ImmutableArray<Variable> Variables) slidesShown;
     private IReadOnlyList<ServiceVariableRow> variables = [];
     private (ImmutableArray<ServiceItem> Items, ImmutableArray<Variable> Variables) variablesShown;
-    private bool timersStale;
     private int itemIndex = -1;
     private string? draftNotice;
     private string? elsewhereNotice;
@@ -102,7 +100,6 @@ public sealed class ServiceEditorViewModel : ObservableObject
         this.prompts = prompts;
         this.thumbnails = thumbnails;
         Search = new ShowSearchViewModel(search, () => library.Categories);
-        Timers = new ServiceTimersViewModel(() => Service, s => Change(s), library.FindShow, prompts);
         draftNotice = EditorFlows.OfferDraft(session, prompts, session.Draft.Name, "Service");
         StartOver();
     }
@@ -209,9 +206,6 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public string UndoToolTip => copies.Count > 0 ? CopyOpenReason : "Ctrl+Z";
 
     public string RedoToolTip => copies.Count > 0 ? CopyOpenReason : "Ctrl+Y";
-
-    /// <summary>The Timers tab (C5.1 decision 9).</summary>
-    public ServiceTimersViewModel Timers { get; }
 
     // ---- Variables (VAR-007, C3.2 decisions 4-9) ----
 
@@ -621,7 +615,6 @@ public sealed class ServiceEditorViewModel : ObservableObject
         if (changes.Shows.Count > 0 || changes.Categories) Search.Refresh();
         if (changes.Templates || changes.Settings) slidesShown = default;
         variablesShown = default; // Shows, Templates and the Library list change the rows, marks and thumbnails
-        timersStale = true;
         Refresh();
     }
 
@@ -654,7 +647,6 @@ public sealed class ServiceEditorViewModel : ObservableObject
         itemIndex = Service.Items.IsEmpty ? -1 : 0;
         slidesShown = default;
         variablesShown = default;
-        timersStale = true;
         history.Reset(Service, SelectedItem?.Id);
         Refresh();
     }
@@ -672,8 +664,6 @@ public sealed class ServiceEditorViewModel : ObservableObject
         UpdateFillMode();
         RefreshSlides();
         RefreshVariables();
-        Timers.Refresh(id => items.First(i => i.ItemId == id).Title, timersStale);
-        timersStale = false;
 
         foreach (var name in new[]
                  {

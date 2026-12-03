@@ -87,7 +87,7 @@ public class ReviewChangesTests
     {
         var timer = new CountdownTimer { Name = "Start", Type = TimerType.CountdownDuration, Duration = TimeSpan.FromMinutes(1) };
         var show = ShowOf([SlideOf(1, Box(content))], defaultTemplate: I<Template>(1));
-        return SlideResolver.Resolve(show.Slides[0], Ctx(show, Set([Tpl(1)]), ServiceWith(variables: [new Variable { Name = "v", Value = "x" }], timers: [timer])));
+        return SlideResolver.Resolve(show.Slides[0], Ctx(show, Set([Tpl(1)]), ServiceWith(variables: [new Variable { Name = "v", Value = "x" }]), new LibrarySettings { Timers = [timer] }));
     }
 
     private static TokenRun StartTimer => Tok(new TimerToken { Name = "Start" });

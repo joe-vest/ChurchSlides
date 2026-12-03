@@ -43,14 +43,14 @@ public class OutputDriverTests
         public readonly FakeSurface Output = new(), Current = new(), Next = new();
         public readonly PresentationSession Session;
         public readonly OutputDriver Driver;
-        private readonly LibrarySettings _settings;
+        public LibrarySettings Settings;
 
         public Rig(LibrarySettings? settings = null)
         {
-            _settings = settings ?? Settings();
+            Settings = settings ?? TestLibrary.Settings();
             var loaded = LoadedLibrary.Load(Lib.Library);
-            Session = new PresentationSession(loaded.FindService(I<Service>(1))!, loaded.FindShow, e => throw e, new SystemClock());
-            Driver = new OutputDriver(Session, new SlideModels(loaded), () => _settings, Output, Current, Next);
+            Session = new PresentationSession(loaded.FindService(I<Service>(1))!, loaded.FindShow, () => Settings.Timers, e => throw e, new SystemClock());
+            Driver = new OutputDriver(Session, new SlideModels(loaded), () => Settings, Output, Current, Next);
         }
 
         public Rig Clear()
@@ -81,8 +81,8 @@ public class OutputDriverTests
         FakeSurface[] surfaces = [rig.Output, rig.Current, rig.Next];
         Assert.All(surfaces, s => Assert.Single(s.Timers));
 
-        var service = rig.Session.State.Service with { Timers = [ServiceTimers.NewTimer("Loop")] };
-        rig.Session.Refresh(service);
+        rig.Settings = rig.Settings with { Timers = [TimerListEditing.NewTimer("Loop")] };
+        rig.Session.Refresh(rig.Session.State.Service);
         rig.Live();
         foreach (var s in surfaces) s.Timers.Clear();
 

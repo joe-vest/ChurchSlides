@@ -18,9 +18,9 @@ namespace ChurchSlides.App.Tests.Services;
 /// </summary>
 public sealed class ServiceOperatorEditingTests : IDisposable
 {
-    private const int Welcome = 0;
-    private const int AmazingGrace = 1;
-    private const int RiverOfGrace = 5;
+    private const int Welcome = 1;
+    private const int AmazingGrace = 2;
+    private const int RiverOfGrace = 6;
 
     private readonly ServicesHarness h = new();
 

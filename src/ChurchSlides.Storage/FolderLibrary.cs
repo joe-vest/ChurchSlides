@@ -20,10 +20,11 @@ public interface ILibrary
 /// <summary>The Library as plain JSON files in a folder. Creates folders on the first save, not on open.</summary>
 public sealed class FolderLibrary : ILibrary
 {
+    /// <param name="migrations">The upgrade steps; <see cref="LibraryMigrations.Create"/> when null.</param>
     public FolderLibrary(string root, AtomicWriteOptions? writeOptions = null, MigrationChain? migrations = null)
     {
         Layout = new LibraryLayout(root);
-        var files = new LibraryFileStore(new AtomicFileWriter(writeOptions), migrations ?? new MigrationChain());
+        var files = new LibraryFileStore(new AtomicFileWriter(writeOptions), migrations ?? LibraryMigrations.Create());
 
         Shows = new ObjectRepository<Show>(Layout.ShowsFolder, s => s.Id, SaveValidation.Validate, files);
         Services = new ObjectRepository<Service>(Layout.ServicesFolder, s => s.Id, SaveValidation.Validate, files);

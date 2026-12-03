@@ -17,7 +17,7 @@ public class SerializationTests
         var loaded = VersionedFile.Deserialize<T>(json);
 
         Assert.Equal(LoadStatus.Ok, loaded.Status);
-        Assert.Equal(1, loaded.FileVersion);
+        Assert.Equal(SchemaVersions.Current<T>(), loaded.FileVersion);
         Assert.NotNull(loaded.Value);
         Assert.Equal(json, VersionedFile.Serialize(loaded.Value!));
     }
@@ -182,7 +182,7 @@ public class SerializationTests
     [Fact]
     public void Newer_file_with_an_unknown_kind_is_unreadable_with_a_clear_message()
     {
-        var json = WithVersion(VersionedFile.Serialize(SampleData.Service()), 2)
+        var json = WithVersion(VersionedFile.Serialize(SampleData.Service()), SchemaVersions.Service + 1)
             .Replace("\"showReference\"", "\"hologram\"");
 
         var result = VersionedFile.Deserialize<Service>(json);

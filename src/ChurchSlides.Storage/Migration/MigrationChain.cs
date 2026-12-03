@@ -24,7 +24,7 @@ public sealed class MigrationStep<T>(int fromVersion, Action<JsonObject> apply) 
 
 public sealed record MigrationOutcome(bool Ok, string? Error = null);
 
-/// <summary>The registered steps. Empty today: every file kind is still at version 1.</summary>
+/// <summary>The registered steps. The app's own are in <see cref="LibraryMigrations"/>.</summary>
 public sealed class MigrationChain
 {
     private readonly Dictionary<(Type, int), IMigrationStep> _steps = [];

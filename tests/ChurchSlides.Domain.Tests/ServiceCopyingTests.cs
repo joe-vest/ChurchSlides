@@ -37,7 +37,6 @@ public class ServiceCopyingTests
         Assert.Empty(template.Items.Select(i => i.Id).Intersect(service.Items.Select(i => i.Id)));
         Assert.Equal(template.Items.Select(i => i.GetType()), service.Items.Select(i => i.GetType()));
         Assert.Equal("Opening song", ((PlaceholderItem)service.Items[0]).Placeholder.Label);
-        Assert.Equal(template.Timers.Select(t => t.Name), service.Timers.Select(t => t.Name));
     }
 
     [Fact]
@@ -261,7 +260,7 @@ public class ServiceCopyingTests
     }
 
     [Fact]
-    public void SVC_030_timers_and_actions_are_copied_and_the_id_is_the_replaced_templates()
+    public void SVC_030_actions_are_copied_and_the_id_is_the_replaced_templates()
     {
         var service = SampleData.Service();
         var replaced = I<ServiceTemplate>(77);
@@ -269,7 +268,6 @@ public class ServiceCopyingTests
 
         Assert.Equal(replaced, template.Id);
         Assert.Equal("Sunday Morning", template.Name);
-        Assert.Equal(service.Timers, template.Timers);
         Assert.Equal(service.Actions.Length, template.Actions.Length);
         Assert.NotEqual(replaced, ServiceCopying.ToTemplate(service, "x", _ => null).Template.Id);
     }
