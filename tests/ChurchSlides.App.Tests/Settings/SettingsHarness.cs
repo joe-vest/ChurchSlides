@@ -101,6 +101,7 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     public Queue<string?> Images { get; } = new();
     public Queue<string?> Folders { get; } = new();
     public Queue<string?> VariableNames { get; } = new();
+    public Queue<string?> TimerNames { get; } = new();
     public List<string> Asked { get; } = [];
     public List<string> Errors { get; } = [];
 
@@ -138,6 +139,12 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     public string? ChooseFolder() => Folders.Dequeue();
 
     public string? AskVariableName() => VariableNames.Dequeue();
+
+    public string? AskTimerName()
+    {
+        Asked.Add("timer name");
+        return TimerNames.Dequeue();
+    }
 
     public void ShowError(string message) => Errors.Add(message);
 }

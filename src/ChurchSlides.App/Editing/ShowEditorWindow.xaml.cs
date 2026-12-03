@@ -484,24 +484,34 @@ public partial class ShowEditorWindow : Window
     {
         if (e.OriginalSource != sender) return; // a submenu opening bubbles up here too
         editor.FlushPause();
-        TimerItem.IsEnabled = vm.CanInsertTimer; // TMR-009
-        FillVariableMenu();
+        // Insert ▸ Variable (C3.2 decision 10) and Insert ▸ Timer (C5.1c decision 6): pick a name, or type one.
+        FillNameMenu(VariableMenu, vm.InsertVariableNames, OnInsertVariable, "New Variable…", TokenChoice.Variable);
+        FillNameMenu(TimerMenu, vm.InsertTimerNames, OnInsertTimer, "Other name…", TokenChoice.Timer);
+        TimerMenu.IsEnabled = vm.CanInsertTimer; // TMR-009
     }
 
-    /// <summary>Insert ▸ Variable (C3.2 decision 10): pick a name, or New Variable… to type one.</summary>
-    private void FillVariableMenu()
+    private void FillNameMenu(MenuItem menu, IReadOnlyList<string> names, RoutedEventHandler pick, string otherHeader, TokenChoice otherChoice)
     {
-        VariableMenu.Items.Clear();
-        foreach (var name in vm.InsertVariableNames)
+        menu.Items.Clear();
+        foreach (var name in names)
         {
             var item = new MenuItem { Header = name.Replace("_", "__", StringComparison.Ordinal), Tag = name }; // "_" marks an access key
-            item.Click += OnInsertVariable;
-            VariableMenu.Items.Add(item);
+            item.Click += pick;
+            menu.Items.Add(item);
         }
-        if (VariableMenu.Items.Count > 0) VariableMenu.Items.Add(new Separator());
-        var other = new MenuItem { Header = "New Variable…", Tag = nameof(TokenChoice.Variable) };
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+        var other = new MenuItem { Header = otherHeader, Tag = otherChoice.ToString() };
         other.Click += OnInsert;
-        VariableMenu.Items.Add(other);
+        menu.Items.Add(other);
+    }
+
+    private void OnInsertTimer(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string name }) return;
+        Do(() =>
+        {
+            if (editor.Visibility == Visibility.Visible && vm.MakeTimerToken(name) is { } token) editor.InsertToken(token);
+        });
     }
 
     private void OnInsertVariable(object sender, RoutedEventArgs e)

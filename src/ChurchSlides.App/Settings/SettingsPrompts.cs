@@ -31,6 +31,9 @@ public interface ISettingsPrompts
     /// <summary>Variables tab Add… (VAR-009): a new name. Null when cancelled.</summary>
     string? AskVariableName();
 
+    /// <summary>Timers tab Add Timer… (TMR-001): a new name. Null when cancelled.</summary>
+    string? AskTimerName();
+
     void ShowError(string message);
 }
 
@@ -56,6 +59,9 @@ public sealed class SettingsPrompts(Window? owner) : WindowPrompts(owner), ISett
 
     public string? AskVariableName() =>
         PromptDialog.Show(Owner, "Variable name (letters, digits and _, no spaces):", ["Add", "Cancel"], withText: true).Text;
+
+    public string? AskTimerName() =>
+        PromptDialog.Show(Owner, "Timer name (letters, digits and _, no spaces):", ["Add", "Cancel"], withText: true).Text;
 
     public string? ChooseFolder()
     {

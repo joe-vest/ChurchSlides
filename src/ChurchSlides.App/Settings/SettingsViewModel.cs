@@ -14,7 +14,7 @@ using ChurchSlides.Storage.Local;
 namespace ChurchSlides.App.Settings;
 
 /// <summary>
-/// The Settings window (C2.6 decisions 2-11): the Library and Variables tabs (library.json, shared by every computer)
+/// The Settings window (C2.6 decisions 2-11): the Library, Variables and Timers tabs (library.json, shared by every computer)
 /// and the This computer tab (settings.json). One Save for both; no draft and no undo (decision 3). A chosen logo is copied into the
 /// Library only at Save (decision 6). Library changes from elsewhere reload a clean form or show a notice on a dirty
 /// one (decision 7). Use on the UI thread.
@@ -58,6 +58,7 @@ public sealed class SettingsViewModel : ObservableObject
     private IReadOnlyList<EditorChoice<string?>> displayChoices = [];
     private string? elsewhereNotice;
     private ImmutableArray<VariableDefinition> variables = [];
+    private ImmutableArray<CountdownTimer> timers = [];
     private string? selectedVariable;
 
     /// <param name="openFolder">The Library folder the app has open.</param>
@@ -90,6 +91,7 @@ public sealed class SettingsViewModel : ObservableObject
         ChooseFolderCommand = new RelayCommand(ChooseFolder);
         AddVariableCommand = new RelayCommand(AddVariable);
         RemoveVariableCommand = new RelayCommand(RemoveVariable, () => HasSelectedVariable);
+        Timers = new SettingsTimersViewModel(Library, EditTimers, () => loaded.Shows, prompts);
 
         LoadLibrary(operations.Load());
         LoadLocal(localStore.Load());
@@ -227,6 +229,9 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>The Timers tab (C5.1c decision 3): the Library's Timers.</summary>
+    public SettingsTimersViewModel Timers { get; }
+
     private VariableDefinition? Selected => selectedVariable is { } name ? ServiceVariables.Find(Library(), name) : null;
 
     // The This computer tab.
@@ -256,8 +261,9 @@ public sealed class SettingsViewModel : ObservableObject
 
     private bool IsLibraryDirty =>
         pendingLogo is not null
-        || Edited(logoPath) with { Variables = snapshot.Settings.Variables } != snapshot.Settings
-        || !SameVariables(variables, snapshot.Settings.Variables);
+        || Edited(logoPath) with { Variables = snapshot.Settings.Variables, Timers = snapshot.Settings.Timers } != snapshot.Settings
+        || !SameVariables(variables, snapshot.Settings.Variables)
+        || !timers.SequenceEqual(snapshot.Settings.Timers);
 
     private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay;
 
@@ -286,12 +292,13 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     /// <summary>
-    /// After a Library change, ours included. The Template list follows; library.json changed elsewhere reloads a clean
+    /// After a Library change, ours included. The Template list and the Timers' Used in follow; library.json changed elsewhere reloads a clean
     /// Library tab quietly and shows a notice on a dirty one (decision 7).
     /// </summary>
     public void OnLibraryChanged(LibraryChanges changes)
     {
         if (changes.Templates || changes.Settings) RefreshTemplateChoices();
+        if (changes.Shows.Count > 0) Timers.Refresh(force: true);
         if (!changes.Settings || changes.IsOwn) return;
         if (IsLibraryDirty) ElsewhereNotice = ElsewhereText;
         else LoadLibrary(operations.Load());
@@ -362,10 +369,11 @@ public sealed class SettingsViewModel : ObservableObject
         CopyrightFormat = copyrightFormat,
         DefaultTemplateId = defaultTemplate?.Value,
         Variables = variables,
+        Timers = timers,
     };
 
-    /// <summary>The settings with only the Variable list edited, for <see cref="VariableListEditing"/>.</summary>
-    private LibrarySettings Library() => snapshot.Settings with { Variables = variables };
+    /// <summary>The settings with only the Variable and Timer lists edited, for <see cref="VariableListEditing"/> and <see cref="TimerListEditing"/>.</summary>
+    private LibrarySettings Library() => snapshot.Settings with { Variables = variables, Timers = timers };
 
     private void LoadLibrary(SettingsSnapshot loadedSnapshot)
     {
@@ -380,6 +388,8 @@ public sealed class SettingsViewModel : ObservableObject
         pendingLogo = null;
         defaultTemplate = null; // take the snapshot's
         variables = s.Variables;
+        timers = s.Timers;
+        Timers.Refresh();
         if (selectedVariable is null || ServiceVariables.Find(s, selectedVariable) is null)
             selectedVariable = VariableNames.FirstOrDefault();
         RefreshTemplateChoices();
@@ -464,6 +474,13 @@ public sealed class SettingsViewModel : ObservableObject
     private void EditVariables(LibrarySettings edited)
     {
         variables = edited.Variables;
+        Changed();
+    }
+
+    private void EditTimers(LibrarySettings edited)
+    {
+        timers = edited.Timers;
+        Timers.Refresh();
         Changed();
     }
 

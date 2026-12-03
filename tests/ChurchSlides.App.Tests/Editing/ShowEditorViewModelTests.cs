@@ -237,6 +237,19 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void TMR_009_the_insert_timer_list_is_the_librarys_timers_a_to_z_and_only_in_an_empty_box() => Run(vm =>
+    {
+        Assert.Equal(["FiveMinutes", "ServiceStart"], vm.InsertTimerNames); // the sample library.json (C5.1c decision 9)
+        Assert.Null(vm.MakeTimerToken("ServiceStart")); // the box has text
+
+        vm.SetText(RichText.Empty, 0, 0);
+        Assert.Equal(new TimerToken { Name = "ServiceStart" }, vm.MakeTimerToken("ServiceStart"));
+
+        prompts.Names.Enqueue("Later"); // Other name…: a Timer to define later
+        Assert.Equal(new TimerToken { Name = "Later" }, vm.MakeToken(TokenChoice.Timer));
+    });
+
+    [Fact]
     public void VAR_002_the_insert_menu_offers_library_and_used_names() => Run(vm =>
     {
         Assert.Equal(["catechismAnswer", "catechismQuestion", "preacher", "sermonTitle"], vm.InsertVariableNames);

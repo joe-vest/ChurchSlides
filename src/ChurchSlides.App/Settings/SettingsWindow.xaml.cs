@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
 namespace ChurchSlides.App.Settings;
@@ -34,8 +35,25 @@ public partial class SettingsWindow : Window
     private void OnClosing(object? sender, CancelEventArgs e)
     {
         // The choices are taken when their box loses focus (cleaned as they are set), so typing isn't disturbed.
+        // So are a Timer's time fields; the one being typed in is taken too.
         ChoicesBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+        (Keyboard.FocusedElement as System.Windows.Controls.TextBox)?.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
         if (!vm.ConfirmClose()) e.Cancel = true;
+    }
+
+    private void OnAddTimer(object sender, RoutedEventArgs e) => vm.Timers.Add();
+
+    private void OnRemoveTimer(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: SettingsTimerRow row }) vm.Timers.Remove(row.Name);
+    }
+
+    /// <summary>Enter in a Timer's time field commits it, as leaving the field does.</summary>
+    private void OnTimerFieldKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not System.Windows.Controls.TextBox box) return;
+        BindingOperations.GetBindingExpression(box, System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+        e.Handled = true;
     }
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e)

@@ -12,7 +12,7 @@ namespace ChurchSlides.App.Tests.Settings;
 public sealed class SettingsWindowTests
 {
     [Fact]
-    public void LIB_001_SLD_004_the_settings_window_opens_on_the_sample_library_switches_tabs_and_closes() => Sta.Run(() =>
+    public void LIB_001_SLD_004_TMR_001_the_settings_window_opens_on_the_sample_library_switches_tabs_and_closes() => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         using var h = new SettingsHarness();
@@ -34,7 +34,13 @@ public sealed class SettingsWindowTests
         Dispatching.Until(() => TryFind<ListBox>(window, "VariableList") is { Items.Count: 3 });
         h.Vm.SelectedVariable = "preacher";
         Dispatching.Until(() => Find<TextBox>(window, "ChoicesBox").Text.StartsWith("Pastor Sam", StringComparison.Ordinal));
-        tabs.SelectedIndex = 2;
+        tabs.SelectedIndex = 2; // Timers (TMR-001, C5.1c decision 3)
+        Dispatching.Until(() => TryFind<ItemsControl>(window, "TimerList") is { Items.Count: 2 });
+        h.Prompts.TimerNames.Enqueue("Thirty");
+        h.Vm.Timers.Add();
+        Dispatching.Until(() => TryFind<ItemsControl>(window, "TimerList") is { Items.Count: 3 });
+        h.Vm.Timers.Remove("Thirty");
+        tabs.SelectedIndex = 3;
         Dispatching.Until(() => ((TabItem)tabs.SelectedItem).IsSelected);
 
         window.Close();

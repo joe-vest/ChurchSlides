@@ -330,6 +330,13 @@ public sealed class ShowEditorViewModel : ObservableObject
     public IReadOnlyList<string> InsertVariableNames =>
         ServiceVariables.InsertNames(library.Settings, library.Shows.Where(s => s.Id != Show.Id).Append(Show), library.Services);
 
+    /// <summary>The Insert ▸ Timer list (C5.1c decision 6): the Library's Timers A–Z. Other name… is <see cref="TokenChoice.Timer"/>.</summary>
+    public IReadOnlyList<string> InsertTimerNames =>
+        [.. library.Settings.Timers.Select(t => t.Name).Order(StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>A Timer from the Insert ▸ Timer list; null where a Timer can't go (TMR-009).</summary>
+    public Token? MakeTimerToken(string name) => CanInsertTimer ? new TimerToken { Name = name } : null;
+
     private string? AskName(string what)
     {
         var name = prompts.AskName(what)?.Trim();
