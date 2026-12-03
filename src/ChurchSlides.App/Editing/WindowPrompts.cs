@@ -37,6 +37,9 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
 
     public string? AskName(string what) => PromptDialog.Show(Owner, $"{what} name (letters, digits and _, no spaces):", [$"Insert {what}", "Cancel"], withText: true).Text;
 
+    public string? AskAutoAdvance(string seconds) =>
+        PromptDialog.Show(Owner, "Go to the next slide after how many seconds?", ["Auto-advance", "Cancel"], withText: true, text: seconds).Text;
+
     public virtual string? ChooseImage() => OpenImage("Choose the background image");
 
     public string? ChooseAudio()

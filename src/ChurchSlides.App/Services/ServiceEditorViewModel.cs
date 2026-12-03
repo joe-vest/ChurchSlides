@@ -85,6 +85,10 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private string? elsewhereNotice;
     private string? templateNotice;
     private (Id<ServiceItem> Id, PlaceholderSpec Spec)? filling;
+    private IReadOnlyList<ActionOwnerRow> actionOwners = [];
+    private Id<ServiceItem>? actionOwner;
+    private ActionListViewModel? actions;
+    private Id<ServiceItem>? actionsShown;
 
     public ServiceEditorViewModel(
         ServiceEditSession session,
@@ -245,6 +249,30 @@ public sealed class ServiceEditorViewModel : ObservableObject
         var removed = ServiceVariables.Remove(Service, name, library.FindShow);
         if (!ReferenceEquals(removed, Service)) Change(removed);
     }
+
+    // ---- Actions (C5.2 decisions 10, 11) ----
+
+    /// <summary>The Actions tab's left list: the Service, then each item by number and title, "⚡" where it has Actions.</summary>
+    public IReadOnlyList<ActionOwnerRow> ActionOwners
+    {
+        get => actionOwners;
+        private set => SetProperty(ref actionOwners, value);
+    }
+
+    /// <summary>0 for the Service, n for item n; follows the item through moves. Separate from the selected item.</summary>
+    public int ActionOwnerIndex
+    {
+        get => actionOwner is { } id ? Service.Items.Select(i => i.Id).ToList().IndexOf(id) + 1 : 0;
+        set
+        {
+            if (value < 0 || value > Service.Items.Length || value == ActionOwnerIndex) return; // the list passes -1 while its rows are replaced
+            actionOwner = value == 0 ? null : Service.Items[value - 1].Id;
+            RefreshActions();
+        }
+    }
+
+    /// <summary>The selected owner's Actions; each change is one undo step.</summary>
+    public ActionListViewModel Actions => actions!;
 
     /// <summary>Draft restored, Service changed elsewhere.</summary>
     public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice, templateNotice }.OfType<string>()];
@@ -664,6 +692,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
         UpdateFillMode();
         RefreshSlides();
         RefreshVariables();
+        RefreshActions();
 
         foreach (var name in new[]
                  {
@@ -752,6 +781,50 @@ public sealed class ServiceEditorViewModel : ObservableObject
         }
         MarkVariables();
     }
+
+    /// <summary>The owner list and the selected owner's Actions; the list view-model is kept while the owner stays.</summary>
+    private void RefreshActions()
+    {
+        var owners = new List<ActionOwnerRow> { new("Service", Service.Actions.IsEmpty ? null : "⚡") };
+        owners.AddRange(Service.Items.Select((item, n) => new ActionOwnerRow($"{n + 1}. {items[n].Title}", item.Actions.IsEmpty ? null : "⚡")));
+        if (!actionOwners.SequenceEqual(owners)) ActionOwners = owners;
+
+        var index = ActionOwnerIndex; // a removed item falls back to the Service
+        actionOwner = index > 0 ? Service.Items[index - 1].Id : null;
+        var heading = index > 0 ? $"Item {index} \"{items[index - 1].Title}\" Actions" : "Service Actions";
+
+        if (actions is null || actionOwner != actionsShown)
+        {
+            actionsShown = actionOwner;
+            actions = actionOwner is { } id
+                ? new ActionListViewModel(ActionLevel.ServiceItem, heading, () => ItemActions(id), a => SetItemActions(id, a), ActionTargetsOfService, id)
+                : new ActionListViewModel(ActionLevel.Service, heading, () => Service.Actions, a => Change(Service with { Actions = a }), ActionTargetsOfService);
+            OnPropertyChanged(nameof(Actions));
+        }
+        else
+        {
+            actions.Heading = heading;
+            actions.Refresh();
+        }
+        OnPropertyChanged(nameof(ActionOwnerIndex));
+    }
+
+    private ImmutableArray<TriggeredAction> ItemActions(Id<ServiceItem> id) => Service.Items.FirstOrDefault(i => i.Id == id)?.Actions ?? [];
+
+    private void SetItemActions(Id<ServiceItem> id, ImmutableArray<TriggeredAction> changed)
+    {
+        if (Service.Items.FirstOrDefault(i => i.Id == id) is { } item) Change(ServiceItems.Replace(Service, item with { Actions = changed }));
+    }
+
+    /// <summary>Every item (Go to item) with its slides, Skipped ones too (Go to slide, LIVE-017), and the Library's Timers.</summary>
+    private ActionTargets ActionTargetsOfService() => new(
+        true,
+        [],
+        [.. Service.Items.Select((item, n) => new ActionTargetItem(
+            item.Id,
+            $"{n + 1}. {items[n].Title}",
+            ActionTargets.SlidesOf(sequence.Items[n].Show, k => sequence.Items[n].Slides[k].IsSkipped)))],
+        ActionTargets.TimersOf(library.Settings));
 
     private void MarkVariables()
     {

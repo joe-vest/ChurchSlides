@@ -42,6 +42,9 @@ public interface IEditorPrompts
     /// <summary>An MP3 file for the Show's audio (C4.2 decision 8, AUD-001). Null when cancelled.</summary>
     string? ChooseAudio();
 
+    /// <summary>Auto-advance…: the wait in seconds, starting from <paramref name="seconds"/> (C5.2 decision 12). Null when cancelled.</summary>
+    string? AskAutoAdvance(string seconds);
+
     void ShowError(string message);
 }
 
@@ -71,6 +74,8 @@ public sealed class EditorSlideRow(int number) : ObservableObject
     private string label = "";
     private bool hasFlag;
     private bool isSkipped;
+    private string? actionMark;
+    private bool hasAutoAdvance;
     private ImageSource? thumbnail;
 
     public int Number { get; } = number;
@@ -93,6 +98,20 @@ public sealed class EditorSlideRow(int number) : ObservableObject
     {
         get => isSkipped;
         internal set => SetProperty(ref isSkipped, value);
+    }
+
+    /// <summary>"⏵ 8 s" for an auto-advance, "⚡" for other Actions, both, or null (C5.2 decision 12).</summary>
+    public string? ActionMark
+    {
+        get => actionMark;
+        internal set => SetProperty(ref actionMark, value);
+    }
+
+    /// <summary>The slide auto-advances: No auto-advance is offered.</summary>
+    public bool HasAutoAdvance
+    {
+        get => hasAutoAdvance;
+        internal set => SetProperty(ref hasAutoAdvance, value);
     }
 
     public ImageSource? Thumbnail
@@ -152,6 +171,10 @@ public sealed class ShowEditorViewModel : ObservableObject
     private IReadOnlyList<EditorChoice<Id<Template>?>> defaultTemplateChoices = [];
     private IReadOnlyList<EditorChoice<Id<Template>?>> slideTemplateChoices = [];
     private IReadOnlyList<EditorChoice<Id<Category>>> categoryChoices = [];
+    private IReadOnlyList<ActionOwnerRow> actionOwners = [];
+    private Id<Slide>? actionOwner;
+    private ActionListViewModel? actions;
+    private Id<Slide>? actionsShown;
 
     public ShowEditorViewModel(
         ShowEditSession session,
@@ -717,6 +740,107 @@ public sealed class ShowEditorViewModel : ObservableObject
     private static EditorChoice<Id<Template>?> Pick(IReadOnlyList<EditorChoice<Id<Template>?>> choices, Id<Template>? id) =>
         choices.FirstOrDefault(c => c.Value == id) ?? choices[0];
 
+    // ---- Actions (C5.2 decisions 10-12) ----
+
+    /// <summary>The Actions tab's left list: the Show, then each slide by number and title with its mark.</summary>
+    public IReadOnlyList<ActionOwnerRow> ActionOwners
+    {
+        get => actionOwners;
+        private set => SetProperty(ref actionOwners, value);
+    }
+
+    /// <summary>0 for the Show, n for slide n; follows the slide through moves. Separate from the slide being edited.</summary>
+    public int ActionOwnerIndex
+    {
+        get => actionOwner is { } id ? Show.Slides.ToList().FindIndex(s => s.Id == id) + 1 : 0;
+        set
+        {
+            if (value < 0 || value > Show.Slides.Length || value == ActionOwnerIndex) return; // the list passes -1 while its rows are replaced
+            actionOwner = value == 0 ? null : Show.Slides[value - 1].Id;
+            RefreshActions();
+        }
+    }
+
+    /// <summary>The selected owner's Actions; each change is one undo step.</summary>
+    public ActionListViewModel Actions => actions!;
+
+    /// <summary>
+    /// Auto-advance… on a slide: asks the wait (its current one, else 8 s), then adds Slide displayed, wait, Next slide
+    /// or changes the wait of the one it has (decision 12). One undo step.
+    /// </summary>
+    public void AutoAdvance(int index)
+    {
+        if (index < 0 || index >= Show.Slides.Length) return;
+        var slide = Show.Slides[index];
+        var seconds = ActionEditing.AutoAdvanceSeconds(slide) ?? ActionEditing.DefaultAutoAdvanceSeconds;
+        if (prompts.AskAutoAdvance(ActionEditing.FormatDelay(TimeSpan.FromSeconds(seconds))) is not { } text) return;
+        if (ActionEditing.ParseDelay(text) is not { } delay || delay <= TimeSpan.Zero)
+        {
+            prompts.ShowError(ActionEditing.BadAutoAdvanceReason);
+            return;
+        }
+        ChangeSlideAt(index, ActionEditing.AutoAdvance(slide, delay.TotalSeconds));
+    }
+
+    /// <summary>No auto-advance: removes the slide's auto-advance, keeping its other Actions. One undo step.</summary>
+    public void RemoveAutoAdvance(int index)
+    {
+        if (index >= 0 && index < Show.Slides.Length) ChangeSlideAt(index, ActionEditing.RemoveAutoAdvance(Show.Slides[index]));
+    }
+
+    private void ChangeSlideAt(int index, Slide slide)
+    {
+        if (!ReferenceEquals(slide, Show.Slides[index])) ChangeDetails(Show with { Slides = Show.Slides.SetItem(index, slide) });
+    }
+
+    private static string? MarkOf(Slide slide)
+    {
+        var parts = new[]
+        {
+            ActionEditing.AutoAdvanceSeconds(slide) is { } seconds ? $"⏵ {ActionEditing.FormatDelay(TimeSpan.FromSeconds(seconds))} s" : null,
+            ActionEditing.HasOtherActions(slide) ? "⚡" : null,
+        }.OfType<string>().ToList();
+        return parts.Count == 0 ? null : string.Join(" ", parts);
+    }
+
+    /// <summary>The owner list and the selected owner's Actions; the list view-model is kept while the owner stays.</summary>
+    private void RefreshActions()
+    {
+        var owners = new List<ActionOwnerRow> { new("Show", Show.Actions.IsEmpty ? null : "⚡") };
+        owners.AddRange(Show.Slides.Select((s, n) => new ActionOwnerRow($"{n + 1}. {ServiceItemRow.SlideText(s, n)}", MarkOf(s))));
+        if (!actionOwners.SequenceEqual(owners)) ActionOwners = owners;
+
+        var index = ActionOwnerIndex; // a deleted slide falls back to the Show
+        var slide = index > 0 ? Show.Slides[index - 1] : null;
+        actionOwner = slide?.Id;
+        var heading = slide is null ? "Show Actions" : $"Slide {index} \"{ServiceItemRow.SlideText(slide, index - 1)}\" Actions";
+
+        if (actions is null || actionOwner != actionsShown)
+        {
+            actionsShown = actionOwner;
+            actions = slide is { Id: var slideId }
+                ? new ActionListViewModel(ActionLevel.Slide, heading, () => SlideActions(slideId), a => SetSlideActions(slideId, a), ActionTargetsOfShow)
+                : new ActionListViewModel(ActionLevel.Show, heading, () => Show.Actions, a => ChangeDetails(Show with { Actions = a }), ActionTargetsOfShow);
+            OnPropertyChanged(nameof(Actions));
+        }
+        else
+        {
+            actions.Heading = heading;
+            actions.Refresh();
+        }
+        OnPropertyChanged(nameof(ActionOwnerIndex));
+    }
+
+    private ImmutableArray<TriggeredAction> SlideActions(Id<Slide> id) => Show.Slides.FirstOrDefault(s => s.Id == id)?.Actions ?? [];
+
+    private void SetSlideActions(Id<Slide> id, ImmutableArray<TriggeredAction> changed)
+    {
+        var index = Show.Slides.ToList().FindIndex(s => s.Id == id);
+        if (index >= 0) ChangeSlideAt(index, Show.Slides[index] with { Actions = changed });
+    }
+
+    private ActionTargets ActionTargetsOfShow() => new(false, ActionTargets.SlidesOf(Show), [], ActionTargets.TimersOf(library.Settings));
+
     // ---- Undo (D-2, SAFE-003) ----
 
     public void Undo() => Restore(history.Undo());
@@ -861,6 +985,8 @@ public sealed class ShowEditorViewModel : ObservableObject
             row.Label = slide.Label;
             row.HasFlag = info.Boxes.Any(b => b.HasFlag);
             row.IsSkipped = ShowsSkipMarks && slide.SkippedByDefault;
+            row.ActionMark = MarkOf(slide);
+            row.HasAutoAdvance = ActionEditing.AutoAdvanceSeconds(slide) is not null;
             if (!ReferenceEquals(row.Model, info.Model)) LoadThumbnail(row, info.Model);
         }
         foreach (var stale in infos.Keys.Where(s => !used.Contains(s)).ToList())
@@ -896,6 +1022,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         }
         ClearSlideBackgroundCommand.NotifyCanExecuteChanged();
         Audio.Refresh();
+        RefreshActions();
         if (reloadEditor) EditorReload?.Invoke(Caret);
     }
 

@@ -11,6 +11,7 @@ internal sealed class FakePrompts : IEditorPrompts
     public Queue<string?> Names { get; } = new();
     public Queue<string?> Images { get; } = new();
     public Queue<string?> AudioFiles { get; } = new();
+    public Queue<string?> Waits { get; } = new();
     public List<string> Asked { get; } = [];
     public List<string> Errors { get; } = [];
 
@@ -48,6 +49,12 @@ internal sealed class FakePrompts : IEditorPrompts
     {
         Asked.Add("audio");
         return AudioFiles.Dequeue();
+    }
+
+    public string? AskAutoAdvance(string seconds)
+    {
+        Asked.Add("auto-advance " + seconds);
+        return Waits.Dequeue();
     }
 
     public void ShowError(string message) => Errors.Add(message);
