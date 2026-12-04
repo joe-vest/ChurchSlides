@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-04 (C5.2f done)
+Last updated: 2026-12-04 (C5.2ga done)
 
 ## Chunks
 
@@ -40,7 +40,7 @@ Last updated: 2026-12-04 (C5.2f done)
 | C5.2d | "Show" in the UI, "Service Item" in code | plan agreed 2026-12-04 (docs/plans/C5.2d.md). UI labels and docs only: the UI says Show (or Placeholder), never "item"; code, files and model prose keep `ServiceItem`. No checklist: the owner checks the wording while running later checklists. Done: commands Next Show / Previous Show / Go to Show (`ActionText`), target choices This Show / Current Show / Missing Show, operator status line "Show 2 of 12", ◀◀ ▶▶ tooltips, paused notice, the Service editor's Shows tab and tooltips, the Actions heading `Show 3 "Welcome" Actions in this Service` (or Placeholder 3) with a hint line (`ActionListViewModel.Hint`), `SaveValidation` places "Show n" / "Placeholder n"; `UiWordingTests` guards the App's XAML labels and view-model strings; FRD section 3 "UI wording", CLAUDE.md rule 2; 705 domain, 180 storage, 270 engine, 521 app tests |
 | C5.2e | Slide count and marks in the Show search list | plan agreed 2026-12-04 (docs/plans/C5.2e.md). The Catalog and the Service editor's search show "12 slides" (all slides) and ♪ / ⚡ for audio and Actions, from the Shows already loaded. App only. No checklist. Done: `ShowSearchRow` gains `SlideCount` / `SlidesText` ("12 slides", "1 slide") and `Marks` / `MarksToolTip`, `ShowMarks.For` holds the audio and Actions rule, `ShowSearchViewModel` takes the `FindShow` lookup (a Show no longer loaded shows neither), two columns in `ShowSearchView`; 526 app tests |
 | C5.2f | Screen names in the window titles | plan agreed 2026-12-04 (docs/plans/C5.2f.md), after C5.2d. Title-case screen names (Home, Show Editor, Service Editor, Template Editor, …) in FRD section 3; editor titles `Show Editor: River of Grace`; the main window is the Home screen, titled ChurchSlides. No checklist. Done: `Title` in the Show, Service and Template editor view-models starts with the screen name (`Show Editor: River of Grace (Sunday Service, 6 Dec) ●` for a Service's copy, `Service Editor: Sunday Service, 6 Dec 2026`, `Template Editor: Hymns`; the Template window's StringFormat removed); messages say Show Editor, Service Editor, Template Editor (also the Catalog's and Services' "close the editor" reasons in Engine); `UiWordingTests` refuses lower-case screen names in App and Engine strings and XAML labels; FRD section 3 Screens table, CLAUDE.md rule 2; 528 app tests |
-| C5.2g | Waveform and time ruler on the Audio tab's timeline | plan agreed 2026-12-04 (docs/plans/C5.2g.md), after C5.2f. AUD-012 raised to SHOULD. C5.2ga headless (`WaveformPeaks`, `WaveformCache` in local data), C5.2gb view (ruler at once, waveform read in the background and never while presenting, trim shading over it, checklist) |
+| C5.2g | Waveform and time ruler on the Audio tab's timeline | plan agreed 2026-12-04 (docs/plans/C5.2g.md), after C5.2f. AUD-012 raised to SHOULD. C5.2ga headless (`WaveformPeaks`, `WaveformCache` in local data), C5.2gb view (ruler at once, waveform read in the background and never while presenting, trim shading over it, checklist). C5.2ga done: `WaveformPeaks.Compute` / `Read` (2,000 slices, louder channel, streamed, cancellable; null for a missing or broken file), `WaveformCache` (one 2,000-byte file per song keyed by a hash of the relative path, size and last-write time, oldest deleted past the limit, broken files ignored), `LocalDataPaths.WaveformCacheFolder`; 35 audio tests |
 | C5.2h | Confirm before leaving Live | not planned yet (owner, 2026-12-04). Notes: (1) closing the app while Live asks first before closing. (2) Clicking Go Live to end Live needs a second click: the first click shows a small label under the button saying to click again to end Live; it goes away after 10 s if not clicked |
 | C6.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
@@ -230,4 +230,4 @@ Last updated: 2026-12-04 (C5.2f done)
 
 ## Known issues
 
-None.
+- `SlideTextEditorTests.SLD_027_copy_a_chip_and_paste_it_at_the_end` uses the Windows clipboard and failed twice in a row during C5.2ga ("Strings differ"), then passed alone and in the full App run. Probably another program holding the clipboard. Not caused by C5.2ga (it passed with the changes stashed and again with them back). Watch for it; if it repeats, give the clipboard tests a retry or a private clipboard.
