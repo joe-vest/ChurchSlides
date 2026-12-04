@@ -144,4 +144,81 @@ public sealed class ShowSearchViewModelTests : IDisposable
         Search.MoveSelection(50);
         Assert.Equal("Welcome", Search.Selected?.Title);
     }
+    // ---- C5.2e: slide count and marks ----
+
+    private ShowSearchRow Row(string title) => Search.Results.Single(r => r.Title == title);
+
+    private void Replace(Show show)
+    {
+        h.Loaded.Put(show);
+        h.Search.Upsert(show);
+        h.ViewModel.OnLibraryChanged();
+    }
+
+    private static readonly TriggeredAction AnAction = new() { Trigger = new ShowStarted(), Commands = [new NextSlide()] };
+
+    private static AudioTrack SomeAudio => new() { MediaPath = LibraryRelativePath.Create("media/audio/song.mp3") };
+
+    [Fact]
+    public void CAT_001_rows_show_the_slide_count()
+    {
+        var grace = h.ShowTitled("Amazing Grace");
+        var skipped = grace with { Slides = [.. grace.Slides.Select((s, i) => i == 0 ? s with { SkippedByDefault = true } : s)] };
+        Replace(skipped);
+
+        Assert.Equal(grace.Slides.Length, Row("Amazing Grace").SlideCount);
+        Assert.Equal($"{grace.Slides.Length} slides", Row("Amazing Grace").SlidesText);
+
+        Replace(grace with { Slides = [grace.Slides[0]] });
+        Assert.Equal("1 slide", Row("Amazing Grace").SlidesText);
+    }
+
+    [Fact]
+    public void CAT_001_AUD_008_ACT_001_marks()
+    {
+        var plain = h.ShowTitled("Doxology") with { Audio = null, Actions = [], Slides = [.. h.ShowTitled("Doxology").Slides.Select(s => s with { Actions = [] })] };
+
+        Replace(plain);
+        Assert.Equal("", Row("Doxology").Marks);
+        Assert.Null(Row("Doxology").MarksToolTip);
+
+        Replace(plain with { Audio = SomeAudio });
+        Assert.Equal("♪", Row("Doxology").Marks);
+        Assert.Equal("Audio", Row("Doxology").MarksToolTip);
+
+        Replace(plain with { Actions = [AnAction] });
+        Assert.Equal("⚡", Row("Doxology").Marks);
+        Assert.Equal("Actions", Row("Doxology").MarksToolTip);
+
+        Replace(plain with { Slides = [plain.Slides[0] with { Actions = [AnAction] }, .. plain.Slides.Skip(1)] });
+        Assert.Equal("⚡", Row("Doxology").Marks);
+
+        Replace(plain with { Audio = SomeAudio, Actions = [AnAction] });
+        Assert.Equal("♪ ⚡", Row("Doxology").Marks);
+        Assert.Equal("Audio and Actions", Row("Doxology").MarksToolTip);
+    }
+
+    [Fact]
+    public void CAT_005_counts_follow_an_edit()
+    {
+        var doxology = h.ShowTitled("Doxology") with { Audio = null, Actions = [] };
+        Replace(doxology);
+        var before = Row("Doxology");
+
+        Replace(doxology with { Slides = [.. doxology.Slides, doxology.Slides[0] with { Id = new Id<Slide>(Guid.NewGuid()) }], Audio = SomeAudio });
+
+        Assert.Equal(before.SlideCount + 1, Row("Doxology").SlideCount);
+        Assert.StartsWith("♪", Row("Doxology").Marks);
+    }
+
+    [Fact]
+    public void CAT_001_a_hit_whose_show_has_gone_shows_no_count_and_no_marks()
+    {
+        var search = new ShowSearchViewModel(h.Search, () => h.Loaded.Categories, _ => null);
+
+        var row = search.Results[0];
+        Assert.Null(row.SlideCount);
+        Assert.Equal("", row.SlidesText);
+        Assert.Equal("", row.Marks);
+    }
 }

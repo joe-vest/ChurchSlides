@@ -35,14 +35,20 @@
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="110" />
                             <ColumnDefinition Width="140" />
                             <ColumnDefinition Width="100" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{Binding Kind}" Foreground="#5F6368" />
-                        <TextBlock Grid.Column="2" Text="{Binding Category}" Foreground="#5F6368" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="3" Text="{Binding MatchNote}" Foreground="#1A73E8" FontStyle="Italic" />
+                        <!-- C5.2e: every slide counted; ♪ audio, ⚡ Actions. -->
+                        <TextBlock Grid.Column="1" Text="{Binding SlidesText}" Foreground="#5F6368" />
+                        <TextBlock Grid.Column="2" Text="{Binding Marks}" Foreground="#1A73E8" Background="Transparent"
+                                   ToolTip="{Binding MarksToolTip}" />
+                        <TextBlock Grid.Column="3" Text="{Binding Kind}" Foreground="#5F6368" />
+                        <TextBlock Grid.Column="4" Text="{Binding Category}" Foreground="#5F6368" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="5" Text="{Binding MatchNote}" Foreground="#1A73E8" FontStyle="Italic" />
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

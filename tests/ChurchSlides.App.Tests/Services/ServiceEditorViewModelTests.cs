@@ -53,6 +53,19 @@ public sealed class ServiceEditorViewModelTests : IDisposable
     }
 
     [Fact]
+    public void CAT_006_the_search_rows_carry_the_slide_count_and_marks()
+    {
+        var vm = h.Edit();
+
+        var river = vm.Search.Results.Single(r => r.Title == "River of Grace");
+        Assert.Equal("3 slides", river.SlidesText);
+        Assert.Equal("♪", river.Marks);
+        var countdown = vm.Search.Results.Single(r => r.Title == "Service countdown");
+        Assert.Equal("3 slides", countdown.SlidesText);
+        Assert.Equal("⚡", countdown.Marks);
+    }
+
+    [Fact]
     public void SVC_002_add_to_an_empty_service_puts_it_first_and_selects_it()
     {
         h.Operations.Create("Evening", new DateOnly(2026, 12, 6));

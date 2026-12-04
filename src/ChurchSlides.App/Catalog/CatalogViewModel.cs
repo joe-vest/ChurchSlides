@@ -38,7 +38,7 @@ public sealed class CatalogViewModel : ObservableObject
         this.prompts = prompts;
         this.isOpenInEditor = isOpenInEditor;
         this.openEditor = openEditor;
-        Search = new ShowSearchViewModel(search, () => loaded.Categories);
+        Search = new ShowSearchViewModel(search, () => loaded.Categories, loaded.FindShow);
 
         NewSongCommand = new RelayCommand(() => New(ShowKind.Song, "New Song"));
         NewPresentationCommand = new RelayCommand(() => New(ShowKind.Presentation, "New Presentation"));

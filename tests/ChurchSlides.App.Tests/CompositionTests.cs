@@ -283,7 +283,7 @@ public sealed class CompositionTests : IDisposable
 
         Assert.Equal(2, composition.Loaded.FindShow(showId)!.Slides.Length);
         Assert.Equal(showId, Assert.Single(composition.Search.Search(new SearchQuery("striped"))).ShowId); // in lyrics
-        var catalogList = new ShowSearchViewModel(composition.Search, () => composition.Loaded.Categories) { Text = "zebra" };
+        var catalogList = new ShowSearchViewModel(composition.Search, () => composition.Loaded.Categories, composition.Loaded.FindShow) { Text = "zebra" };
         Assert.Equal("Zebra Song", Assert.Single(catalogList.Results).Title);
 
         var service = new Service

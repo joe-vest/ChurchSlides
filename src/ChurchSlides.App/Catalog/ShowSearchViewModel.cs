@@ -9,8 +9,52 @@ public sealed record KindFilter(string Label, ShowKind? Kind);
 
 public sealed record CategoryFilter(string Label, Id<Category>? Id);
 
-/// <summary>A Show in the results. <see cref="MatchNote"/> says why it matched when that isn't its title (CAT-004).</summary>
-public sealed record ShowSearchRow(Id<Show> ShowId, string Title, string Kind, string Category, string? MatchNote);
+/// <summary>
+/// A Show in the results. <see cref="MatchNote"/> says why it matched when that isn't its title (CAT-004).
+/// <see cref="SlideCount"/> counts every slide and <see cref="Marks"/> shows ♪ / ⚡ (C5.2e); both are empty when the
+/// Show is no longer loaded.
+/// </summary>
+public sealed record ShowSearchRow(Id<Show> ShowId, string Title, string Kind, string Category, string? MatchNote, int? SlideCount, string Marks)
+{
+    /// <summary>"12 slides", "1 slide", or "" with no count.</summary>
+    public string SlidesText => SlideCount switch
+    {
+        null => "",
+        1 => "1 slide",
+        var n => $"{n} slides",
+    };
+
+    /// <summary>Null with no marks, so no tooltip shows.</summary>
+    public string? MarksToolTip => ShowMarks.ToolTip(Marks);
+}
+
+/// <summary>The search list's marks: ♪ when a Show has audio (AUD-008), ⚡ when it or any slide has Actions (ACT-001).</summary>
+public static class ShowMarks
+{
+    public const string Audio = "♪";
+    public const string Actions = "⚡";
+
+    public static string For(Show show)
+    {
+        var audio = show.Audio is not null;
+        var actions = !show.Actions.IsDefaultOrEmpty || show.Slides.Any(s => !s.Actions.IsDefaultOrEmpty);
+        return (audio, actions) switch
+        {
+            (true, true) => $"{Audio} {Actions}",
+            (true, false) => Audio,
+            (false, true) => Actions,
+            _ => "",
+        };
+    }
+
+    public static string? ToolTip(string marks) => marks switch
+    {
+        Audio => "Audio",
+        Actions => "Actions",
+        "" => null,
+        _ => "Audio and Actions",
+    };
+}
 
 /// <summary>
 /// The search box, Kind and Category filters and results as one piece (CAT-003, CAT-004, C2.4 decision 3). The results
@@ -27,6 +71,7 @@ public sealed class ShowSearchViewModel : ObservableObject
 
     private readonly ICatalogSearch search;
     private readonly Func<IReadOnlyList<Category>> categories;
+    private readonly Func<Id<Show>, Show?> findShow;
     private string text = "";
     private KindFilter kind;
     private CategoryFilter category = AllCategories;
@@ -39,10 +84,12 @@ public sealed class ShowSearchViewModel : ObservableObject
     private (string Text, KindFilter Kind, CategoryFilter Category, bool CanChangeKind, bool CanChangeCategory)? beforeFill;
 
     /// <param name="categories">The Library's Categories by name.</param>
-    public ShowSearchViewModel(ICatalogSearch search, Func<IReadOnlyList<Category>> categories)
+    /// <param name="findShow">The loaded Show for a hit, for its slide count and marks (C5.2e).</param>
+    public ShowSearchViewModel(ICatalogSearch search, Func<IReadOnlyList<Category>> categories, Func<Id<Show>, Show?> findShow)
     {
         this.search = search;
         this.categories = categories;
+        this.findShow = findShow;
         kind = Kinds[0];
         Refresh();
     }
@@ -205,17 +252,23 @@ public sealed class ShowSearchViewModel : ObservableObject
     {
         var names = categories().ToDictionary(c => c.Id, c => c.Name);
         var keep = Selected?.ShowId;
-        Results = [.. search.Search(new SearchQuery(text, kind.Kind, category.Id)).Select(hit => new ShowSearchRow(
-            hit.ShowId,
-            hit.Title,
-            hit.Kind == ShowKind.Song ? "Song" : "Presentation",
-            names.GetValueOrDefault(hit.CategoryId, NoCategory),
-            hit.Match switch
-            {
-                SearchMatch.SlideText => InLyrics,
-                SearchMatch.CcliNumber => CcliNumber,
-                _ => null,
-            }))];
+        Results = [.. search.Search(new SearchQuery(text, kind.Kind, category.Id)).Select(hit =>
+        {
+            var show = findShow(hit.ShowId);
+            return new ShowSearchRow(
+                hit.ShowId,
+                hit.Title,
+                hit.Kind == ShowKind.Song ? "Song" : "Presentation",
+                names.GetValueOrDefault(hit.CategoryId, NoCategory),
+                hit.Match switch
+                {
+                    SearchMatch.SlideText => InLyrics,
+                    SearchMatch.CcliNumber => CcliNumber,
+                    _ => null,
+                },
+                show?.Slides.Length,
+                show is null ? "" : ShowMarks.For(show));
+        })];
         Selected = Results.FirstOrDefault(r => r.ShowId == keep) ?? Results.FirstOrDefault();
     }
 }

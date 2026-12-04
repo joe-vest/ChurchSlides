@@ -103,7 +103,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
         this.library = library;
         this.prompts = prompts;
         this.thumbnails = thumbnails;
-        Search = new ShowSearchViewModel(search, () => library.Categories);
+        Search = new ShowSearchViewModel(search, () => library.Categories, library.FindShow);
         draftNotice = EditorFlows.OfferDraft(session, prompts, session.Draft.Name, "Service");
         StartOver();
     }
