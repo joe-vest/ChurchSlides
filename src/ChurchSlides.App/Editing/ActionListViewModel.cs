@@ -72,6 +72,11 @@ public sealed class ActionListViewModel : ObservableObject
         internal set => SetProperty(ref heading, value);
     }
 
+    /// <summary>Under the heading at the Service Item level, so a Service entry's Actions aren't taken for the Show's own (C5.2d decision 3).</summary>
+    public string? Hint => Level == ActionLevel.ServiceItem ? "These run only in this Service. The Show's own Actions are in the Show Editor." : null;
+
+    public bool HasHint => Hint is not null;
+
     /// <summary>When: only the triggers allowed at this level (ACT-010..016).</summary>
     public IReadOnlyList<EditorChoice<ActionTrigger>> TriggerChoices { get; }
 

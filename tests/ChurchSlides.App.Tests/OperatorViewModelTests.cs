@@ -246,7 +246,7 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.Equal(slide.Ref, current.Ref);
         Assert.DoesNotContain(vm.Items.SelectMany(i => i.Slides), s => s.IsSelected);
         Assert.Single(vm.Items, i => i.IsCurrent);
-        Assert.Equal($"Item 2 of {vm.Items.Count} · Slide 2 of {vm.Items[1].Slides.Count}", vm.Position);
+        Assert.Equal($"Show 2 of {vm.Items.Count} · Slide 2 of {vm.Items[1].Slides.Count}", vm.Position);
     });
 
     [Fact]
@@ -634,6 +634,7 @@ public sealed class OperatorViewModelTests : IDisposable
 
         Assert.NotNull(State(composition).ActionsPausedItemId);
         Assert.Contains(OperatorViewModel.ActionsPausedNotice, vm.Notices);
+        Assert.Equal("Automation paused for this Show: Actions changed slides too quickly", OperatorViewModel.ActionsPausedNotice);
         vm.NextItemCommand.Execute(null);
         Assert.DoesNotContain(OperatorViewModel.ActionsPausedNotice, vm.Notices);
     });

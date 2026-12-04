@@ -19,10 +19,10 @@ public static class ActionText
     {
         NextSlide => "Next slide",
         PreviousSlide => "Previous slide",
-        NextItem => "Next item",
-        PreviousItem => "Previous item",
+        NextItem => "Next Show",
+        PreviousItem => "Previous Show",
         GoToSlide => "Go to slide",
-        GoToItem => "Go to item",
+        GoToItem => "Go to Show",
         StartAudio => "Start audio",
         StopAudio => "Stop audio",
         Clear => "Clear",

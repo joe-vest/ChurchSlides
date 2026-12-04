@@ -178,7 +178,7 @@ public class SchemaAndValidationTests
         {
             "empty Service Item Id",
             l => l.Services.Save(Samples.Service() with { Items = [Samples.Service().Items[0] with { Id = default }] }, null),
-            "Item 1: the Id is empty"
+            "Show 1: the Id is empty"
         },
         {
             "empty Id inside a local Show copy",
@@ -188,7 +188,7 @@ public class SchemaAndValidationTests
                 var broken = copy with { LocalShow = copy.LocalShow with { Id = default } };
                 return l.Services.Save(Samples.Service() with { Items = [broken] }, null);
             },
-            "Item 1 (local Show): the Id is empty"
+            "Show 1 (local Show): the Id is empty"
         },
         { "empty Template Id", l => l.Templates.Save(Samples.Template() with { Id = default }, null), "Template: the Id is empty" },
         { "blank Template name", l => l.Templates.Save(Samples.Template(name: " "), null), "Template: the name is empty" },
@@ -196,7 +196,7 @@ public class SchemaAndValidationTests
         {
             "empty Service Template item Id",
             l => l.ServiceTemplates.Save(Samples.ServiceTemplate() with { Items = [Samples.ServiceTemplate().Items[0] with { Id = default }] }, null),
-            "Item 1: the Id is empty"
+            "Placeholder 1: the Id is empty"
         },
         {
             "blank Category name",

@@ -198,8 +198,8 @@ public class ReviewChangesTests
             l => l.Shows.Save(Show() with { Slides = [Show().Slides[0] with { Actions = [On(new ShowEnded())] }] }, null),
             "slide 1: Action 1"
         },
-        { "Service Item with AudioEnded", l => l.Services.Save(Service() with { Items = [ItemWith(new AudioEnded())] }, null), "Item 1: Action 1" },
-        { "Service Item with ServiceStarted", l => l.Services.Save(Service() with { Items = [ItemWith(new ServiceStarted())] }, null), "Item 1: Action 1" },
+        { "Service Item with AudioEnded", l => l.Services.Save(Service() with { Items = [ItemWith(new AudioEnded())] }, null), "Show 1: Action 1" },
+        { "Service Item with ServiceStarted", l => l.Services.Save(Service() with { Items = [ItemWith(new ServiceStarted())] }, null), "Show 1: Action 1" },
         { "Service with ShowStarted", l => l.Services.Save(Service() with { Actions = [On(new ShowStarted())] }, null), "Service: Action 1" },
         { "Service with SlideDisplayed", l => l.Services.Save(Service() with { Actions = [On(new SlideDisplayed())] }, null), "Service: Action 1" },
         {

@@ -38,7 +38,7 @@
                 <StackPanel Orientation="Horizontal">
                     <ComboBox x:Name="KindBox" Width="140" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Style="{StaticResource Picker}" />
                     <ComboBox x:Name="ItemBox" Width="200" ItemsSource="{Binding ItemChoices}" SelectedItem="{Binding SelectedItem}" Style="{StaticResource Picker}"
-                              Visibility="{Binding PicksItem, Converter={StaticResource Visible}}" ToolTip="The item" />
+                              Visibility="{Binding PicksItem, Converter={StaticResource Visible}}" ToolTip="The Show" />
                     <ComboBox x:Name="SlideBox" Width="200" ItemsSource="{Binding SlideChoices}" SelectedItem="{Binding SelectedSlide}" Style="{StaticResource Picker}"
                               Visibility="{Binding IsGoToSlide, Converter={StaticResource Visible}}" ToolTip="The slide" />
                     <ComboBox x:Name="TimerBox" Width="160" ItemsSource="{Binding TimerNames}" SelectedItem="{Binding TimerName}"
@@ -122,6 +122,8 @@
                 <Button x:Name="AddActionButton" DockPanel.Dock="Right" Content="Add Action" Click="OnAddAction" Style="{StaticResource SmallButton}" Padding="12,3" />
                 <TextBlock x:Name="HeadingText" Text="{Binding Heading}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>
+            <TextBlock x:Name="HintText" DockPanel.Dock="Top" Text="{Binding Hint}" Foreground="#8A8F94" Margin="0,0,0,8" TextWrapping="Wrap"
+                       Visibility="{Binding HasHint, Converter={StaticResource Visible}}" />
             <TextBlock DockPanel.Dock="Bottom" Foreground="#8A8F94" Margin="0,8,0,0" TextWrapping="Wrap"
                        Text="Actions run while presenting, in Rehearse and Live alike." />
             <Grid>

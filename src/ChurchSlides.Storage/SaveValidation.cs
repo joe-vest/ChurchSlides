@@ -173,7 +173,7 @@ public static class SaveValidation
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
-            var where = $"Item {i + 1}";
+            var where = item is PlaceholderItem ? $"Placeholder {i + 1}" : $"Show {i + 1}";
             if (item.Id.IsEmpty) problems.Add($"{where}: the Id is empty.");
             CheckActions(item.Actions, ActionLevel.ServiceItem, where, problems);
 

@@ -13,7 +13,7 @@ namespace ChurchSlides.App.Editing;
 public sealed class CommandRowViewModel : ObservableObject
 {
     public const string MissingSlide = "Missing slide";
-    public const string MissingItem = "Missing item";
+    public const string MissingItem = "Missing Show";
 
     private readonly ActionRowViewModel row;
     private IReadOnlyList<EditorChoice<Id<ServiceItem>?>> itemChoices = [];
@@ -174,7 +174,7 @@ public sealed class CommandRowViewModel : ObservableObject
         if (!Targets.InService || !TryItem(command, out var id)) return [];
         var items = command is GoToSlide ? Targets.Items.Where(i => i.Slides.Count > 0) : Targets.Items;
         List<EditorChoice<Id<ServiceItem>?>> choices = [.. items.Select(i => new EditorChoice<Id<ServiceItem>?>(i.ItemId, i.Name))];
-        if (id is null) choices.Insert(0, new(null, List.Level == ActionLevel.ServiceItem ? "This item" : "Current item"));
+        if (id is null) choices.Insert(0, new(null, List.Level == ActionLevel.ServiceItem ? "This Show" : "Current Show"));
         else if (choices.All(c => c.Value != id)) choices.Add(new(id, MissingItem));
         return choices;
     }

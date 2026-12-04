@@ -791,7 +791,10 @@ public sealed class ServiceEditorViewModel : ObservableObject
 
         var index = ActionOwnerIndex; // a removed item falls back to the Service
         actionOwner = index > 0 ? Service.Items[index - 1].Id : null;
-        var heading = index > 0 ? $"Item {index} \"{items[index - 1].Title}\" Actions" : "Service Actions";
+        var kind = index > 0 && Service.Items[index - 1] is PlaceholderItem ? "Placeholder" : "Show";
+        var heading = index > 0
+            ? $"{kind} {index} \"{items[index - 1].Title}\" Actions in this Service"
+            : "Service Actions";
 
         if (actions is null || actionOwner != actionsShown)
         {

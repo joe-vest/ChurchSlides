@@ -721,14 +721,14 @@ public class ActionTests
                 new PendingAction("Next slide", Start.AddSeconds(5)),
                 new PendingAction("Go to slide 1. S9", Start.AddSeconds(60)),
                 new PendingAction("Start Timer Loop", Start.AddSeconds(70)),
-                new PendingAction("Go to item 4. Welcome", Start.AddSeconds(90)),
+                new PendingAction("Go to Show 4. Welcome", Start.AddSeconds(90)),
             ],
             rig.Session.PendingActions);
         Assert.Equal(rig.Session.PendingActions, rig.PendingChanges[^1]);
 
         rig.Pass(3); // Black runs, then its Next slide cancels the slide's own pending Next slide
         Assert.Equal(R(1, 2), rig.Current);
-        Assert.Equal(["Go to slide 1. S9", "Start Timer Loop", "Go to item 4. Welcome"], rig.Session.PendingActions.Select(p => p.Description));
+        Assert.Equal(["Go to slide 1. S9", "Start Timer Loop", "Go to Show 4. Welcome"], rig.Session.PendingActions.Select(p => p.Description));
     }
 
     // ---- AS-04: pre-service loop with countdown ----------------------------------------------------

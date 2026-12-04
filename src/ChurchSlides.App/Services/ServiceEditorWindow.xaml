@@ -105,7 +105,7 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Save as Service Template…" Click="OnSaveAsTemplate" Style="{StaticResource ToolButton}"
-                            ToolTip="Keeps this Service's items and Variable names as the start of new Services" />
+                            ToolTip="Keeps this Service's Shows, Placeholders and Variable names as the start of new Services" />
                     <Border Width="12" />
                     <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True" />
                     <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="{Binding RedoToolTip}" ToolTipService.ShowOnDisabled="True" />
@@ -138,7 +138,7 @@
         </Border>
 
         <TabControl x:Name="Tabs" Margin="8" Padding="8" SelectionChanged="OnTabChanged">
-            <TabItem Header="Items">
+            <TabItem Header="Shows">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="260" />
@@ -148,7 +148,7 @@
 
                     <!-- The item list (decision 7): remove, move, drag and drop; right-click for item commands. -->
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
-                        <TextBlock DockPanel.Dock="Top" Text="Items" Style="{StaticResource ColumnHeading}" />
+                        <TextBlock DockPanel.Dock="Top" Text="Shows" Style="{StaticResource ColumnHeading}" />
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
                             <Button Content="Add blank slide" Click="OnAddBlank" Style="{StaticResource ToolButton}"
                                     ToolTip="A slide for this Service only, to edit (Edit slides…)" />
@@ -205,7 +205,7 @@
                         <TextBlock x:Name="SearchHeadingText" DockPanel.Dock="Top" Text="{Binding SearchHeading}" Style="{StaticResource ColumnHeading}" />
                         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
                             <Button x:Name="AddButton" DockPanel.Dock="Right" Content="{Binding AddButtonText}" Click="OnAdd" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0"
-                                    ToolTip="Adds the Show after the selected item, or fills the selected Placeholder (Enter or double-click)" />
+                                    ToolTip="Adds the Show after the selected Show, or fills the selected Placeholder (Enter or double-click)" />
                         </DockPanel>
                         <catalog:ShowSearchView x:Name="SearchView" DataContext="{Binding Search}" />
                     </DockPanel>

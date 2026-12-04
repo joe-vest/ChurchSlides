@@ -67,7 +67,7 @@ Target environment for reference: the church projector is 1440×900 (16:10). The
 | DEC-017 | Only one Timer is expected to be visible at a time, but Timers are named objects and several may exist. | Supports the looping countdown use case. |
 | DEC-018 | Only one audio track plays at a time. | Simplicity. |
 | DEC-019 | The phone remote can't change Rehearse or Live mode. | Product owner requirement. |
-| DEC-020 | Audio stops when the **operator** changes to a different Service Item (Next/Previous crossing an item boundary, Next item, Previous item, or clicking another item or a slide in another item, from the operator UI, hotkeys, clicker, or phone remote). It does **not** stop when the change is caused by an Action or a Cue. | Jumping out of a song means the operator has abandoned it. Automation authors keep full control and can add `StopAudio` explicitly. Resolves Q-003. |
+| DEC-020 | Audio stops when the **operator** changes to a different Service Item (Next/Previous crossing an item boundary, Next Show, Previous Show, or clicking another Show or a slide in another Show, from the operator UI, hotkeys, clicker, or phone remote). It does **not** stop when the change is caused by an Action or a Cue. | Jumping out of a song means the operator has abandoned it. Automation authors keep full control and can add `StopAudio` explicitly. Resolves Q-003. |
 | DEC-021 | Presenting starts only with one of two buttons: **Go Live** (presents in Live mode) or **Rehearse** (presents in Rehearse mode). Clicking a slide while not presenting only selects it. | Starting to present is a deliberate act, and choosing the mode at that moment means it is never forgotten. Resolves Q-009. |
 
 ---
@@ -80,7 +80,7 @@ Use these names exactly.
 |---|---|---|
 | Library | `Library` | The root folder holding all synced data: Shows, Services, Templates, media, Bibles, and logs. |
 | Catalog | `Catalog` | The browsable, searchable collection of all Shows in the Library. |
-| Show | `Show` | A reusable catalog item. It is an ordered list of Slides plus metadata, an optional default Template, optional audio with cues, and actions. Every Show has a `Kind`. |
+| Show | `Show` | A reusable catalog item. It is an ordered list of Slides plus metadata, an optional default Template, optional audio with cues, and actions. Every Show has a `Kind`. Also the UI name of a Service Item that has slides. |
 | Show Kind | `ShowKind` | `Song` or `Presentation`. It affects editing prompts (SVC-022), metadata expectations, and CCLI handling. It doesn't change the data structure. |
 | Slide | `Slide` | The smallest displayable unit. It has a Slide title, a background, one or more Text Boxes, optional Picture Boxes, an optional Template override, and actions. |
 | Text Box | `TextBox` | A positioned rich-text region on a Slide. It is either bound to a Template Box or detached. |
@@ -90,7 +90,7 @@ Use these names exactly.
 | Category | `Category` | A flat label. Each Show has exactly one. Categories drive default Templates and Placeholder filtering. One built-in Category, Scripture, always exists (CAT-010). |
 | Tag | `Tag` | Optional, many per Show. `[COULD]` |
 | Service | `Service` | One dated run order. It holds an ordered list of Service Items, Variables, service-level actions, and a mode (Rehearse or Live). |
-| Service Item | `ServiceItem` | One entry in a Service. It has one of four forms: Show Reference, Show Copy, Placeholder, or Scripture. |
+| Service Item | `ServiceItem` | One entry in a Service. It has one of four forms: Show Reference, Show Copy, Placeholder, or Scripture. Shown in the UI as a Show (or a Placeholder). |
 | Show Reference | `ServiceItemKind.ShowReference` | A Service Item pointing to a catalog Show. It may carry a list of skipped slides. |
 | Show Copy | `ServiceItemKind.ShowCopy` | A Service Item holding its own Service-local copy of a Show, created by forking a reference. |
 | Placeholder | `ServiceItemKind.Placeholder` | An unfilled slot in a Service, optionally restricted to a Category and/or Kind. It is filled by choosing a Show. The word means only this. |
@@ -120,6 +120,8 @@ Use these names exactly.
 | Picture Box | `SlidePictureBox` | `System.Windows.Forms.PictureBox` (named to match `SlideTextBox`) |
 
 The Slide title is `Label` in code and files.
+
+**UI wording** (C5.2d). In the UI a Service entry that has slides (a Show Reference, a Show Copy or Scripture) is a **Show**, and an empty slot is a **Placeholder**. The UI never says "item" or "Service Item"; a Show Copy is called out as "Modified for this Service". Code, files, ARCHITECTURE and model prose in this FRD keep `ServiceItem` and the names built on it (`NextItem`, `GoToItem`, `ItemNumber`). Requirement text that quotes a UI label quotes the UI word. Developer-facing text (exception messages, log lines, test names) keeps "Service Item". Plans written before C5.2d use the older UI wording.
 
 ### 3.1 Hierarchy
 
@@ -511,7 +513,7 @@ Reference scenario (must work end to end): a Service-start countdown to 10:00. A
 | ACT-020 | MUST | `NextSlide` | Same as the operator pressing Next (crosses item boundaries, LIVE-005). |
 | ACT-021 | MUST | `PreviousSlide` | Same as the operator pressing Previous. |
 | ACT-022 | MUST | `GoToSlide(itemId, slideId)` | Display a specific slide in the current Service. The target may also be given as a slide within the current Show (slideId only), so Actions on catalog Shows stay valid in any Service. |
-| ACT-023 | MUST | `GoToItem(itemId)` | Display the first slide of a specific Service Item. Used for loops and timer-expiry jumps. |
+| ACT-023 | MUST | `GoToItem(itemId)` (UI: Go to Show) | Display the first slide of a specific Service Item. Used for loops and timer-expiry jumps. |
 | ACT-024 | MUST | `StartAudio` | Start the current Show's Audio Track from Trim Start (AUD-015, AUD-016). |
 | ACT-025 | MUST | `StopAudio` | Stop any playing audio. |
 | ACT-026 | MUST | `Clear` | Sets the Output to Clear (LIVE-011). Unlike the operator control it isn't a toggle: if Clear is already on, nothing changes. |
@@ -519,8 +521,8 @@ Reference scenario (must work end to end): a Service-start countdown to 10:00. A
 | ACT-028 | MUST | `Logo` | Sets the Output to Logo (LIVE-012). Not a toggle. |
 | ACT-029 | MUST | `StartTimer(name)` | See TMR-012. |
 | ACT-030 | MUST | `StopTimer(name)` | See TMR-012. |
-| ACT-031 | MUST | `NextItem` | Display the first displayable slide of the next Service Item. |
-| ACT-032 | MUST | `PreviousItem` | Display the first displayable slide of the previous Service Item. |
+| ACT-031 | MUST | `NextItem` (UI: Next Show) | Display the first displayable slide of the next Service Item. |
+| ACT-032 | MUST | `PreviousItem` (UI: Previous Show) | Display the first displayable slide of the previous Service Item. |
 | ACT-033 | MUST | `Normal` | Turns off Black, Clear, or Logo, so the current slide shows. Does nothing if none is on. |
 
 Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. The slide editor SHOULD offer a one-click "Auto-advance after N seconds" shortcut that creates this Action.
@@ -529,7 +531,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| ACT-040 | MUST | Loop guard: if Actions cause more than 20 slide changes in under 1 second with no user input, pause Actions for the current Service Item, keep the current slide, and show a non-blocking warning ("Automation paused for this item: Actions changed slides too quickly"). Actions work again as soon as the current item changes to a different item. Normal delayed loops (for example auto-advance every 8 seconds) are unaffected. |
+| ACT-040 | MUST | Loop guard: if Actions cause more than 20 slide changes in under 1 second with no user input, pause Actions for the current Service Item, keep the current slide, and show a non-blocking warning ("Automation paused for this Show: Actions changed slides too quickly"). Actions work again as soon as the current item changes to a different item. Normal delayed loops (for example auto-advance every 8 seconds) are unaffected. |
 | ACT-041 | MUST | References to a missing slide, item, or Timer do nothing and are flagged by the pre-service check. |
 | ACT-042 | MUST (ASSUMPTION) | When an Audio Track is attached to a Show, the editor offers to add `ShowStarted → StartAudio` by default. The user can remove it. |
 | ACT-043 | SHOULD | The operator UI shows a small indicator when a delayed Action is pending (for example "Auto-advance in 5 s"). |
@@ -600,13 +602,13 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| LIVE-005 | MUST | The Service plays as one continuous sequence. **Next on the last slide of an item goes to the first slide of the next item. Previous on the first slide of an item goes to the last slide of the previous item.** No extra clicks. This is a key requirement (FreeShow pain point). |
+| LIVE-005 | MUST | The Service plays as one continuous sequence. **Next on the last slide of a Show goes to the first slide of the next Show. Previous on the first slide of a Show goes to the last slide of the previous Show.** No extra clicks. This is a key requirement (FreeShow pain point). |
 | LIVE-006 | MUST | Skipped slides (SVC-021), unfilled Placeholders, and missing Shows are passed over during navigation. So is an item with no displayable slide (all its slides are skipped, or its Show has none). Clicking the header of such an item does nothing. |
 | LIVE-007 | MUST | At the last slide of the Service, Next does nothing (no wrap-around). Loops happen only through `GoToItem` / `GoToSlide` Actions. |
 | LIVE-008 | MUST | The "next slide" shown in the Preview and on the remote follows the same rules (crosses items, honors skips). It does **not** predict Action-driven jumps. |
 | LIVE-009 | MUST | Presentation starts only with Go Live or Rehearse (MODE-005). Starting fires `ServiceStarted`, then displays the selected slide, or the first displayable slide of the Service if none is selected. |
 | LIVE-018 | MUST | While not presenting (before Go Live or Rehearse, and after Stop presenting), the Output window stays open and shows black. |
-| LIVE-016 | MUST | Item-level navigation: **Next item** and **Previous item** go to the first displayable slide of the adjacent item (skipping unfilled Placeholders and missing Shows). Clicking an item header does the same for that item. Items and slides remain two visible levels in the operator UI (LIVE-004). The continuous Next/Previous of LIVE-005 is a convenience for moving through slides, not a flattening of the item level. The current position is always an item plus a slide. |
+| LIVE-016 | MUST | Item-level navigation: **Next Show** and **Previous Show** go to the first displayable slide of the adjacent Service Item (skipping unfilled Placeholders and missing Shows). Clicking a Show header does the same for that Show. Shows and slides remain two visible levels in the operator UI (LIVE-004). The continuous Next/Previous of LIVE-005 is a convenience for moving through slides, not a flattening of the item level. The current position is always an item plus a slide. |
 | LIVE-017 | MUST | Skipped slides appear greyed with a **SKIPPED** badge in the operator UI. Clicking a Skipped slide still displays it (LIVE-004). Next and Previous from it move to the nearest non-skipped slide (LIVE-006). |
 
 ### 15.3 Screen controls
@@ -811,7 +813,7 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 
 **AS-03: Audio-synced song.** A Song with an MP3, Trim Start at 2.4 s, and Cues for every slide plays and advances on its own. Pressing Next once by mistake mid-song doesn't affect the audio, and the next Cue displays the correct slide.
 
-**AS-04: Pre-service loop with countdown.** Three announcement slides auto-advance every 8 seconds and loop with `GoToItem`. Each shows `{{timer:ServiceStart}}` (countdown to 10:00, warning red at 60 s). The countdown stays consistent across slide changes, updates without flicker, turns red at 9:59:00, and at 10:00:00 jumps to the welcome item.
+**AS-04: Pre-service loop with countdown.** Three announcement slides auto-advance every 8 seconds and loop with `GoToItem`. Each shows `{{timer:ServiceStart}}` (countdown to 10:00, warning red at 60 s). The countdown stays consistent across slide changes, updates without flicker, turns red at 9:59:00, and at 10:00:00 jumps to the Welcome Show.
 
 **AS-05: Template change.** Changing the background and box position of the Category default Template for "Hymns" changes every hymn the next time it's displayed. Slides with detached Text Boxes keep their positions. Inline red text in a hymn stays red.
 
@@ -868,3 +870,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C4.1 (owner, plan agreed 2026-12-02): AUD-018 note added. Cues use the output's reported position with no latency offset; at the church that is about 87 ms before the sound is heard, under the ~125 ms people notice. Listen for it at G4.
 - C5.1c (owner, plan agreed 2026-12-02, after trying C5.1b): Timers are defined once for the Library, not per Service. TMR-001 reworded; DEC-017, the glossary (Service, Service Template, Timer) and the data model updated. Timer state stays per presentation (TMR-017).
 - C5.2g (owner, plan agreed 2026-12-04, after trying the Audio tab): AUD-012 raised from COULD to SHOULD and reworded: waveform and a time ruler on the timeline.
+- C5.2d (owner, plan agreed 2026-12-04): UI wording. The UI says Show (or Placeholder), never "item"; code and files keep `ServiceItem`. Glossary (Show, Service Item, new "UI wording" paragraph), DEC-020 labels, ACT-023/031/032 UI names, ACT-040 notice, LIVE-016 and AS-04 wording. No behavior change.

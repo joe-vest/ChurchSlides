@@ -203,13 +203,13 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     /// <summary>Presenting in Rehearse Mode: the Rehearse button lights up.</summary>
     public bool IsRehearsing => IsPresenting && State?.Mode == ServiceMode.Rehearse;
 
-    /// <summary>"Item 4 of 9 · Slide 2 of 6" while presenting.</summary>
+    /// <summary>"Show 4 of 9 · Slide 2 of 6" while presenting.</summary>
     public string Position => State switch
     {
         null => "No Service",
         { IsPresenting: false } => "Not presenting",
         { CurrentRemoved: true } => "The current slide was removed",
-        { ItemNumber: { } item, SlideNumber: { } slide } s => $"Item {item} of {s.ItemCount} · Slide {slide} of {s.SlideCount}",
+        { ItemNumber: { } show, SlideNumber: { } slide } s => $"Show {show} of {s.ItemCount} · Slide {slide} of {s.SlideCount}",
         _ => "Nothing to show",
     };
 
@@ -235,7 +235,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// The soonest delayed Action and its time left, beside the audio indicator (ACT-043, C5.2 decision 9): "Next slide
-    /// in 5 s", "Go to item 4. Welcome in 1:30". Empty when nothing waits. Counts down each second; no cancel (ACT-044).
+    /// in 5 s", "Go to Show 4. Welcome in 1:30". Empty when nothing waits. Counts down each second; no cancel (ACT-044).
     /// </summary>
     public string PendingText => pending.Count > 0
         ? $"{pending[0].Description} in {TimeLeft(pending[0].DueAt - composition.Clock.Now)}"
@@ -244,7 +244,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public bool HasPending => pending.Count > 0;
 
     /// <summary>The loop guard stopped the current item's Actions (ACT-040, C5.2 decision 8), until another item is current.</summary>
-    public const string ActionsPausedNotice = "Automation paused for this item: Actions changed slides too quickly";
+    public const string ActionsPausedNotice = "Automation paused for this Show: Actions changed slides too quickly";
 
     /// <summary>
     /// Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed,

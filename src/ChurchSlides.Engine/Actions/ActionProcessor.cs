@@ -240,7 +240,7 @@ internal sealed class ActionProcessor(IActionHost host, IClock clock, Action<Exc
         }
     }
 
-    /// <summary>"Next slide", "Go to item 4. Welcome", "Go to slide 2. Chorus", "Start Timer ServiceStart" (decision 9).</summary>
+    /// <summary>"Next slide", "Go to Show 4. Welcome", "Go to slide 2. Chorus", "Start Timer ServiceStart" (decision 9).</summary>
     private static string Describe(Command command, PresentationState state)
     {
         var name = ActionText.Name(command);

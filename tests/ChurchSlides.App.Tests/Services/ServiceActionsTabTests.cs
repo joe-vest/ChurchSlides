@@ -33,14 +33,20 @@ public sealed class ServiceActionsTabTests : IDisposable
         Assert.Equal(["Service", .. vm.Items.Select(i => $"{i.Number}. {i.Title}")], vm.ActionOwners.Select(o => o.Name));
         Assert.Equal(ActionLevel.Service, vm.Actions.Level);
         Assert.Equal("Service Actions", vm.Actions.Heading);
+        Assert.Null(vm.Actions.Hint);
         Assert.Equal("Service started, Timer expired", Names(vm.Actions.TriggerChoices));
-        Assert.Contains("Go to item", vm.Actions.CommandChoices.Select(c => c.Name));
+        Assert.Contains("Go to Show", vm.Actions.CommandChoices.Select(c => c.Name));
 
         vm.ActionOwnerIndex = NumberOf(vm, "Amazing Grace");
 
         Assert.Equal(ActionLevel.ServiceItem, vm.Actions.Level);
-        Assert.Equal($"Item {NumberOf(vm, "Amazing Grace")} \"Amazing Grace\" Actions", vm.Actions.Heading);
+        Assert.Equal($"Show {NumberOf(vm, "Amazing Grace")} \"Amazing Grace\" Actions in this Service", vm.Actions.Heading);
+        Assert.Equal("These run only in this Service. The Show's own Actions are in the Show Editor.", vm.Actions.Hint);
         Assert.Equal("Show started, Show ended, Slide displayed, Slide ended", Names(vm.Actions.TriggerChoices));
+
+        vm.ActionOwnerIndex = NumberOf(vm, "Response song");
+
+        Assert.Equal($"Placeholder {NumberOf(vm, "Response song")} \"Response song\" Actions in this Service", vm.Actions.Heading);
     }
 
     [Fact]
@@ -68,7 +74,7 @@ public sealed class ServiceActionsTabTests : IDisposable
         vm.Actions.Add();
         var command = vm.Actions.Rows[^1].Commands[0]; // after the sample's AS-04 Action
 
-        command.Kind = vm.Actions.CommandChoices.Single(c => c.Name == "Go to item");
+        command.Kind = vm.Actions.CommandChoices.Single(c => c.Name == "Go to Show");
 
         Assert.True(command.PicksItem);
         Assert.False(command.IsGoToSlide);
@@ -116,7 +122,7 @@ public sealed class ServiceActionsTabTests : IDisposable
         var vm = h.Edit();
         vm.Actions.Add();
         var command = vm.Actions.Rows[0].Commands[0];
-        command.Kind = vm.Actions.CommandChoices.Single(c => c.Name == "Go to item");
+        command.Kind = vm.Actions.CommandChoices.Single(c => c.Name == "Go to Show");
         command.SelectedItem = command.ItemChoices[2];
         vm.ItemIndex = 2;
 
@@ -124,6 +130,7 @@ public sealed class ServiceActionsTabTests : IDisposable
 
         command = vm.Actions.Rows[0].Commands[0];
         Assert.Equal(CommandRowViewModel.MissingItem, command.SelectedItem!.Name);
+        Assert.Equal("Missing Show", CommandRowViewModel.MissingItem);
     }
 
     [Fact]

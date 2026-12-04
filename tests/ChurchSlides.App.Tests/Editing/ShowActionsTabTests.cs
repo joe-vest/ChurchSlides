@@ -78,9 +78,9 @@ public sealed class ShowActionsTabTests : IDisposable
     [Fact]
     public void ACT_023_go_to_item_is_not_offered_in_the_show_editor() => Run(vm =>
     {
-        Assert.DoesNotContain("Go to item", vm.Actions.CommandChoices.Select(c => c.Name));
-        Assert.Contains("Next item", vm.Actions.CommandChoices.Select(c => c.Name));
-        Assert.Contains("Previous item", vm.Actions.CommandChoices.Select(c => c.Name));
+        Assert.DoesNotContain("Go to Show", vm.Actions.CommandChoices.Select(c => c.Name));
+        Assert.Contains("Next Show", vm.Actions.CommandChoices.Select(c => c.Name));
+        Assert.Contains("Previous Show", vm.Actions.CommandChoices.Select(c => c.Name));
     });
 
     [Fact]

@@ -232,10 +232,10 @@
                     <ComboBox Width="260" Margin="0,0,12,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedService}" IsEnabled="{Binding CanChooseService}" />
                     <Border Width="8" />
-                    <Button Content="◀◀" Command="{Binding PreviousItemCommand}" Style="{StaticResource ToolButton}" ToolTip="Previous item" />
+                    <Button Content="◀◀" Command="{Binding PreviousItemCommand}" Style="{StaticResource ToolButton}" ToolTip="Previous Show" />
                     <Button Content="◀" Command="{Binding PreviousCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="▶" Command="{Binding NextCommand}" Style="{StaticResource ToolButton}" />
-                    <Button Content="▶▶" Command="{Binding NextItemCommand}" Style="{StaticResource ToolButton}" ToolTip="Next item" />
+                    <Button Content="▶▶" Command="{Binding NextItemCommand}" Style="{StaticResource ToolButton}" ToolTip="Next Show" />
                     <Border Width="20" />
                     <Button Content="Black" Command="{Binding BlackCommand}" Tag="{Binding IsBlack}" Style="{StaticResource ScreenButton}" />
                     <Button Content="Clear" Command="{Binding ClearCommand}" Tag="{Binding IsClear}" Style="{StaticResource ScreenButton}" />

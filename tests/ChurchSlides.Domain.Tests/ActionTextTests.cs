@@ -29,7 +29,9 @@ public class ActionTextTests
         Assert.Equal(14, names.Count);
         Assert.Equal(names.Count, names.Distinct().Count());
         Assert.Contains("Next slide", names);
-        Assert.Contains("Go to item", names);
+        Assert.Contains("Go to Show", names);
+        Assert.Contains("Next Show", names);
+        Assert.Contains("Previous Show", names);
         Assert.Contains("Start Timer", names);
     }
 }
