@@ -118,6 +118,44 @@ public sealed class CueTimelineTests
         Assert.Equal([TimeSpan.FromSeconds(300)], ends);
     });
 
+    /// <summary>
+    /// Through the mouse capture, as the real button handlers do: letting go of the capture must not cancel the drag
+    /// before it is applied (the marker snapped back on release).
+    /// </summary>
+    [Fact]
+    public void AUD_009_a_marker_dragged_with_the_mouse_captured_keeps_its_new_place() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        timeline.TrimStart = TimeSpan.FromSeconds(5);
+        var window = new Window { Content = timeline, Width = 900, Height = 160, Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        try
+        {
+            timeline.Measure(new Size(816, 96));
+            timeline.Arrange(new Rect(0, 0, 816, 96));
+            var moves = new List<(Id<Slide>, TimeSpan)>();
+            timeline.CueMoved += (slide, at) => moves.Add((slide, at));
+            var starts = new List<TimeSpan>();
+            timeline.TrimStartMoved += starts.Add;
+
+            timeline.ButtonDown(At(20));
+            Assert.True(timeline.IsMouseCaptured);
+            timeline.Drag(At(30));
+            timeline.ButtonUp(At(30));
+            timeline.ButtonDown(At(5));
+            timeline.Drag(At(10));
+            timeline.ButtonUp(At(10));
+
+            Assert.Equal([(Verse, TimeSpan.FromSeconds(30))], moves);
+            Assert.Equal([TimeSpan.FromSeconds(10)], starts);
+            Assert.False(timeline.IsMouseCaptured);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
     [Fact]
     public void AUD_009_labels_are_in_time_order_on_alternating_rows() => Sta.Run(() =>
     {

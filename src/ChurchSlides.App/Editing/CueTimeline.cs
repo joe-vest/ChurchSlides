@@ -170,11 +170,24 @@ public sealed class CueTimeline : FrameworkElement
         return null;
     }
 
+    /// <summary>The left button pressed: a grabbed marker takes the mouse until the button comes up.</summary>
+    internal void ButtonDown(Point at)
+    {
+        Press(at);
+        if (grab is not null) CaptureMouse();
+    }
+
+    /// <summary>The left button released: the drag is applied before the capture goes, as losing it cancels a drag.</summary>
+    internal void ButtonUp(Point at)
+    {
+        Release(at);
+        ReleaseMouseCapture();
+    }
+
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        Press(e.GetPosition(this));
-        if (grab is not null) CaptureMouse();
+        ButtonDown(e.GetPosition(this));
         e.Handled = true;
     }
 
@@ -191,9 +204,7 @@ public sealed class CueTimeline : FrameworkElement
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        var at = e.GetPosition(this);
-        ReleaseMouseCapture();
-        Release(at);
+        ButtonUp(e.GetPosition(this));
     }
 
     protected override void OnLostMouseCapture(MouseEventArgs e)
