@@ -1,0 +1,136 @@
+<UserControl x:Class="ChurchSlides.App.Editing.ActionListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:editing="clr-namespace:ChurchSlides.App.Editing">
+    <!-- The Actions tab of the Show editor and of the Service editor (C5.2 decision 10, sketch in docs/plans/C5.2.md).
+         DataContext: the editor's view-model (ActionOwners, ActionOwnerIndex, Actions). Colors come from the window. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <Style x:Key="SmallButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="MinWidth" Value="26" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Picker" TargetType="ComboBox">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="DisplayMemberPath" Value="Name" />
+        </Style>
+
+        <!-- One command of an Action: kind, then its item, slide or Timer, then move and remove. -->
+        <DataTemplate x:Key="CommandTemplate" DataType="{x:Type editing:CommandRowViewModel}">
+            <DockPanel Margin="0,2">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Number, StringFormat={}{0}.}" Width="22" Style="{StaticResource Label}" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="▲" Click="OnCommandUp" IsEnabled="{Binding CanMoveUp}" Style="{StaticResource SmallButton}" ToolTip="Run earlier" />
+                    <Button Content="▼" Click="OnCommandDown" IsEnabled="{Binding CanMoveDown}" Style="{StaticResource SmallButton}" ToolTip="Run later" />
+                    <Button Content="✕" Click="OnRemoveCommand" Style="{StaticResource SmallButton}" ToolTip="Remove this command" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox x:Name="KindBox" Width="140" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Style="{StaticResource Picker}" />
+                    <ComboBox x:Name="ItemBox" Width="200" ItemsSource="{Binding ItemChoices}" SelectedItem="{Binding SelectedItem}" Style="{StaticResource Picker}"
+                              Visibility="{Binding PicksItem, Converter={StaticResource Visible}}" ToolTip="The item" />
+                    <ComboBox x:Name="SlideBox" Width="200" ItemsSource="{Binding SlideChoices}" SelectedItem="{Binding SelectedSlide}" Style="{StaticResource Picker}"
+                              Visibility="{Binding IsGoToSlide, Converter={StaticResource Visible}}" ToolTip="The slide" />
+                    <ComboBox x:Name="TimerBox" Width="160" ItemsSource="{Binding TimerNames}" SelectedItem="{Binding TimerName}"
+                              Margin="0,0,6,0" VerticalContentAlignment="Center"
+                              Visibility="{Binding PicksTimer, Converter={StaticResource Visible}}" ToolTip="A Timer from Settings ▸ Timers" />
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+
+        <!-- One Action: When, Wait, Then. -->
+        <DataTemplate x:Key="ActionTemplate" DataType="{x:Type editing:ActionRowViewModel}">
+            <Border BorderBrush="#808080" BorderThickness="1" CornerRadius="3" Padding="10,8" Margin="0,0,0,8">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="▲" Click="OnActionUp" IsEnabled="{Binding CanMoveUp}" Style="{StaticResource SmallButton}" ToolTip="Run earlier" />
+                            <Button Content="▼" Click="OnActionDown" IsEnabled="{Binding CanMoveDown}" Style="{StaticResource SmallButton}" ToolTip="Run later" />
+                            <Button Content="✕" Click="OnRemoveAction" Style="{StaticResource SmallButton}" ToolTip="Remove this Action" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="When" Width="44" Style="{StaticResource Label}" />
+                            <ComboBox x:Name="TriggerBox" Width="150" ItemsSource="{Binding Triggers}" SelectedItem="{Binding Trigger}" Style="{StaticResource Picker}" />
+                            <ComboBox x:Name="TriggerTimerBox" Width="160" ItemsSource="{Binding TimerNames}" SelectedItem="{Binding TimerName}"
+                                      Margin="0,0,6,0" VerticalContentAlignment="Center" ToolTip="A Timer from Settings ▸ Timers"
+                                      Visibility="{Binding IsTimerTrigger, Converter={StaticResource Visible}}" />
+                            <TextBlock Text="Wait" Style="{StaticResource Label}" Margin="18,0,8,0" />
+                            <TextBox x:Name="DelayBox" Width="60" Padding="2,2" VerticalContentAlignment="Center"
+                                     Text="{Binding DelayText, UpdateSourceTrigger=LostFocus}" KeyDown="OnDelayKey"
+                                     ToolTip="{Binding DelayToolTip, TargetNullValue='Seconds, such as 8 or 2.5; 0 runs at once'}">
+                                <TextBox.Style>
+                                    <Style TargetType="TextBox">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDelayBad}" Value="True">
+                                                <Setter Property="BorderBrush" Value="#D93025" />
+                                                <Setter Property="BorderThickness" Value="2" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBox.Style>
+                            </TextBox>
+                            <TextBlock Text="s" Style="{StaticResource Label}" Margin="4,0,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <TextBlock DockPanel.Dock="Left" Text="Then" Width="44" Style="{StaticResource Label}" VerticalAlignment="Top" Margin="0,4,8,0" />
+                        <StackPanel>
+                            <ItemsControl x:Name="CommandList" ItemsSource="{Binding Commands}" ItemTemplate="{StaticResource CommandTemplate}" Focusable="False" />
+                            <Button Content="Add command" Click="OnAddCommand" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Margin="22,4,0,0"
+                                    ToolTip="Adds Next slide at the end" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- The owners: the Show and its slides, or the Service and its items. -->
+        <ListBox x:Name="OwnerList" ItemsSource="{Binding ActionOwners}" SelectedIndex="{Binding ActionOwnerIndex, Mode=TwoWay}"
+                 Background="Transparent" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                 BorderBrush="#808080" BorderThickness="0,0,1,0" HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type editing:ActionOwnerRow}">
+                    <DockPanel Margin="4,3">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Mark}" Foreground="#8AB4F8" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- The selected owner's Actions. -->
+        <DockPanel Grid.Column="1" DataContext="{Binding Actions}" Margin="16,8,12,8">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Button x:Name="AddActionButton" DockPanel.Dock="Right" Content="Add Action" Click="OnAddAction" Style="{StaticResource SmallButton}" Padding="12,3" />
+                <TextBlock x:Name="HeadingText" Text="{Binding Heading}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Foreground="#8A8F94" Margin="0,8,0,0" TextWrapping="Wrap"
+                       Text="Actions run while presenting, in Rehearse and Live alike." />
+            <Grid>
+                <TextBlock Text="No Actions. Add Action makes one." Foreground="#8A8F94"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="ActionRows" ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource ActionTemplate}" Focusable="False" />
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</UserControl>

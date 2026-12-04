@@ -48,6 +48,9 @@
                                Visibility="{Binding IsSkipped, Converter={StaticResource Visible}}" />
                     <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="#F28B82" ToolTip="A box on this slide has a problem"
                                Visibility="{Binding HasFlag, Converter={StaticResource Visible}}" />
+                    <!-- C5.2 decision 12: "⏵ 8 s" auto-advances, "⚡" other Actions. -->
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ActionMark}" Foreground="#8AB4F8" Margin="4,0,0,0"
+                               ToolTip="This slide has Actions (Actions tab)" />
                     <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
             </StackPanel>
@@ -182,6 +185,10 @@
                                         <MenuItem x:Name="SkipItem" Header="Skip" IsCheckable="True" Click="OnSkipItem" ToolTipService.ShowOnDisabled="True"
                                                   ToolTip="Services that add this Show start with this slide skipped" />
                                         <Separator x:Name="SkipSeparator" />
+                                        <!-- C5.2 decision 12, ACT-001. -->
+                                        <MenuItem Header="Auto-advance…" Click="OnAutoAdvance" ToolTip="Go to the next slide after some seconds" />
+                                        <MenuItem x:Name="NoAutoAdvanceItem" Header="No auto-advance" Click="OnNoAutoAdvance" />
+                                        <Separator />
                                         <MenuItem Header="Duplicate slide" Click="OnDuplicateSlide" />
                                         <MenuItem Header="Delete slide" Click="OnDeleteSlide" />
                                     </ContextMenu>
@@ -364,8 +371,6 @@
                         <!-- ACT-042, decision 9. -->
                         <CheckBox Content="Start the audio when the Show starts" IsChecked="{Binding StartsWithShow}" Foreground="#E8EAED"
                                   Margin="24,0,0,0" VerticalAlignment="Center" Focusable="False" />
-                        <TextBlock Text="Until Actions arrive in a later version, the operator presses Play." Foreground="#9AA0A6"
-                                   Margin="12,0" VerticalAlignment="Center" />
                     </StackPanel>
 
                     <!-- A missing file, a failed play, the Skipped-marks note (SAFE-006, decision 10). -->
@@ -441,8 +446,9 @@
                     </Grid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Actions">
-                <TextBlock Text="Actions come in a later version." Margin="24" Foreground="#9AA0A6" />
+            <!-- C5.2 decision 10: the Show, then each slide; the selected one's Actions. -->
+            <TabItem x:Name="ActionsTab" Header="Actions">
+                <editing:ActionListView x:Name="ActionsView" Background="#202124" Foreground="#E8EAED" Margin="8" />
             </TabItem>
         </TabControl>
     </DockPanel>

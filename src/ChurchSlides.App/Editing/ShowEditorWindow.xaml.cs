@@ -576,7 +576,12 @@ public partial class ShowEditorWindow : Window
         SkipItem.IsChecked = vm.Slides[menuSlide].IsSkipped;
         SkipItem.IsEnabled = vm.CanSkip; // SVC-025
         SkipItem.ToolTip = vm.SkipToolTip ?? "Services that add this Show start with this slide skipped";
+        NoAutoAdvanceItem.Visibility = vm.Slides[menuSlide].HasAutoAdvance ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void OnAutoAdvance(object sender, RoutedEventArgs e) => Do(() => vm.AutoAdvance(menuSlide));
+
+    private void OnNoAutoAdvance(object sender, RoutedEventArgs e) => Do(() => vm.RemoveAutoAdvance(menuSlide));
 
     private void OnSkipItem(object sender, RoutedEventArgs e) => Do(() => vm.SetSkipped(menuSlide, SkipItem.IsChecked));
 

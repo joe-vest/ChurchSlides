@@ -1,4 +1,5 @@
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
@@ -181,13 +182,37 @@ public class SampleLibraryTests
 
         var show = library.Shows.Load(SampleLibrary.ServiceCountdownId)!.Result.Value!;
         Assert.Equal("Service countdown", show.Title);
-        var boxes = Assert.Single(show.Slides).TextBoxes;
-        Assert.Contains(boxes, b => b.Content.Paragraphs.SelectMany(p => p.Inlines).OfType<TokenRun>().Any(t => t.Token is TimerToken { Name: "ServiceStart" }));
-        Assert.All(boxes, b => Assert.True(TokenRules.TimerIsAlone(b.Content))); // TMR-009
+        Assert.Equal(3, show.Slides.Length); // the countdown and two announcements (AS-04)
+        Assert.All(show.Slides, slide =>
+        {
+            Assert.Contains(slide.TextBoxes, b => b.Content.Paragraphs.SelectMany(p => p.Inlines).OfType<TokenRun>().Any(t => t.Token is TimerToken { Name: "ServiceStart" }));
+            Assert.All(slide.TextBoxes, b => Assert.True(TokenRules.TimerIsAlone(b.Content))); // TMR-009
+        });
 
         var first = (ShowReferenceItem)library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!.Items[0];
         var templateFirst = (ShowReferenceItem)library.ServiceTemplates.Load(SampleLibrary.ServiceTemplateId)!.Result.Value!.Items[0];
         Assert.Equal(show.Id, first.ShowId);
         Assert.Equal(show.Id, templateFirst.ShowId);
+    }
+
+    [Fact]
+    public void AS_04_ACT_001_ACT_023_the_sample_countdown_loops_every_8_seconds_and_the_service_jumps_to_welcome_when_service_start_expires()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        Assert.Empty(SampleLibrary.Write(library)); // storage refuses triggers not allowed at their level
+
+        var show = library.Shows.Load(SampleLibrary.ServiceCountdownId)!.Result.Value!;
+        Assert.Equal([8.0, 8.0], show.Slides.Take(2).Select(s => ActionEditing.AutoAdvanceSeconds(s)));
+        var back = Assert.Single(show.Slides[2].Actions);
+        Assert.Equal((new SlideDisplayed() as ActionTrigger, TimeSpan.FromSeconds(8)), (back.Trigger, back.Delay));
+        Assert.Equal(new SlideTarget(show.Slides[0].Id), Assert.IsType<GoToSlide>(Assert.Single(back.Commands)).Target); // within this Show
+
+        var service = library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!;
+        var jump = Assert.Single(service.Actions);
+        Assert.Equal(new TimerExpired { TimerName = "ServiceStart" }, jump.Trigger);
+        Assert.Equal(TimeSpan.Zero, jump.Delay);
+        var welcome = Assert.IsType<ShowReferenceItem>(service.Items.Single(i => i.Id == Assert.IsType<GoToItem>(Assert.Single(jump.Commands)).ItemId));
+        Assert.Equal("Welcome", library.Shows.Load(welcome.ShowId)!.Result.Value!.Title);
     }
 }

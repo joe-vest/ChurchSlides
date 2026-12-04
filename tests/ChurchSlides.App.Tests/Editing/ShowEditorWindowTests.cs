@@ -1,3 +1,4 @@
+using ChurchSlides.Domain;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -178,8 +179,9 @@ public sealed class ShowEditorWindowTests : IDisposable
         Assert.False(noSlides.IsVisible);
 
         // Owner, 2026-12-01: Skip, Duplicate and Delete on a right-click; field labels light on the dark background.
+        // C5.2 decision 12: Auto-advance… and No auto-advance (shown only on a slide that auto-advances).
         var menu = ((ListBox)window.FindName("SlideList")).ContextMenu!;
-        Assert.Equal(["Skip", "Duplicate slide", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
+        Assert.Equal(["Skip", "Auto-advance…", "No auto-advance", "Duplicate slide", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
         Assert.Empty(FindAll<CheckBox>((DependencyObject)window.FindName("SlideList")));
         var label = FindAll<TextBlock>(window).Single(t => t.Text == "Slide title");
         Assert.NotEqual(Colors.Black, ((SolidColorBrush)label.Foreground).Color);
@@ -190,6 +192,47 @@ public sealed class ShowEditorWindowTests : IDisposable
 
         tabs.SelectedIndex = 1;
         Dispatching.Until(() => window.FindName("TitleBox") is TextBox { IsVisible: true, Text: "Amazing Grace" });
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
+    public void ACT_001_ACT_010_the_actions_tab_lists_the_show_and_its_slides_with_marks_and_edits_a_slide_s_actions() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.ServiceCountdownId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        Assert.Equal(["⏵ 8 s", "⏵ 8 s", "⚡"], vm.Slides.Select(r => r.ActionMark)); // the slide list's marks (decision 12)
+
+        ((TabItem)window.FindName("ActionsTab")).IsSelected = true;
+        var view = (ActionListView)window.FindName("ActionsView");
+        Dispatching.Until(() => view.IsLoaded);
+        var owners = (ListBox)view.FindName("OwnerList");
+        Assert.Equal(["Show", "1. Countdown", "2. Coffee", "3. Prayer"], vm.ActionOwners.Select(o => o.Name));
+        Assert.Equal(4, owners.Items.Count);
+
+        owners.SelectedIndex = 3;
+        var rows = (ItemsControl)view.FindName("ActionRows");
+        Dispatching.Until(() => rows.Items.Count == 1 && rows.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter { IsLoaded: true });
+        Assert.Equal("Slide 3 \"Prayer\" Actions", ((TextBlock)view.FindName("HeadingText")).Text);
+        var row = (ContentPresenter)rows.ItemContainerGenerator.ContainerFromIndex(0);
+        var delay = FindAll<TextBox>(row).Single(t => t.Name == "DelayBox");
+        Assert.Equal("8", delay.Text);
+        var slide = FindAll<ComboBox>(row).Single(c => c.Name == "SlideBox");
+        Assert.Equal(Visibility.Visible, slide.Visibility);
+        Assert.Equal("1. Countdown", ((EditorChoice<Id<Slide>>)slide.SelectedItem).Name);
+        Assert.Equal(Visibility.Collapsed, FindAll<ComboBox>(row).Single(c => c.Name == "ItemBox").Visibility); // no Go to item here (decision 11)
+
+        delay.Text = "12";
+        delay.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
+        Assert.Equal(TimeSpan.FromSeconds(12), vm.Show.Slides[2].Actions[0].Delay);
+        Assert.True(vm.CanUndo);
 
         prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();

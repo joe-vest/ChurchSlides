@@ -7,6 +7,7 @@ using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
 
 namespace ChurchSlides.App;
@@ -35,6 +36,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private string? unavailableNotice;
     private string? deletedNotice;
     private AudioStatus audio = AudioStatus.None;
+    private IReadOnlyList<PendingAction> pending = [];
+    private bool actionsPaused;
 
     public OperatorViewModel(Composition composition, FileLog log)
     {
@@ -77,6 +80,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.LibraryChanged += OnLibraryChanged;
         composition.LibraryUnavailable += OnLibraryUnavailable;
         composition.PlacementChanged += OnPlacementChanged;
+        composition.SecondTicked += OnSecond;
         RefreshServices();
         if (composition.Session is { } open)
             Attach(open);
@@ -229,8 +233,25 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     public string PlayAudioLabel => !audio.IsPlaying && CurrentItemHasAudio ? "Play" : "Restart";
 
-    /// <summary>Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed.</summary>
-    public IReadOnlyList<string> Notices => [.. new[] { placementNotice, unavailableNotice, deletedNotice, audio.Notice }.OfType<string>()];
+    /// <summary>
+    /// The soonest delayed Action and its time left, beside the audio indicator (ACT-043, C5.2 decision 9): "Next slide
+    /// in 5 s", "Go to item 4. Welcome in 1:30". Empty when nothing waits. Counts down each second; no cancel (ACT-044).
+    /// </summary>
+    public string PendingText => pending.Count > 0
+        ? $"{pending[0].Description} in {TimeLeft(pending[0].DueAt - composition.Clock.Now)}"
+        : "";
+
+    public bool HasPending => pending.Count > 0;
+
+    /// <summary>The loop guard stopped the current item's Actions (ACT-040, C5.2 decision 8), until another item is current.</summary>
+    public const string ActionsPausedNotice = "Automation paused for this item: Actions changed slides too quickly";
+
+    /// <summary>
+    /// Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed,
+    /// Actions paused for the current item.
+    /// </summary>
+    public IReadOnlyList<string> Notices =>
+        [.. new[] { placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null }.OfType<string>()];
 
     private bool CurrentItemHasAudio => State is { Current: { } current, CurrentRemoved: false } && Row(current.ItemId)?.HasAudio == true;
 
@@ -272,6 +293,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.LibraryChanged -= OnLibraryChanged;
         composition.LibraryUnavailable -= OnLibraryUnavailable;
         composition.PlacementChanged -= OnPlacementChanged;
+        composition.SecondTicked -= OnSecond;
         Detach();
     }
 
@@ -301,12 +323,14 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         session = opened;
         session.StateChanged += OnState;
         session.AudioChanged += OnAudio;
+        session.PendingActionsChanged += OnPending;
         deletedNotice = null;
         selectedService = Services.FirstOrDefault(s => s.Id == opened.State.Service.Id);
         OnPropertyChanged(nameof(SelectedService));
         OnPropertyChanged(nameof(Notices));
         OnState(opened.State);
         OnAudio(opened.Audio);
+        OnPending(opened.PendingActions);
     }
 
     private void Detach()
@@ -315,6 +339,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         {
             session.StateChanged -= OnState;
             session.AudioChanged -= OnAudio;
+            session.PendingActionsChanged -= OnPending;
         }
         session = null;
         shownSequence = null;
@@ -347,6 +372,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsBlack));
         OnPropertyChanged(nameof(IsClear));
         OnPropertyChanged(nameof(IsLogo));
+        if (actionsPaused != (state.ActionsPausedItemId is not null))
+        {
+            actionsPaused = !actionsPaused;
+            OnPropertyChanged(nameof(Notices));
+        }
         foreach (var command in new[] { GoLiveCommand, RehearseCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
             command.NotifyCanExecuteChanged();
         OnAudio(audio);
@@ -367,6 +397,31 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(Notices));
         PlayAudioCommand.NotifyCanExecuteChanged();
         StopAudioCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnPending(IReadOnlyList<PendingAction> actions)
+    {
+        pending = actions;
+        OnPropertyChanged(nameof(HasPending));
+        OnPropertyChanged(nameof(PendingText));
+    }
+
+    private void OnSecond()
+    {
+        if (pending.Count > 0) OnPropertyChanged(nameof(PendingText));
+    }
+
+    /// <summary>Whole seconds, rounded up so it never shows 0 while waiting: "5 s", "1:30", "1:00:00".</summary>
+    internal static string TimeLeft(TimeSpan left)
+    {
+        var seconds = Math.Max(1, (long)Math.Ceiling(left.TotalSeconds));
+        var time = TimeSpan.FromSeconds(seconds);
+        return seconds switch
+        {
+            < 60 => $"{seconds} s",
+            < 3600 => string.Create(CultureInfo.CurrentCulture, $"{time.Minutes}:{time.Seconds:00}"),
+            _ => string.Create(CultureInfo.CurrentCulture, $"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}"),
+        };
     }
 
     private async Task<ImageSource?> ThumbnailAsync(SlideRef slide)

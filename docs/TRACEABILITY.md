@@ -147,17 +147,17 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TMR-014 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_014_*; C5.1b: Stopped values drawn like any other, OutputStageTests.TMR_010_*) |
 | TMR-015 | COULD | C5.1 | todo |
 | TMR-016 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_TMR_016_*, TMR_016_MODE_002_*) |
-| ACT-001 | MUST | C5.2 | partial (C5.2a: run with delays, ActionTests.ACT_001_*; C5.2b: ActionEditing, Actions tab view-models and auto-advance, ActionEditingTests.ACT_001_*, ShowActionsTabTests.ACT_001_*, ServiceActionsTabTests.ACT_001_*; view in C5.2c) |
-| ACT-002 | MUST | C5.2 | partial (C1.1 model, C1.2b id remap, C5.2a: run at every level, ServiceCopyingTests.ACT_002_*; C5.2b: item Actions edited in the Service editor, ServiceActionsTabTests.ACT_002_*; view in C5.2c) |
+| ACT-001 | MUST | C5.2 | done (C5.2a: run with delays, ActionTests.ACT_001_*; C5.2b: ActionEditing, Actions tab view-models and auto-advance, ActionEditingTests.ACT_001_*, ShowActionsTabTests.ACT_001_*, ServiceActionsTabTests.ACT_001_*; C5.2c: Actions tab, Auto-advance… and marks, ShowEditorWindowTests.ACT_001_ACT_010_*, the sample loop SampleLibraryTests.AS_04_ACT_001_*) |
+| ACT-002 | MUST | C5.2 | done (C1.1 model, C1.2b id remap, C5.2a: run at every level, ServiceCopyingTests.ACT_002_*; C5.2b: item Actions edited in the Service editor, ServiceActionsTabTests.ACT_002_*; C5.2c: Actions tabs in both editors, ServiceWindowTests.ACT_002_ACT_015_*) |
 | ACT-003 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_003_*) |
 | ACT-004 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_004_*) |
-| ACT-010 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs after the first state, ActionTests.ACT_010_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
-| ACT-011 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_011_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
-| ACT-012 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_011_ACT_012_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
-| ACT-013 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C1.5b, C5.2a: runs, ActionTests.ACT_013_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
-| ACT-014 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_013_ACT_014_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
-| ACT-015 | MUST | C1.3c, C5.2 | partial (C1.3c: allowed levels checked on save; C5.1a event; C5.2a: runs, ActionTests.ACT_015_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
-| ACT-016 | SHOULD | C1.3c, C4.1, C5.2 | partial (C1.3c: allowed levels checked on save; C4.1a event; C5.2a: runs while its item is current, ActionTests.ACT_016_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*) |
+| ACT-010 | MUST | C1.3c, C5.2 | done (C1.3c: allowed levels checked on save; C5.2a: runs after the first state, ActionTests.ACT_010_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
+| ACT-011 | MUST | C1.3c, C5.2 | done (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_011_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
+| ACT-012 | MUST | C1.3c, C5.2 | done (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_011_ACT_012_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
+| ACT-013 | MUST | C1.3c, C5.2 | done (C1.3c: allowed levels checked on save; C1.5b, C5.2a: runs, ActionTests.ACT_013_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
+| ACT-014 | MUST | C1.3c, C5.2 | done (C1.3c: allowed levels checked on save; C5.2a: runs, ActionTests.ACT_013_ACT_014_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
+| ACT-015 | MUST | C1.3c, C5.2 | done (C1.3c: allowed levels checked on save; C5.1a event; C5.2a: runs, ActionTests.ACT_015_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
+| ACT-016 | SHOULD | C1.3c, C4.1, C5.2 | done (C1.3c: allowed levels checked on save; C4.1a event; C5.2a: runs while its item is current, ActionTests.ACT_016_*; C5.2b: ActionRules.TriggersFor offers only these, ActionEditingTests.ACT_010_to_016_*, *ActionsTabTests.ACT_010_to_016_*; C5.2c view) |
 | ACT-020 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_020_*) |
 | ACT-021 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_021_*) |
 | ACT-022 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_022_*; C5.2b editing, *ActionsTabTests.ACT_022_*) |
@@ -171,11 +171,11 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-030 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_030_*) |
 | ACT-031 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_031_*) |
 | ACT-032 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_032_*) |
-| ACT-040 | MUST | C5.2 | partial (C5.2a: guard and pause in the engine, ActionTests.ACT_040_*; operator notice in C5.2c) |
+| ACT-040 | MUST | C5.2 | done (C5.2a: guard and pause in the engine, ActionTests.ACT_040_*; C5.2c: operator notice, OperatorViewModelTests.ACT_040_*) |
 | ACT-041 | MUST | C5.2 | partial (C1.5b, C5.1a, C5.2a: missing targets do nothing, ActionTests.ACT_041_*; the pre-service check is C6.2) |
-| ACT-042 | MUST | C5.2 | partial (C4.2a: attaching audio adds ShowStarted → StartAudio, AudioEditingTests.ACT_042_*; C5.2a runs it) |
-| ACT-043 | SHOULD | C5.2 | partial (C5.2a: PendingActions, NextActionDue, ActionTests.ACT_043_*; toolbar line in C5.2c) |
-| ACT-044 | MUST NOT | C5.2 | todo |
+| ACT-042 | MUST | C5.2 | done (C4.2a: attaching audio adds ShowStarted → StartAudio, AudioEditingTests.ACT_042_*; C5.2a runs it, ActionTests.ACT_005_show_ended_stop_audio_*, ACT_024_ACT_025_AUD_021_*; C5.2c: the Audio tab note about pressing Play removed) |
+| ACT-043 | SHOULD | C5.2 | done (C5.2a: PendingActions, NextActionDue, ActionTests.ACT_043_*; C5.2c: toolbar line counting down, ActionWaker, OperatorViewModelTests.ACT_043_*, ActionWakerTests.ACT_004_*) |
+| ACT-044 | MUST NOT | C5.2 | done (C5.2: no switch and no cancel button; the pending line has no controls, OperatorViewModel.PendingText) |
 | MODE-001 | MUST | C1.3c, C6.1 | partial (C1.3c: Mode lives in the state file, not the Service) |
 | MODE-002 | MUST | C6.1 | todo |
 | MODE-003 | MUST | C6.1 | todo |

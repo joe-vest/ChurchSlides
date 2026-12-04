@@ -224,6 +224,10 @@
                     <Button x:Name="StopAudioButton" Content="Stop" Command="{Binding StopAudioCommand}" Style="{StaticResource ToolButton}"
                             Visibility="{Binding IsAudioPlaying, Converter={StaticResource Visible}}" />
                 </StackPanel>
+                <!-- The soonest delayed Action (ACT-043, C5.2 decision 9), beside the audio indicator. No cancel (ACT-044). -->
+                <TextBlock x:Name="PendingLine" DockPanel.Dock="Right" Text="{Binding PendingText}" Foreground="#8AB4F8" Margin="12,0,0,0"
+                           VerticalAlignment="Center" ToolTip="The next Action waiting for its time"
+                           Visibility="{Binding HasPending, Converter={StaticResource Visible}}" />
                 <StackPanel Orientation="Horizontal">
                     <ComboBox Width="260" Margin="0,0,12,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedService}" IsEnabled="{Binding CanChooseService}" />

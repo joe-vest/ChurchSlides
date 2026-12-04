@@ -1,4 +1,5 @@
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Text;
@@ -288,12 +289,13 @@ public static class SampleLibrary
     }
 
     /// <summary>
-    /// The countdown before the service: the Timer alone in a large box (TMR-009) over a welcome line in a second box,
-    /// both at the body box's text defaults (C5.1c decision 9).
+    /// The pre-service loop (AS-04, C5.2 decision 13): the countdown slide (C5.1c decision 9) and two announcements, each
+    /// with the Timer alone in its own box (TMR-009) and a line in a second box, both at the body box's text defaults.
+    /// Each slide moves on after 8 s; the last one goes back to the first.
     /// </summary>
     private static Show ServiceCountdown()
     {
-        var show = Presentation(41, "Service countdown", ("Countdown", []));
+        var show = Presentation(41, "Service countdown", ("Countdown", []), ("Coffee", []), ("Prayer", []));
         static SlideTextBox Box(int id, RectRelative geometry, IEnumerable<Inline> inlines) => new()
         {
             Id = Fixed<SlideTextBox>(id),
@@ -301,17 +303,33 @@ public static class SampleLibrary
             Geometry = geometry,
             Content = new RichText { Paragraphs = [new Paragraph { Inlines = [.. inlines] }] },
         };
+        static TokenRun Timer(double size) => new() { Token = new TimerToken { Name = "ServiceStart" }, Format = new RunFormat { FontSize = size, Bold = true } };
+        var countdown = show.Slides[0] with
+        {
+            TextBoxes =
+            [
+                Box(4101, new RectRelative(0.1, 0.12, 0.8, 0.46), [Timer(0.2)]),
+                Box(4102, new RectRelative(0.1, 0.64, 0.8, 0.2), [new TextRun { Text = "Welcome! The service begins soon." }]),
+            ],
+        };
+        Slide Announcement(int index, int box, string text) => show.Slides[index] with
+        {
+            TextBoxes =
+            [
+                Box(box, new RectRelative(0.1, 0.12, 0.8, 0.5), [new TextRun { Text = text }]),
+                Box(box + 1, new RectRelative(0.1, 0.68, 0.8, 0.18), [Timer(0.1)]),
+            ],
+        };
+        var last = Announcement(2, 4105, "Prayer team at the front after the service");
         return show with
         {
             Slides =
             [
-                show.Slides[0] with
+                ActionEditing.AutoAdvance(countdown, 8),
+                ActionEditing.AutoAdvance(Announcement(1, 4103, "Coffee in the hall after the service"), 8),
+                last with
                 {
-                    TextBoxes =
-                    [
-                        Box(4101, new RectRelative(0.1, 0.12, 0.8, 0.46), [new TokenRun { Token = new TimerToken { Name = "ServiceStart" }, Format = new RunFormat { FontSize = 0.2, Bold = true } }]),
-                        Box(4102, new RectRelative(0.1, 0.64, 0.8, 0.2), [new TextRun { Text = "Welcome! The service begins soon." }]),
-                    ],
+                    Actions = [new TriggeredAction { Trigger = new SlideDisplayed(), Delay = TimeSpan.FromSeconds(8), Commands = [new GoToSlide { Target = new SlideTarget(countdown.Id) }] }],
                 },
             ],
         };
@@ -448,6 +466,10 @@ public static class SampleLibrary
                 Reference(49, 38),
                 Reference(47, 34),
                 Reference(48, 35),
+            ],
+            Actions = // AS-04, C5.2 decision 13: when the countdown ends, the welcome
+            [
+                new TriggeredAction { Trigger = new TimerExpired { TimerName = "ServiceStart" }, Commands = [new GoToItem { ItemId = Fixed<ServiceItem>(40) }] },
             ],
             Variables =
             [

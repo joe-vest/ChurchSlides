@@ -66,18 +66,18 @@ public sealed class ServiceActionsTabTests : IDisposable
     {
         var vm = h.Edit();
         vm.Actions.Add();
-        var command = vm.Actions.Rows[0].Commands[0];
+        var command = vm.Actions.Rows[^1].Commands[0]; // after the sample's AS-04 Action
 
         command.Kind = vm.Actions.CommandChoices.Single(c => c.Name == "Go to item");
 
         Assert.True(command.PicksItem);
         Assert.False(command.IsGoToSlide);
         Assert.Equal(vm.Service.Items.Length, command.ItemChoices.Count); // the Placeholder and the missing Show too
-        Assert.Equal(vm.Service.Items[0].Id, Assert.IsType<GoToItem>(vm.Service.Actions[0].Commands[0]).ItemId);
+        Assert.Equal(vm.Service.Items[0].Id, Assert.IsType<GoToItem>(vm.Service.Actions[^1].Commands[0]).ItemId);
 
         command.SelectedItem = command.ItemChoices[2];
 
-        Assert.Equal(vm.Service.Items[2].Id, Assert.IsType<GoToItem>(vm.Service.Actions[0].Commands[0]).ItemId);
+        Assert.Equal(vm.Service.Items[2].Id, Assert.IsType<GoToItem>(vm.Service.Actions[^1].Commands[0]).ItemId);
         Assert.Equal(command.ItemChoices[2], command.SelectedItem);
     }
 

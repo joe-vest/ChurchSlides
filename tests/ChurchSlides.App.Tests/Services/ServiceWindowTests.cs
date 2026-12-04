@@ -1,3 +1,5 @@
+using ChurchSlides.Domain.Model;
+using System.Windows.Controls.Primitives;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -97,6 +99,37 @@ public sealed class ServiceWindowTests
 
         Assert.Equal("Fill from the Catalog", Find<TextBlock>(window, "SearchHeadingText").Text);
         Assert.False(Find<ComboBox>(window, "CategoryBox").IsEnabled);
+
+        h.Prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
+    public void ACT_002_ACT_015_the_service_editor_actions_tab_lists_the_service_and_items_and_edits_the_sample_action() => OnUiThread(h =>
+    {
+        var vm = h.Edit();
+        var window = new ServiceEditorWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        Find<TabItem>(window, "ActionsTab").IsSelected = true;
+        Dispatching.Until(() => TryFind<ItemsControl>(window, "ActionRows") is { Items.Count: 1 } rows &&
+                                rows.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter { IsLoaded: true });
+
+        var owners = Find<ListBox>(window, "OwnerList");
+        Assert.Equal(12, owners.Items.Count); // the Service, then its 11 items
+        Assert.Equal(0, owners.SelectedIndex);
+        Assert.Equal("Service Actions", Find<TextBlock>(window, "HeadingText").Text);
+        var row = (ContentPresenter)Find<ItemsControl>(window, "ActionRows").ItemContainerGenerator.ContainerFromIndex(0);
+        Assert.Equal("Timer expired", ((EditorChoice<ActionTrigger>)Find<ComboBox>(row, "TriggerBox").SelectedItem).Name);
+        Assert.Equal("ServiceStart", Find<ComboBox>(row, "TriggerTimerBox").SelectedItem); // TMR-012
+        Assert.Equal(Visibility.Visible, Find<ComboBox>(row, "ItemBox").Visibility); // Go to item (ACT-023)
+        Assert.Equal(Visibility.Collapsed, Find<ComboBox>(row, "SlideBox").Visibility);
+
+        Find<Button>(window, "AddActionButton").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Equal(2, vm.Service.Actions.Length);
+        Dispatching.Until(() => Find<ItemsControl>(window, "ActionRows").Items.Count == 2);
+        Assert.True(vm.CanUndo);
 
         h.Prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();

@@ -10,6 +10,7 @@ using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Audio;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage;
@@ -40,6 +41,7 @@ public sealed class Composition : IDisposable
     private readonly IAudioPlayer? editorPlayer;
     private readonly CuePoller? poller;
     private readonly SecondTicker ticker;
+    private readonly ActionWaker waker;
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
     private CanvasAspect aspect;
@@ -102,7 +104,8 @@ public sealed class Composition : IDisposable
         CurrentPreview.TimersRedrawn += time => LogSlowRedraw("Current Preview", time);
         NextPreview.TimersRedrawn += time => LogSlowRedraw("Next Preview", time);
         RefreshLogo();
-        ticker = new SecondTicker(clock, () => Session?.TickTimers(), dispatcher); // the session ignores ticks while not presenting
+        ticker = new SecondTicker(clock, OnSecond, dispatcher);
+        waker = new ActionWaker(clock, () => Session?.NextActionDue, () => Session?.RunDueActions(), dispatcher); // C5.2 decision 4
 
         Watcher.Start();
         if (Loaded.Services.Count > 0)
@@ -114,6 +117,9 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Library changed on disk and was reloaded (decision 11), or we saved something (<c>IsOwn</c>, C2.4 decision 16).</summary>
     public event Action<LibraryChanges>? LibraryChanged;
+
+    /// <summary>Just after each whole second, once the Timers have ticked: the operator's pending-Action line counts down (ACT-043).</summary>
+    public event Action? SecondTicked;
 
     /// <summary>The Library folder went away; what is in memory keeps presenting.</summary>
     public event Action? LibraryUnavailable;
@@ -164,6 +170,7 @@ public sealed class Composition : IDisposable
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
         session.StateChanged += OnState;
         session.AudioChanged += OnAudio;
+        session.PendingActionsChanged += OnPendingActions;
         SessionOpened?.Invoke(session);
     }
 
@@ -356,6 +363,7 @@ public sealed class Composition : IDisposable
     {
         Watcher.Dispose();
         ticker.Dispose();
+        waker.Dispose();
         CloseSession();
         poller?.Dispose();
         (audio as IDisposable)?.Dispose();
@@ -421,6 +429,15 @@ public sealed class Composition : IDisposable
 
     private void OnState(PresentationState state) => power.Set(state.IsPresenting);
 
+    /// <summary>The session ignores ticks while not presenting.</summary>
+    private void OnSecond()
+    {
+        Session?.TickTimers();
+        SecondTicked?.Invoke();
+    }
+
+    private void OnPendingActions(IReadOnlyList<PendingAction> _) => waker.Arm();
+
     /// <summary>Audio started: the poller watches its position until it stops (C4.1 decision 5), and the editors may not play (C4.2 decision 5).</summary>
     private void OnAudio(AudioStatus status)
     {
@@ -435,6 +452,7 @@ public sealed class Composition : IDisposable
             return;
         Session.StateChanged -= OnState;
         Session.AudioChanged -= OnAudio;
+        Session.PendingActionsChanged -= OnPendingActions;
         audio?.Stop(); // the session is going: nothing may play on without it
         EditorAudio?.SetBlocked(false);
         driver?.Dispose();
@@ -443,6 +461,7 @@ public sealed class Composition : IDisposable
         Session = null;
         driver = null;
         recorder = null;
+        waker.Arm(); // no session: stops
     }
 
     private void Guard(string what, Action action)

@@ -585,4 +585,57 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.StartsWith("River of Grace", ((TextBlock)window.FindName("AudioText")).Text);
         window.Close();
     }, new FakeAudioPlayer(_ => { }));
+
+    [Fact]
+    public void ACT_043_AS_04_the_pending_line_shows_the_soonest_delayed_action_and_counts_down() => WithViewModel((vm, composition) =>
+    {
+        Assert.False(vm.HasPending);
+        vm.GoLiveCommand.Execute(null); // the sample's first item: the Service countdown, auto-advancing every 8 s
+
+        Assert.True(vm.HasPending);
+        Assert.Equal("Next slide in 8 s", vm.PendingText);
+        clock.Now += TimeSpan.FromSeconds(2.5);
+        Assert.Equal("Next slide in 6 s", vm.PendingText); // rounded up: never 0 while waiting
+
+        clock.Now += TimeSpan.FromSeconds(5.5);
+        composition.Session!.RunDueActions(); // the App's ActionWaker does this at the due time
+        Assert.Equal("Slide 2 of 3", vm.Position[^12..]);
+        clock.Now += TimeSpan.FromSeconds(8);
+        composition.Session.RunDueActions();
+        Assert.Equal("Go to slide 1. Countdown in 8 s", vm.PendingText); // the last slide goes back to the first
+
+        vm.GoLiveCommand.Execute(null); // Stop presenting cancels every pending Action (ACT-004)
+        Assert.False(vm.HasPending);
+        Assert.Equal("", vm.PendingText);
+    });
+
+    [Theory]
+    [InlineData(0.2, "1 s")]
+    [InlineData(59, "59 s")]
+    [InlineData(90, "1:30")]
+    [InlineData(3600, "1:00:00")]
+    public void ACT_043_time_left_is_whole_seconds_rounded_up(double seconds, string expected) =>
+        Assert.Equal(expected, OperatorViewModel.TimeLeft(TimeSpan.FromSeconds(seconds)));
+
+    [Fact]
+    public void ACT_040_a_zero_delay_loop_shows_the_paused_notice_until_another_item_is_current() => WithViewModel((vm, composition) =>
+    {
+        // Welcome: slide 1 goes on to slide 2 at once, slide 2 back to slide 1 at once.
+        var welcome = composition.Loaded.Shows.Single(s => s.Title == "Welcome");
+        TriggeredAction At(Command command) => new() { Trigger = new SlideDisplayed(), Commands = [command] };
+        composition.ApplySavedShow(welcome with
+        {
+            Slides = [welcome.Slides[0] with { Actions = [At(new NextSlide())] }, welcome.Slides[1] with { Actions = [At(new PreviousSlide())] }],
+        });
+        vm.GoLiveCommand.Execute(null);
+        Assert.DoesNotContain(OperatorViewModel.ActionsPausedNotice, vm.Notices);
+
+        vm.ClickItemCommand.Execute(Row(vm, r => r.Title == "Welcome"));
+
+        Assert.NotNull(State(composition).ActionsPausedItemId);
+        Assert.Contains(OperatorViewModel.ActionsPausedNotice, vm.Notices);
+        vm.NextItemCommand.Execute(null);
+        Assert.DoesNotContain(OperatorViewModel.ActionsPausedNotice, vm.Notices);
+    });
 }
+
