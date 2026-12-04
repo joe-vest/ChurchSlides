@@ -280,6 +280,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-042 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.EditSlideCommand, slide context menu in MainWindow.xaml, ServiceEditors.EditFromOperator, ServiceEditorViewModel.SelectItem, ServiceEditorWindow.EditSlidesAt, OperatorViewModelTests.LIVE_042_*, ServiceOperatorEditingTests.LIVE_042_* |
 | LIVE-043 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.SetSkippedCommand, SlideRow.SkipBlockedReason, ServiceEditorViewModel.SkipAndSave, ServiceSkipping, ServiceEditors.SkipFromOperator, OperatorViewModelTests.LIVE_043_*, ServiceOperatorEditingTests.LIVE_043_*, CompositionTests.LIVE_043_LIVE_040_* |
 | MODE-005 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: ServiceStateRecorder writes the Mode, ServiceStateRecorderTests; C2.2b: wired, CompositionTests.LIVE_009_*; C2.2c: Go Live and Rehearse buttons, Mode badge, OperatorViewModelTests.MODE_005_*) |
+| MODE-006 | MUST | C5.2h | done (docs/plans/C5.2h.md): `OperatorViewModel.IsEndLiveArmed` (10 s on IClock, checked each second), the label under Go Live without changing the toolbar height, OperatorViewModelTests.MODE_006_*; checklist docs/checklists/C5.2h.md |
+| MODE-007 | MUST | C5.2h | done (docs/plans/C5.2h.md): `OperatorViewModel.ConfirmClose`, `IOperatorPrompts` / `OperatorPrompts` (Cancel the default), asked before the editors on closing, OperatorViewModelTests.MODE_007_*; checklist docs/checklists/C5.2h.md |
 | ACT-005 | MUST | C1.5, C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_005_*) |
 | ACT-006 | MUST | C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_006_*) |
 | ACT-033 | MUST | C1.3c, C5.2 | done (C5.2a: run by the ActionProcessor, ActionTests.ACT_033_*) |

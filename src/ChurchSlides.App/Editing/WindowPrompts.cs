@@ -66,7 +66,7 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
 
 /// <summary>
 /// A plain dialog: a message, an optional text field, an optional drop-down, an optional date and a row of buttons. The
-/// first button is the default, the last cancels.
+/// first button is the default (or <c>defaultButton</c>), the last cancels.
 /// </summary>
 internal static class PromptDialog
 {
@@ -76,7 +76,7 @@ internal static class PromptDialog
     /// </returns>
     public static (int Index, string? Text, int Choice, DateOnly? Date) Show(
         Window? owner, string message, string[] buttons, bool withText, string text = "", IReadOnlyList<string>? choices = null, int choice = -1,
-        DateOnly? date = null)
+        DateOnly? date = null, int defaultButton = 0)
     {
         var chosen = -1;
         var panel = new StackPanel { Margin = new Thickness(16) };
@@ -108,7 +108,7 @@ internal static class PromptDialog
                 MinWidth = 90,
                 Padding = new Thickness(10, 3, 10, 3),
                 Margin = new Thickness(6, 0, 0, 0),
-                IsDefault = i == 0,
+                IsDefault = i == defaultButton,
                 IsCancel = i == buttons.Length - 1 && buttons.Length > 1,
             };
             button.Click += (_, _) =>

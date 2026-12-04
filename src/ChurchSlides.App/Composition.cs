@@ -440,8 +440,8 @@ public sealed class Composition : IDisposable
         Waveforms.SetPresenting(state.IsPresenting);
     }
 
-    /// <summary>The session ignores ticks while not presenting.</summary>
-    private void OnSecond()
+    /// <summary>Each second from the <see cref="SecondTicker"/> (tests call it too). The session ignores ticks while not presenting.</summary>
+    internal void OnSecond()
     {
         Session?.TickTimers();
         SecondTicked?.Invoke();

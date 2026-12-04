@@ -27,6 +27,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     private readonly Composition composition;
     private readonly FileLog log;
+    private readonly IOperatorPrompts prompts;
     private PresentationSession? session;
     private ServiceSequence? shownSequence;
     private IReadOnlyList<ServiceItemRow> items = [];
@@ -38,14 +39,17 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private AudioStatus audio = AudioStatus.None;
     private IReadOnlyList<PendingAction> pending = [];
     private bool actionsPaused;
+    private DateTimeOffset? endLiveArmedUntil;
+    private bool endLiveArmed;
 
-    public OperatorViewModel(Composition composition, FileLog log)
+    public OperatorViewModel(Composition composition, FileLog log, IOperatorPrompts prompts)
     {
         this.composition = composition;
         this.log = log;
+        this.prompts = prompts;
         placementNotice = composition.Placement.Notice;
 
-        GoLiveCommand = new RelayCommand(() => StartOrStop(ServiceMode.Live, IsLive), () => session is not null && (!IsPresenting || IsLive));
+        GoLiveCommand = new RelayCommand(GoLive, () => session is not null && (!IsPresenting || IsLive));
         RehearseCommand = new RelayCommand(() => StartOrStop(ServiceMode.Rehearse, IsRehearsing), () => session is not null && (!IsPresenting || IsRehearsing));
         PreviousCommand = new RelayCommand(() => session?.Previous(Operator), () => IsPresenting);
         NextCommand = new RelayCommand(() => session?.Next(Operator), () => IsPresenting);
@@ -86,7 +90,10 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
             Attach(open);
     }
 
-    /// <summary>Starts presenting in Live Mode; pressed again while lit, stops (MODE-005, G1a: no separate Stop button).</summary>
+    /// <summary>
+    /// Starts presenting in Live Mode. While lit, the first press shows <see cref="EndLiveLabel"/> for 10 s and a second
+    /// press in that time stops (MODE-005, MODE-006; G1a: no separate Stop button).
+    /// </summary>
     public IRelayCommand GoLiveCommand { get; }
 
     /// <summary>Starts presenting in Rehearse Mode; pressed again while lit, stops.</summary>
@@ -180,6 +187,36 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     }
 
     public bool CanChooseService => !IsPresenting;
+
+    /// <summary>Under the lit Go Live button after its first press (MODE-006).</summary>
+    public const string EndLiveLabel = "Click again to end Live";
+
+    private static readonly TimeSpan EndLiveWindow = TimeSpan.FromSeconds(10);
+
+    /// <summary>Live, and Go Live was pressed once less than 10 s ago: the label shows and the next press ends Live (MODE-006).</summary>
+    public bool IsEndLiveArmed => IsLive && endLiveArmedUntil > composition.Clock.Now;
+
+    private void GoLive()
+    {
+        if (IsLive && !IsEndLiveArmed)
+        {
+            endLiveArmedUntil = composition.Clock.Now + EndLiveWindow;
+            NotifyEndLiveArmed();
+            return;
+        }
+        StartOrStop(ServiceMode.Live, IsLive);
+    }
+
+    /// <summary>Raises the change only when the label shows or goes, so the once-a-second check is cheap.</summary>
+    private void NotifyEndLiveArmed()
+    {
+        if (endLiveArmed == IsEndLiveArmed) return;
+        endLiveArmed = !endLiveArmed;
+        OnPropertyChanged(nameof(IsEndLiveArmed));
+    }
+
+    /// <summary>Closing the app (MODE-007): asks first while Live; true to go on closing.</summary>
+    public bool ConfirmClose() => !IsLive || prompts.ConfirmCloseWhileLive();
 
     private void StartOrStop(ServiceMode mode, bool lit)
     {
@@ -368,6 +405,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanChooseService));
         OnPropertyChanged(nameof(IsLive));
         OnPropertyChanged(nameof(IsRehearsing));
+        if (!IsLive) endLiveArmedUntil = null; // Live ended another way: starting again shows no label
+        NotifyEndLiveArmed();
         OnPropertyChanged(nameof(Position));
         OnPropertyChanged(nameof(IsBlack));
         OnPropertyChanged(nameof(IsClear));
@@ -409,6 +448,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private void OnSecond()
     {
         if (pending.Count > 0) OnPropertyChanged(nameof(PendingText));
+        NotifyEndLiveArmed();
     }
 
     /// <summary>Whole seconds, rounded up so it never shows 0 while waiting: "5 s", "1:30", "1:00:00".</summary>

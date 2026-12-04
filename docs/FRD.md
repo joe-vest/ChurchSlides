@@ -567,6 +567,8 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | MODE-003 | MUST | The only effect of Mode is CCLI logging when the Service is closed (CCLI-010). |
 | MODE-004 | MUST | The current Mode is shown prominently in the operator UI, and read-only on the phone remote. |
 | MODE-005 | MUST | Presenting starts only with **Go Live** or **Rehearse** (DEC-021). Each sets the Service's Mode to match and starts presenting. While presenting, the operator can still switch Mode (MODE-002). |
+| MODE-006 | MUST | Ending Live takes two clicks on the lit Go Live button. The first click shows "Click again to end Live" under the button for 10 seconds and Live carries on; a second click in that time ends Live. Rehearse stops with one click. |
+| MODE-007 | MUST | Closing the app while Live asks first: Close or Cancel, with Cancel the default. Closing ends Live and closes the Output, so the projector shows the computer's desktop. Not asked when not presenting or in Rehearse. |
 
 ### 14.2 Metadata and display
 
@@ -889,3 +891,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C5.2g (owner, plan agreed 2026-12-04, after trying the Audio tab): AUD-012 raised from COULD to SHOULD and reworded: waveform and a time ruler on the timeline.
 - C5.2d (owner, plan agreed 2026-12-04): UI wording. The UI says Show (or Placeholder), never "item"; code and files keep `ServiceItem`. Glossary (Show, Service Item, new "UI wording" paragraph), DEC-020 labels, ACT-023/031/032 UI names, ACT-040 notice, LIVE-016 and AS-04 wording. No behavior change.
 - C5.2f (owner, plan agreed 2026-12-04): screen names. Section 3 gets a "Screens" table (Home, Catalog, Categories, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, Output) with each title bar; requirement text says "Home screen", "Show Editor", "Service Editor", "Template Editor". No behavior change.
+- C5.2h (owner, plan agreed 2026-12-04): MODE-006 (ending Live takes a second click on Go Live within 10 s) and MODE-007 (closing the app while Live asks first) added. Rehearse unchanged.

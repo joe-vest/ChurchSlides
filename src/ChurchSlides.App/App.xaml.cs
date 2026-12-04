@@ -71,7 +71,7 @@ public partial class App : Application
         var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
         composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
 
-        vm = new OperatorViewModel(composition, log);
+        vm = new OperatorViewModel(composition, log, new OperatorPrompts(() => MainWindow));
         readout = new SystemReadout(composition.Frames);
         var main = new MainWindow(vm, readout, composition.CurrentPreview, composition.NextPreview);
         MainWindow = main;
@@ -86,7 +86,7 @@ public partial class App : Application
         var templates = templateEditors = new TemplateEditors(composition, log);
         vm.TemplatesRequested += templates.OpenTemplates;
         vm.SettingsRequested += () => OpenSettings(paths);
-        main.Closing += (_, a) => a.Cancel = !shows.CloseAll() || !services.CloseAll() || !templates.CloseAll() || !CloseSettings(); // each editor asks to save first (SAFE-001)
+        main.Closing += (_, a) => a.Cancel = !vm.ConfirmClose() || !shows.CloseAll() || !services.CloseAll() || !templates.CloseAll() || !CloseSettings(); // Live asks first (MODE-007), then each editor asks to save (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
 

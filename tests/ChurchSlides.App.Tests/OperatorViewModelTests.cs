@@ -50,13 +50,28 @@ public sealed class OperatorViewModelTests : IDisposable
         public DateTimeOffset Now { get; set; } = new(2026, 12, 6, 9, 0, 0, TimeSpan.Zero);
     }
 
+    /// <summary>Answers the close question with <see cref="Close"/> and counts the questions (MODE-007).</summary>
+    private sealed class FakeOperatorPrompts : IOperatorPrompts
+    {
+        public bool Close { get; set; }
+        public int Asked { get; private set; }
+
+        public bool ConfirmCloseWhileLive()
+        {
+            Asked++;
+            return Close;
+        }
+    }
+
+    private readonly FakeOperatorPrompts prompts = new();
+
     /// <summary>Runs a test on an STA thread with a dispatcher, against a fresh composition and view-model.</summary>
     private void WithViewModel(Action<OperatorViewModel, Composition> test, IAudioPlayer? audio = null) => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         var log = new FileLog(Path.Combine(LocalFolder, "logs", "app.log"));
         using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, clock, [OneDisplay], log, audio: audio);
-        using var vm = new OperatorViewModel(composition, log);
+        using var vm = new OperatorViewModel(composition, log, prompts);
         test(vm, composition);
     });
 
@@ -229,8 +244,111 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.True(pressed.CanExecute(null));
 
         pressed.Execute(null); // pressing the lit button again stops presenting (G1a, in place of a Stop button)
+        if (goLive)
+            pressed.Execute(null); // Live needs a second click (MODE-006)
         Assert.False(vm.IsPresenting);
         Assert.False(vm.IsLive || vm.IsRehearsing);
+    });
+
+    [Fact]
+    public void MODE_006_the_first_click_on_the_lit_Go_Live_button_only_shows_the_label() => WithViewModel((vm, _) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        Assert.False(vm.IsEndLiveArmed);
+
+        vm.GoLiveCommand.Execute(null);
+
+        Assert.True(vm.IsLive);
+        Assert.True(vm.IsEndLiveArmed);
+        Assert.Equal("Click again to end Live", OperatorViewModel.EndLiveLabel);
+    });
+
+    [Fact]
+    public void MODE_006_a_second_click_within_10_s_ends_Live() => WithViewModel((vm, _) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        vm.GoLiveCommand.Execute(null);
+        clock.Now += TimeSpan.FromSeconds(9.9);
+
+        vm.GoLiveCommand.Execute(null);
+
+        Assert.False(vm.IsPresenting);
+        Assert.False(vm.IsEndLiveArmed);
+    });
+
+    [Fact]
+    public void MODE_006_the_label_goes_after_10_s_and_the_next_click_shows_it_again() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        vm.GoLiveCommand.Execute(null);
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        clock.Now += TimeSpan.FromSeconds(10);
+        composition.OnSecond(); // the SecondTicker does this each second
+
+        Assert.False(vm.IsEndLiveArmed);
+        Assert.Contains(nameof(OperatorViewModel.IsEndLiveArmed), changes);
+        vm.GoLiveCommand.Execute(null);
+        Assert.True(vm.IsLive); // a click after the label went only shows it again
+        Assert.True(vm.IsEndLiveArmed);
+    });
+
+    [Fact]
+    public void MODE_006_the_label_goes_when_presenting_ends_another_way() => WithViewModel((vm, composition) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        vm.GoLiveCommand.Execute(null);
+
+        composition.Session!.StopPresenting(CommandOrigin.Operator);
+
+        Assert.False(vm.IsEndLiveArmed);
+        vm.GoLiveCommand.Execute(null);
+        Assert.True(vm.IsLive);
+        Assert.False(vm.IsEndLiveArmed); // starting again is one click and shows no label
+    });
+
+    [Fact]
+    public void MODE_006_Rehearse_stops_with_one_click() => WithViewModel((vm, _) =>
+    {
+        vm.RehearseCommand.Execute(null);
+
+        vm.RehearseCommand.Execute(null);
+
+        Assert.False(vm.IsPresenting);
+        Assert.False(vm.IsEndLiveArmed);
+    });
+
+    [Fact]
+    public void MODE_007_closing_while_Live_asks_and_Cancel_keeps_presenting() => WithViewModel((vm, _) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        prompts.Close = false;
+
+        Assert.False(vm.ConfirmClose());
+
+        Assert.Equal(1, prompts.Asked);
+        Assert.True(vm.IsLive);
+    });
+
+    [Fact]
+    public void MODE_007_closing_while_Live_and_answering_Close_closes() => WithViewModel((vm, _) =>
+    {
+        vm.GoLiveCommand.Execute(null);
+        prompts.Close = true;
+
+        Assert.True(vm.ConfirmClose());
+        Assert.Equal(1, prompts.Asked);
+    });
+
+    [Fact]
+    public void MODE_007_closing_while_Rehearsing_or_not_presenting_does_not_ask() => WithViewModel((vm, _) =>
+    {
+        Assert.True(vm.ConfirmClose());
+        vm.RehearseCommand.Execute(null);
+        Assert.True(vm.ConfirmClose());
+
+        Assert.Equal(0, prompts.Asked);
     });
 
     [Fact]
@@ -587,6 +705,34 @@ public sealed class OperatorViewModelTests : IDisposable
     }, new FakeAudioPlayer(_ => { }));
 
     [Fact]
+    public void MODE_006_the_label_shows_under_Go_Live_without_changing_the_toolbar_height() => WithViewModel((vm, composition) =>
+    {
+        var window = new MainWindow(vm, new SystemReadout(composition.Frames), composition.CurrentPreview, composition.NextPreview)
+        {
+            Left = -20000,
+            Top = -20000,
+            WindowState = WindowState.Normal,
+            ShowActivated = false,
+        };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        var label = (FrameworkElement)window.FindName("EndLiveLabel");
+        var toolbar = (FrameworkElement)window.FindName("Toolbar");
+        vm.GoLiveCommand.Execute(null);
+        Dispatching.For(20);
+        var height = toolbar.ActualHeight;
+        Assert.Equal(Visibility.Collapsed, label.Visibility);
+
+        vm.GoLiveCommand.Execute(null);
+        Dispatching.For(20);
+
+        Assert.Equal(Visibility.Visible, label.Visibility);
+        Assert.Equal(height, toolbar.ActualHeight);
+        Assert.True(label.TranslatePoint(new Point(), toolbar).Y >= height, "the label hangs below the toolbar");
+        window.Close();
+    });
+
+    [Fact]
     public void ACT_043_AS_04_the_pending_line_shows_the_soonest_delayed_action_and_counts_down() => WithViewModel((vm, composition) =>
     {
         Assert.False(vm.HasPending);
@@ -604,7 +750,8 @@ public sealed class OperatorViewModelTests : IDisposable
         composition.Session.RunDueActions();
         Assert.Equal("Go to slide 1. Countdown in 8 s", vm.PendingText); // the last slide goes back to the first
 
-        vm.GoLiveCommand.Execute(null); // Stop presenting cancels every pending Action (ACT-004)
+        vm.GoLiveCommand.Execute(null); // Stop presenting cancels every pending Action (ACT-004); Live takes two clicks (MODE-006)
+        vm.GoLiveCommand.Execute(null);
         Assert.False(vm.HasPending);
         Assert.Equal("", vm.PendingText);
     });

@@ -196,11 +196,21 @@
 
     <DockPanel>
         <!-- Toolbar (C2.2 decision 7). -->
-        <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
+        <Border x:Name="Toolbar" DockPanel.Dock="Top" Background="#303134" Padding="8,6" Panel.ZIndex="1">
             <DockPanel>
                 <!-- Right edge: Go Live and Rehearse light up as the Mode indicator; pressing the lit one stops (MODE-005, G1a). -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Go Live" Command="{Binding GoLiveCommand}" Tag="{Binding IsLive}" Style="{StaticResource LiveButton}" />
+                    <!-- After the first press on the lit Go Live, the label hangs below the button over the content (a zero-height
+                         Canvas, the toolbar above it in Z order), so the toolbar never changes height (MODE-006, C5.2h decision 5). -->
+                    <Grid>
+                        <Button Content="Go Live" Command="{Binding GoLiveCommand}" Tag="{Binding IsLive}" Style="{StaticResource LiveButton}" />
+                        <Canvas VerticalAlignment="Bottom" Height="0" IsHitTestVisible="False">
+                            <Border x:Name="EndLiveLabel" Canvas.Right="0" Canvas.Top="8" Background="#303134" BorderBrush="#F9AB00" BorderThickness="1"
+                                    CornerRadius="3" Padding="6,2" Visibility="{Binding IsEndLiveArmed, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{x:Static app:OperatorViewModel.EndLiveLabel}" Foreground="#F9AB00" FontSize="12" />
+                            </Border>
+                        </Canvas>
+                    </Grid>
                     <Button Content="Rehearse" Command="{Binding RehearseCommand}" Tag="{Binding IsRehearsing}" Style="{StaticResource RehearseButton}" />
                 </StackPanel>
                 <!-- The audio indicator, always visible (AUD-013, C4.1 decision 10): grey ♪ with nothing playing; the playing
