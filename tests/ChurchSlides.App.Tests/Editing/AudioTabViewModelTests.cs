@@ -26,6 +26,7 @@ public sealed class AudioTabViewModelTests : IDisposable
     private readonly FileDraftStore drafts;
     private readonly List<string> log = [];
     private readonly HashSet<string> missing = [];
+    private readonly FakeWaveforms waveforms = new();
 
     public AudioTabViewModelTests()
     {
@@ -82,6 +83,41 @@ public sealed class AudioTabViewModelTests : IDisposable
         }
     }
 
+    /// <summary>Waveforms with a cache the test fills and reads the test finishes by hand.</summary>
+    private sealed class FakeWaveforms : IWaveformSource
+    {
+        public readonly Dictionary<string, byte[]> Cache = [];
+        public readonly List<(string File, TaskCompletionSource<byte[]?> Done, CancellationToken Cancel)> Reads = [];
+
+        public bool IsPresenting { get; private set; }
+
+        public event Action? PresentingChanged;
+
+        public byte[]? Cached(LibraryRelativePath file) => Cache.GetValueOrDefault(file.Value!);
+
+        public Task<byte[]?> ReadAsync(LibraryRelativePath file, CancellationToken cancel)
+        {
+            var done = new TaskCompletionSource<byte[]?>();
+            Reads.Add((file.Value!, done, cancel));
+            return done.Task;
+        }
+
+        /// <summary>The read finishes and, as the real source does, stores what it read.</summary>
+        public void Finish(int read, byte[]? peaks)
+        {
+            if (peaks is not null) Cache[Reads[read].File] = peaks;
+            Reads[read].Done.SetResult(peaks);
+        }
+
+        public void SetPresenting(bool presenting)
+        {
+            IsPresenting = presenting;
+            PresentingChanged?.Invoke();
+        }
+    }
+
+    private static readonly byte[] SomePeaks = [.. Enumerable.Repeat((byte)100, 2000)];
+
     private static TimeSpan Sec(double s) => TimeSpan.FromSeconds(s);
 
     private void Run(Action<ShowEditorViewModel, AudioTabViewModel> test) => Sta.Run(() =>
@@ -92,7 +128,8 @@ public sealed class AudioTabViewModelTests : IDisposable
         var tools = new EditorAudioTools(
             player,
             path => missing.Contains(path.Value) ? null : FakeAudioPlayer.FileLength,
-            file => MediaFiles.Import(library.Layout, file, MediaFileKind.Audio));
+            file => MediaFiles.Import(library.Layout, file, MediaFileKind.Audio),
+            waveforms);
         var vm = new ShowEditorViewModel(session, loaded, prompts, audio: tools);
         test(vm, vm.Audio);
     });
@@ -453,5 +490,157 @@ public sealed class AudioTabViewModelTests : IDisposable
 
         Assert.Equal("media/audio/better.mp3", vm.Show.Audio!.MediaPath.Value);
         Assert.Equal(Sec(10), CueOf(vm, 2));
+    });
+
+    // ---- Waveform (C5.2g) ----
+
+    [Fact]
+    public void AUD_012_peaks_come_from_the_cache_when_the_tab_is_shown() => Run((vm, tab) =>
+    {
+        Attach(tab);
+        waveforms.Cache["media/audio/amazing-grace.mp3"] = SomePeaks;
+        Assert.Null(tab.Peaks);
+
+        tab.Enter();
+
+        Assert.Same(SomePeaks, tab.Peaks);
+        Assert.Empty(waveforms.Reads);
+    });
+
+    [Fact]
+    public void AUD_012_otherwise_the_file_is_read_once_in_the_background() => Run((vm, tab) =>
+    {
+        tab.Enter();
+        Attach(tab);
+        Assert.Single(waveforms.Reads);
+        Assert.Null(tab.Peaks);
+
+        tab.Leave();
+        tab.Enter();
+        tab.StartsWithShow = false; // any other change
+        Assert.Single(waveforms.Reads);
+
+        waveforms.Finish(0, SomePeaks);
+        Assert.Same(SomePeaks, tab.Peaks);
+        Assert.Equal(SomePeaks, waveforms.Cache["media/audio/amazing-grace.mp3"]);
+
+        tab.Leave();
+        tab.Enter();
+        Assert.Single(waveforms.Reads);
+    });
+
+    [Fact]
+    public void AUD_012_nothing_is_read_until_the_tab_is_shown() => Run((vm, tab) =>
+    {
+        Attach(tab);
+
+        Assert.Empty(waveforms.Reads);
+        tab.Enter();
+        Assert.Single(waveforms.Reads);
+    });
+
+    [Fact]
+    public void AUD_012_no_read_starts_while_presenting_then_it_starts_when_presenting_stops() => Run((vm, tab) =>
+    {
+        waveforms.SetPresenting(true);
+        tab.Enter();
+        Attach(tab);
+        Assert.Empty(waveforms.Reads);
+
+        waveforms.SetPresenting(false);
+
+        Assert.Single(waveforms.Reads);
+    });
+
+    [Fact]
+    public void AUD_012_the_cache_is_still_used_while_presenting() => Run((vm, tab) =>
+    {
+        waveforms.SetPresenting(true);
+        Attach(tab);
+        waveforms.Cache["media/audio/amazing-grace.mp3"] = SomePeaks;
+
+        tab.Enter();
+
+        Assert.Same(SomePeaks, tab.Peaks);
+    });
+
+    [Fact]
+    public void AUD_012_a_new_file_cancels_the_old_read_and_drops_its_peaks() => Run((vm, tab) =>
+    {
+        tab.Enter();
+        Attach(tab);
+        waveforms.Finish(0, SomePeaks);
+        Attach(tab, "how-great.mp3");
+        Assert.Null(tab.Peaks);
+        Assert.Equal("media/audio/how-great.mp3", waveforms.Reads[1].File);
+
+        Attach(tab, "river.mp3");
+
+        Assert.True(waveforms.Reads[1].Cancel.IsCancellationRequested);
+        waveforms.Finish(1, [.. Enumerable.Repeat((byte)7, 2000)]); // too late: ignored
+        Assert.Null(tab.Peaks);
+        waveforms.Finish(2, SomePeaks);
+        Assert.Same(SomePeaks, tab.Peaks);
+    });
+
+    [Fact]
+    public void AUD_012_undo_back_to_the_old_file_shows_its_peaks_again() => Run((vm, tab) =>
+    {
+        tab.Enter();
+        Attach(tab);
+        waveforms.Finish(0, SomePeaks);
+        Attach(tab, "how-great.mp3");
+
+        vm.Undo();
+
+        Assert.Same(SomePeaks, tab.Peaks);
+    });
+
+    [Fact]
+    public void AUD_012_closing_the_editor_cancels_the_read() => Run((vm, tab) =>
+    {
+        tab.Enter();
+        Attach(tab);
+
+        tab.Dispose();
+
+        Assert.True(waveforms.Reads[0].Cancel.IsCancellationRequested);
+    });
+
+    [Fact]
+    public void AUD_012_removing_the_audio_clears_the_waveform() => Run((vm, tab) =>
+    {
+        tab.Enter();
+        Attach(tab);
+        waveforms.Finish(0, SomePeaks);
+
+        tab.Remove();
+
+        Assert.Null(tab.Peaks);
+    });
+
+    [Fact]
+    public void SAFE_006_a_missing_file_is_not_read_and_has_no_peaks() => Run((vm, tab) =>
+    {
+        missing.Add("media/audio/amazing-grace.mp3");
+        tab.Enter();
+
+        Attach(tab);
+
+        Assert.Empty(waveforms.Reads);
+        Assert.Null(tab.Peaks);
+        Assert.True(tab.IsFileMissing);
+    });
+
+    [Fact]
+    public void SAFE_006_a_read_that_finds_nothing_leaves_no_peaks() => Run((vm, tab) =>
+    {
+        tab.Enter();
+        Attach(tab);
+
+        waveforms.Finish(0, null);
+
+        Assert.Null(tab.Peaks);
+        Assert.Empty(waveforms.Cache);
     });
 }

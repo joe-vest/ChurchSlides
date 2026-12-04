@@ -96,6 +96,10 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
     private string? badTrimEnd;
     private string? playNotice;
     private string? skipNote;
+    private bool shown;
+    private LibraryRelativePath? peaksPath;
+    private byte[]? peaks;
+    private CancellationTokenSource? reading;
 
     /// <param name="change">Records a changed Show as one undo step.</param>
     /// <param name="tools">The player, file lengths and import; null turns playback and Choose file… off.</param>
@@ -109,6 +113,7 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
         {
             tools.Player.Ended += OnEnded;
             tools.Player.BlockedChanged += OnBlockedChanged;
+            if (tools.Waveforms is { } waveforms) waveforms.PresentingChanged += LoadPeaks;
         }
         Refresh();
     }
@@ -272,8 +277,70 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
         Stopped();
     }
 
-    /// <summary>Leaving the tab stops playback (decision 5).</summary>
-    public void Leave() => Stop();
+    /// <summary>The tab is shown: the waveform loads (C5.2g decision 3).</summary>
+    public void Enter()
+    {
+        shown = true;
+        LoadPeaks();
+    }
+
+    /// <summary>Leaving the tab stops playback (decision 5). A waveform being read carries on.</summary>
+    public void Leave()
+    {
+        shown = false;
+        Stop();
+    }
+
+    // ---- Waveform (AUD-012, C5.2g decisions 3, 6) ----
+
+    /// <summary>The file's waveform peaks, null until they are known or when the file can't be read.</summary>
+    public byte[]? Peaks
+    {
+        get => peaks;
+        private set => SetProperty(ref peaks, value);
+    }
+
+    /// <summary>
+    /// The current file's peaks: from the cache, else read in the background, only while the tab is shown and, for a
+    /// read, not while a service is presenting. A missing file is not read (SAFE-006).
+    /// </summary>
+    private void LoadPeaks()
+    {
+        if (!shown || tools?.Waveforms is not { } waveforms || peaks is not null || reading is not null) return;
+        if (Audio?.MediaPath is not { } file || length is null) return;
+        if (waveforms.Cached(file) is { } cached)
+        {
+            Peaks = cached;
+            return;
+        }
+        if (!waveforms.IsPresenting) Read(waveforms, file);
+    }
+
+    private async void Read(IWaveformSource waveforms, LibraryRelativePath file)
+    {
+        var cancel = new CancellationTokenSource();
+        reading = cancel;
+        byte[]? read = null;
+        try
+        {
+            read = await waveforms.ReadAsync(file, cancel.Token);
+        }
+        catch (Exception)
+        {
+            // Cancelled, or a file that failed: no waveform, the ruler still shows (decision 6).
+        }
+        if (!ReferenceEquals(reading, cancel)) return; // a new file or closing cancelled it
+        reading = null;
+        cancel.Dispose();
+        Peaks = read;
+    }
+
+    private void CancelRead()
+    {
+        reading?.Cancel();
+        reading?.Dispose();
+        reading = null;
+    }
 
     /// <summary>Space while playing: the slide after the preview's gets its Cue now and is shown (AUD-008, decision 3). True when it did.</summary>
     public bool Tap()
@@ -305,9 +372,11 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         Stop();
+        CancelRead();
         if (tools is null) return;
         tools.Player.Ended -= OnEnded;
         tools.Player.BlockedChanged -= OnBlockedChanged;
+        if (tools.Waveforms is { } waveforms) waveforms.PresentingChanged -= LoadPeaks;
     }
 
     // ---- Refresh ----
@@ -321,6 +390,13 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
         {
             lengthPath = audio?.MediaPath;
             length = audio is not null ? tools?.LengthOf(audio.MediaPath) : null;
+        }
+        if (audio?.MediaPath != peaksPath)
+        {
+            peaksPath = audio?.MediaPath;
+            CancelRead();
+            peaks = null;
+            LoadPeaks();
         }
         if (IsPlaying && audio != playingTrack) Follow(audio!, position);
         if (previewSlide is not { } preview || IndexOf(preview) < 0) previewSlide = AudioEditing.SlideAt(Show, position);

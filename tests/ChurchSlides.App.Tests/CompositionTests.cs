@@ -153,6 +153,20 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void AUD_012_the_waveforms_know_when_a_service_is_presenting() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var session = composition.Session!;
+        Assert.False(composition.Waveforms.IsPresenting); // a Service open but not presenting: reads may run
+
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        Assert.True(composition.Waveforms.IsPresenting);
+
+        session.StopPresenting(CommandOrigin.Operator);
+        Assert.False(composition.Waveforms.IsPresenting);
+    });
+
+    [Fact]
     public void LIVE_040_a_library_change_to_the_presented_show_reaches_the_output() => OnUiThread(() =>
     {
         var clock = new FakeClock();

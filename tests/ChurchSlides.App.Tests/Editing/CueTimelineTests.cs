@@ -177,4 +177,48 @@ public sealed class CueTimelineTests
 
         Assert.Equal(0, seeks);
     });
+
+    // ---- Time ruler (C5.2g decision 1) ----
+
+    [Theory]
+    [InlineData(400, 800, 30)]   // 2 px a second
+    [InlineData(240, 800, 30)]   // 3.3 px a second: 15 s would be 50 px
+    [InlineData(60, 800, 5)]     // 13 px a second
+    [InlineData(240, 1600, 10)]  // 6.7 px a second
+    [InlineData(600, 400, 120)]  // 0.67 px a second
+    [InlineData(7200, 800, 600)] // two hours: past 5 min, doubled
+    public void AUD_012_the_ruler_step_keeps_labels_at_least_60_px_apart(double seconds, double track, double step)
+    {
+        var picked = CueTimeline.RulerStep(TimeSpan.FromSeconds(seconds), track);
+
+        Assert.Equal(TimeSpan.FromSeconds(step), picked);
+        Assert.True(picked.TotalSeconds * track / seconds >= CueTimeline.RulerLabelSpacing);
+    }
+
+    [Fact]
+    public void AUD_012_ticks_are_whole_steps_with_unlabelled_ones_between() => Sta.Run(() =>
+    {
+        var timeline = Build(); // 400 s at 2 px a second: a label every 30 s, a tick every 10 s
+
+        var ticks = timeline.RulerTicks();
+
+        Assert.Equal(TimeSpan.FromSeconds(10), ticks[0].Time);
+        Assert.Equal(40, ticks.Count);
+        Assert.All(ticks, t => Assert.Equal(0, t.Time.Ticks % TimeSpan.FromSeconds(10).Ticks));
+        Assert.All(ticks, t => Assert.Equal(t.Time.Ticks % TimeSpan.FromSeconds(30).Ticks == 0, t.Labelled));
+        Assert.Equal(["0:30", "1:00", "1:30"], ticks.Where(t => t.Labelled).Take(3).Select(t => CueTimeline.RulerLabel(t.Time)));
+    });
+
+    [Fact]
+    public void AUD_012_no_length_no_ruler() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        timeline.Length = null;
+
+        Assert.Empty(timeline.RulerTicks());
+    });
+
+    [Fact]
+    public void AUD_012_ruler_labels_count_minutes_past_an_hour() =>
+        Assert.Equal("75:00", CueTimeline.RulerLabel(TimeSpan.FromMinutes(75)));
 }

@@ -32,6 +32,9 @@ public sealed class Composition : IDisposable
     private const long ImageCacheBytes = 48L << 20;
     private const long ThumbnailBytes = 16L << 20;
 
+    /// <summary>About 2,500 songs of waveform peaks on disk (C5.2g decision 4).</summary>
+    private const long WaveformCacheBytes = 5L << 20;
+
     private readonly FileLog log;
     private readonly IClock clock;
     private readonly Dispatcher dispatcher;
@@ -87,6 +90,7 @@ public sealed class Composition : IDisposable
 
         RenderThread = new RenderThread();
         Images = new ImageCache(paths.ImageCacheFolder, libraryFolder, ImageCacheBytes);
+        Waveforms = new EditorWaveforms(new WaveformCache(paths.WaveformCacheFolder, WaveformCacheBytes), Library.Layout.Root, log.Write);
         Placement = OutputPlacement.Choose(displays, outputDisplay);
         Frames = new FrameCounter { RefreshHz = Placement.Display.RefreshHz };
         aspect = Loaded.Settings.Canvas;
@@ -152,6 +156,9 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Show editors' player, blocked while the service's audio plays (C4.2 decision 5); null when there is none.</summary>
     public EditorAudio? EditorAudio { get; }
+
+    /// <summary>The Audio tab's waveforms, read only while no service is presenting (C5.2g decision 3).</summary>
+    public EditorWaveforms Waveforms { get; }
 
     /// <summary>The open Service's session, or null when the Library has no Service.</summary>
     public PresentationSession? Session { get; private set; }
@@ -221,7 +228,7 @@ public sealed class Composition : IDisposable
 
     /// <summary>A Show editor's Audio tab tools: its own handle on the editors' player, file lengths, import. Null without a player.</summary>
     public EditorAudioTools? AudioTools() => EditorAudio is { } shared
-        ? new EditorAudioTools(shared.NewHandle(), path => AudioFiles.LengthOf(path.ResolveUnder(Library.Layout.Root)), ImportAudio)
+        ? new EditorAudioTools(shared.NewHandle(), path => AudioFiles.LengthOf(path.ResolveUnder(Library.Layout.Root)), ImportAudio, Waveforms)
         : null;
 
     /// <summary>After a Template editor save: the Template goes into the loaded Library, then as for any own change.</summary>
@@ -427,7 +434,11 @@ public sealed class Composition : IDisposable
         }), TaskScheduler.Default);
     }
 
-    private void OnState(PresentationState state) => power.Set(state.IsPresenting);
+    private void OnState(PresentationState state)
+    {
+        power.Set(state.IsPresenting);
+        Waveforms.SetPresenting(state.IsPresenting);
+    }
 
     /// <summary>The session ignores ticks while not presenting.</summary>
     private void OnSecond()
@@ -458,6 +469,7 @@ public sealed class Composition : IDisposable
         driver?.Dispose();
         recorder?.Dispose();
         power.Set(false);
+        Waveforms.SetPresenting(false);
         Session = null;
         driver = null;
         recorder = null;

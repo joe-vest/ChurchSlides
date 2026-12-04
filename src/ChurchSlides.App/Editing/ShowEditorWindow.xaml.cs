@@ -623,13 +623,14 @@ public partial class ShowEditorWindow : Window
     private void SyncAudio(string property)
     {
         var all = property.Length == 0;
-        if (all || property is nameof(AudioTabViewModel.SelectedRowIndex))
+        if (all || property is nameof(AudioTabViewModel.SelectedRowIndex) or nameof(AudioTabViewModel.Peaks))
         {
             Timeline.Length = AudioVm.Length;
             Timeline.TrimStart = AudioVm.TrimStart;
             Timeline.TrimEnd = AudioVm.TrimEnd;
             Timeline.Markers = AudioVm.Markers;
             Timeline.Selected = AudioVm.SelectedRow?.SlideId;
+            Timeline.Peaks = AudioVm.Peaks;
             Timeline.InvalidateVisual();
         }
         if (all || property is nameof(AudioTabViewModel.IsPlaying) or nameof(AudioTabViewModel.Position))
@@ -660,10 +661,13 @@ public partial class ShowEditorWindow : Window
 
     private void OnClearCue(object sender, RoutedEventArgs e) => Do(AudioVm.ClearCue);
 
-    /// <summary>Leaving the Audio tab stops the editor's playback (decision 5).</summary>
+    /// <summary>Showing the Audio tab loads the waveform (C5.2g decision 3); leaving it stops the editor's playback (decision 5).</summary>
     private void OnTabChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ReferenceEquals(e.OriginalSource, Tabs) && !ReferenceEquals(Tabs.SelectedItem, AudioTab))
+        if (!ReferenceEquals(e.OriginalSource, Tabs)) return;
+        if (ReferenceEquals(Tabs.SelectedItem, AudioTab))
+            AudioVm.Enter();
+        else
             AudioVm.Leave();
     }
 
