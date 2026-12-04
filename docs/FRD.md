@@ -440,7 +440,7 @@ Library/
 | AUD-009 | MUST | Cue editor, timeline: a horizontal timeline of the trimmed audio with one draggable marker per Cue, labeled with the Slide title. Trim Start and Trim End are also draggable markers. |
 | AUD-010 | MUST | Cue editor, seek and test: click anywhere on the timeline to play from that point. The slide preview follows the Cues. Typical use is jumping a few seconds before a Cue to check it. |
 | AUD-011 | MUST | Cue editor: the current playback position shows with at least 0.1 s precision. Cue positions can be nudged by fixed increments (for example ±0.1 s, ±0.5 s) and typed in directly. |
-| AUD-012 | COULD | Waveform display on the timeline. |
+| AUD-012 | SHOULD | Waveform display and a time ruler on the timeline. The waveform is read in the background and cached on the machine, never in the Library. |
 | AUD-013 | MUST | Live audio controls in the operator UI: Restart (play from Trim Start and display the first slide of the item the audio belongs to, going back to that item if the operator has moved on), and Stop. No live seeking is required. The operator UI always shows which Show's audio is playing, with a Stop control, even when the current item is a different one. |
 | AUD-014 | MUST | Manual navigation between slides of the same Show never affects audio playback (DEC-013). An operator-initiated change to a different Service Item stops audio (DEC-020). Each command carries an origin (Operator or Automation) so this can be decided in one place. |
 | AUD-015 | MUST | Only one Audio Track plays at a time. Starting audio stops any other playing audio. |
@@ -867,3 +867,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Owner, 2026-12-02 (C3.4 plan): LIVE-042 reworded. Edit… opens the Service editor at the item and then the slide editor at the slide (was: "without going through the Service editor"). The point was no extra clicks, not no window. The Service editor stays open.
 - C4.1 (owner, plan agreed 2026-12-02): AUD-018 note added. Cues use the output's reported position with no latency offset; at the church that is about 87 ms before the sound is heard, under the ~125 ms people notice. Listen for it at G4.
 - C5.1c (owner, plan agreed 2026-12-02, after trying C5.1b): Timers are defined once for the Library, not per Service. TMR-001 reworded; DEC-017, the glossary (Service, Service Template, Timer) and the data model updated. Timer state stays per presentation (TMR-017).
+- C5.2g (owner, plan agreed 2026-12-04, after trying the Audio tab): AUD-012 raised from COULD to SHOULD and reworded: waveform and a time ruler on the timeline.

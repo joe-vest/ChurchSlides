@@ -40,6 +40,7 @@ Last updated: 2026-12-03 (C5.2c done)
 | C5.2d | "Show" in the UI, "Service Item" in code | plan agreed 2026-12-04 (docs/plans/C5.2d.md). UI labels and docs only: the UI says Show (or Placeholder), never "item"; code, files and model prose keep `ServiceItem`. No checklist: the owner checks the wording while running later checklists |
 | C5.2e | Slide count and marks in the Show search list | plan agreed 2026-12-04 (docs/plans/C5.2e.md). The Catalog and the Service editor's search show "12 slides" (all slides) and ♪ / ⚡ for audio and Actions, from the Shows already loaded. App only. No checklist |
 | C5.2f | Screen names in the window titles | plan agreed 2026-12-04 (docs/plans/C5.2f.md), after C5.2d. Title-case screen names (Home, Show Editor, Service Editor, Template Editor, …) in FRD section 3; editor titles `Show Editor: River of Grace`; the main window is the Home screen, titled ChurchSlides. No checklist |
+| C5.2g | Waveform and time ruler on the Audio tab's timeline | plan agreed 2026-12-04 (docs/plans/C5.2g.md), after C5.2f. AUD-012 raised to SHOULD. C5.2ga headless (`WaveformPeaks`, `WaveformCache` in local data), C5.2gb view (ruler at once, waveform read in the background and never while presenting, trim shading over it, checklist) |
 | C6.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
