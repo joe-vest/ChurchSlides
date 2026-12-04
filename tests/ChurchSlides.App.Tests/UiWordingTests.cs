@@ -22,6 +22,10 @@ public sealed partial class UiWordingTests
     [GeneratedRegex(""" "(?<value>(?:[^"\\]|\\.)*)" """, RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex StringLiteral();
 
+    // Screen names are proper names (FRD section 3, Screens; C5.2f): "Show Editor", never "Show editor" or "the editor".
+    [GeneratedRegex(@"\b(?:Show|Service|Template) editor\b|\b(?:operator|main) window\b|\b(?:the|its) editor\b")]
+    private static partial Regex LowerCaseScreenName();
+
     // {expression} in an interpolated string: code, not words.
     [GeneratedRegex(@"\{[^}]*\}")]
     private static partial Regex InterpolationHole();
@@ -32,6 +36,15 @@ public sealed partial class UiWordingTests
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ChurchSlides.slnx"))) dir = dir.Parent;
         return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("Solution folder not found."), "src", "ChurchSlides.App");
     }
+
+    private static string Source(string project) => Path.Combine(Path.GetDirectoryName(AppSource())!, project);
+
+    private static bool IsBuildOutput(string file) =>
+        file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}");
+
+    private static IEnumerable<string> StringLiterals(string file) => File.ReadAllLines(file)
+        .Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal))
+        .SelectMany(line => StringLiteral().Matches(line).Select(m => InterpolationHole().Replace(m.Groups["value"].Value, "")));
 
     private static IEnumerable<T> EveryKind<T>() =>
         typeof(T).GetCustomAttributes<JsonDerivedTypeAttribute>().Select(a => (T)Activator.CreateInstance(a.DerivedType)!);
@@ -48,7 +61,7 @@ public sealed partial class UiWordingTests
     public void LIVE_016_xaml_labels_never_say_item()
     {
         var found = Directory.EnumerateFiles(AppSource(), "*.xaml", SearchOption.AllDirectories)
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Where(f => !IsBuildOutput(f))
             .SelectMany(f => XamlLabel().Matches(File.ReadAllText(f))
                 .Select(m => m.Groups["value"].Value)
                 .Where(label => ItemWord().IsMatch(label))
@@ -64,11 +77,25 @@ public sealed partial class UiWordingTests
     [InlineData("Services/ServiceEditorViewModel.cs")]
     public void ACT_023_LIVE_016_labels_in_view_models_never_say_item(string file)
     {
-        var found = File.ReadAllLines(Path.Combine(AppSource(), file))
-            .Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal))
-            .SelectMany(line => StringLiteral().Matches(line).Select(m => InterpolationHole().Replace(m.Groups["value"].Value, "")))
+        var found = StringLiterals(Path.Combine(AppSource(), file))
             .Where(s => ItemWord().IsMatch(s))
             .ToList();
+
+        Assert.Empty(found);
+    }
+
+    [Fact]
+    public void C5_2f_ui_text_uses_the_title_case_screen_names()
+    {
+        var code = new[] { "ChurchSlides.App", "ChurchSlides.Engine" }
+            .SelectMany(p => Directory.EnumerateFiles(Source(p), "*.cs", SearchOption.AllDirectories))
+            .Where(f => !IsBuildOutput(f))
+            .SelectMany(f => StringLiterals(f).Select(s => $"{Path.GetFileName(f)}: {s}"));
+        var xaml = Directory.EnumerateFiles(AppSource(), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !IsBuildOutput(f))
+            .SelectMany(f => XamlLabel().Matches(File.ReadAllText(f)).Select(m => $"{Path.GetFileName(f)}: {m.Groups["value"].Value}"));
+
+        var found = code.Concat(xaml).Where(s => LowerCaseScreenName().IsMatch(s)).ToList();
 
         Assert.Empty(found);
     }

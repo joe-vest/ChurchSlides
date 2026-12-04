@@ -60,6 +60,18 @@ public sealed class ServiceSlideEditingTests : IDisposable
     }
 
     [Fact]
+    public void SVC_022_the_copy_editors_title_names_the_screen_the_show_and_the_service()
+    {
+        var vm = h.Edit();
+        var copy = h.EditCopy(vm, Welcome);
+        Assert.Equal("Show Editor: Welcome (Sunday Service, 6 Dec)", copy.Title);
+
+        copy.SetText(Text("Welcome, friends"), 16, 16);
+
+        Assert.Equal("Show Editor: Welcome (Sunday Service, 6 Dec) ●", copy.Title);
+    }
+
+    [Fact]
     public void SVC_022_opening_a_presentation_copy_editor_and_closing_it_without_a_change_leaves_the_reference()
     {
         var vm = h.Edit();
@@ -208,7 +220,7 @@ public sealed class ServiceSlideEditingTests : IDisposable
         var vm = h.Edit();
         vm.Name = "Renamed Service";
         var copy = h.EditCopy(vm, Welcome);
-        Assert.Equal("Welcome · Renamed Service 6 Dec ●", copy.Title);
+        Assert.Equal("Show Editor: Welcome (Renamed Service, 6 Dec) ●", copy.Title);
         Assert.Contains("whole Service", copy.SaveToolTip);
 
         copy.SetText(Text("Hi"), 2, 2);
@@ -218,7 +230,7 @@ public sealed class ServiceSlideEditingTests : IDisposable
         Assert.Equal("Renamed Service", saved.Name);
         Assert.Equal("Hi", FirstText(Assert.IsType<ShowCopyItem>(saved.Items[Welcome]).LocalShow));
         Assert.False(vm.IsDirty);
-        Assert.Equal("Welcome · Renamed Service 6 Dec", copy.Title);
+        Assert.Equal("Show Editor: Welcome (Renamed Service, 6 Dec)", copy.Title);
 
         copy.SetText(Text("Hi again"), 8, 8);
         Assert.True(copy.ConfirmClose());

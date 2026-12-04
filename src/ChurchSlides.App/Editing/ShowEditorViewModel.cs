@@ -225,8 +225,8 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     public bool IsDirty => target.IsDirty;
 
-    /// <summary>"Amazing Grace" (or "Welcome · Sunday Service 6 Dec" for a Service copy) with a dot while there are unsaved changes.</summary>
-    public string Title => target.Title;
+    /// <summary>"Show Editor: Amazing Grace" (or "Show Editor: Welcome (Sunday Service, 6 Dec)" for a Service copy) with a dot while there are unsaved changes (C5.2f decision 3).</summary>
+    public string Title => $"Show Editor: {target.Title}";
 
     /// <summary>A Service copy's Save saves the whole Service, and says so (C2.5 decision 12).</summary>
     public string SaveToolTip => target.SaveToolTip;

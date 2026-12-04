@@ -16,7 +16,7 @@ public interface IShowEditTarget
     /// <summary>There are unsaved changes (for a Service copy, anywhere in the Service).</summary>
     bool IsDirty { get; }
 
-    /// <summary>The window title, with a dot while there are unsaved changes.</summary>
+    /// <summary>What is open, for the window title after the screen name, with a dot while there are unsaved changes.</summary>
     string Title { get; }
 
     /// <summary>The Save button's tooltip.</summary>

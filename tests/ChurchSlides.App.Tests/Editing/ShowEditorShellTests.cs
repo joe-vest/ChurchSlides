@@ -257,7 +257,7 @@ public sealed class ShowEditorShellTests : IDisposable
         vm.Kind = ShowKind.Presentation;
 
         Assert.Equal("Amazing Grace (My Chains)", vm.Show.Title);
-        Assert.StartsWith("Amazing Grace (My Chains)", vm.Title);
+        Assert.Equal("Show Editor: Amazing Grace (My Chains) ●", vm.Title); // C5.2f: the screen name, then what is open
         Assert.Equal("John Newton, Chris Tomlin", vm.Show.Metadata!.Authors);
         Assert.Equal("2006 worshiptogether.com", vm.Show.Metadata.Copyright);
         Assert.Equal("4768151", vm.Show.Metadata.CcliSongNumber);

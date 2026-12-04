@@ -82,7 +82,8 @@ public sealed class TemplateEditorViewModel : ObservableObject
     public bool IsDirty => session.IsDirty;
 
     /// <summary>"Hymns", with a dot while there are unsaved changes.</summary>
-    public string Title => Template.Name + (IsDirty ? " ●" : "");
+    /// <summary>The window title: the screen name, then the Template (C5.2f decision 3).</summary>
+    public string Title => $"Template Editor: {Template.Name}" + (IsDirty ? " ●" : "");
 
     public CanvasAspect Aspect => library.Settings.Canvas;
 

@@ -41,7 +41,7 @@ public sealed class ServiceShowCopyTarget : IShowEditTarget
     public bool IsDirty => editor.IsDirty;
 
     public string Title =>
-        string.Create(CultureInfo.CurrentCulture, $"{Show.Title} · {editor.Service.Name} {editor.Service.Date:d MMM}") + (IsDirty ? " ●" : "");
+        string.Create(CultureInfo.CurrentCulture, $"{Show.Title} ({editor.Service.Name}, {editor.Service.Date:d MMM})") + (IsDirty ? " ●" : "");
 
     public string SaveToolTip => "Saves the whole Service, with any other unsaved changes to it (Ctrl+S)";
 

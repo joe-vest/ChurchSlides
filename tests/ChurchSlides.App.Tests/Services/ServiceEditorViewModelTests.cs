@@ -235,12 +235,12 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         vm.Name = "Carol Service";
         vm.PickerDate = new DateTime(2026, 12, 20);
 
-        Assert.Equal("Carol Service · 20 Dec 2026 ●", vm.Title);
+        Assert.Equal("Service Editor: Carol Service, 20 Dec 2026 ●", vm.Title); // C5.2f
         Assert.True(vm.Save());
         var saved = h.OnDisk(SampleLibrary.ServiceId);
         Assert.Equal(("Carol Service", new DateOnly(2026, 12, 20)), (saved.Name, saved.Date));
         Assert.Equal("Carol Service", h.Loaded.FindService(SampleLibrary.ServiceId)!.Name);
-        Assert.Equal("Carol Service · 20 Dec 2026", vm.Title);
+        Assert.Equal("Service Editor: Carol Service, 20 Dec 2026", vm.Title);
 
         vm.Undo();
         Assert.Equal(new DateOnly(2026, 12, 6), vm.Date);

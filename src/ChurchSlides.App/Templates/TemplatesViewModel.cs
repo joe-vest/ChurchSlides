@@ -20,7 +20,7 @@ public sealed record TemplateRow(Id<Template> Id, string Name, string DefaultFor
 /// </summary>
 public sealed class TemplatesViewModel : ObservableObject
 {
-    public const string OpenInEditorReason = "Open in the Template editor: close it to rename or delete the Template.";
+    public const string OpenInEditorReason = "Open in the Template Editor: close it to rename or delete the Template.";
 
     private readonly LoadedLibrary loaded;
     private readonly TemplateOperations operations;

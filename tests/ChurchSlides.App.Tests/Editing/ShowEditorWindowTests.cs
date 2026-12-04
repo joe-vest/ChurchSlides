@@ -144,7 +144,7 @@ public sealed class ShowEditorWindowTests : IDisposable
 
         var editor = Assert.Single(FindAll<SlideTextEditor>(window));
         Dispatching.Until(() => editor.IsVisible);
-        Assert.StartsWith("Welcome · Sunday Service", window.Title);
+        Assert.Equal("Show Editor: Welcome (Sunday Service, 6 Dec)", window.Title); // C5.2f
         editor.Select(0, editor.Model.ToPlainText().Length);
         editor.ReplaceSelection(RichText.Empty);
         editor.FlushPause();

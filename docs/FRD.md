@@ -123,6 +123,23 @@ The Slide title is `Label` in code and files.
 
 **UI wording** (C5.2d). In the UI a Service entry that has slides (a Show Reference, a Show Copy or Scripture) is a **Show**, and an empty slot is a **Placeholder**. The UI never says "item" or "Service Item"; a Show Copy is called out as "Modified for this Service". Code, files, ARCHITECTURE and model prose in this FRD keep `ServiceItem` and the names built on it (`NextItem`, `GoToItem`, `ItemNumber`). Requirement text that quotes a UI label quotes the UI word. Developer-facing text (exception messages, log lines, test names) keeps "Service Item". Plans written before C5.2d use the older UI wording.
 
+**Screens** (C5.2f). Each screen has a proper name, in title case. Its title bar shows that name (the Home screen shows the app name only), and the UI, the checklists and the user documentation use these names exactly. Requirement text written before C5.2f may say "operator window" (the Home screen) or "Show editor" (the Show Editor).
+
+| Screen | What it is | Title bar |
+|---|---|---|
+| Home | The main window: the Service being presented, Preview, Go Live, Rehearse and the output controls | ChurchSlides |
+| Catalog | Find, create and organize Shows | Catalog |
+| Categories | Add, rename and remove Categories (opened from the Catalog) | Categories |
+| Services | Open, create and organize Services | Services |
+| Templates | Open, create and organize Templates | Templates |
+| Settings | Library and machine settings, Timers | Settings |
+| Show Editor | Edit one Show: slides, text, Details, Audio, Actions | Show Editor: River of Grace (for a Service's copy: Show Editor: River of Grace (Sunday Morning, 7 Dec)) |
+| Service Editor | Edit one Service: its Shows and Placeholders, Variables, Actions | Service Editor: Sunday Morning, 7 Dec 2026 |
+| Template Editor | Edit one Template | Template Editor: Lyrics |
+| Output | What the congregation sees, on the projector | ChurchSlides Output |
+
+A ● after the title means unsaved changes.
+
 ### 3.1 Hierarchy
 
 ```
@@ -344,7 +361,7 @@ Library/
 | SLD-030 | SHOULD | A Slide can have Picture Boxes: an Image placed and sized on the canvas like a Text Box (geometry as fractions of the canvas, SLD-001), shown in its box with fit mode Fit, Fill or Stretch. Picture Boxes are drawn above the background and below every Text Box; there is no stacking order to set. Typical use: the church logo on the sermon title slide. |
 | SLD-031 | SHOULD | Picture Boxes follow the background image rules: the file is copied into the Library's media folder when chosen and stored by relative path; formats as SLD-008; decoded and downscaled once to the size it is drawn at and cached locally (SLD-007, LIB-008). A missing file is shown as a placeholder on the slide and reported by the pre-service check (CHK-001). |
 | SLD-032 | SHOULD | The editor and the Output show Picture Boxes the same way (SLD-026), and the editor adds, moves, resizes and removes them with undo (SAFE-003). |
-| SLD-033 | SHOULD | A Template can have Picture Boxes too, edited in the Template editor. They appear on every Slide that resolves to the Template (TPL-003), above the background and below the Text Boxes, together with the Slide's own Picture Boxes. |
+| SLD-033 | SHOULD | A Template can have Picture Boxes too, edited in the Template Editor. They appear on every Slide that resolves to the Template (TPL-003), above the background and below the Text Boxes, together with the Slide's own Picture Boxes. |
 
 ---
 
@@ -381,7 +398,7 @@ Library/
 | VAR-004 | MUST | A Service Template defines Variable names with optional default values. New Services copy them. Save as Service Template (SVC-005) keeps the names and clears the values, so the app makes no defaults; a default only comes from a template file that already has one (owner, 2026-12-01). |
 | VAR-005 | MUST | A token whose Variable is undefined or empty renders as empty text on the Output, and the pre-service check flags it (CHK-001). |
 | VAR-006 | MUST | Formatting applied to a token range applies to its resolved value. |
-| VAR-007 | SHOULD | The Service editor shows one form listing every Variable used by any slide in the Service, so all values can be filled in one place. Tab moves between values. |
+| VAR-007 | SHOULD | The Service Editor shows one form listing every Variable used by any slide in the Service, so all values can be filled in one place. Tab moves between values. |
 | VAR-008 | MUST NOT | There are no Library-wide Variable values. The Library list (VAR-009) holds names, kinds and choices only. CCLI license number and Show metadata tokens are separate (CCLI-003) and aren't Variables. |
 | VAR-009 | SHOULD | The Library keeps a list of Variable names, each with a kind (Text or Long text) and, for Text, optional choices. In a Service, a Variable with choices is filled from a drop-down that also takes free text. Tokens whose name isn't on the list still work as Text. |
 | VAR-010 | SHOULD | A Long text Variable's value can have several lines. Each line break in the value is a line break on the slide, within the token's paragraph and with the token's formatting. |
@@ -407,12 +424,12 @@ Library/
 | SVC-020 | MUST | Adding a catalog Show to a Service creates a Show Reference. The Service displays the catalog Show's current content. |
 | SVC-021 | MUST | A Show Reference may skip slides: the user toggles individual slides off for this Service only. Skipped slides aren't shown in presentation. The catalog Show is unchanged. This covers singing 4 of 8 verses. The user can also un-skip any slide, including one the catalog marks as Skipped, and skip others instead. Changes apply only to this Service. |
 | SVC-022 | MUST (ASSUMPTION for prompt wording) | When the user edits slide content of a Show Reference from inside a Service: for **Presentations**, the item is automatically forked into a Show Copy and the edit applies only to this Service. For **Songs**, prompt "Edit the catalog song (changes every Service)" or "Make a copy for this Service only", with catalog edit as the default. |
-| SVC-023 | MUST | A forked item is clearly marked as "Modified for this Service" in the Service editor. |
+| SVC-023 | MUST | A forked item is clearly marked as "Modified for this Service" in the Service Editor. |
 | SVC-024 | SHOULD | A Show Copy offers "Revert to catalog version", which discards the copy and restores the reference. |
 | SVC-025 | MUST | Skipping slides is disabled for a Show that has an Audio Track with Cues. The UI explains why (audio cues require the full sequence). The same rule applies to catalog Skipped marks (SHOW-008). If Cues are added after a Service already skips slides of that Show, the Service's skip list is ignored during presentation (all slides are displayable). |
 | SVC-026 | MUST | If a referenced Show is deleted from the Catalog, the Service Item shows as "Missing show" and the pre-service check flags it. The Service still opens. |
 | SVC-027 | MUST | When a catalog Show is added to a Service (directly, or by filling a Placeholder), the Show's catalog Skipped marks (SHOW-008) are **copied** into the Service Item's skip list. From then on the Service Item is independent: later changes to the catalog marks don't affect it. Example: verses 5 and 6 are Skipped in the catalog. A new Service starts with 5 and 6 skipped. In that Service the user un-skips them and skips 3 and 4. The catalog is untouched. |
-| SVC-028 | SHOULD | The Service editor offers "Reset to catalog defaults" on a Show Reference, which replaces its skip list with the current catalog marks. |
+| SVC-028 | SHOULD | The Service Editor offers "Reset to catalog defaults" on a Show Reference, which replaces its skip list with the current catalog marks. |
 
 ### 10.3 Service Templates and Placeholders
 
@@ -627,7 +644,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | ID | Priority | Requirement |
 |---|---|---|
 | LIVE-020 | MUST | Default hotkeys while presenting: Next = Right Arrow, Down Arrow, Page Down, Space. Previous = Left Arrow, Up Arrow, Page Up. Black = B and `.` (period). Logo = L. Clear = Esc or C. |
-| LIVE-021 | MUST | Hotkeys work whether the operator window or the Output window has focus. They're inactive while typing in a text field. |
+| LIVE-021 | MUST | Hotkeys work whether the Home screen or the Output window has focus. They're inactive while typing in a text field. |
 | LIVE-022 | MUST | Presentation clickers that send Page Up, Page Down, `.`, or B work with no setup. |
 | LIVE-023 | COULD | Configurable hotkeys. |
 
@@ -646,8 +663,8 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 |---|---|---|
 | LIVE-040 | SHOULD | Edits saved during presentation (for example fixing a typo) appear on the Output the next time that slide is displayed. If the edited slide is current, it refreshes after the save. The refresh doesn't fire `SlideDisplayed`. |
 | LIVE-041 | MUST | If the current slide or item is removed while presenting, the Output keeps showing what it shows. Next goes to the slide that followed the removed one, and Previous to the one that preceded it. |
-| LIVE-042 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Edit…**, which opens the Service editor at that item and the slide editor at that slide in one step. The SVC-022 rules apply (a Presentation is forked into a Show Copy; a Song asks catalog or copy). |
-| LIVE-043 | SHOULD | Right-clicking a slide in the operator window's Service list offers **Skip** or **Include** for this Service (SVC-021), disabled with the reason for a Show with audio cues (SVC-025). |
+| LIVE-042 | SHOULD | Right-clicking a slide on the Home screen's Service list offers **Edit…**, which opens the Service Editor at that item and the slide editor at that slide in one step. The SVC-022 rules apply (a Presentation is forked into a Show Copy; a Song asks catalog or copy). |
+| LIVE-043 | SHOULD | Right-clicking a slide on the Home screen's Service list offers **Skip** or **Include** for this Service (SVC-021), disabled with the reason for a Show with audio cues (SVC-025). |
 
 ---
 
@@ -871,3 +888,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C5.1c (owner, plan agreed 2026-12-02, after trying C5.1b): Timers are defined once for the Library, not per Service. TMR-001 reworded; DEC-017, the glossary (Service, Service Template, Timer) and the data model updated. Timer state stays per presentation (TMR-017).
 - C5.2g (owner, plan agreed 2026-12-04, after trying the Audio tab): AUD-012 raised from COULD to SHOULD and reworded: waveform and a time ruler on the timeline.
 - C5.2d (owner, plan agreed 2026-12-04): UI wording. The UI says Show (or Placeholder), never "item"; code and files keep `ServiceItem`. Glossary (Show, Service Item, new "UI wording" paragraph), DEC-020 labels, ACT-023/031/032 UI names, ACT-040 notice, LIVE-016 and AS-04 wording. No behavior change.
+- C5.2f (owner, plan agreed 2026-12-04): screen names. Section 3 gets a "Screens" table (Home, Catalog, Categories, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, Output) with each title bar; requirement text says "Home screen", "Show Editor", "Service Editor", "Template Editor". No behavior change.

@@ -42,10 +42,10 @@ public sealed class CatalogOperations(
     Func<Id<Show>, bool> isOpenInEditor,
     Action<LibraryChanges> onChanged)
 {
-    public const string OpenInEditorReason = "Open in the editor; change it there.";
+    public const string OpenInEditorReason = "Open in the Show Editor; change it there.";
     public const string EmptyTitleReason = "Type a title for the Show.";
 
-    public static string CloseEditorReason(string title) => $"Close the editor for \"{title}\" first.";
+    public static string CloseEditorReason(string title) => $"Close the Show Editor for \"{title}\" first.";
 
     /// <summary>A new Show with one blank slide, saved at once (decision 4, TPL-026, SHOW-004).</summary>
     public CatalogResult Create(string title, ShowKind kind, Id<Category> categoryId)

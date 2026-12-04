@@ -34,7 +34,7 @@ public sealed class TemplateEditorViewModelTests : IDisposable
         Assert.Equal(8, vm.X, 6);
         Assert.Equal(84, vm.Width, 6);
         Assert.False(vm.IsDirty);
-        Assert.Equal("Hymns", vm.Title);
+        Assert.Equal("Template Editor: Hymns", vm.Title); // C5.2f
     });
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class TemplateEditorViewModelTests : IDisposable
         Assert.Equal(new RectRelative(0.2, 0.08, 0.5, 0.74), vm.Template.Boxes[0].Geometry);
         Assert.Equal(new RectRelative(0.2, 0.08, 0.5, 0.74), vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Geometry);
         Assert.True(vm.IsDirty);
-        Assert.Equal("Hymns ●", vm.Title);
+        Assert.Equal("Template Editor: Hymns ●", vm.Title);
 
         vm.X = 90; // 90 + 50 would leave the canvas
         Assert.Equal(50, vm.X, 6);

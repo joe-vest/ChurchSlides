@@ -40,7 +40,7 @@ public sealed class ServiceOperations(
 {
     public const string EmptyNameReason = "Type a name for the Service.";
     public const string PresentingReason = "Stop presenting first.";
-    public const string OpenInEditorReason = "Close its editor first.";
+    public const string OpenInEditorReason = "Close its Service Editor first.";
 
     /// <summary>An empty Service, saved at once (SVC-003).</summary>
     public ServiceResult Create(string name, DateOnly date)

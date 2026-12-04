@@ -64,7 +64,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
 {
     public const int UndoSteps = 50;
     public const string EmptyNameReason = "A Service needs a name.";
-    public const string CopyOpenReason = "Close the Show editor first";
+    public const string CopyOpenReason = "Close the Show Editor first";
     public const string OriginDeletedReason = "The catalog Show was deleted";
 
     private readonly ServiceEditSession session;
@@ -115,7 +115,8 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public bool IsDirty => session.IsDirty;
 
     /// <summary>"Sunday Service · 6 Dec 2026" with a dot while there are unsaved changes.</summary>
-    public string Title => string.Create(CultureInfo.CurrentCulture, $"{Service.Name} · {Service.Date:d MMM yyyy}") + (IsDirty ? " ●" : "");
+    /// <summary>The window title: the screen name, then the Service (C5.2f decision 3).</summary>
+    public string Title => string.Create(CultureInfo.CurrentCulture, $"Service Editor: {Service.Name}, {Service.Date:d MMM yyyy}") + (IsDirty ? " ●" : "");
 
     /// <summary>Required, but an empty name only stops Save. Each committed change is one undo step.</summary>
     public string Name
@@ -472,7 +473,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
             prompts.ShowError(SkipRules.CuedAudioReason);
             return false;
         }
-        if (IsDirty && !prompts.Confirm($"The Service editor has unsaved changes to \"{Service.Name}\". Save them with this change?", "Save all"))
+        if (IsDirty && !prompts.Confirm($"The Service Editor has unsaved changes to \"{Service.Name}\". Save them with this change?", "Save all"))
             return false;
 
         SetSkipped(slideIndex, skipped);
