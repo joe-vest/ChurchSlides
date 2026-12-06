@@ -272,9 +272,9 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 
 ### Phase 6: Compliance (M6)
 
-#### C6.1: Mode and CCLI logging. Size M
-- **FRD:** MODE-001..005, CCLI-001..018, CCLI-020, CCLI-024.
-- **Do:** Mode switch while presenting and indicator (Go Live / Rehearse exist from C2.2); CCLI metadata UI; close flow (summary, OK/Cancel, safety-net prompt); crash safety net on startup (CCLI-018); per-Service log files with replace semantics; CSV export by date range; Usage Log viewer (CCLI-017).
+#### C6.1: Mode and CCLI logging. Size S (owner, 2026-12-06: best effort, was M)
+- **FRD:** MODE-001..005, DEC-011, CCLI-001, CCLI-002, CCLI-010..015, CCLI-020, CCLI-024. (CCLI-016..018 withdrawn.)
+- **Do:** Rehearse → Live switch while presenting; per-Service log files written while Live, with replace semantics and no dialogs; CSV export by date range in Settings.
 - **Tests:** AS-07 end to end, including idempotent logging and distinct-Service counting.
 
 #### C6.2: Pre-service check. Size M
@@ -282,8 +282,8 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Do:** `ICheckRule` per CHK-001 item (including the zero-delay Action cycle rule); panel with click-through; per-Service dismissals in the Service state file; auto-run when presenting starts.
 
 #### C6.3: CCLI reporting polish. Size S (after Q-005 answered)
-- **FRD:** CCLI-021..023.
-- **Do:** CSV columns matched to CCLI's template; reporting-period setting and reminder banners.
+- **FRD:** CCLI-021. (CCLI-022/023 withdrawn by the owner, 2026-12-06.)
+- **Do:** CSV columns matched to CCLI's template.
 
 **G6 (owner):** supply CCLI's current spreadsheet template (Q-005).
 

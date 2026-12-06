@@ -112,7 +112,7 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 3. Open the Library (LIB-010: if missing, prompt for a folder, don't crash).
 4. Load `library.json`, categories, Templates. Build or load the search index lazily in the background, so the Catalog window is usable immediately.
 5. Check for unsaved drafts and a crashed presentation (SAFE-004/005).
-6. On exit, run the CCLI close flow (CCLI-010) before shutdown.
+6. (Withdrawn in C6.1: no CCLI close flow on exit; the log is written while Live, CCLI-010.)
 
 ---
 
@@ -235,9 +235,9 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 
 ### 6.6 CCLI and mode
 
-`ServiceMode` has no effect except on close (MODE-003). It lives in the **Service state file** `service-state/{id}.json` (LIB-013, D-10; its own folder, because the Service repository loads every `.json` file in `services/`), together with check dismissals and the CCLI-016 answer. The presentation session and the close flow write that file directly, so they never collide with an open Service draft or trigger the LIB-006 overwrite prompt. The last write wins. `StartPresenting(service, mode)` writes the Mode (MODE-005).
+`ServiceMode` has no effect except on CCLI logging (MODE-003). It lives in the **Service state file** `service-state/{id}.json` (LIB-013, D-10; its own folder, because the Service repository loads every `.json` file in `services/`), together with check dismissals. (`ServiceState.LogPromptDeclined`, for the withdrawn CCLI-016, is still in the file shape and unused.) The presentation session writes that file directly, so they never collide with an open Service draft or trigger the LIB-006 overwrite prompt. The last write wins. `StartPresenting(service, mode)` writes the Mode (MODE-005), and `SetMode` (Rehearse → Live while presenting, MODE-002) writes the switch.
 
-`CcliService.OnServiceClosing` implements CCLI-010..016: build the reportable list, show the summary through an `IUserPrompt` interface, and write `logs/ccli/{serviceId}.json` atomically, replacing any prior file for that Service (CCLI-013). Cancel skips logging but never blocks the close or exit. On startup, `last-session.json` (§9.1) tells whether a Live Service was left open by a crash. If so, and it has no log file, the close flow runs then (CCLI-018). The CSV export reads all log files in a date range and groups by CCLI number, counting distinct Services (CCLI-020).
+Logging is best effort (C6.1, DEC-011): no dialogs and no safety nets. `UsageLogRecorder` (Engine, beside `ServiceStateRecorder`) watches the session: while presenting in Live it builds the Service's log (`UsageLogRules`, Domain) on each state change and writes `logs/ccli/{serviceId}.json` atomically only when the content differs from its last write, replacing any prior file for that Service (CCLI-010, CCLI-013). A failed write is logged and never stops presenting. The CSV export (`UsageCsv`, Domain) reads all log files in a date range and groups by CCLI number, counting distinct Services (CCLI-020).
 
 ### 6.7 Pre-service check (CHK)
 
@@ -382,7 +382,7 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 
 ## 11. Cross-cutting concerns
 
-- **Mode and Rehearse/Live** affect only CCLI close logic (DEC-010). There are no mode checks anywhere else in the code, which makes this easy to enforce by review.
+- **Mode and Rehearse/Live** affect only CCLI logging (DEC-010). There are no mode checks anywhere else in the code, which makes this easy to enforce by review.
 - **Hotkeys** (LIVE-020..022) are handled with a `PreviewKeyDown` class handler on both the Home screen (`MainWindow`) and the Output window, suppressed when a text input has focus. Both route to `ICommandApi`. A clicker sending PageUp/PageDown/`.`/`B` needs no setup. (Clickers only work while one of our windows has focus. See Q-A5.)
 - **Logging:** a small rolling file logger in `%LOCALAPPDATA%`. No telemetry, since the app works fully offline (PLT-009).
 - **Configuration:** three tiers. *Library settings* (synced: canvas aspect, CCLI license, logo, transition, copyright format, default Templates), *machine settings* (local), *per-Service state* (in the Service file).

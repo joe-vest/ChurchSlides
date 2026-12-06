@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-04 (C5.2h done)
+Last updated: 2026-12-06 (C6.1 plan agreed)
 
 ## Chunks
 
@@ -42,7 +42,8 @@ Last updated: 2026-12-04 (C5.2h done)
 | C5.2f | Screen names in the window titles | plan agreed 2026-12-04 (docs/plans/C5.2f.md), after C5.2d. Title-case screen names (Home, Show Editor, Service Editor, Template Editor, …) in FRD section 3; editor titles `Show Editor: River of Grace`; the main window is the Home screen, titled ChurchSlides. No checklist. Done: `Title` in the Show, Service and Template editor view-models starts with the screen name (`Show Editor: River of Grace (Sunday Service, 6 Dec) ●` for a Service's copy, `Service Editor: Sunday Service, 6 Dec 2026`, `Template Editor: Hymns`; the Template window's StringFormat removed); messages say Show Editor, Service Editor, Template Editor (also the Catalog's and Services' "close the editor" reasons in Engine); `UiWordingTests` refuses lower-case screen names in App and Engine strings and XAML labels; FRD section 3 Screens table, CLAUDE.md rule 2; 528 app tests |
 | C5.2g | Waveform and time ruler on the Audio tab's timeline | plan agreed 2026-12-04 (docs/plans/C5.2g.md), after C5.2f. AUD-012 raised to SHOULD. C5.2ga headless (`WaveformPeaks`, `WaveformCache` in local data), C5.2gb view (ruler at once, waveform read in the background and never while presenting, trim shading over it, checklist). C5.2ga done: `WaveformPeaks.Compute` / `Read` (2,000 slices, louder channel, streamed, cancellable; null for a missing or broken file), `WaveformCache` (one 2,000-byte file per song keyed by a hash of the relative path, size and last-write time, oldest deleted past the limit, broken files ignored), `LocalDataPaths.WaveformCacheFolder`; 35 audio tests. C5.2gb done: `CueTimeline` draws a time ruler (`RulerStep`, `RulerTicks`, labels at least 60 px apart) and the waveform (`Peaks`, one frozen mirrored geometry, blue-grey inside the trim and darker outside, fading in), Start/End labels above the ruler; `IWaveformSource` / `EditorWaveforms` (cache, below-normal read thread, read time logged, `SetPresenting`) in `EditorAudioTools`; `AudioTabViewModel.Enter` / `Peaks` (cache first, else one read while the tab is shown and no service is presenting; cancelled by a new file or closing); `Composition.Waveforms` follows `State.IsPresenting`; 553 app tests. Deviations in the plan (the presenting signal follows Live/Rehearse, not the open session). 4-minute song about 0.3 s here. Waiting for the owner to run docs/checklists/C5.2g.md |
 | C5.2h | Confirm before leaving Live | plan agreed 2026-12-04 (docs/plans/C5.2h.md): Live only (Rehearse still stops with one click and closing while Rehearsing doesn't ask). Done: the first click on the lit Go Live shows "Click again to end Live" under the button for 10 s (`OperatorViewModel.IsEndLiveArmed` on `IClock`, checked on `SecondTicked`; drawn over the content so the toolbar doesn't grow); a second click in that time ends Live (MODE-006). Closing the app while Live asks Close / Cancel, Cancel the default, before the editors' Save questions (`ConfirmClose`, `IOperatorPrompts` / `OperatorPrompts`; `PromptDialog` can now choose its default button) (MODE-007). FRD MODE-006, MODE-007; 562 app tests. Waiting for the owner to run docs/checklists/C5.2h.md |
-| C6.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C6.1 | Mode and CCLI logging | plan agreed 2026-12-06 (docs/plans/C6.1.md), one chunk, size S. Best-effort reporting (owner): the log is written while Live (at Go Live, and again when its content changes), no dialogs, no safety nets, no Usage Log screen; Go Live switches a Rehearsal to Live; Export CSV in Settings ▸ Library. FRD, ARCH, development plan and traceability updated. Replaces the first draft of the same day |
+| C6.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -90,6 +91,8 @@ Last updated: 2026-12-04 (C5.2h done)
 
 - Owner, 2026-12-04 (C5.2d plan): the UI says **Show** (or **Placeholder**), never "item"; `ServiceItem` stays the code and file name. Rule in FRD section 3 ("UI wording") and CLAUDE.md rule 2, guarded by `UiWordingTests`.
 
+- Owner, 2026-12-06 (C6.1 plan): CCLI reporting is **best effort** (CCLI doesn't charge by the report; it only shares royalties among artists, and it is sent rarely). DEC-011 and CCLI-010: the log is written while Live, without asking. MODE-002: only Rehearse → Live switches mid-presentation. Withdrawn: CCLI-016 (log-as-live question), CCLI-017 (Usage Log viewer), CCLI-018 (crash safety net), CCLI-022/023 (reporting period and banners). C6.3 keeps only CCLI-021 (CSV columns, Q-005).
+
 ## Open FRD questions
 
 | Question | Needed by |
@@ -100,6 +103,8 @@ Last updated: 2026-12-04 (C5.2h done)
 | Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |
 
 ## Follow-ups (found, out of scope of the chunk that found them)
+
+- From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape. Drop it with the next schema step that touches the Service state file, not on its own.
 
 - User documentation (owner, 2026-12-04): an operator and editor guide, written **after all coding is complete**. No chunk plans it yet. It must use the screen names exactly as the window titles and buttons show them (C5.2f puts the list of screen names in FRD section 3, with title-case names such as "Show Editor"), and the UI wording rule from C5.2d (the UI says Show or Placeholder, never "item"). The checklists in `docs/checklists/` are the nearest thing until then and a source for it.
 

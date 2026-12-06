@@ -1,7 +1,7 @@
 # Functional Requirements: Church Presentation App
 
 Version: 0.4 (draft)
-Date: 2026-12-01
+Date: 2026-12-06
 Changes since 0.1: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -16,6 +16,7 @@ Read this section first. It explains how to interpret the rest of the document.
    - `[MUST]`: needed for the first usable release.
    - `[SHOULD]`: expected soon after. Design for it now, even if you build it later.
    - `[COULD]`: backlog. Don't build it unless asked, but don't make design choices that rule it out.
+   - `WITHDRAWN`: dropped by the product owner. The row stays so the ID isn't reused; don't build it.
 3. **Normative language.** "MUST", "MUST NOT", "SHOULD", and "MAY" inside a requirement follow RFC 2119.
 4. **Decisions are final.** Section 2 lists decisions the product owner has already made, with the reasons. Don't reverse or "improve" them without asking. Several of them reject features that similar products (FreeShow, OpenLP) have, and they do so on purpose.
 5. **Assumptions are not final.** Items marked `ASSUMPTION` are reasonable defaults the product owner hasn't explicitly confirmed. Implement them as written, and keep them easy to change.
@@ -58,7 +59,7 @@ Target environment for reference: the church projector is 1440×900 (16:10). The
 | DEC-008 | There's **no text view** for editing a Song as plain text. Plain-text import, if built, is a one-time conversion into slides. | FreeShow's text view caused more problems than it solved. |
 | DEC-009 | Variables are **per Service**, not global. Slides contain variable tokens by name. Values are always per Service; the Library keeps only a list of names with their kind and choices (VAR-009, owner 2026-12-01). | FreeShow's global variables were a pain point. |
 | DEC-010 | Rehearse mode and Live mode look and behave **identically**. The only difference is CCLI logging (Section 14). | Rehearsal must test the real thing. |
-| DEC-011 | CCLI logging rule: if a Service was marked Live, every Show in it with a CCLI number is logged when the Service is closed, whether or not it was displayed. Display activity isn't tracked. | Skipping a planned song almost never happens. Simplicity matters more. |
+| DEC-011 | CCLI logging rule: while a Service is presented in Live, every Show in it with a CCLI number is logged, whether or not it was displayed. Display activity isn't tracked. Reporting is best effort (C6.1, owner 2026-12-06): no dialogs and no safety nets. | Skipping a planned song almost never happens. Simplicity matters more. CCLI doesn't charge by the report; it only shares royalties among artists. |
 | DEC-012 | The pre-service check is **advisory only**. It never blocks opening, presenting, or going Live. | Product owner requirement. |
 | DEC-013 | Manual navigation between slides of the same Show during audio playback never stops, pauses, or seeks the audio. (Changing to a different Service Item is covered by DEC-020.) | Manual navigation mid-song is a correction, not a change of plan. |
 | DEC-014 | Folder sync is done by an external tool (Google Drive for Desktop in mirror mode). The app doesn't do its own network sync. It only has to behave safely in a synced folder. | The shared Drive folder works already. The app only needs to avoid conflicts. |
@@ -268,7 +269,7 @@ record Action(Trigger Trigger, TimeSpan Delay, List<Command> Commands);
 | LIB-010 | MUST | If the Library folder is unavailable at startup, show a clear message and let the user choose another folder. Don't crash. |
 | LIB-011 | SHOULD | A media file that is referenced but missing renders as a neutral fallback (for example a solid dark background) and is flagged by the pre-service check. It must never crash or block the Output. |
 | LIB-012 | COULD | A "clean up unused media" tool lists media files no object references. |
-| LIB-013 | MUST | Facts about a Service that change outside its editor are saved in a separate **Service state file** (`service-state/{id}.json`, its own folder so it is never mistaken for a Service), not in the Service file: the Mode (MODE-001), pre-service check dismissals (CHK-002), and the "don't ask again" answer of CCLI-016. Writing them never conflicts with an open Service draft (SAFE-001). The state file is small and the last write wins (no LIB-006 prompt). A missing state file means Rehearse mode, no dismissals, and not yet asked. |
+| LIB-013 | MUST | Facts about a Service that change outside its editor are saved in a separate **Service state file** (`service-state/{id}.json`, its own folder so it is never mistaken for a Service), not in the Service file: the Mode (MODE-001), and pre-service check dismissals (CHK-002). Writing them never conflicts with an open Service draft (SAFE-001). The state file is small and the last write wins (no LIB-006 prompt). A missing state file means Rehearse mode and no dismissals. |
 
 Suggested folder layout (non-normative):
 
@@ -278,7 +279,7 @@ Library/
   categories.json
   shows/{id}.json
   services/{id}.json
-  service-state/{id}.json  (mode, check dismissals, CCLI-016 answer; LIB-013)
+  service-state/{id}.json  (mode, check dismissals; LIB-013)
   templates/{id}.json
   service-templates/{id}.json
   bibles/{id}.xml          (original Zefania files)
@@ -563,8 +564,8 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | ID | Priority | Requirement |
 |---|---|---|
 | MODE-001 | MUST | Each Service has a Mode: Rehearse (default) or Live. It is saved in the Service state file (LIB-013). |
-| MODE-002 | MUST | Mode can be switched at any time, including mid-presentation. Switching doesn't change the Output, the current slide, Timers, audio, or any state. |
-| MODE-003 | MUST | The only effect of Mode is CCLI logging when the Service is closed (CCLI-010). |
+| MODE-002 | MUST | Rehearse can be switched to Live at any time, including mid-presentation (Go Live while Rehearsing). Switching doesn't change the Output, the current slide, Timers, audio, or any state. Leaving Live goes through MODE-006. |
+| MODE-003 | MUST | The only effect of Mode is CCLI logging (CCLI-010). |
 | MODE-004 | MUST | The current Mode is shown prominently in the operator UI, and read-only on the phone remote. |
 | MODE-005 | MUST | Presenting starts only with **Go Live** or **Rehearse** (DEC-021). Each sets the Service's Mode to match and starts presenting. While presenting, the operator can still switch Mode (MODE-002). |
 | MODE-006 | MUST | Ending Live takes two clicks on the lit Go Live button. The first click shows "Click again to end Live" under the button for 10 seconds and Live carries on; a second click in that time ends Live. Rehearse stops with one click. |
@@ -584,15 +585,15 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| CCLI-010 | MUST | When a Service whose Mode is Live is closed (by closing the Service, opening another Service, or exiting the app), show a short summary listing the reportable Shows in it and the Service date, with one **OK** button (and Cancel, which skips logging this time). On OK, write the log. Cancel doesn't stop the close or the exit. |
+| CCLI-010 | MUST | While a Service is presented in Live, its log is written without asking: when Live starts (Go Live, or switching from Rehearse), and again whenever what it would contain changes while still Live (a song swapped, a Show's metadata edited). Rehearse never writes or deletes a log. A log written by mistake is removed by deleting its file. |
 | CCLI-011 | MUST | Every reportable Show in the Service is logged, whether displayed or not (DEC-011). Unfilled Placeholders are ignored. Show Copies are logged using their own metadata. |
 | CCLI-012 | MUST | The log date is the Service's date, not the date of closing. |
 | CCLI-013 | MUST | Each Service writes its own log file (`logs/ccli/{serviceId}.json`). Logging a Service again **replaces** its file, so reopening and closing doesn't double-count, and song swaps update the log. |
 | CCLI-014 | MUST | Log entries store a snapshot: service ID, service name, service date, show ID, title, authors, copyright, CCLI song number, and logged-at timestamp. Later Show edits or deletions don't alter past entries. |
 | CCLI-015 | MUST | Deleting a Service doesn't delete its log file. |
-| CCLI-016 | MUST | Safety net: when a Service in Rehearse mode is closed, its date is today or earlier, it has reportable Shows, and it has no log file, ask once: "Log this as a live service?" If the user answers Yes, set the Mode to Live and run CCLI-010. If No, don't ask again for this Service (the answer is kept in the Service state file, LIB-013). |
-| CCLI-017 | SHOULD | A Usage Log viewer lists entries by date. Entries can be deleted, and a Service's log can be regenerated from the Service if it still exists. |
-| CCLI-018 | MUST | Crash safety net: if the app ended without closing a Live Service (a crash or power loss, known from the machine's last-session record, SAFE-005), the next startup runs CCLI-010 for that Service, if it still exists and has no log file. |
+| CCLI-016 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: logging happens at Go Live, so there is no close to catch). Was: safety net: when a Service in Rehearse mode is closed, its date is today or earlier, it has reportable Shows, and it has no log file, ask once: "Log this as a live service?" If the user answers Yes, set the Mode to Live and run CCLI-010. If No, don't ask again for this Service (the answer is kept in the Service state file, LIB-013). |
+| CCLI-017 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: the exported CSV opened in Excel is the viewer). Was: a Usage Log viewer lists entries by date. Entries can be deleted, and a Service's log can be regenerated from the Service if it still exists. |
+| CCLI-018 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: the log is already written when Live starts, so a crash loses nothing). Was: crash safety net: if the app ended without closing a Live Service (a crash or power loss, known from the machine's last-session record, SAFE-005), the next startup runs CCLI-010 for that Service, if it still exists and has no log file. |
 
 ### 14.4 Reporting and reminders
 
@@ -600,8 +601,8 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 |---|---|---|
 | CCLI-020 | MUST | Export a CSV for a chosen date range, with one row per CCLI song number, columns `CCLI Song Number`, `Title`, `Authors`, `Uses`. Uses counts distinct Services, not slides. |
 | CCLI-021 | SHOULD | Make the CSV columns match CCLI's current manual-reporting spreadsheet template. The template hasn't been reviewed yet. See Q-005. |
-| CCLI-022 | SHOULD | Library setting: the current CCLI reporting period (start date, end date), entered from CCLI's notice. |
-| CCLI-023 | SHOULD | During the reporting period, show a non-blocking banner at the start of the period and again 14 days before it ends, with the count of logged uses in the period and a shortcut to export. |
+| CCLI-022 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: reporting is rare and best effort). Was: Library setting: the current CCLI reporting period (start date, end date), entered from CCLI's notice. |
+| CCLI-023 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06, with CCLI-022). Was: during the reporting period, show a non-blocking banner at the start of the period and again 14 days before it ends, with the count of logged uses in the period and a shortcut to export. |
 | CCLI-024 | MUST NOT | No write-in song support (every song either has a CCLI number or is public domain). No automatic submission to CCLI. |
 
 ---
@@ -838,7 +839,7 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 
 **AS-06: Per-Service edit.** Editing an announcement slide in this week's Service forks the Presentation for this Service only. The catalog version and next week's Service are unchanged.
 
-**AS-07: CCLI.** Rehearse the full Service at home (no log written). At church, switch to Live mid-service. On closing, the summary lists the two CCLI songs (not the public-domain hymn), and OK writes one log file. Reopen and close again: still one log file and no duplicates. Export the CSV for the year: each song's Uses count is correct.
+**AS-07: CCLI.** Rehearse the full Service at home (no log written). At church, start in Rehearse and switch to Live mid-service: one log file is written, listing the two CCLI songs (not the public-domain hymn). End Live and Go Live again: still one log file and no duplicates. Export the CSV for the year: each song's Uses count is correct.
 
 **AS-08: Edit conflict.** Open a Show on both machines, save on machine A, let Drive sync, then save on machine B. Machine B refuses to overwrite and offers Reload or Save as copy.
 
@@ -892,3 +893,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C5.2d (owner, plan agreed 2026-12-04): UI wording. The UI says Show (or Placeholder), never "item"; code and files keep `ServiceItem`. Glossary (Show, Service Item, new "UI wording" paragraph), DEC-020 labels, ACT-023/031/032 UI names, ACT-040 notice, LIVE-016 and AS-04 wording. No behavior change.
 - C5.2f (owner, plan agreed 2026-12-04): screen names. Section 3 gets a "Screens" table (Home, Catalog, Categories, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, Output) with each title bar; requirement text says "Home screen", "Show Editor", "Service Editor", "Template Editor". No behavior change.
 - C5.2h (owner, plan agreed 2026-12-04): MODE-006 (ending Live takes a second click on Go Live within 10 s) and MODE-007 (closing the app while Live asks first) added. Rehearse unchanged.
+- C6.1 (owner, plan agreed 2026-12-06): best-effort CCLI reporting. DEC-011 and CCLI-010: the log is written while Live (at Go Live, and again when its content changes), with no summary dialog. MODE-002: only Rehearse → Live switches mid-presentation; leaving Live goes through MODE-006. MODE-003 and LIB-013 reworded to match. CCLI-016 (log-as-live question), CCLI-017 (Usage Log viewer), CCLI-018 (crash safety net), CCLI-022 and CCLI-023 (reporting period and banners) withdrawn. AS-07 reworded.
