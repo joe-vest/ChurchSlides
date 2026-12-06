@@ -128,6 +128,9 @@ public static class SaveValidation
     public static IReadOnlyList<string> Validate(ServiceState state) =>
         state.ServiceId.IsEmpty ? ["Service state: the Service Id is empty."] : [];
 
+    public static IReadOnlyList<string> Validate(ServiceUsageLog log) =>
+        log.ServiceId.IsEmpty ? ["CCLI log: the Service Id is empty."] : [];
+
     /// <summary>VAR-001, TMR-001: valid characters, and no two names of a kind the same, ignoring case.</summary>
     private static void CheckNameSet(IEnumerable<string> names, string kind, List<string> problems)
     {

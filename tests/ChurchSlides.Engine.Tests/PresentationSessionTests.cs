@@ -441,6 +441,39 @@ public class PresentationSessionTests
     }
 
     [Fact]
+    public void MODE_002_set_mode_changes_only_the_mode()
+    {
+        var rig = new Rig(Standard());
+        rig.Session.StartPresenting(ServiceMode.Rehearse, Operator);
+        rig.Session.Next(Operator);
+        rig.Session.ToggleScreen(ScreenState.Black, Operator);
+        var before = rig.State;
+        rig.Take();
+        rig.Events.Clear();
+
+        rig.Session.SetMode(ServiceMode.Live, Operator);
+
+        Assert.Equal(["= 1:2"], rig.Take()); // one new state, no events
+        Assert.Empty(rig.Events);
+        Assert.Equal(before with { Mode = ServiceMode.Live }, rig.State);
+
+        rig.Session.SetMode(ServiceMode.Live, Operator); // already Live
+        Assert.Empty(rig.Take());
+    }
+
+    [Fact]
+    public void MODE_002_set_mode_is_refused_when_not_presenting()
+    {
+        var rig = new Rig(Standard());
+
+        rig.Session.SetMode(ServiceMode.Live, Operator);
+
+        Assert.Empty(rig.Take());
+        Assert.Null(rig.State.Mode);
+        Assert.False(rig.State.IsPresenting);
+    }
+
+    [Fact]
     public void LIVE_009_a_service_with_nothing_displayable_starts_presenting_with_no_current_slide()
     {
         var rig = new Rig(Of(Placeholder(1)));

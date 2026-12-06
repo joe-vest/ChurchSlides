@@ -176,28 +176,28 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | ACT-042 | MUST | C5.2 | done (C4.2a: attaching audio adds ShowStarted → StartAudio, AudioEditingTests.ACT_042_*; C5.2a runs it, ActionTests.ACT_005_show_ended_stop_audio_*, ACT_024_ACT_025_AUD_021_*; C5.2c: the Audio tab note about pressing Play removed) |
 | ACT-043 | SHOULD | C5.2 | done (C5.2a: PendingActions, NextActionDue, ActionTests.ACT_043_*; C5.2c: toolbar line counting down, ActionWaker, OperatorViewModelTests.ACT_043_*, ActionWakerTests.ACT_004_*) |
 | ACT-044 | MUST NOT | C5.2 | done (C5.2: no switch and no cancel button; the pending line has no controls, OperatorViewModel.PendingText) |
-| MODE-001 | MUST | C1.3c, C6.1 | partial (C1.3c: Mode lives in the state file, not the Service) |
-| MODE-002 | MUST | C6.1 | todo (amended 2026-12-06: Rehearse → Live only) |
-| MODE-003 | MUST | C6.1 | todo |
-| MODE-004 | MUST | C6.1 | todo |
+| MODE-001 | MUST | C1.3c, C6.1 | done (C1.3c: Mode lives in the state file, not the Service; C6.1: written at start and on a switch, ServiceStateRecorderTests.MODE_005_*, MODE_002_*) |
+| MODE-002 | MUST | C6.1 | done (amended 2026-12-06: Rehearse → Live only; C6.1: `PresentationSession.SetMode`, Go Live while Rehearsing, PresentationSessionTests.MODE_002_*, OperatorViewModelTests.MODE_002_*) |
+| MODE-003 | MUST | C6.1 | done (C6.1: Rehearse never writes a log, UsageLogRecorderTests.MODE_003_*, AS_07_*) |
+| MODE-004 | MUST | C6.1, C8.1 | partial (G1a/C5.2h: the lit Go Live / Rehearse button is the indicator, OperatorViewModelTests.MODE_005_*; read-only on the phone remote comes with C8) |
 | CCLI-001 | MUST | C2.6 | done (C2.6a: the licence number saves through SettingsOperations, SettingsOperationsTests.CCLI_001_*; C2.6b: the CCLI licence field, SettingsViewModelTests.CCLI_001_*) |
-| CCLI-002 | MUST | C6.1 | todo |
+| CCLI-002 | MUST | C6.1 | done (C6.1: `UsageLogRules.Reportable`, UsageLogRulesTests.CCLI_002_*) |
 | CCLI-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | CCLI-004 | MUST | C1.2, C1.3c, C2.6 | logic done (C1.2a; cued Shows ignore stale skips C1.3c); C2.6b: Copyright format setting and Reset to default, SettingsViewModelTests.CCLI_004_*; C3.1b: the Template copyright box tick, TemplateEditorViewModelTests.CCLI_004_* |
 | CCLI-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
-| CCLI-010 | MUST | C6.1 | todo (amended 2026-12-06: written while Live, no dialog) |
-| CCLI-011 | MUST | C6.1 | todo |
-| CCLI-012 | MUST | C6.1 | todo |
-| CCLI-013 | MUST | C6.1 | todo |
-| CCLI-014 | MUST | C6.1 | todo |
-| CCLI-015 | MUST | C6.1 | todo |
+| CCLI-010 | MUST | C6.1 | done (amended 2026-12-06: written while Live, no dialog; C6.1: `UsageLogRecorder`, UsageLogRecorderTests.CCLI_010_*, AS_07_*) |
+| CCLI-011 | MUST | C6.1 | done (C6.1: UsageLogRulesTests.CCLI_011_*, DEC_011_*) |
+| CCLI-012 | MUST | C6.1 | done (C6.1: UsageLogRulesTests.CCLI_012_*) |
+| CCLI-013 | MUST | C6.1 | done (C6.1: `logs/ccli/{serviceId}.json`, UsageLogRepositoryTests.CCLI_013_*) |
+| CCLI-014 | MUST | C6.1 | done (C6.1: snapshot entries, UsageLogRulesTests.CCLI_012_CCLI_014_*, UsageLogRepositoryTests.CCLI_014_*) |
+| CCLI-015 | MUST | C6.1 | done (C6.1: UsageLogRepositoryTests.CCLI_015_*) |
 | CCLI-016 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-017 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
-| CCLI-020 | MUST | C6.1 | todo |
+| CCLI-020 | MUST | C6.1 | done (C6.1: `UsageCsv`, Settings ▸ Library ▸ CCLI report, UsageCsvTests.CCLI_020_*, SettingsViewModelTests.CCLI_020_*, UsageLogRecorderTests.AS_07_*) |
 | CCLI-021 | SHOULD | C6.3 | todo |
 | CCLI-022 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-023 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
-| CCLI-024 | MUST NOT | C6.1 | todo |
+| CCLI-024 | MUST NOT | C6.1 | done (C6.1: no write-ins and no submission; the CSV is the only output) |
 | LIVE-001 | MUST | C2.2 | done (C2.2b: OutputPlacement picks the chosen or first non-primary display, OutputWindow borderless topmost at exact pixels, OutputPlacementTests.LIVE_001_*; C2.6a: Composition.SetOutputDisplay, CompositionTests.LIVE_001_*; C2.6b: the Output display list, SettingsViewModelTests.LIVE_001_*) |
 | LIVE-002 | MUST | C2.2 | done (C2.2b: windowed fallback on the primary with a notice, re-checked on display changes, OutputPlacementTests.LIVE_002_*, CompositionTests.LIVE_002_*; C2.2c: notice in the status bar, OperatorViewModelTests.LIVE_002_*) |
 | LIVE-003 | MUST | C2.2 | done (C2.2a: OutputDriver feeds both Previews the Output's models, Cut; OutputDriverTests. C2.2b: Preview stages share the Output's pre-render window; C2.2c: Current and Next Previews in the operator window) |
@@ -273,7 +273,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-028 | SHOULD | C1.2b, C2.5 | done (C1.2b logic; C2.5b Reset to catalog defaults, ServiceEditorViewModelTests.SVC_028_*) |
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
-| LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; the Mode switch in C6.1, dismissals in C6.2) |
+| LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; C6.1: the Mode switch is saved, ServiceStateRecorderTests.MODE_002_*; dismissals in C6.2) |
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |

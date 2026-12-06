@@ -72,7 +72,8 @@ public sealed class SettingsViewModel : ObservableObject
         Func<IReadOnlyList<DisplayInfo>> displays,
         Action<string?> setOutputDisplay,
         Func<bool> isPresenting,
-        ISettingsPrompts prompts)
+        ISettingsPrompts prompts,
+        CcliReportViewModel ccliReport)
     {
         this.operations = operations;
         this.loaded = loaded;
@@ -83,6 +84,7 @@ public sealed class SettingsViewModel : ObservableObject
         this.setOutputDisplay = setOutputDisplay;
         this.isPresenting = isPresenting;
         this.prompts = prompts;
+        CcliReport = ccliReport;
 
         SaveCommand = new RelayCommand(() => Save(), () => IsDirty);
         ChooseLogoCommand = new RelayCommand(ChooseLogo);
@@ -231,6 +233,9 @@ public sealed class SettingsViewModel : ObservableObject
 
     /// <summary>The Timers tab (C5.1c decision 3): the Library's Timers.</summary>
     public SettingsTimersViewModel Timers { get; }
+
+    /// <summary>The Library tab's CCLI report (CCLI-020).</summary>
+    public CcliReportViewModel CcliReport { get; }
 
     private VariableDefinition? Selected => selectedVariable is { } name ? ServiceVariables.Find(Library(), name) : null;
 

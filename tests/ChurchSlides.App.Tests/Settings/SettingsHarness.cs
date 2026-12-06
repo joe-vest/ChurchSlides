@@ -1,5 +1,6 @@
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Settings;
+using ChurchSlides.App.Tests.Services;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
@@ -40,6 +41,12 @@ internal sealed class SettingsHarness : IDisposable
     public FakeSettingsPrompts Prompts { get; } = new();
     public List<DisplayInfo> Displays { get; } = [Main, Projector];
     public bool Presenting { get; set; }
+
+    /// <summary>Today is Sunday 6 December 2026.</summary>
+    public FakeClock Clock { get; } = new() { Now = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.Zero) };
+
+    /// <summary>The lines written to the app log.</summary>
+    public List<string> Log { get; } = [];
 
     /// <summary>The Output displays the view-model asked the Output to move to.</summary>
     public List<string?> Moves { get; } = [];
@@ -85,7 +92,8 @@ internal sealed class SettingsHarness : IDisposable
         SettingsViewModel? created = null;
         var operations = new SettingsOperations(Library, Loaded, changes => created?.OnLibraryChanged(changes));
         created = new SettingsViewModel(
-            operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts);
+            operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts,
+            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add));
         created.RestartRequested += () => Restarts++;
         return created;
     }
@@ -102,6 +110,10 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     public Queue<string?> Folders { get; } = new();
     public Queue<string?> VariableNames { get; } = new();
     public Queue<string?> TimerNames { get; } = new();
+    public Queue<string?> CsvFiles { get; } = new();
+
+    /// <summary>The default file name each Save dialog offered.</summary>
+    public List<string> CsvNames { get; } = [];
     public List<string> Asked { get; } = [];
     public List<string> Errors { get; } = [];
 
@@ -139,6 +151,12 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     public string? ChooseFolder() => Folders.Dequeue();
 
     public string? AskVariableName() => VariableNames.Dequeue();
+
+    public string? ChooseCsvFile(string defaultName)
+    {
+        CsvNames.Add(defaultName);
+        return CsvFiles.Dequeue();
+    }
 
     public string? AskTimerName()
     {

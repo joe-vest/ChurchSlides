@@ -133,7 +133,8 @@ public partial class App : Application
         var prompts = new SettingsPrompts(null);
         var model = new SettingsViewModel(
             c.Settings(), c.Loaded, c.Library.Layout, new LocalSettingsStore(paths), c.Library.Layout.Root, () => c.Displays,
-            c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts);
+            c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts,
+            new CcliReportViewModel(c.Library.UsageLogs, c.Clock, prompts, line => log?.Write(line)));
         var window = new SettingsWindow(model);
         prompts.Owner = window;
         c.LibraryChanged += model.OnLibraryChanged;

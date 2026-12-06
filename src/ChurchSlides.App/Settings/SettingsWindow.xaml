@@ -134,6 +134,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.ColumnSpan="2" Text="Shared by every computer that uses this Library." Foreground="#5F6368" Margin="0,0,0,8" />
@@ -182,9 +183,19 @@
                         <TextBox Grid.Row="4" Grid.Column="1" Width="180" HorizontalAlignment="Left" Margin="0,6" Padding="2,3"
                                  Text="{Binding CcliLicense, UpdateSourceTrigger=PropertyChanged}" />
 
+                        <!-- CCLI report (CCLI-020, C6.1 decision 5): Service dates in the range, opened in Excel. -->
+                        <TextBlock Grid.Row="5" Text="CCLI report" Style="{StaticResource Label}" />
+                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,6">
+                            <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <DatePicker SelectedDate="{Binding CcliReport.From}" Width="130" VerticalAlignment="Center" />
+                            <TextBlock Text="To" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <DatePicker SelectedDate="{Binding CcliReport.To}" Width="130" VerticalAlignment="Center" />
+                            <Button Content="Export CSV…" Command="{Binding CcliReport.ExportCommand}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </StackPanel>
+
                         <!-- Copyright format (CCLI-004). -->
-                        <TextBlock Grid.Row="5" Text="Copyright format" Style="{StaticResource Label}" />
-                        <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,6">
+                        <TextBlock Grid.Row="6" Text="Copyright format" Style="{StaticResource Label}" />
+                        <StackPanel Grid.Row="6" Grid.Column="1" Margin="0,6">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Reset to default" Command="{Binding ResetCopyrightCommand}" Margin="6,0,0,0" VerticalAlignment="Top" />
                                 <TextBox Text="{Binding CopyrightFormat, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
@@ -195,8 +206,8 @@
                         </StackPanel>
 
                         <!-- Default Template (TPL-010, the Library level). -->
-                        <TextBlock Grid.Row="6" Text="Default Template" Style="{StaticResource Label}" />
-                        <ComboBox Grid.Row="6" Grid.Column="1" Width="280" HorizontalAlignment="Left" Margin="0,6"
+                        <TextBlock Grid.Row="7" Text="Default Template" Style="{StaticResource Label}" />
+                        <ComboBox Grid.Row="7" Grid.Column="1" Width="280" HorizontalAlignment="Left" Margin="0,6"
                                   ItemsSource="{Binding TemplateChoices}" SelectedItem="{Binding DefaultTemplate}" DisplayMemberPath="Name" />
                     </Grid>
                 </ScrollViewer>

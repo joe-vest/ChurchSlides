@@ -1,5 +1,6 @@
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Settings;
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Storage;
@@ -422,5 +423,60 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.Single(h.Prompts.Errors);
         Assert.Equal(3, Vm.VariableNames.Count);
         Assert.False(Vm.IsDirty);
+    }
+    // ---- CCLI report (CCLI-020, C6.1 decision 5) ----
+
+    private static ServiceUsageLog UsageLog(int service, DateOnly date, string number, string title) => new()
+    {
+        ServiceId = new Id<Service>(Guid.Parse($"00000000-0000-0000-0000-{service:D12}")),
+        ServiceName = $"Service {service}",
+        ServiceDate = date,
+        LoggedAt = DateTimeOffset.UnixEpoch,
+        Entries = [new UsageLogEntry { ShowId = new Id<Show>(Guid.NewGuid()), Title = title, Authors = "Writer", CcliSongNumber = number }],
+    };
+
+    [Fact]
+    public void CCLI_020_the_report_range_defaults_to_this_year_up_to_today()
+    {
+        Assert.Equal(new DateTime(2026, 1, 1), Vm.CcliReport.From);
+        Assert.Equal(new DateTime(2026, 12, 6), Vm.CcliReport.To);
+        Assert.Equal("CCLI report 2026-01-01 to 2026-12-06.csv", Vm.CcliReport.DefaultFileName);
+        Assert.True(Vm.CcliReport.ExportCommand.CanExecute(null));
+        Assert.False(Vm.IsDirty); // the report isn't a setting
+
+        Vm.CcliReport.From = new DateTime(2026, 12, 7);
+        Assert.False(Vm.CcliReport.ExportCommand.CanExecute(null));
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
+    public void CCLI_020_export_writes_the_file_the_save_dialog_chose()
+    {
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(1, new DateOnly(2026, 3, 1), "111", "Morning Light")).Succeeded);
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(2, new DateOnly(2025, 12, 28), "222", "Last Year")).Succeeded);
+        Directory.CreateDirectory(h.Library.Layout.UsageLogFolder);
+        File.WriteAllText(Path.Combine(h.Library.Layout.UsageLogFolder, "broken.json"), "{");
+        var path = Path.Combine(h.Outside, "report.csv");
+        h.Prompts.CsvFiles.Enqueue(path);
+
+        Vm.CcliReport.ExportCommand.Execute(null);
+
+        Assert.Equal(["CCLI report 2026-01-01 to 2026-12-06.csv"], h.Prompts.CsvNames);
+        var bytes = File.ReadAllBytes(path);
+        Assert.Equal([0xEF, 0xBB, 0xBF], bytes[..3]);
+        Assert.Equal("CCLI Song Number,Title,Authors,Uses\r\n111,Morning Light,Writer,1\r\n", System.Text.Encoding.UTF8.GetString(bytes[3..]));
+        Assert.Contains("broken.json", Assert.Single(h.Log), StringComparison.Ordinal);
+        Assert.Empty(h.Prompts.Errors);
+    }
+
+    [Fact]
+    public void CCLI_020_a_cancelled_save_dialog_writes_nothing()
+    {
+        h.Prompts.CsvFiles.Enqueue(null);
+
+        Vm.CcliReport.ExportCommand.Execute(null);
+
+        Assert.Empty(Directory.GetFiles(h.Outside));
+        Assert.Empty(h.Prompts.Errors);
     }
 }

@@ -47,6 +47,7 @@ public sealed class Composition : IDisposable
     private readonly ActionWaker waker;
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
+    private UsageLogRecorder? usageLog;
     private CanvasAspect aspect;
     private string? outputDisplay;
     private IReadOnlyList<DisplayInfo> displays;
@@ -175,6 +176,7 @@ public sealed class Composition : IDisposable
         Session = session;
         driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
+        usageLog = new UsageLogRecorder(session, Library.UsageLogs, Loaded.FindShow, clock, log.Write); // CCLI-010
         session.StateChanged += OnState;
         session.AudioChanged += OnAudio;
         session.PendingActionsChanged += OnPendingActions;
@@ -468,11 +470,13 @@ public sealed class Composition : IDisposable
         EditorAudio?.SetBlocked(false);
         driver?.Dispose();
         recorder?.Dispose();
+        usageLog?.Dispose();
         power.Set(false);
         Waveforms.SetPresenting(false);
         Session = null;
         driver = null;
         recorder = null;
+        usageLog = null;
         waker.Arm(); // no session: stops
     }
 

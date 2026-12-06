@@ -19,4 +19,7 @@ public sealed class LibraryLayout
     public string ServiceTemplatesFolder => Path.Combine(Root, "service-templates");
     public string ServiceStateFolder => Path.Combine(Root, "service-state");
     public string MediaFolder => Path.Combine(Root, "media");
+
+    /// <summary>The CCLI usage logs, one per Service (CCLI-013). Not Library objects: the watcher ignores <c>logs/</c>.</summary>
+    public string UsageLogFolder => Path.Combine(Root, "logs", "ccli");
 }

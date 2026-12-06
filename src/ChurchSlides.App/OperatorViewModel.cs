@@ -49,7 +49,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         this.prompts = prompts;
         placementNotice = composition.Placement.Notice;
 
-        GoLiveCommand = new RelayCommand(GoLive, () => session is not null && (!IsPresenting || IsLive));
+        GoLiveCommand = new RelayCommand(GoLive, () => session is not null); // also while Rehearsing: switches to Live (MODE-002)
         RehearseCommand = new RelayCommand(() => StartOrStop(ServiceMode.Rehearse, IsRehearsing), () => session is not null && (!IsPresenting || IsRehearsing));
         PreviousCommand = new RelayCommand(() => session?.Previous(Operator), () => IsPresenting);
         NextCommand = new RelayCommand(() => session?.Next(Operator), () => IsPresenting);
@@ -91,8 +91,9 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Starts presenting in Live Mode. While lit, the first press shows <see cref="EndLiveLabel"/> for 10 s and a second
-    /// press in that time stops (MODE-005, MODE-006; G1a: no separate Stop button).
+    /// Starts presenting in Live Mode. While Rehearsing, switches to Live and presenting carries on (MODE-002). While lit,
+    /// the first press shows <see cref="EndLiveLabel"/> for 10 s and a second press in that time stops (MODE-005,
+    /// MODE-006; G1a: no separate Stop button).
     /// </summary>
     public IRelayCommand GoLiveCommand { get; }
 
@@ -198,6 +199,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     private void GoLive()
     {
+        if (IsRehearsing)
+        {
+            session?.SetMode(ServiceMode.Live, Operator);
+            return;
+        }
         if (IsLive && !IsEndLiveArmed)
         {
             endLiveArmedUntil = composition.Clock.Now + EndLiveWindow;

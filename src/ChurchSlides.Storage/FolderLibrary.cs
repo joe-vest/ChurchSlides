@@ -31,6 +31,7 @@ public sealed class FolderLibrary : ILibrary
         Templates = new ObjectRepository<Template>(Layout.TemplatesFolder, t => t.Id, SaveValidation.Validate, files);
         ServiceTemplates = new ObjectRepository<ServiceTemplate>(Layout.ServiceTemplatesFolder, t => t.Id, SaveValidation.Validate, files);
         ServiceStates = new ServiceStateRepository(Layout.ServiceStateFolder, files);
+        UsageLogs = new UsageLogRepository(Layout.UsageLogFolder, files);
         // CAT-010: the Scripture Category is added in memory. Loading never writes a file.
         Categories = new SingletonRepository<CategoryList>(Layout.CategoriesFile, SaveValidation.Validate, files, BuiltInCategories.EnsureIn);
         Settings = new SingletonRepository<LibrarySettings>(Layout.SettingsFile, SaveValidation.Validate, files);
@@ -50,4 +51,7 @@ public sealed class FolderLibrary : ILibrary
     public IServiceStateRepository ServiceStates { get; }
     public ISingletonRepository<CategoryList> Categories { get; }
     public ISingletonRepository<LibrarySettings> Settings { get; }
+
+    /// <summary>The CCLI usage logs in <c>logs/ccli/</c> (CCLI-013).</summary>
+    public IUsageLogRepository UsageLogs { get; }
 }

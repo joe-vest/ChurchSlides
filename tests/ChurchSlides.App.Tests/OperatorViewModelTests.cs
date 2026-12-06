@@ -240,7 +240,7 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.True(vm.IsPresenting);
         Assert.Equal(mode, State(composition).Mode);
         Assert.Equal((goLive, !goLive), (vm.IsLive, vm.IsRehearsing)); // the pressed button lights up as the Mode indicator
-        Assert.False(other.CanExecute(null));
+        Assert.Equal(!goLive, other.CanExecute(null)); // Rehearse greyed while Live; Go Live stays on while Rehearsing (MODE-002)
         Assert.True(pressed.CanExecute(null));
 
         pressed.Execute(null); // pressing the lit button again stops presenting (G1a, in place of a Stop button)
@@ -248,6 +248,24 @@ public sealed class OperatorViewModelTests : IDisposable
             pressed.Execute(null); // Live needs a second click (MODE-006)
         Assert.False(vm.IsPresenting);
         Assert.False(vm.IsLive || vm.IsRehearsing);
+    });
+
+    [Fact]
+    public void MODE_002_Go_Live_while_Rehearsing_switches_to_Live_and_keeps_presenting() => WithViewModel((vm, composition) =>
+    {
+        vm.RehearseCommand.Execute(null);
+        vm.NextCommand.Execute(null);
+        var current = State(composition).Current;
+
+        vm.GoLiveCommand.Execute(null);
+
+        Assert.True(vm.IsPresenting);
+        Assert.True(vm.IsLive);
+        Assert.False(vm.IsRehearsing);
+        Assert.False(vm.IsEndLiveArmed); // the switch is one click and shows no label
+        Assert.Equal(current, State(composition).Current);
+        Assert.False(vm.RehearseCommand.CanExecute(null)); // leaving Live is MODE-006
+        Assert.Single(Directory.GetFiles(composition.Library.Layout.UsageLogFolder)); // CCLI-010: the log is written
     });
 
     [Fact]

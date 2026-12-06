@@ -85,6 +85,7 @@ public class WatchingTests
     [InlineData("shows", "sub/{0}.json")]
     [InlineData("media", "image.json")]
     [InlineData("logs", "{0}.json")]
+    [InlineData("logs", "ccli/{0}.json")] // CCLI usage logs (C6.1)
     [InlineData("", "notes.json")]
     public void LIB_009_noise_and_unknown_places_are_ignored(string folder, string pattern)
     {

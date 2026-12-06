@@ -8,7 +8,7 @@ using static ChurchSlides.Engine.Tests.TestLibrary;
 
 namespace ChurchSlides.Engine.Tests;
 
-/// <summary>The Mode goes into the Service state file when presenting starts (MODE-005, ARCH 6.6).</summary>
+/// <summary>The Mode goes into the Service state file when presenting starts (MODE-005) or switches (MODE-002, ARCH 6.6).</summary>
 public class ServiceStateRecorderTests
 {
     private static readonly DateOnly Day = new(2026, 12, 6);
@@ -52,6 +52,22 @@ public class ServiceStateRecorderTests
 
         Assert.Equal(2, states.Saves);
         Assert.Equal(ServiceMode.Rehearse, states.Load(I<Service>(1)).State.Mode);
+    }
+
+    [Fact]
+    public void MODE_002_switching_to_Live_while_presenting_is_saved()
+    {
+        using var lib = new TestLibrary();
+        var states = new CountingStates(lib.Library.ServiceStates);
+        var session = Session();
+        using var recorder = new ServiceStateRecorder(session, states, _ => { });
+        session.StartPresenting(ServiceMode.Rehearse, Operator);
+
+        session.SetMode(ServiceMode.Live, Operator);
+        session.Next(Operator);
+
+        Assert.Equal(2, states.Saves);
+        Assert.Equal(ServiceMode.Live, states.Load(I<Service>(1)).State.Mode);
     }
 
     [Fact]

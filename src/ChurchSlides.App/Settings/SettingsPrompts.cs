@@ -28,6 +28,9 @@ public interface ISettingsPrompts
     /// <summary>Choose another folder… (LIB-010). Null when cancelled.</summary>
     string? ChooseFolder();
 
+    /// <summary>CCLI report Export CSV… (CCLI-020): where to save. Null when cancelled.</summary>
+    string? ChooseCsvFile(string defaultName);
+
     /// <summary>Variables tab Add… (VAR-009): a new name. Null when cancelled.</summary>
     string? AskVariableName();
 
@@ -62,6 +65,12 @@ public sealed class SettingsPrompts(Window? owner) : WindowPrompts(owner), ISett
 
     public string? AskTimerName() =>
         PromptDialog.Show(Owner, "Timer name (letters, digits and _, no spaces):", ["Add", "Cancel"], withText: true).Text;
+
+    public string? ChooseCsvFile(string defaultName)
+    {
+        var dialog = new SaveFileDialog { Title = "Export the CCLI report", FileName = defaultName, DefaultExt = ".csv", Filter = "CSV files (*.csv)|*.csv" };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
 
     public string? ChooseFolder()
     {

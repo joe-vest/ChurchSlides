@@ -119,9 +119,8 @@ public sealed class CompositionTests : IDisposable
         var state = new FolderLibrary(LibraryFolder).ServiceStates.Load(SampleLibrary.ServiceId);
         Assert.Equal(ServiceMode.Live, state.State.Mode); // MODE-005
         var after = LibraryFiles();
-        var written = after.Where(f => !before.TryGetValue(f.Key, out var t) || t != f.Value).Select(f => f.Key).ToList();
-        var stateFile = Assert.Single(written);
-        Assert.Contains("service-state", stateFile);
+        var written = after.Where(f => !before.TryGetValue(f.Key, out var t) || t != f.Value).Select(f => Path.GetRelativePath(LibraryFolder, f.Key).Replace('\\', '/')).Order().ToList();
+        Assert.Equal([$"logs/ccli/{SampleLibrary.ServiceId}.json", $"service-state/{SampleLibrary.ServiceId}.json"], written); // MODE-005, CCLI-010
     });
 
     [Fact]

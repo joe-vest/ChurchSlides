@@ -162,6 +162,17 @@ public sealed class PresentationSession : ICommandApi, IActionHost
         if (start is { } s) Entered(s, itemChanged: true, origin);
     });
 
+    /// <summary>
+    /// Switches the Mode while presenting (MODE-002): only the Mode changes, and the new state says so. The Output, the
+    /// current slide, Timers, audio and Actions carry on. Does nothing when not presenting. Not on <see cref="ICommandApi"/>:
+    /// the remote shows the Mode read-only (MODE-004).
+    /// </summary>
+    public void SetMode(ServiceMode mode, CommandOrigin origin) => Run(origin, () =>
+    {
+        if (!State.IsPresenting || State.Mode == mode) return;
+        SetState(State with { Mode = mode });
+    });
+
     public void StopPresenting(CommandOrigin origin) => Run(origin, () =>
     {
         if (!State.IsPresenting) return;
