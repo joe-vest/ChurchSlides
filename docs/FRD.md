@@ -600,7 +600,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | ID | Priority | Requirement |
 |---|---|---|
 | CCLI-020 | MUST | Export a CSV for a chosen date range, with one row per CCLI song number, columns `CCLI Song Number`, `Title`, `Authors`, `Uses`. Uses counts distinct Services, not slides. |
-| CCLI-021 | SHOULD | Make the CSV columns match CCLI's current manual-reporting spreadsheet template. The template hasn't been reviewed yet. See Q-005. |
+| CCLI-021 | WITHDRAWN | Withdrawn (C6.3, owner 2026-12-06: Q-005 resolved, the CSV keeps the CCLI-020 columns). Was: make the CSV columns match CCLI's current manual-reporting spreadsheet template. |
 | CCLI-022 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: reporting is rare and best effort). Was: Library setting: the current CCLI reporting period (start date, end date), entered from CCLI's notice. |
 | CCLI-023 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06, with CCLI-022). Was: during the reporting period, show a non-blocking banner at the start of the period and again 14 days before it ends, with the count of logged uses in the period and a shortcut to export. |
 | CCLI-024 | MUST NOT | No write-in song support (every song either has a CCLI number or is public domain). No automatic submission to CCLI. |
@@ -794,7 +794,7 @@ Ask the product owner before implementing these.
 | Q-002 | RESOLVED (owner, 2026-12-01, C2.5 plan): a Song edited from a Service prompts, with catalog edit as the default (SVC-022 as written). | n/a |
 | Q-003 | RESOLVED by DEC-020: operator-initiated item changes stop audio. Actions and Cues don't. No default `ShowEnded → StopAudio`. | n/a |
 | Q-004 | RESOLVED: Black, Clear, and Logo stay on through navigation until toggled off (LIVE-014). | n/a |
-| Q-005 | Obtain CCLI's current manual-reporting spreadsheet template and confirm the CSV columns (CCLI-021). Confirm whether the church's license has a separate "true-up" obligation. | Columns as in CCLI-020. |
+| Q-005 | RESOLVED (owner, 2026-12-06, C6.3 plan): the CSV keeps the CCLI-020 columns (CCLI-021 withdrawn). The church's licence has no separate "true-up" obligation. | n/a |
 | Q-006 | Scripture reference line: per-slide verse range (default) or the whole passage on every slide? | Per-slide range. |
 | Q-007 | Default Copyright Placement for Songs: first or last slide? | First slide. |
 | Q-008 | RESOLVED by CCLI-002: any Show with a CCLI number that isn't public domain is reportable. Kind doesn't matter. | n/a |
@@ -895,3 +895,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C5.2h (owner, plan agreed 2026-12-04): MODE-006 (ending Live takes a second click on Go Live within 10 s) and MODE-007 (closing the app while Live asks first) added. Rehearse unchanged.
 - C6.1 (owner, plan agreed 2026-12-06): best-effort CCLI reporting. DEC-011 and CCLI-010: the log is written while Live (at Go Live, and again when its content changes), with no summary dialog. MODE-002: only Rehearse → Live switches mid-presentation; leaving Live goes through MODE-006. MODE-003 and LIB-013 reworded to match. CCLI-016 (log-as-live question), CCLI-017 (Usage Log viewer), CCLI-018 (crash safety net), CCLI-022 and CCLI-023 (reporting period and banners) withdrawn. AS-07 reworded.
 - C6.2 (owner, plan agreed 2026-12-06): CHK-001: slides marked Skipped in the Service aren't checked; the display warning covers any Output that isn't full screen on a second display (no display besides the primary, or the chosen one missing); the Scripture checks come with C7. CHK-004: the summary is the Home screen's check panel opening after the first slide is shown.
+- C6.3 (owner, plan agreed 2026-12-06): Q-005 resolved on its default. The CSV keeps the CCLI-020 columns and CCLI-021 is withdrawn. The church's licence has no "true-up" obligation.

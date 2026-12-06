@@ -281,11 +281,11 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **FRD:** CHK-001..004, ACT-041, LIB-011, TPL-027, SLD-028.
 - **Do:** `ICheckRule` per CHK-001 item (including the zero-delay Action cycle rule); panel with click-through; per-Service dismissals in the Service state file; auto-run when presenting starts.
 
-#### C6.3: CCLI reporting polish. Size S (after Q-005 answered)
-- **FRD:** CCLI-021. (CCLI-022/023 withdrawn by the owner, 2026-12-06.)
-- **Do:** CSV columns matched to CCLI's template.
+#### C6.3: CCLI reporting polish. Size XS, docs only
+- **FRD:** CCLI-021 withdrawn, Q-005 resolved. (CCLI-022/023 withdrawn by the owner, 2026-12-06.)
+- **Do:** nothing to build: the owner kept the CCLI-020 columns (2026-12-06).
 
-**G6 (owner):** supply CCLI's current spreadsheet template (Q-005).
+**G6 (owner):** ~~supply CCLI's current spreadsheet template (Q-005).~~ Done 2026-12-06: no template, CCLI-020 columns kept.
 
 ---
 
@@ -386,7 +386,7 @@ Notes on ordering:
 | G0 | Spike figures and impressions. |
 | Before C2.3 | A few sample slides you like (screenshots from FreeShow are fine) to use as visual targets for Templates and text. |
 | G1, G2 | Hands-on review at the projector. |
-| Before C6.3 | CCLI's current manual-reporting spreadsheet (Q-005). |
+| ~~Before C6.3~~ | ~~CCLI's current manual-reporting spreadsheet (Q-005).~~ Resolved 2026-12-06: CCLI-020 columns kept. |
 | Before C2.6 | Q-012 (what changing the canvas aspect ratio should do). |
 | Before C8.1 | Q-011 (slide text on the phone remote). |
 | Anytime | Confirm or change the defaults of Q-001, Q-002, Q-006 (needed by C7.2) and Q-007. |

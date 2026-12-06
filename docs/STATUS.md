@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-06 (C6.2 done)
+Last updated: 2026-12-06 (C6.3 done)
 
 ## Chunks
 
@@ -44,7 +44,8 @@ Last updated: 2026-12-06 (C6.2 done)
 | C5.2h | Confirm before leaving Live | plan agreed 2026-12-04 (docs/plans/C5.2h.md): Live only (Rehearse still stops with one click and closing while Rehearsing doesn't ask). Done: the first click on the lit Go Live shows "Click again to end Live" under the button for 10 s (`OperatorViewModel.IsEndLiveArmed` on `IClock`, checked on `SecondTicked`; drawn over the content so the toolbar doesn't grow); a second click in that time ends Live (MODE-006). Closing the app while Live asks Close / Cancel, Cancel the default, before the editors' Save questions (`ConfirmClose`, `IOperatorPrompts` / `OperatorPrompts`; `PromptDialog` can now choose its default button) (MODE-007). FRD MODE-006, MODE-007; 562 app tests. Waiting for the owner to run docs/checklists/C5.2h.md |
 | C6.1 | Mode and CCLI logging | done (docs/plans/C6.1.md, agreed 2026-12-06). Best-effort reporting (owner): no dialogs, no safety nets, no Usage Log screen. `ServiceUsageLog` / `UsageLogEntry` (schema 1) in `logs/ccli/{serviceId}.json`, `UsageLogRules` (reportable Shows, build, same content), `UsageCsv` (Domain); `IUsageLogRepository` on `FolderLibrary` (replaces, broken files skipped; the watcher already ignores `logs/`); `PresentationSession.SetMode` (MODE-002), `ServiceStateRecorder` saves a switch, `UsageLogRecorder` writes while Live only when the content changes (Live starting compares with the file on disk, so going Live again doesn't rewrite and a deleted log comes back); Go Live while Rehearsing switches to Live; Settings ▸ Library ▸ CCLI report (From, To, Export CSV…, `CcliReportViewModel`). Acceptance AS-07 in Engine tests; 716 domain, 188 storage, 283 engine, 566 app tests. Owner validation deferred (owner, 2026-12-06): run docs/checklists/C6.1.md with a later checklist |
 | C6.2 | Pre-service check | plan agreed 2026-12-06 (docs/plans/C6.2.md). Split C6.2a headless rules and dismissals, C6.2b Home panel. C6.2a done: `Engine/Check/` (`CheckInput`, `CheckContext` resolving displayable slides once, 14 rules in decision 4's order, `ServiceCheck.Run` / `Visible`, `CheckDismissals` over the Service state file); 323 engine tests. C6.2b done: Home **Check** button and panel below the Next preview (`CheckPanelViewModel`: rows, ×, "n dismissed · Show again", Check again; a dismissal that fails to save stays hidden for the run), `Composition.PreServiceCheckInput` (TextLayout overflow at 1080, media in the Library folder, monitor problems, Output placement), run at Background priority after presenting starts (CHK-004), row click opens the slide or the Service Editor at the Show (`ServiceEditors.Open(..., select)`); 582 app tests. Execution notes in the plan. Owner checklist docs/checklists/C6.2.md |
-| C6.3 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C6.3 | CCLI reporting polish | done, docs only (docs/plans/C6.3.md, agreed 2026-12-06). Q-005 resolved on its default: the CSV keeps the CCLI-020 columns, CCLI-021 withdrawn, no "true-up" obligation. G6 done |
+| C7.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -94,11 +95,12 @@ Last updated: 2026-12-06 (C6.2 done)
 
 - Owner, 2026-12-06 (C6.1 plan): CCLI reporting is **best effort** (CCLI doesn't charge by the report; it only shares royalties among artists, and it is sent rarely). DEC-011 and CCLI-010: the log is written while Live, without asking. MODE-002: only Rehearse → Live switches mid-presentation. Withdrawn: CCLI-016 (log-as-live question), CCLI-017 (Usage Log viewer), CCLI-018 (crash safety net), CCLI-022/023 (reporting period and banners). C6.3 keeps only CCLI-021 (CSV columns, Q-005).
 
+- Owner, 2026-12-06 (C6.3 plan): Q-005 resolved on its default. The CCLI CSV keeps the CCLI-020 columns (no CCLI template matched); CCLI-021 withdrawn. The church's licence has no "true-up" obligation.
+
 ## Open FRD questions
 
 | Question | Needed by |
 |---|---|
-| Q-005 CCLI reporting spreadsheet template | C6.3 |
 | Q-006 Scripture reference line scope (default: per-slide range) | C7.2 |
 | Q-011 Slide text on the phone remote (default: resolved values, Timers as names) | C8.1 |
 | Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |

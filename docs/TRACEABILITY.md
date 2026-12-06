@@ -194,7 +194,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-016 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-017 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-020 | MUST | C6.1 | done (C6.1: `UsageCsv`, Settings ▸ Library ▸ CCLI report, UsageCsvTests.CCLI_020_*, SettingsViewModelTests.CCLI_020_*, UsageLogRecorderTests.AS_07_*) |
-| CCLI-021 | SHOULD | C6.3 | todo |
+| CCLI-021 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.3 plan: Q-005 resolved, CCLI-020 columns kept) |
 | CCLI-022 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-023 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-024 | MUST NOT | C6.1 | done (C6.1: no write-ins and no submission; the CSV is the only output) |

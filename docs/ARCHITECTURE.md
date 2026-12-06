@@ -496,7 +496,7 @@ I lean towards (2) or (3) with the stop being explicit in the UI ("Audio stopped
 
 **Q-A6: FRD housekeeping.** §0 point 6 says open questions are in "Section 18", but they are in Section 23. Not blocking.
 
-Still open in the FRD (v0.3): Q-005 (CCLI spreadsheet, needed by C6.3), Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001, Q-006 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-008, Q-009 and Q-010 are resolved.
+Still open in the FRD (v0.3): Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001, Q-006 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-005, Q-008, Q-009 and Q-010 are resolved.
 
 ---
 
