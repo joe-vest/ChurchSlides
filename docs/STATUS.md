@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-06 (C7.1b done, C7.1 complete)
+Last updated: 2026-12-06 (C7.2 plan agreed)
 
 ## Chunks
 
@@ -46,7 +46,8 @@ Last updated: 2026-12-06 (C7.1b done, C7.1 complete)
 | C6.2 | Pre-service check | plan agreed 2026-12-06 (docs/plans/C6.2.md). Split C6.2a headless rules and dismissals, C6.2b Home panel. C6.2a done: `Engine/Check/` (`CheckInput`, `CheckContext` resolving displayable slides once, 14 rules in decision 4's order, `ServiceCheck.Run` / `Visible`, `CheckDismissals` over the Service state file); 323 engine tests. C6.2b done: Home **Check** button and panel below the Next preview (`CheckPanelViewModel`: rows, ×, "n dismissed · Show again", Check again; a dismissal that fails to save stays hidden for the run), `Composition.PreServiceCheckInput` (TextLayout overflow at 1080, media in the Library folder, monitor problems, Output placement), run at Background priority after presenting starts (CHK-004), row click opens the slide or the Service Editor at the Show (`ServiceEditors.Open(..., select)`); 582 app tests. Execution notes in the plan. Owner checklist docs/checklists/C6.2.md |
 | C6.3 | CCLI reporting polish | done, docs only (docs/plans/C6.3.md, agreed 2026-12-06). Q-005 resolved on its default: the CSV keeps the CCLI-020 columns, CCLI-021 withdrawn, no "true-up" obligation. G6 done |
 | C7.1 | Bible import and reference parser | plan agreed 2026-12-06 (docs/plans/C7.1.md). Split C7.1a Scripture assembly (Zefania reader, index cache, book names, reference parser with semicolons), C7.1b Bibles in the Library (`bibles/{id}.json`, watcher, import). Built in-house, English book names, the owner's ESV/NKJV not copied into the repository. C7.1a done: `ZefaniaReader` (streamed, `VerseText`), `BibleIndex` / `BibleCache` (`{id}.verses` and `{id}.index.json`, rebuilt on hash, format or damage), `BookNames`, `ReferenceParser` (`Passage`, `VerseKey`); 179 Scripture tests. ESV and NKJV read in place: 66 books, 31,086 / 31,102 verses, cache built in 164 / 112 ms, reopened in under 10 ms, index 58 KB (figures in the plan). C7.1b done: `Bible` (Domain, schema 1) in `bibles/{id}.json`, `ILibrary.Bibles`, `BibleFiles` (`XmlPath`, `CopyIn`), the watcher's `Bible` kind (`.xml` ignored), `LoadedLibrary.Bibles` / `FindBible` / `Put` and `LibraryChanges.Bibles`, `BibleImport` (Engine; one read builds the cache before anything is copied); 718 domain, 200 storage, 336 engine tests. Deviations in the plan. C7.1 done; C7.2 next |
-| C7.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C7.2 | Scripture items | plan agreed 2026-12-06 (docs/plans/C7.2.md). Split C7.2a headless (schema step to 3, text clean-up, split-to-fit generation, Scripture Item operations, check rule, sample KJV excerpt and "Scripture reading" slot), C7.2b view (Service Editor Scripture panel, Settings ▸ Bibles, checklist). Owner: spaces added after . ! ? : ; when a letter follows, psalm titles kept; a new Scripture Item takes the Bible of the nearest one above, else the last chosen on this computer, else the first by name |
+| C8.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
