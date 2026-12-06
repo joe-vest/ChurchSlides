@@ -233,12 +233,12 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | REM-008 | SHOULD | C8.1 | todo |
 | REM-009 | MUST NOT | C8.1 | todo |
 | REM-010 | SHOULD | C8.1 | todo |
-| SCR-001 | MUST | C7.1 | todo |
-| SCR-002 | MUST | C7.1 | todo |
-| SCR-003 | MUST | C7.1 | todo |
-| SCR-004 | MUST | C7.1 | todo |
-| SCR-005 | MUST | C7.1 | todo |
-| SCR-006 | MUST | C7.1 | todo |
+| SCR-001 | MUST | C7.1a/b | todo |
+| SCR-002 | MUST | C7.1a | todo |
+| SCR-003 | MUST | C7.1a | todo |
+| SCR-004 | MUST | C7.1b | todo |
+| SCR-005 | MUST | C7.1a | todo |
+| SCR-006 | MUST | C7.1a | todo |
 | SCR-007 | MUST | C7.2 | todo |
 | SCR-008 | MUST | C7.2 | todo |
 | SCR-009 | MUST | C7.2 | todo |

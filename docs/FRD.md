@@ -283,6 +283,7 @@ Library/
   templates/{id}.json
   service-templates/{id}.json
   bibles/{id}.xml          (original Zefania files)
+  bibles/{id}.json         (display name, abbreviation; SCR-004)
   media/images/...
   media/audio/...
   logs/ccli/{serviceId}.json
@@ -694,10 +695,10 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 |---|---|---|
 | SCR-001 | MUST | Import Bibles from **Zefania XML** files (root `XMLBIBLE` with `biblename`; `BIBLEBOOK` with `bnumber`, `bname`, optional `bsname`; `CHAPTER` with `cnumber`; `VERS` with `vnumber` and text). The original XML is copied to `Library/bibles/`. |
 | SCR-002 | MUST | Parse with `System.Xml.Linq` (no third-party Bible library). Trim leading and trailing whitespace from verse text. Ignore unknown elements and attributes (some Zefania files carry notes or formatting markup), keeping only plain verse text. |
-| SCR-003 | MUST | Books are keyed by `bnumber` (1–66). Display names come from `bname`. |
+| SCR-003 | MUST | Books are keyed by `bnumber` (1–66); books with other numbers are skipped. Display names come from `bname`. |
 | SCR-004 | MUST | Each imported Bible has a display name (default from `biblename`) and a short abbreviation (for example "ESV", "NKJV"), set by the user. |
 | SCR-005 | MUST | A parsed index per Bible is cached locally (LIB-008) for fast lookup, and rebuilt if missing or stale. |
-| SCR-006 | MUST | Reference parser: accepts common forms such as `John 3:16`, `Jn 3:16-18`, `John 3:16-4:2`, `Ps 23`, `1 Cor 13:4-7`, and comma-separated parts (`Rom 8:28,31-39`). The app supplies its own list of book abbreviations, since `bsname` is optional. Invalid references give a clear error. |
+| SCR-006 | MUST | Reference parser: accepts common forms such as `John 3:16`, `Jn 3:16-18`, `John 3:16-4:2`, `Ps 23`, `1 Cor 13:4-7`, comma-separated parts (`Rom 8:28,31-39`, and `John 3:16-4:2,5` meaning 4:5), chapter ranges (`Ps 23-24`), a bare number as a verse in a one-chapter book (`Jude 3`), and semicolon-separated segments, each naming a book or continuing the previous one (`John 3:16; Rom 5:8`, `John 3:16; 4:2`). The app supplies its own list of English book names and abbreviations, since `bsname` is optional, and also accepts the Bible's own `bname` and `bsname`. Invalid references give a clear error. |
 | SCR-007 | MUST | A Scripture Item stores: Bible, reference, verses per slide, show verse numbers (on/off), show reference line (on/off), and an optional Template. |
 | SCR-008 | MUST | During Service prep, a Scripture Item **generates ordinary slides**, local to the Service, using the chosen or default Scripture Template. The generated Show is in the Scripture Category (CAT-010) and uses the Item's chosen Template as its default Template, so normal Template resolution (TPL-010) applies. There is no live Scripture lookup. |
 | SCR-009 | MUST | Verse numbers, when enabled, render inline (for example as superscript or a smaller run) from `vnumber`. |
@@ -896,3 +897,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C6.1 (owner, plan agreed 2026-12-06): best-effort CCLI reporting. DEC-011 and CCLI-010: the log is written while Live (at Go Live, and again when its content changes), with no summary dialog. MODE-002: only Rehearse → Live switches mid-presentation; leaving Live goes through MODE-006. MODE-003 and LIB-013 reworded to match. CCLI-016 (log-as-live question), CCLI-017 (Usage Log viewer), CCLI-018 (crash safety net), CCLI-022 and CCLI-023 (reporting period and banners) withdrawn. AS-07 reworded.
 - C6.2 (owner, plan agreed 2026-12-06): CHK-001: slides marked Skipped in the Service aren't checked; the display warning covers any Output that isn't full screen on a second display (no display besides the primary, or the chosen one missing); the Scripture checks come with C7. CHK-004: the summary is the Home screen's check panel opening after the first slide is shown.
 - C6.3 (owner, plan agreed 2026-12-06): Q-005 resolved on its default. The CSV keeps the CCLI-020 columns and CCLI-021 is withdrawn. The church's licence has no "true-up" obligation.
+- C7.1 (owner, plan agreed 2026-12-06): Bible display name and abbreviation in `bibles/{id}.json` (section 5). SCR-003: books outside 1–66 are skipped. SCR-006: chapter ranges, one-chapter books, a bare number after a chapter-crossing range is a verse in the last chapter, semicolon-separated segments across books; English book names plus the Bible's own.

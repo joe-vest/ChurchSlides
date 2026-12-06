@@ -291,7 +291,7 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 
 ### Phase 7: Scripture (M7)
 
-#### C7.1: Bible import and reference parser. Size M (headless)
+#### C7.1: Bible import and reference parser. Size M (headless; split C7.1a Scripture, C7.1b Library; plan agreed 2026-12-06)
 - **FRD:** SCR-001..006.
 - **Do:** Zefania importer (`System.Xml.Linq`, tolerant of extra markup); per-Bible index cache; book alias table; reference parser for all FRD forms with clear errors.
 - **Tests:** table-driven reference cases; a fixture Bible file; malformed XML.

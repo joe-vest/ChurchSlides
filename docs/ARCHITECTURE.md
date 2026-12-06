@@ -346,7 +346,7 @@ Machine-local, never synced (LIB-008), under `%LOCALAPPDATA%\ChurchSlides\`:
 ```
 settings.json        library path, output display (C2.6); remote on/off, port, token come with C8.1
 cache\images\        downscaled backgrounds and thumbnails
-cache\bibles\        parsed Bible indexes
+cache\bibles\        parsed Bible indexes: {id}.verses (one verse per line), {id}.index.json (C7.1)
 cache\search.idx     search index snapshot
 drafts\              autosaved drafts
 logs\app.log         diagnostics (SAFE-006)
@@ -362,8 +362,10 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 
 ### 9.3 Scripture (SCR)
 
-- `System.Xml.Linq` parse on import, then a compact per-Bible index (book → chapter → verse offsets) cached locally. Bible text is loaded on demand when a passage is generated, not held resident.
-- Our own book alias table feeds the reference parser (`Jn`, `1 Cor`, `Ps 23`, `Rom 8:28,31-39`).
+- `System.Xml.Linq` parse on import, streamed a book at a time (`XmlReader` + `XElement.ReadFrom`), then a compact per-Bible index (book → chapter → byte offset and verse numbers) cached locally. Bible text is loaded on demand when a passage is generated, not held resident. The cache is rebuilt when missing, damaged, of an old format, or when the Library XML's SHA-256 differs (C7.1).
+- Verse text keeps everything inside `VERS` except `NOTE` and `XREF`; whitespace collapses; empty verses are dropped (C7.1).
+- A Bible's display name and abbreviation are a Library object, `bibles/{id}.json`, beside the original XML (C7.1).
+- Our own English book table (names, abbreviations, unique prefixes) plus the Bible's own `bname`/`bsname` feeds the reference parser (`Jn`, `1 Cor`, `Ps 23`, `Rom 8:28,31-39`, `John 3:16; Rom 5:8`). Built in-house, no third-party parser (C7.1).
 - A Scripture Item generates ordinary Service-local slides (SCR-008) through the normal Template pipeline, with `reference` as a named Template Box. "Regenerate" rebuilds them after a warning.
 - The generated Show is in the built-in **Scripture Category** (CAT-010, D-11), whose ID is a fixed constant in `Domain` so both machines agree. Its default Template is the default Scripture Template, so Template resolution has no special case. `categories.json` gains the Scripture Category on first load if it's missing. Deleting it is refused.
 
