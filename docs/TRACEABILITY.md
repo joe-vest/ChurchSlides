@@ -111,6 +111,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-033 | SHOULD | C3.3 | partial (C3.3a: ShowItems.ClearToPlaceholder, SkipRulesTests.SVC_033_*); C3.3b: Clear to Placeholder, ServicePlaceholderTests.SVC_033_* |
 | SVC-034 | MUST | C1.5, C3.3 | done (C1.5a: passed over in the sequence, ServiceSequenceTests.LIVE_006_SVC_034_*; checked in C3.3a) |
 | SVC-035 | MUST | C3.3 | done (C1.2b; C3.3a ServiceCopyingTests.SVC_035_*, ServiceTemplateOperationsTests.SVC_035_*) |
+| SVC-036 | MUST | C7.4 | todo |
 | AUD-001 | MUST | C4.1 | done in C4.1b: NAudioPlayer on Mp3FileReader (MP3 only, decision 8), NAudioPlayerTests, real playback checked on the development PC |
 | AUD-002 | MUST | C4.1 | done in C4.1b: WasapiPlayer shared 50 ms on the default device with stream routing, no volume or device choice; Stop disposes the output, NAudioPlayerTests.AUD_002_* |
 | AUD-003 | MUST | C4.1 | done in C4.1b: TrimmedProvider ends in samples at Trim End, play seeks to Trim Start, TrimmedProviderTests.AUD_003_*, NAudioPlayerTests.AUD_003_* |
@@ -254,6 +255,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SCR-019 | SHOULD | C7.2a/b | done headless (C7.2a: ScriptureGeneratorTests.SCR_019_*) |
 | SCR-020 | MUST | C7.2a/b | done headless (C7.2a: `Passage.Segments`; ReferenceParserTests.SCR_006_SCR_020_*, ScriptureGeneratorTests.SCR_020_*) |
 | SCR-021 | MUST | C7.2a/b | done (C7.2a: label, empty reference is an `UnfilledPlaceholder` in the sequence, Save as Service Template keeps the slot, sample slot; ServiceSequenceTests.SCR_021_*, ServiceCopyingTests.SVC_005_SCR_021_*, ScriptureCheckTests, AS01_ScriptureSlotTests; C7.2b: rows show the label as an Empty Placeholder and a filled slot's passage with "for …", ServiceScriptureTests.SCR_021_*) |
+| SCR-022 | MUST | C7.3 | todo |
 | CHK-001 | MUST | C6.2a, C6.2b, C7 | done for C6.2 (C6.2a: `ServiceCheck` rules, ItemRulesTests, SlideRulesTests, ActionCheckRulesTests, EnvironmentRulesTests, ServiceCheckTests.CHK_001_*; C6.2b: `Composition.PreServiceCheckInput`, Home panel `CheckPanelViewModel`, CheckPanelViewModelTests.CHK_001_*, OperatorViewModelTests.CHK_001_*; C7.2a: Scripture Items, `ScriptureRule`, ScriptureCheckTests.CHK_001_*) |
 | CHK-002 | MUST | C6.2a, C6.2b | done (C6.2a: `CheckDismissals`, `ServiceCheck.Visible`, ServiceCheckTests.CHK_002_*; C6.2b: × and Show again, CheckPanelViewModelTests.CHK_002_*) |
 | CHK-003 | SHOULD | C6.2b | done (`OperatorViewModel.OpenWarning`, `ServiceEditors.Open(..., select)`; CheckPanelViewModelTests.CHK_003_*, OperatorViewModelTests.CHK_003_*) |

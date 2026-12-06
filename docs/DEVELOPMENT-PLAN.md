@@ -301,6 +301,16 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Do:** slide generation split to fit (whole verses per slide measured with the renderer passed in as a function; long verses split at sentence, clause or word; balanced slides; a new slide per semicolon segment), inline verse numbers, per-slide reference line; Service-local result in the Scripture Category (CAT-010); Regenerate with warning, also on changing the reference, Bible, Template or settings; Scripture Item label, shown as a Placeholder while the reference is empty (schema step: `ScriptureSpec.Label` added, `VersesPerSlide` dropped); a "Scripture reading" slot in the sample "Sunday Morning" template for AS-01; pre-service check rules for a missing Bible or empty reference; import UI (display name, abbreviation).
 - **Tests:** fit splitting with a fake measurer (boundaries, a verse longer than a slide, balancing, segments); AS-01's Rom 8:28-39 case; migration of the saved shape.
 
+#### C7.3: Scripture in a Show. Size S (owner, 2026-12-06, after C7.2b)
+- **FRD:** SCR-022 (and SCR-011, SCR-017..020 as they apply to inserted slides).
+- **Do:** an Engine entry point that makes Scripture slides for a given Show with the C7.2 generator, each slide's Template override set to the default Scripture Template (SCR-013) and fit measured against it (none set when the Scripture Category has no default Template); Show Editor **Insert Scripture** (Bible, reference with its error, Verse numbers, Reference line), inserting after the selected slide as one undo step, in catalog Shows and Service copies; first Bible offered is the last chosen on this computer, else the first by name. No link to the reference, no Regenerate, no schema change.
+- **Tests:** generated slides carry the override and are measured against the Scripture Template; insertion position (after the selection, first in an empty Show) and one undo step; no override when the Category has no default Template; default Bible choice; the reference error blocks Insert.
+
+#### C7.4: New Show for this Service from a Placeholder. Size S (owner, 2026-12-06, after C7.2b; independent of C7.3)
+- **FRD:** SVC-036, SVC-002 (button label) (and SVC-005, SVC-031, SVC-033 as they apply to it).
+- **Do:** a Domain operation that fills a Placeholder with a new Service-only Show (a Show Copy with no origin and `FilledFrom` set): one blank slide, title from the label, Category from the Category filter, Kind Song only when the Kind filter is Song; the Service Editor's fill choice offers **New Show for this Service** beside the search; Clear to Placeholder asks first for such a Show. The Service Editor's "Add blank slide" button is relabelled "New Show for this Service" (owner, 2026-12-06; SVC-002). No schema change.
+- **Tests:** title, Category, Kind and `FilledFrom` of the new Show; Save as Service Template gives back the Placeholder (not a left-out item); Clear to Placeholder asks only when the Show has no catalog origin; AS-01-style round trip: template → Service → fill new → save as template.
+
 ---
 
 ### Phase 8: Phone remote (M8)
@@ -350,7 +360,7 @@ C0.1 ──► C1.1 ──► C1.2 ──► C1.3 ──► C1.3c ──► C1.4
                                               ▼
                           C3.1 ► C3.2 ► C3.3 ► C3.4 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
                                                                                           │
-                                                       C7.1 ► C7.2 ► C8.1 ► C9.1..C9.4 ◄──┘
+                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1..C9.4 ◄──┘
 ```
 
 Notes on ordering:
