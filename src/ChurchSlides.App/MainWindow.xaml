@@ -256,6 +256,8 @@
                     <Button Content="Services" Command="{Binding ServicesCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="Edit Service" Command="{Binding EditServiceCommand}" Style="{StaticResource ToolButton}"
                             ToolTip="Edit the Service chosen in the drop-down" />
+                    <Button Content="Check" Command="{Binding CheckCommand}" Style="{StaticResource ToolButton}"
+                            ToolTip="Pre-service check: what may go wrong in this Service" />
                     <Button Content="Settings" Command="{Binding SettingsCommand}" Style="{StaticResource ToolButton}" />
                 </StackPanel>
             </DockPanel>
@@ -280,18 +282,59 @@
             </DockPanel>
         </Border>
 
-        <!-- Previews (LIVE-003). -->
-        <StackPanel DockPanel.Dock="Right" Width="400" Margin="8">
-            <TextBlock Text="Current" Margin="0,0,0,4" />
-            <Border Background="Black" Height="250">
-                <ContentControl x:Name="CurrentHost" Focusable="False" />
+        <!-- Previews (LIVE-003), then the pre-service check panel (C6.2 decision 6). -->
+        <DockPanel DockPanel.Dock="Right" Width="400" Margin="8">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Current" Margin="0,0,0,4" />
+                <Border Background="Black" Height="250">
+                    <ContentControl x:Name="CurrentHost" Focusable="False" />
+                </Border>
+                <TextBlock Text="Next" Margin="0,12,0,4" />
+                <Border Background="Black" Height="250">
+                    <ContentControl x:Name="NextHost" Focusable="False" />
+                </Border>
+                <TextBlock Text="{Binding Position}" Margin="0,12,0,0" FontSize="15" />
+            </StackPanel>
+
+            <!-- Rows with ⚠, the message (a click opens the Show or slide, CHK-003) and × to dismiss (CHK-002). -->
+            <Border x:Name="CheckPanel" Background="#303134" Padding="8" Margin="0,12,0,0" VerticalAlignment="Top"
+                    Visibility="{Binding IsCheckOpen, Converter={StaticResource Visible}}">
+                <DockPanel DataContext="{Binding Check}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Content="Check again" Command="{Binding CheckAgainCommand}" Style="{StaticResource ToolButton}" />
+                        <TextBlock Text="{Binding Header}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0"
+                                Visibility="{Binding HasDismissed, Converter={StaticResource Visible}}">
+                        <TextBlock Text="{Binding DismissedText}" Foreground="#9AA0A6" />
+                        <TextBlock Text=" · " Foreground="#9AA0A6" />
+                        <Button Command="{Binding ShowAgainCommand}" Style="{StaticResource PlainButton}">
+                            <TextBlock Text="Show again" Foreground="#8AB4F8" TextDecorations="Underline" />
+                        </Button>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="400">
+                        <ItemsControl x:Name="CheckRows" ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type app:CheckRow}">
+                                    <DockPanel Margin="0,2">
+                                        <Button DockPanel.Dock="Right" Content="×" Style="{StaticResource PlainButton}" Margin="8,0,0,0" FontSize="15"
+                                                ToolTip="Dismiss for this Service"
+                                                Command="{Binding DataContext.DismissCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <TextBlock DockPanel.Dock="Left" Text="⚠" Foreground="#FDD663" Margin="0,0,6,0" />
+                                        <Button Style="{StaticResource PlainButton}" HorizontalContentAlignment="Left"
+                                                Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                        </Button>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
-            <TextBlock Text="Next" Margin="0,12,0,4" />
-            <Border Background="Black" Height="250">
-                <ContentControl x:Name="NextHost" Focusable="False" />
-            </Border>
-            <TextBlock Text="{Binding Position}" Margin="0,12,0,0" FontSize="15" />
-        </StackPanel>
+        </DockPanel>
 
         <!-- The Service: items and their slides, two levels (LIVE-004, LIVE-016). Virtualized. -->
         <ListBox x:Name="ItemList" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource ItemTemplate}"

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ChurchSlides.Domain;
@@ -9,6 +10,7 @@ using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
+using ChurchSlides.Engine.Check;
 
 namespace ChurchSlides.App;
 
@@ -28,6 +30,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private readonly Composition composition;
     private readonly FileLog log;
     private readonly IOperatorPrompts prompts;
+    private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private PresentationSession? session;
     private ServiceSequence? shownSequence;
     private IReadOnlyList<ServiceItemRow> items = [];
@@ -41,6 +44,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private bool actionsPaused;
     private DateTimeOffset? endLiveArmedUntil;
     private bool endLiveArmed;
+    private bool wasPresenting;
+    private bool isCheckOpen;
 
     public OperatorViewModel(Composition composition, FileLog log, IOperatorPrompts prompts)
     {
@@ -79,6 +84,9 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
         SettingsCommand = new RelayCommand(() => SettingsRequested?.Invoke());
         EditServiceCommand = new RelayCommand(() => EditServiceRequested?.Invoke(selectedService!.Id), () => selectedService is not null);
+        Check = new CheckPanelViewModel(composition.PreServiceCheckInput, composition.CheckDismissals, e => log.Error("Pre-service check failed", e));
+        Check.OpenRequested += OpenWarning;
+        CheckCommand = new RelayCommand(() => IsCheckOpen = !IsCheckOpen, () => session is not null);
 
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
@@ -161,6 +169,27 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand SettingsCommand { get; }
 
     public event Action? SettingsRequested;
+
+    /// <summary>Check (C6.2 decision 6): opens the pre-service check panel, running the check, or closes it.</summary>
+    public IRelayCommand CheckCommand { get; }
+
+    /// <summary>The pre-service check panel below the Next preview (CHK-001..003).</summary>
+    public CheckPanelViewModel Check { get; }
+
+    /// <summary>Whether the check panel shows. Opening it runs the check (C6.2 decision 8).</summary>
+    public bool IsCheckOpen
+    {
+        get => isCheckOpen;
+        set
+        {
+            if (value == isCheckOpen) return;
+            if (value) Check.Run();
+            SetProperty(ref isCheckOpen, value);
+        }
+    }
+
+    /// <summary>A check row with a Show but no slide (CHK-003): the app opens the Service Editor with that Show selected.</summary>
+    public event Action<Id<Service>, Id<ServiceItem>>? EditItemRequested;
 
     public IReadOnlyList<ServiceChoice> Services
     {
@@ -337,6 +366,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.LibraryUnavailable -= OnLibraryUnavailable;
         composition.PlacementChanged -= OnPlacementChanged;
         composition.SecondTicked -= OnSecond;
+        Check.OpenRequested -= OpenWarning;
         Detach();
     }
 
@@ -368,6 +398,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         session.AudioChanged += OnAudio;
         session.PendingActionsChanged += OnPending;
         deletedNotice = null;
+        IsCheckOpen = false;
+        Check.Clear();
         selectedService = Services.FirstOrDefault(s => s.Id == opened.State.Service.Id);
         OnPropertyChanged(nameof(SelectedService));
         OnPropertyChanged(nameof(Notices));
@@ -386,6 +418,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         }
         session = null;
         shownSequence = null;
+        wasPresenting = false;
     }
 
     private void OnState(PresentationState state)
@@ -422,9 +455,37 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
             actionsPaused = !actionsPaused;
             OnPropertyChanged(nameof(Notices));
         }
-        foreach (var command in new[] { GoLiveCommand, RehearseCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
+        if (state.IsPresenting && !wasPresenting)
+            dispatcher.BeginInvoke(DispatcherPriority.Background, CheckAfterStart);
+        wasPresenting = state.IsPresenting;
+        foreach (var command in new[] { CheckCommand, GoLiveCommand, RehearseCommand, PreviousCommand, NextCommand, PreviousItemCommand, NextItemCommand, BlackCommand, ClearCommand, LogoCommand })
             command.NotifyCanExecuteChanged();
         OnAudio(audio);
+    }
+
+    /// <summary>
+    /// CHK-004, C6.2 decision 8: once presenting has started and the first slide is up, the check runs at Background
+    /// priority and the panel opens only when warnings remain. Nothing waits for it (DEC-012).
+    /// </summary>
+    private void CheckAfterStart()
+    {
+        if (!IsPresenting) return;
+        Check.Run();
+        if (Check.Rows.Count > 0) IsCheckOpen = true;
+    }
+
+    /// <summary>
+    /// A check row's click (CHK-003, decision 10): a slide opens as Edit… does; a Show, or a slide no longer in it, opens
+    /// the Service Editor with the Show selected.
+    /// </summary>
+    internal void OpenWarning(CheckWarning warning)
+    {
+        if (session is not { } open || warning.ItemId is not { } itemId) return;
+        var slides = open.State.Sequence.Items.FirstOrDefault(i => i.ItemId == itemId)?.Show?.Slides.Select(s => s.Id).ToList() ?? [];
+        if (warning.SlideId is { } slideId && slides.IndexOf(slideId) is var index and >= 0)
+            EditSlideRequested?.Invoke(open.State.Service.Id, new SlideRef(itemId, slideId), index);
+        else
+            EditItemRequested?.Invoke(open.State.Service.Id, itemId);
     }
 
     /// <summary>The indicator, its buttons, the header ♪ and the audio notice (AUD-013, C4.1 decision 10).</summary>

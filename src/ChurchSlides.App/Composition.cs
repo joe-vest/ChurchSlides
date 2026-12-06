@@ -12,6 +12,7 @@ using ChurchSlides.Audio;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
+using ChurchSlides.Engine.Check;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -84,6 +85,7 @@ public sealed class Composition : IDisposable
         LogDroppedTimers(droppedTimers);
         models = new SlideModels(Loaded);
         Search.Load(Loaded.Shows);
+        CheckDismissals = new CheckDismissals(Library.ServiceStates, log.Write);
         Library.Monitor.Scan(); // the startup state, so the watcher reports only later changes (C1.4a)
         Watcher = new FolderWatcher(Library.Monitor, clock);
         Watcher.Updated += update => dispatcher.BeginInvoke(() => Guard("Library update", () => ApplyLibraryUpdate(update)));
@@ -160,6 +162,9 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Audio tab's waveforms, read only while no service is presenting (C5.2g decision 3).</summary>
     public EditorWaveforms Waveforms { get; }
+
+    /// <summary>The pre-service check's dismissals, in the Service state file (CHK-002).</summary>
+    public CheckDismissals CheckDismissals { get; }
 
     /// <summary>The open Service's session, or null when the Library has no Service.</summary>
     public PresentationSession? Session { get; private set; }
@@ -288,6 +293,27 @@ public sealed class Composition : IDisposable
 
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
     public RenderModel? ModelFor(SlideRef slide) => Session is { } session ? models.For(session.State, slide) : null;
+
+    /// <summary>
+    /// What the pre-service check reads for the open Service (C6.2 decision 1): overflow measured by
+    /// <see cref="TextLayout"/> at 1080 lines (SLD-028), media looked up in the Library folder (LIB-011), the monitor's
+    /// problems (LIB-009) and whether the Output is full screen on a second display (LIVE-002). Null with no Service open.
+    /// Measuring runs on this thread.
+    /// </summary>
+    public CheckInput? PreServiceCheckInput()
+    {
+        if (Session is not { } session)
+            return null;
+        var canvas = Rendering.Placement.CanvasSize(new PixelSize(1920, 1080), Loaded.Settings.Canvas);
+        var root = Library.Layout.Root;
+        return CheckInput.For(session.State.Service, Loaded) with
+        {
+            Overflowing = model => model.TextBoxes.Where(box => TextLayout.Layout(box, canvas).Overflows).Select(box => box.SourceId),
+            MediaExists = path => File.Exists(path.ResolveUnder(root)),
+            LibraryProblems = Library.Monitor.Problems,
+            OutputFullScreen = Placement.FullScreen,
+        };
+    }
 
     /// <summary>Re-chooses the Output display after a display change (ARCH 7.5). Nothing happens when the choice is the same.</summary>
     public void SetDisplays(IReadOnlyList<DisplayInfo> displays)

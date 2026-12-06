@@ -9,6 +9,7 @@ using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Audio;
+using ChurchSlides.Engine.Check;
 using ChurchSlides.Engine.Tests;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
@@ -803,5 +804,132 @@ public sealed class OperatorViewModelTests : IDisposable
         vm.NextItemCommand.Execute(null);
         Assert.DoesNotContain(OperatorViewModel.ActionsPausedNotice, vm.Notices);
     });
-}
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CHK_004_DEC_012_presenting_starts_at_once_and_the_check_opens_afterwards_with_warnings(bool goLive) => WithViewModel((vm, composition) =>
+    {
+        (goLive ? vm.GoLiveCommand : vm.RehearseCommand).Execute(null);
+
+        Assert.True(vm.IsPresenting); // nothing waited for the check
+        Assert.False(vm.IsCheckOpen);
+        Assert.Empty(vm.Check.Rows);
+
+        Dispatching.Until(() => vm.IsCheckOpen);
+        // The sample's Placeholder, missing Show and audio file, and one display only (LIVE-002).
+        Assert.Equal(
+            [CheckRules.Placeholder, CheckRules.MissingShow, CheckRules.MissingMedia, CheckRules.OutputDisplay],
+            vm.Check.Rows.Select(r => r.Warning.Rule));
+    });
+
+    [Fact]
+    public void CHK_004_the_panel_stays_closed_when_every_warning_is_dismissed() => WithViewModel((vm, _) =>
+    {
+        vm.CheckCommand.Execute(null);
+        while (vm.Check.Rows.Count > 0)
+            vm.Check.DismissCommand.Execute(vm.Check.Rows[0]);
+        vm.CheckCommand.Execute(null);
+        Assert.False(vm.IsCheckOpen);
+
+        vm.RehearseCommand.Execute(null);
+        Dispatching.For(200);
+
+        Assert.False(vm.IsCheckOpen);
+        Assert.Equal("4 dismissed", vm.Check.DismissedText);
+    });
+
+    [Fact]
+    public void CHK_004_switching_Rehearse_to_Live_does_not_run_the_check_again() => WithViewModel((vm, _) =>
+    {
+        vm.RehearseCommand.Execute(null);
+        Dispatching.Until(() => vm.IsCheckOpen);
+        vm.CheckCommand.Execute(null);
+
+        vm.GoLiveCommand.Execute(null);
+        Dispatching.For(200);
+
+        Assert.True(vm.IsLive);
+        Assert.False(vm.IsCheckOpen);
+    });
+
+    [Fact]
+    public void CHK_001_the_Check_button_opens_the_panel_running_the_check_and_closes_it() => WithViewModel((vm, _) =>
+    {
+        Assert.True(vm.CheckCommand.CanExecute(null));
+
+        vm.CheckCommand.Execute(null);
+        Assert.True(vm.IsCheckOpen);
+        Assert.Equal("Check: 4 warnings", vm.Check.Header);
+
+        vm.CheckCommand.Execute(null);
+        Assert.False(vm.IsCheckOpen);
+    });
+
+    [Fact]
+    public void CHK_001_the_Check_button_is_greyed_with_no_Service()
+    {
+        Directory.Delete(Path.Combine(LibraryFolder, "services"), recursive: true);
+        WithViewModel((vm, composition) =>
+        {
+            Assert.Null(composition.Session);
+            Assert.False(vm.CheckCommand.CanExecute(null));
+        });
+    }
+
+    [Fact]
+    public void CHK_003_a_slide_warning_opens_the_slide_and_an_item_warning_the_Service_Editor() => WithViewModel((vm, composition) =>
+    {
+        var serviceId = State(composition).Service.Id;
+        var grace = Row(vm, r => r.Title == "Amazing Grace");
+        var slides = new List<(Id<Service>, SlideRef, int)>();
+        var items = new List<(Id<Service>, Id<ServiceItem>)>();
+        vm.EditSlideRequested += (service, slide, index) => slides.Add((service, slide, index));
+        vm.EditItemRequested += (service, item) => items.Add((service, item));
+
+        vm.OpenWarning(new CheckWarning(CheckRules.Overflow, "t", "m", grace.ItemId, grace.Slides[1].SlideId));
+        vm.OpenWarning(new CheckWarning(CheckRules.SongCcli, "t", "m", grace.ItemId));
+        vm.OpenWarning(new CheckWarning(CheckRules.Overflow, "t", "m", grace.ItemId, Id<Slide>.New())); // slide gone since
+
+        Assert.Equal([(serviceId, grace.Slides[1].Ref, grace.Slides[1].Index)], slides);
+        Assert.Equal([(serviceId, grace.ItemId), (serviceId, grace.ItemId)], items);
+    });
+
+    [Fact]
+    public void CHK_001_the_panel_sits_below_the_Next_preview_with_the_Check_button_after_Edit_Service() => WithViewModel((vm, composition) =>
+    {
+        var window = new MainWindow(vm, new SystemReadout(composition.Frames), composition.CurrentPreview, composition.NextPreview)
+        {
+            Left = -20000,
+            Top = -20000,
+            WindowState = WindowState.Normal,
+            ShowActivated = false,
+        };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        var labels = Descendants<Button>((Border)window.FindName("Toolbar")).Select(b => b.Content as string).ToList();
+        var panel = (FrameworkElement)window.FindName("CheckPanel");
+
+        Assert.Equal(labels.IndexOf("Edit Service") + 1, labels.IndexOf("Check"));
+        Assert.Equal(Visibility.Collapsed, panel.Visibility);
+
+        vm.CheckCommand.Execute(null);
+        Dispatching.For(20);
+
+        Assert.Equal(Visibility.Visible, panel.Visibility);
+        var texts = Descendants<TextBlock>(panel).Select(t => t.Text).ToList();
+        Assert.Contains("Check: 4 warnings", texts);
+        Assert.Contains(vm.Check.Rows[0].Message, texts);
+        window.Close();
+    });
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (var nested in Descendants<T>(child)) yield return nested;
+        }
+    }
+}

@@ -50,12 +50,16 @@ public sealed class ServiceEditors : IDisposable
     /// <summary>Whether an editor has the Service open (decision 5).</summary>
     public bool IsOpen(Id<Service> id) => open.Any(w => w.Edits(id));
 
-    /// <summary>Opens the Service in its editor, or brings that editor forward.</summary>
-    public void Open(Id<Service> id, Window? owner)
+    /// <summary>
+    /// Opens the Service in its editor, or brings that editor forward, with the Show <paramref name="select"/> selected when
+    /// given (the pre-service check's click, CHK-003).
+    /// </summary>
+    public void Open(Id<Service> id, Window? owner, Id<ServiceItem>? select = null)
     {
         if (open.FirstOrDefault(w => w.Edits(id)) is { } existing)
         {
             existing.Activate();
+            if (select is { } item) existing.ViewModel.SelectItem(item);
             return;
         }
         if (composition.EditService(id, out var problem) is not { } session)
@@ -72,6 +76,7 @@ public sealed class ServiceEditors : IDisposable
         window.Closed += (_, _) => open.Remove(window);
         open.Add(window);
         window.Show();
+        if (select is { } selected) vm.SelectItem(selected);
     }
 
     /// <summary>
