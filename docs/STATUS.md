@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-06 (C7.1 plan agreed)
+Last updated: 2026-12-06 (C7.1a done)
 
 ## Chunks
 
@@ -45,7 +45,7 @@ Last updated: 2026-12-06 (C7.1 plan agreed)
 | C6.1 | Mode and CCLI logging | done (docs/plans/C6.1.md, agreed 2026-12-06). Best-effort reporting (owner): no dialogs, no safety nets, no Usage Log screen. `ServiceUsageLog` / `UsageLogEntry` (schema 1) in `logs/ccli/{serviceId}.json`, `UsageLogRules` (reportable Shows, build, same content), `UsageCsv` (Domain); `IUsageLogRepository` on `FolderLibrary` (replaces, broken files skipped; the watcher already ignores `logs/`); `PresentationSession.SetMode` (MODE-002), `ServiceStateRecorder` saves a switch, `UsageLogRecorder` writes while Live only when the content changes (Live starting compares with the file on disk, so going Live again doesn't rewrite and a deleted log comes back); Go Live while Rehearsing switches to Live; Settings ▸ Library ▸ CCLI report (From, To, Export CSV…, `CcliReportViewModel`). Acceptance AS-07 in Engine tests; 716 domain, 188 storage, 283 engine, 566 app tests. Owner validation deferred (owner, 2026-12-06): run docs/checklists/C6.1.md with a later checklist |
 | C6.2 | Pre-service check | plan agreed 2026-12-06 (docs/plans/C6.2.md). Split C6.2a headless rules and dismissals, C6.2b Home panel. C6.2a done: `Engine/Check/` (`CheckInput`, `CheckContext` resolving displayable slides once, 14 rules in decision 4's order, `ServiceCheck.Run` / `Visible`, `CheckDismissals` over the Service state file); 323 engine tests. C6.2b done: Home **Check** button and panel below the Next preview (`CheckPanelViewModel`: rows, ×, "n dismissed · Show again", Check again; a dismissal that fails to save stays hidden for the run), `Composition.PreServiceCheckInput` (TextLayout overflow at 1080, media in the Library folder, monitor problems, Output placement), run at Background priority after presenting starts (CHK-004), row click opens the slide or the Service Editor at the Show (`ServiceEditors.Open(..., select)`); 582 app tests. Execution notes in the plan. Owner checklist docs/checklists/C6.2.md |
 | C6.3 | CCLI reporting polish | done, docs only (docs/plans/C6.3.md, agreed 2026-12-06). Q-005 resolved on its default: the CSV keeps the CCLI-020 columns, CCLI-021 withdrawn, no "true-up" obligation. G6 done |
-| C7.1 | Bible import and reference parser | plan agreed 2026-12-06 (docs/plans/C7.1.md). Split C7.1a Scripture assembly (Zefania reader, index cache, book names, reference parser with semicolons), C7.1b Bibles in the Library (`bibles/{id}.json`, watcher, import). Built in-house, English book names, the owner's ESV/NKJV not copied into the repository |
+| C7.1 | Bible import and reference parser | plan agreed 2026-12-06 (docs/plans/C7.1.md). Split C7.1a Scripture assembly (Zefania reader, index cache, book names, reference parser with semicolons), C7.1b Bibles in the Library (`bibles/{id}.json`, watcher, import). Built in-house, English book names, the owner's ESV/NKJV not copied into the repository. C7.1a done: `ZefaniaReader` (streamed, `VerseText`), `BibleIndex` / `BibleCache` (`{id}.verses` and `{id}.index.json`, rebuilt on hash, format or damage), `BookNames`, `ReferenceParser` (`Passage`, `VerseKey`); 179 Scripture tests. ESV and NKJV read in place: 66 books, 31,086 / 31,102 verses, cache built in 164 / 112 ms, reopened in under 10 ms, index 58 KB (figures in the plan). C7.1b next |
 | C7.2 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
@@ -109,6 +109,7 @@ Last updated: 2026-12-06 (C7.1 plan agreed)
 
 ## Follow-ups (found, out of scope of the chunk that found them)
 
+- From C7.1a, for C7.2: the owner's ESV runs 26 psalm titles into verse 1 with no space ("A PSALM OF DAVID.The LORD is my shepherd"). The cache keeps the file's text; C7.2 decides whether slides show the title, add a space, or leave it.
 - From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape. Drop it with the next schema step that touches the Service state file, not on its own.
 
 - User documentation (owner, 2026-12-04): an operator and editor guide, written **after all coding is complete**. No chunk plans it yet. It must use the screen names exactly as the window titles and buttons show them (C5.2f puts the list of screen names in FRD section 3, with title-case names such as "Show Editor"), and the UI wording rule from C5.2d (the UI says Show or Placeholder, never "item"). The checklists in `docs/checklists/` are the nearest thing until then and a source for it.

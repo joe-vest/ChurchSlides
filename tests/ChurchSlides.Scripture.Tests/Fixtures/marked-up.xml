@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE xmlbible SYSTEM "http://example.invalid/zefania.dtd">
+<!-- Markup a Zefania file may carry, for C7.1a (SCR-002, SCR-003). Lower-case names on purpose. -->
+<xmlbible biblename="  Marked-up   Test Bible  ">
+  <information><title>Marked up</title></information>
+  <biblebook bnumber="1" bname="Genesis" bsname="Gn">
+    <chapter cnumber="1">
+      <vers vnumber="1">In the <gr str="7225">beginning</gr> <gr str="430">God</gr> created<note>Or "made"</note> the heaven <STYLE css="x">and</STYLE> the earth.</vers>
+      <vers vnumber="2">And the earth<xref fscope="Jer 4:23"/> was<BR/>without form,
+         and void.</vers>
+      <vers vnumber="3">   </vers>
+      <vers vnumber="4"><NOTE>only a note</NOTE></vers>
+      <vers vnumber="5">First five.</vers>
+      <vers vnumber="5">Second five.</vers>
+      <vers vnumber="x">Bad verse number.</vers>
+      <vers vnumber="0">Verse zero.</vers>
+      <vers vnumber="6">Supplied [was] words stay.</vers>
+    </chapter>
+    <chapter cnumber="0"><vers vnumber="1">Chapter zero.</vers></chapter>
+    <chapter cnumber="two"><vers vnumber="1">Bad chapter.</vers></chapter>
+  </biblebook>
+  <BIBLEBOOK bnumber="2">
+    <CHAPTER cnumber="1"><VERS vnumber="1">No bname here.</VERS></CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK bnumber="67" bname="Tobit">
+    <CHAPTER cnumber="1"><VERS vnumber="1">Apocrypha.</VERS></CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK bnumber="seven" bname="Bad">
+    <CHAPTER cnumber="1"><VERS vnumber="1">Bad book number.</VERS></CHAPTER>
+  </BIBLEBOOK>
+  <BIBLEBOOK bnumber="3" bname="Leviticus">
+    <CHAPTER cnumber="1"><VERS vnumber="1">   </VERS></CHAPTER>
+  </BIBLEBOOK>
+</xmlbible>
