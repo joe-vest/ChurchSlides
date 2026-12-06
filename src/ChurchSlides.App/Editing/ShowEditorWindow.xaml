@@ -170,6 +170,9 @@
                         <WrapPanel DockPanel.Dock="Bottom" Margin="4">
                             <Button Content="+" Click="OnAddSlide" Style="{StaticResource ToolButton}" ToolTip="Add slide (after this one)" />
                             <Button Content="⧉" Click="OnDuplicateSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Duplicate slide" />
+                            <!-- C7.3 decision 6, SCR-022. -->
+                            <Button Content="📖" Click="OnInsertScripture" Style="{StaticResource ToolButton}" ToolTip="Insert Scripture… (after this slide)"
+                                    Visibility="{Binding CanInsertScripture, Converter={StaticResource Visible}}" />
                             <Button Content="🗑" Click="OnDeleteSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Delete slide" />
                             <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
                             <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
@@ -190,6 +193,8 @@
                                         <MenuItem x:Name="NoAutoAdvanceItem" Header="No auto-advance" Click="OnNoAutoAdvance" />
                                         <Separator />
                                         <MenuItem Header="Duplicate slide" Click="OnDuplicateSlide" />
+                                        <MenuItem Header="Insert Scripture…" Click="OnInsertScripture"
+                                                  Visibility="{Binding CanInsertScripture, Converter={StaticResource Visible}}" />
                                         <MenuItem Header="Delete slide" Click="OnDeleteSlide" />
                                     </ContextMenu>
                                 </ListBox.ContextMenu>
@@ -263,6 +268,8 @@
                             </StackPanel.Style>
                             <TextBlock Text="No slides." FontSize="16" HorizontalAlignment="Center" />
                             <Button Content="Add slide" Click="OnAddSlide" Margin="0,8,0,0" Padding="12,4" HorizontalAlignment="Center" />
+                            <Button Content="Insert Scripture…" Click="OnInsertScripture" Margin="0,8,0,0" Padding="12,4" HorizontalAlignment="Center"
+                                    Visibility="{Binding CanInsertScripture, Converter={StaticResource Visible}}" />
                         </StackPanel>
                     </Grid>
                 </DockPanel>

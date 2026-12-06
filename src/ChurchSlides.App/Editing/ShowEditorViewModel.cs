@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ChurchSlides.App.Services;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
@@ -44,6 +45,9 @@ public interface IEditorPrompts
 
     /// <summary>Auto-advance…: the wait in seconds, starting from <paramref name="seconds"/> (C5.2 decision 12). Null when cancelled.</summary>
     string? AskAutoAdvance(string seconds);
+
+    /// <summary>Insert Scripture (SCR-022, C7.3 decision 7): true when the dialog's Insert made slides; false when cancelled.</summary>
+    bool AskInsertScripture(InsertScriptureViewModel dialog);
 
     void ShowError(string message);
 }
@@ -159,6 +163,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private readonly IEditorPrompts prompts;
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
     private readonly Func<string, MediaImport>? importImage;
+    private readonly ScriptureEditing? scripture;
     private readonly UndoHistory<Show, EditorCaret> history = new(UndoSteps, VersionedFile.Serialize);
     private readonly Dictionary<Slide, SlideInfo> infos = new(ReferenceEqualityComparer.Instance);
     private IReadOnlyList<EditorSlideRow> slides = [];
@@ -190,6 +195,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <param name="slideIndex">The slide to open at (C2.5 decision 10).</param>
     /// <param name="importImage">Copies a chosen background image into the Library (LIB-003); null turns Choose image… off.</param>
     /// <param name="audio">The Audio tab's player, file lengths and import (C4.2); null turns playback and Choose file… off.</param>
+    /// <param name="scripture">The Library's Bibles for Insert Scripture (C7.3 decision 5); null turns it off.</param>
     public ShowEditorViewModel(
         IShowEditTarget target,
         LoadedLibrary library,
@@ -197,8 +203,10 @@ public sealed class ShowEditorViewModel : ObservableObject
         Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
         int slideIndex = 0,
         Func<string, MediaImport>? importImage = null,
-        EditorAudioTools? audio = null)
+        EditorAudioTools? audio = null,
+        ScriptureEditing? scripture = null)
     {
+        this.scripture = scripture;
         this.target = target;
         this.library = library;
         this.prompts = prompts;
@@ -525,6 +533,22 @@ public sealed class ShowEditorViewModel : ObservableObject
     public void DuplicateSlide()
     {
         if (HasSlides) ChangeShow(ShowSlides.Duplicate(Show, slideIndex), slideIndex + 1);
+    }
+
+    /// <summary>Insert Scripture… is offered (C7.3 decision 5).</summary>
+    public bool CanInsertScripture => scripture is not null;
+
+    /// <summary>
+    /// SCR-022: the dialog's slides after the current one (or first in an empty Show) as one undo step, the first of them
+    /// selected. Cancel changes nothing.
+    /// </summary>
+    public void InsertScripture()
+    {
+        if (scripture is null) return;
+        var dialog = new InsertScriptureViewModel(Show, library, scripture);
+        if (!prompts.AskInsertScripture(dialog) || dialog.Slides.IsEmpty) return;
+        var index = HasSlides ? slideIndex : -1;
+        ChangeShow(ShowSlides.InsertAfter(Show, index, dialog.Slides), index + 1);
     }
 
     /// <summary>Removes the current slide and its Cues (decision 13). The last slide may go too.</summary>

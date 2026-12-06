@@ -12,6 +12,9 @@ internal sealed class FakePrompts : IEditorPrompts
     public Queue<string?> Images { get; } = new();
     public Queue<string?> AudioFiles { get; } = new();
     public Queue<string?> Waits { get; } = new();
+
+    /// <summary>Plays the Insert Scripture dialog: fills it and presses Insert (true) or Cancel (false).</summary>
+    public Queue<Func<InsertScriptureViewModel, bool>> ScriptureDialogs { get; } = new();
     public List<string> Asked { get; } = [];
     public List<string> Errors { get; } = [];
 
@@ -55,6 +58,12 @@ internal sealed class FakePrompts : IEditorPrompts
     {
         Asked.Add("auto-advance " + seconds);
         return Waits.Dequeue();
+    }
+
+    public bool AskInsertScripture(InsertScriptureViewModel dialog)
+    {
+        Asked.Add("insert scripture");
+        return ScriptureDialogs.Dequeue()(dialog);
     }
 
     public void ShowError(string message) => Errors.Add(message);

@@ -68,20 +68,29 @@ public static class ScriptureItems
         var spec = item.Scripture;
         if (string.IsNullOrWhiteSpace(spec.Reference))
             return new(item with { Generated = null, SlidesEdited = false });
+        var found = Look(spec, sources);
+        if (found.Error is not null)
+            return new(item, found.Error);
+
+        var made = ScriptureGenerator.Generate(spec, found.Bible!, found.Cache!, found.Passage!, sources.Fit);
+        return new(item with { Generated = made.Show, SlidesEdited = false }, null, made.NoReferenceBox);
+    }
+
+    /// <summary>
+    /// The spec's Bible, its opened cache and the parsed reference, or the first error on the way: no Bible chosen, a
+    /// Bible not in the Library, a cache not ready, the parser's (shared with Insert Scripture, C7.3 decision 3).
+    /// </summary>
+    internal static (Bible? Bible, BibleCache? Cache, Passage? Passage, string? Error) Look(ScriptureSpec spec, ScriptureSources sources)
+    {
         if (spec.BibleId.Length == 0)
-            return new(item, NoBible);
+            return (null, null, null, NoBible);
         if (sources.FindBible(spec.BibleId) is not { } bible)
-            return new(item, BibleMissing);
+            return (null, null, null, BibleMissing);
         var opened = sources.OpenBible(bible);
         if (opened.Bible is not { } cache)
-            return new(item, opened.Error);
-
+            return (null, null, null, opened.Error);
         var parsed = ReferenceParser.Parse(spec.Reference, cache.Index);
-        if (parsed.Passage is not { } passage)
-            return new(item, parsed.Error);
-
-        var made = ScriptureGenerator.Generate(spec, bible, cache, passage, sources.Fit);
-        return new(item with { Generated = made.Show, SlidesEdited = false }, null, made.NoReferenceBox);
+        return parsed.Passage is { } passage ? (bible, cache, passage, null) : (null, null, null, parsed.Error);
     }
 
     /// <summary>
@@ -94,13 +103,24 @@ public static class ScriptureItems
         ArgumentNullException.ThrowIfNull(service);
         ArgumentNullException.ThrowIfNull(bibles);
 
-        bool Present(string? id) => id is not null && bibles.Any(b => b.Id.ToString() == id);
         var above = service.Items.Take(Math.Clamp(index, 0, service.Items.Length)).Reverse()
-            .OfType<ScriptureItem>().Select(s => s.Scripture.BibleId).FirstOrDefault(Present);
-        return above
-            ?? (Present(lastBibleId) ? lastBibleId : null)
-            ?? bibles.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase).FirstOrDefault()?.Id.ToString();
+            .OfType<ScriptureItem>().Select(s => s.Scripture.BibleId).FirstOrDefault(id => Present(id, bibles));
+        return above ?? DefaultBible(lastBibleId, bibles);
     }
+
+    /// <summary>
+    /// The Bible with no Service around it (Insert Scripture, SCR-022, C7.3 decision 8): <paramref name="lastBibleId"/>
+    /// while it is in the Library, else the first by name. Null when the Library has none.
+    /// </summary>
+    public static string? DefaultBible(string? lastBibleId, IReadOnlyList<Bible> bibles)
+    {
+        ArgumentNullException.ThrowIfNull(bibles);
+        return Present(lastBibleId, bibles)
+            ? lastBibleId
+            : bibles.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase).FirstOrDefault()?.Id.ToString();
+    }
+
+    private static bool Present(string? id, IReadOnlyList<Bible> bibles) => id is not null && bibles.Any(b => b.Id.ToString() == id);
 
     /// <summary>
     /// Makes the slides of every Scripture Item in the Library's Services that has a reference but none, and saves those

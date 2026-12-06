@@ -551,6 +551,8 @@ public partial class ShowEditorWindow : Window
 
     private void OnDuplicateSlide(object sender, RoutedEventArgs e) => Do(vm.DuplicateSlide);
 
+    private void OnInsertScripture(object sender, RoutedEventArgs e) => Do(vm.InsertScripture);
+
     private void OnDeleteSlide(object sender, RoutedEventArgs e) => Do(vm.DeleteSlide);
 
     private void OnMoveUp(object sender, RoutedEventArgs e) => Do(vm.MoveSlideUp);

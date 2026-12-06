@@ -181,7 +181,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         // Owner, 2026-12-01: Skip, Duplicate and Delete on a right-click; field labels light on the dark background.
         // C5.2 decision 12: Auto-advance… and No auto-advance (shown only on a slide that auto-advances).
         var menu = ((ListBox)window.FindName("SlideList")).ContextMenu!;
-        Assert.Equal(["Skip", "Auto-advance…", "No auto-advance", "Duplicate slide", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
+        Assert.Equal(["Skip", "Auto-advance…", "No auto-advance", "Duplicate slide", "Insert Scripture…", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
         Assert.Empty(FindAll<CheckBox>((DependencyObject)window.FindName("SlideList")));
         var label = FindAll<TextBlock>(window).Single(t => t.Text == "Slide title");
         Assert.NotEqual(Colors.Black, ((SolidColorBrush)label.Foreground).Color);

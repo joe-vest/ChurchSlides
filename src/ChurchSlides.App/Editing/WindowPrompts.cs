@@ -40,6 +40,9 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
     public string? AskAutoAdvance(string seconds) =>
         PromptDialog.Show(Owner, "Go to the next slide after how many seconds?", ["Auto-advance", "Cancel"], withText: true, text: seconds).Text;
 
+    public bool AskInsertScripture(InsertScriptureViewModel dialog) =>
+        new InsertScriptureWindow(dialog) { Owner = Owner is { IsLoaded: true } ? Owner : null }.ShowDialog() == true;
+
     public virtual string? ChooseImage() => OpenImage("Choose the background image");
 
     public string? ChooseAudio()

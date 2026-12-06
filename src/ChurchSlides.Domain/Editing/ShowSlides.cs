@@ -19,6 +19,17 @@ public static class ShowSlides
         return show with { Slides = show.Slides.Insert(index + 1, SlideFactory.CreateBlank(template, label)) };
     }
 
+    /// <summary>
+    /// Slides already made (fresh Ids) after <paramref name="index"/>, in order; -1 puts them first (SCR-022, Insert
+    /// Scripture). Cues and Actions are untouched.
+    /// </summary>
+    public static Show InsertAfter(Show show, int index, IReadOnlyList<Slide> slides)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(index, -1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, show.Slides.Length);
+        return show with { Slides = show.Slides.InsertRange(index + 1, slides) };
+    }
+
     /// <summary>A copy inserted after the slide, with new Slide and Text Box Ids (DEC-005). Its Cues are not copied.</summary>
     public static Show Duplicate(Show show, int index)
     {

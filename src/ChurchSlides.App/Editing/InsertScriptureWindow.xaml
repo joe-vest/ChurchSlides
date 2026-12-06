@@ -1,0 +1,41 @@
+<Window x:Class="ChurchSlides.App.Editing.InsertScriptureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Insert Scripture" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontSize="13">
+    <!-- SCR-022, C7.3 decision 7. DataContext: InsertScriptureViewModel. -->
+    <StackPanel Margin="16">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Label Content="_Bible" Target="{Binding ElementName=BibleBox}" VerticalAlignment="Center" Padding="0" Margin="0,4,10,4" />
+            <ComboBox x:Name="BibleBox" Grid.Column="1" Margin="0,4" ItemsSource="{Binding BibleChoices}" SelectedItem="{Binding Bible}"
+                      DisplayMemberPath="Name" />
+            <Label Grid.Row="1" Content="_Reference" Target="{Binding ElementName=ReferenceBox}" VerticalAlignment="Top" Padding="0" Margin="0,7,10,4" />
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,4">
+                <TextBox x:Name="ReferenceBox" Padding="2,3" Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Such as Rom 8:28-39; Ps 23" />
+                <TextBlock Text="{Binding Error}" Foreground="#C5221F" TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,6">
+                <StackPanel Orientation="Horizontal">
+                    <CheckBox Content="Verse numbers" IsChecked="{Binding ShowVerseNumbers}" Margin="0,0,16,0" />
+                    <CheckBox Content="Reference line" IsChecked="{Binding ShowReferenceLine}" ToolTip="In the Template's box named reference" />
+                </StackPanel>
+                <TextBlock Text="{Binding ReferenceBoxNote}" Foreground="#B06000" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="{Binding NoBiblesText}" Foreground="#B06000" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Insert" IsDefault="True" IsEnabled="{Binding CanInsert}" Click="OnInsert" MinWidth="90" Padding="10,3" />
+            <Button Content="Cancel" IsCancel="True" MinWidth="90" Padding="10,3" Margin="6,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</Window>

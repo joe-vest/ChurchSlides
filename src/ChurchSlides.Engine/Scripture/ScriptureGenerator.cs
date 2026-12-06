@@ -33,13 +33,12 @@ public static class ScriptureGenerator
     /// <summary>A verse number's size relative to the verse text (C7.2 decision 6).</summary>
     public const double NumberScale = 0.6;
 
+    /// <summary>A Scripture Item's slides as a whole Show in the Scripture Category, titled with the reference.</summary>
     public static GeneratedSlides Generate(ScriptureSpec spec, Bible bible, BibleCache cache, Passage passage, SlideFit fit)
     {
         ArgumentNullException.ThrowIfNull(spec);
-        ArgumentNullException.ThrowIfNull(bible);
         ArgumentNullException.ThrowIfNull(cache);
         ArgumentNullException.ThrowIfNull(passage);
-        ArgumentNullException.ThrowIfNull(fit);
 
         var show = new Show
         {
@@ -50,25 +49,53 @@ public static class ScriptureGenerator
             CopyrightPlacement = CopyrightPlacement.None,
             DefaultTemplateId = spec.TemplateId,
         };
-        var template = TemplateResolver.Resolve(new Slide(), show, fit.Templates).Template;
-        var maker = new SlideMaker(spec, bible, cache.Index, template, show, fit);
+        var made = Slides(spec, bible, cache, passage, fit, show, null);
+        return new GeneratedSlides(show with { Slides = made.Slides }, made.NoReferenceBox);
+    }
+
+    /// <summary>
+    /// The slides for <paramref name="passage"/> as they would sit in <paramref name="host"/>, each with
+    /// <paramref name="slideTemplate"/> as its override, fitted to the Template that gives (C7.3 decision 1). The flag
+    /// says a reference line was asked for but that Template has no box for it.
+    /// </summary>
+    public static (ImmutableArray<Slide> Slides, bool NoReferenceBox) Slides(
+        ScriptureSpec spec, Bible bible, BibleCache cache, Passage passage, SlideFit fit, Show host, Id<Template>? slideTemplate)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(bible);
+        ArgumentNullException.ThrowIfNull(cache);
+        ArgumentNullException.ThrowIfNull(passage);
+        ArgumentNullException.ThrowIfNull(fit);
+        ArgumentNullException.ThrowIfNull(host);
+
+        var template = TemplateResolver.Resolve(new Slide { TemplateOverrideId = slideTemplate }, host, fit.Templates).Template;
+        var maker = new SlideMaker(spec, bible, cache.Index, template, slideTemplate, host, fit);
 
         var texts = cache.ReadVerses(passage).ToDictionary(v => v.Key, v => ScriptureText.ForSlide(v.Text));
         var slides = passage.Segments.SelectMany(segment => maker.Segment([.. segment.Select(key => new Unit(key, texts[key]))]));
-        return new GeneratedSlides(show with { Slides = [.. slides] }, spec.ShowReferenceLine && maker.ReferenceBox is null);
+        return ([.. slides], spec.ShowReferenceLine && !HasReferenceBox(template));
     }
+
+    /// <summary>Whether <paramref name="template"/> has a box named <c>reference</c> besides the verse box (SCR-010, C7.2 decision 5).</summary>
+    public static bool HasReferenceBox(Template template) => ReferenceBoxOf(template) is not null;
+
+    /// <summary>The first content box not named <c>reference</c>; the reference box itself if it is the only one.</summary>
+    private static TemplateBox? VerseTemplateBox(Template template) => template.Boxes.FirstOrDefault(b =>
+        !b.IsCopyrightBox && !string.Equals(b.Name, ReferenceBoxName, StringComparison.OrdinalIgnoreCase)) ?? TemplateBoxes.FirstContent(template);
+
+    private static TemplateBox? ReferenceBoxOf(Template template) =>
+        TemplateBoxes.Find(template, ReferenceBoxName) is { } box && box != VerseTemplateBox(template) ? box : null;
 
     /// <summary>A whole verse or a piece of one: what slides are packed from.</summary>
     private readonly record struct Unit(VerseKey Key, string Text);
 
-    private sealed class SlideMaker(ScriptureSpec spec, Bible bible, BibleIndex index, Template template, Show show, SlideFit fit)
+    private sealed class SlideMaker(
+        ScriptureSpec spec, Bible bible, BibleIndex index, Template template, Id<Template>? slideTemplate, Show host, SlideFit fit)
     {
-        /// <summary>The first content box not named <c>reference</c>; the reference box itself if it is the only one.</summary>
-        private readonly TemplateBox? verseBox = template.Boxes.FirstOrDefault(b =>
-            !b.IsCopyrightBox && !string.Equals(b.Name, ReferenceBoxName, StringComparison.OrdinalIgnoreCase)) ?? TemplateBoxes.FirstContent(template);
+        private readonly TemplateBox? verseBox = VerseTemplateBox(template);
 
         /// <summary>Null when the Template has no box named <c>reference</c> other than the verse box (C7.2 decision 5).</summary>
-        public TemplateBox? ReferenceBox => TemplateBoxes.Find(template, ReferenceBoxName) is { } box && box != verseBox ? box : null;
+        private readonly TemplateBox? referenceBox = ReferenceBoxOf(template);
 
         /// <summary>The slides of one segment: pieces, greedy count, then the balanced split.</summary>
         public IEnumerable<Slide> Segment(IReadOnlyList<Unit> verses)
@@ -202,7 +229,7 @@ public static class ScriptureGenerator
             {
                 Templates = fit.Templates,
                 Library = fit.Settings,
-                Show = show with { Slides = [slide] },
+                Show = host with { Slides = [slide] },
                 Position = new SlidePosition(true, true),
             });
             var verses = VerseBoxOf(slide)?.Id;
@@ -212,16 +239,16 @@ public static class ScriptureGenerator
         private SlideTextBox? VerseBoxOf(Slide slide) =>
             slide.TextBoxes.FirstOrDefault(b => verseBox is not null && b.TemplateBoxName == verseBox.Name);
 
-        /// <summary>One slide: the verses as one paragraph in the verse box, its own reference line, labelled with it.</summary>
+        /// <summary>One slide: the verses as one paragraph in the verse box, its own reference line, labelled with it, with the override.</summary>
         private Slide Make(IReadOnlyList<Unit> units)
         {
             var reference = ReferenceText.For([.. units.Select(u => u.Key).Distinct()], index);
             var blank = SlideFactory.CreateBlank(template, reference);
             var boxes = blank.TextBoxes.Select(box =>
                 box.TemplateBoxName == verseBox?.Name ? box with { Content = Verses(units) }
-                : spec.ShowReferenceLine && box.TemplateBoxName == ReferenceBox?.Name ? box with { Content = Plain($"{reference} ({bible.Abbreviation})") }
+                : spec.ShowReferenceLine && box.TemplateBoxName == referenceBox?.Name ? box with { Content = Plain($"{reference} ({bible.Abbreviation})") }
                 : box);
-            return blank with { TextBoxes = [.. boxes] };
+            return blank with { TextBoxes = [.. boxes], TemplateOverrideId = slideTemplate };
         }
 
         private RichText Verses(IReadOnlyList<Unit> units)

@@ -151,4 +151,33 @@ public class ShowSlidesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => ShowSlides.Duplicate(Verses(2), -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => ShowSlides.AddAfter(Verses(2), 2, Tpl(1)));
     }
+
+    // ---- SCR-022: Insert Scripture (C7.3 decision 4) ----
+
+    private static Slide Labelled(string label) => new() { Id = Id<Slide>.New(), Label = label };
+
+    [Fact]
+    public void SCR_022_InsertAfter_puts_slides_after_the_index_in_order()
+    {
+        var show = ShowSlides.InsertAfter(Verses(3), 1, [Labelled("A"), Labelled("B")]);
+
+        Assert.Equal(["S1", "S2", "A", "B", "S3"], Labels(show));
+    }
+
+    [Fact]
+    public void SCR_022_InsertAfter_minus_one_puts_them_first()
+    {
+        var show = ShowSlides.InsertAfter(Verses(2), -1, [Labelled("A"), Labelled("B")]);
+
+        Assert.Equal(["A", "B", "S1", "S2"], Labels(show));
+    }
+
+    [Fact]
+    public void SCR_022_InsertAfter_into_an_empty_Show()
+    {
+        var show = ShowSlides.InsertAfter(ShowOf([]), -1, [Labelled("A")]);
+
+        Assert.Equal(["A"], Labels(show));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ShowSlides.InsertAfter(Verses(2), 2, [Labelled("A")]));
+    }
 }

@@ -130,5 +130,7 @@ internal sealed class FakeTemplatePrompts : ITemplateEditorPrompts
 
     public string? ChooseAudio() => throw new NotSupportedException("The Template editor asks for no audio.");
 
+    public bool AskInsertScripture(InsertScriptureViewModel dialog) => throw new NotSupportedException("The Template editor has no Insert Scripture.");
+
     public string? AskAutoAdvance(string seconds) => throw new NotSupportedException("The Template editor has no Actions.");
 }

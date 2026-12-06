@@ -206,6 +206,8 @@ internal sealed class FakeServicePrompts : IServicePrompts
 
     public string? ChooseAudio() => throw new NotSupportedException("The Service editor asks for no audio.");
 
+    public bool AskInsertScripture(InsertScriptureViewModel dialog) => throw new NotSupportedException("Insert Scripture is in the Show editor.");
+
     public string? AskAutoAdvance(string seconds) => throw new NotSupportedException("Auto-advance is in the Show editor.");
 
     public void ShowError(string message) => Errors.Add(message);
