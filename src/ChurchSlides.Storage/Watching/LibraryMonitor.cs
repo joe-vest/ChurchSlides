@@ -144,6 +144,7 @@ public sealed class LibraryMonitor
             LibraryFileKind.Service => From(_files.Load<Service>(path, v => v.Id.Value), classified),
             LibraryFileKind.Template => From(_files.Load<Template>(path, v => v.Id.Value), classified),
             LibraryFileKind.ServiceTemplate => From(_files.Load<ServiceTemplate>(path, v => v.Id.Value), classified),
+            LibraryFileKind.Bible => From(_files.Load<Bible>(path, v => v.Id.Value), classified),
             LibraryFileKind.ServiceState => From(_files.Load<ServiceState>(path, v => v.ServiceId.Value), classified),
             LibraryFileKind.Categories => From(_files.Load<CategoryList>(path), classified),
             _ => From(_files.Load<LibrarySettings>(path), classified),
@@ -164,7 +165,7 @@ public sealed class LibraryMonitor
     private List<string> EnumerateFiles()
     {
         var all = new List<string>();
-        foreach (var folder in new[] { Layout.ShowsFolder, Layout.ServicesFolder, Layout.TemplatesFolder, Layout.ServiceTemplatesFolder, Layout.ServiceStateFolder })
+        foreach (var folder in new[] { Layout.ShowsFolder, Layout.ServicesFolder, Layout.TemplatesFolder, Layout.ServiceTemplatesFolder, Layout.ServiceStateFolder, Layout.BiblesFolder })
             if (Directory.Exists(folder)) all.AddRange(Directory.EnumerateFiles(folder));
         all.Add(Layout.CategoriesFile);
         all.Add(Layout.SettingsFile);

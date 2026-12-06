@@ -125,4 +125,57 @@ public class LoadedLibraryTests
         Assert.NotNull(loaded.FindShow(I<Show>(10)));
         Assert.Equal(3, loaded.Services.Count);
     }
+
+    // ---- C7.1b: Bibles (LIB-007, SCR-004) ----
+
+    private static Bible Bible(int n, string name, string abbreviation) =>
+        new() { Id = I<Bible>(n), Name = name, Abbreviation = abbreviation };
+
+    [Fact]
+    public void SCR_004_load_reads_the_bibles_listed_by_name()
+    {
+        using var lib = Standard().With(Bible(20, "New King James Version", "NKJV"), Bible(21, "English Standard Version", "ESV"));
+
+        var loaded = LoadedLibrary.Load(lib.Library);
+
+        Assert.Equal(["ESV", "NKJV"], loaded.Bibles.Select(b => b.Abbreviation));
+        Assert.Equal("NKJV", loaded.FindBible(I<Bible>(20))?.Abbreviation);
+        Assert.Null(loaded.FindBible(I<Bible>(22)));
+    }
+
+    [Fact]
+    public void LIB_007_another_machines_new_changed_and_removed_bibles_are_applied_and_reported()
+    {
+        using var lib = Standard().With(Bible(20, "New King James Version", "NKJV"));
+        var loaded = LoadedLibrary.Load(lib.Library);
+        lib.Library.Monitor.Scan();
+
+        lib.Elsewhere(Bible(21, "English Standard Version", "ESV"), Bible(20, "NKJV", "NKJV"));
+        var changes = loaded.Apply(lib.Library.Monitor.Rescan(), lib.Library);
+
+        Assert.True(changes.Bibles);
+        Assert.False(changes.IsEmpty);
+        Assert.Equal(["English Standard Version", "NKJV"], loaded.Bibles.Select(b => b.Name));
+
+        File.Delete(Path.Combine(lib.Root, "bibles", $"{I<Bible>(21)}.json"));
+        changes = loaded.Apply(lib.Library.Monitor.Rescan(), lib.Library);
+
+        Assert.True(changes.Bibles);
+        Assert.Equal(["NKJV"], loaded.Bibles.Select(b => b.Name));
+    }
+
+    [Fact]
+    public void SCR_004_put_takes_our_own_imported_or_saved_bible()
+    {
+        using var lib = Standard();
+        var loaded = LoadedLibrary.Load(lib.Library);
+
+        loaded.Put(Bible(20, "NKJV", "NKJV"));
+        loaded.Put(Bible(21, "ESV", "ESV"));
+        loaded.Put(Bible(20, "New King James Version", "NKJV"));
+
+        Assert.Equal(["ESV", "New King James Version"], loaded.Bibles.Select(b => b.Name));
+        Assert.True(LibraryChanges.OwnBibles().Bibles);
+        Assert.True(LibraryChanges.OwnBibles().IsOwn);
+    }
 }

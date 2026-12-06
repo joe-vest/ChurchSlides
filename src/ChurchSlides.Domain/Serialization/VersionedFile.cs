@@ -34,6 +34,7 @@ public static class SchemaVersions
     public const int LibrarySettings = 2; // C5.1c: Timers moved to the Library
     public const int ServiceState = 1;
     public const int ServiceUsageLog = 1;
+    public const int Bible = 1;
 
     public static int Current<T>()
     {
@@ -46,6 +47,7 @@ public static class SchemaVersions
         if (type == typeof(LibrarySettings)) return LibrarySettings;
         if (type == typeof(ServiceState)) return ServiceState;
         if (type == typeof(ServiceUsageLog)) return ServiceUsageLog;
+        if (type == typeof(Bible)) return Bible;
         throw new ArgumentException($"{type.Name} is not a Library file type.");
     }
 }

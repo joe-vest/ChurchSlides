@@ -29,6 +29,7 @@ public class SerializationTests
     [Fact] public void CategoryList_round_trips() => AssertRoundTrips(SampleData.Categories());
     [Fact] public void ServiceState_round_trips() => AssertRoundTrips(SampleData.ServiceState());
     [Fact] public void LibrarySettings_round_trips() => AssertRoundTrips(SampleData.Settings());
+    [Fact] public void SCR_004_Bible_round_trips() => AssertRoundTrips(SampleData.Bible());
 
     [Fact]
     public void Show_fields_survive_a_round_trip()

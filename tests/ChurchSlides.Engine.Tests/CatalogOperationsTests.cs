@@ -270,6 +270,7 @@ public sealed class CatalogOperationsTests : IDisposable
         public IObjectRepository<Service> Services => inner.Services;
         public IObjectRepository<Template> Templates => inner.Templates;
         public IObjectRepository<ServiceTemplate> ServiceTemplates => inner.ServiceTemplates;
+        public IObjectRepository<Bible> Bibles => inner.Bibles;
         public IServiceStateRepository ServiceStates => inner.ServiceStates;
         public ISingletonRepository<CategoryList> Categories => inner.Categories;
         public ISingletonRepository<LibrarySettings> Settings => inner.Settings;

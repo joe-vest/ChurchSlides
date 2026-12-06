@@ -125,6 +125,18 @@ public static class SaveValidation
     public const int MinCrossfadeMilliseconds = 100;
     public const int MaxCrossfadeMilliseconds = 1000;
 
+    /// <summary>SCR-004: a display name and an abbreviation of at most <see cref="Bible.MaxAbbreviationLength"/> characters.</summary>
+    public static IReadOnlyList<string> Validate(Bible bible)
+    {
+        var problems = new List<string>();
+        if (bible.Id.IsEmpty) problems.Add("Bible: the Id is empty.");
+        if (string.IsNullOrWhiteSpace(bible.Name)) problems.Add("Bible: the name is empty.");
+        if (string.IsNullOrWhiteSpace(bible.Abbreviation)) problems.Add("Bible: the abbreviation is empty.");
+        else if (bible.Abbreviation.Length > Bible.MaxAbbreviationLength)
+            problems.Add($"Bible: the abbreviation can be at most {Bible.MaxAbbreviationLength} characters.");
+        return problems;
+    }
+
     public static IReadOnlyList<string> Validate(ServiceState state) =>
         state.ServiceId.IsEmpty ? ["Service state: the Service Id is empty."] : [];
 

@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\ChurchSlides.Scripture.Tests\Fixtures\kjv-sample.xml" Link="Fixtures\kjv-sample.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ChurchSlides.Scripture.Tests\Fixtures\broken.xml" Link="Fixtures\broken.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
     <ProjectReference Include="..\..\src\ChurchSlides.Storage\ChurchSlides.Storage.csproj" />
     <ProjectReference Include="..\..\src\ChurchSlides.Engine\ChurchSlides.Engine.csproj" />

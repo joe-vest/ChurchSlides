@@ -302,6 +302,8 @@ internal static class SampleData
         LogPromptDeclined = true,
     };
 
+    public static Bible Bible() => new() { Id = I<Bible>(8), Name = "English Standard Version", Abbreviation = "ESV" };
+
     public static CategoryList Categories() => new()
     {
         Categories =

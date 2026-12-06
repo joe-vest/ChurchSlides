@@ -2,11 +2,11 @@ using System.Text.RegularExpressions;
 
 namespace ChurchSlides.Storage.Watching;
 
-public enum LibraryFileKind { Show, Service, Template, ServiceTemplate, ServiceState, Categories, Settings }
+public enum LibraryFileKind { Show, Service, Template, ServiceTemplate, ServiceState, Categories, Settings, Bible }
 
 public enum LibraryFileClass
 {
-    /// <summary>Not a Library file: sync noise, media, logs, unknown folders (decision 2).</summary>
+    /// <summary>Not a Library file: sync noise, media, a Bible's <c>.xml</c>, logs, unknown folders (decision 2).</summary>
     Ignored,
 
     /// <summary>A <c>.json</c> file in an object folder named by a GUID. Its contents must carry the same Id.</summary>
@@ -71,6 +71,7 @@ public static partial class LibraryFileNames
         "templates" => LibraryFileKind.Template,
         "service-templates" => LibraryFileKind.ServiceTemplate,
         "service-state" => LibraryFileKind.ServiceState,
+        "bibles" => LibraryFileKind.Bible,
         _ => null,
     };
 }

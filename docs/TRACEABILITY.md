@@ -15,13 +15,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | PLT-009 | MUST | C0.2-C0.4 | todo |
 | LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath; C2.6b: Settings, This computer tab, SettingsViewModelTests.LIB_001_*) |
 | LIB-002 | MUST | C1.3 | done |
-| LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*; C3.1b: a Template background image is copied in at Save, TemplateEditorViewModelTests.LIB_003_*) |
+| LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*; C3.1b: a Template background image is copied in at Save, TemplateEditorViewModelTests.LIB_003_*; C7.1b: a Bible's XML is copied in and its record holds no path, BibleFilesTests.LIB_003_*) |
 | LIB-004 | MUST | C1.3, C5.1c | done (C1.3: read-only newer files, migration chain; C5.1ca: the first real steps, Service, Service Template and library.json to version 2, LibraryMigrations, end to end through FolderLibrary, SchemaAndValidationTests.LIB_004_*; dropped Timers logged, CompositionTests.LIB_004_TMR_001_*) |
 | LIB-005 | MUST | C1.3 | done |
 | LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; C2.6a: library.json through SettingsOperations, SettingsOperationsTests.LIB_006_*; C2.6b: Reload or Cancel in the Settings window, SettingsViewModelTests.LIB_006_*; C3.1a: TemplateEditSession, TemplateEditSessionTests.LIB_006_*, Templates.Rename on a deleted file, TemplateOperationsTests.LIB_006_*; the editor's prompts in C3.1b |
-| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*; C2.6b: the Settings window does the same, SettingsViewModelTests.LIB_007_*) |
+| LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*; C2.6b: the Settings window does the same, SettingsViewModelTests.LIB_007_*; C7.1b: Bibles, LoadedLibraryTests.LIB_007_another_machines_*) |
 | LIB-008 | MUST | C1.3 | done |
-| LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected; panel in C9.1) |
+| LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected, C7.1b: in `bibles/` too; panel in C9.1) |
 | LIB-010 | MUST | C1.4 | done (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; C2.2b: startup prompt; C2.6b: Choose another folder… and restart, SettingsViewModelTests.LIB_010_*) |
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
@@ -233,10 +233,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | REM-008 | SHOULD | C8.1 | todo |
 | REM-009 | MUST NOT | C8.1 | todo |
 | REM-010 | SHOULD | C8.1 | todo |
-| SCR-001 | MUST | C7.1a/b | C7.1a done (reader, cache), C7.1b todo |
+| SCR-001 | MUST | C7.1a/b | done headless: C7.1a reader and cache, C7.1b `BibleImport` copies the XML to `bibles/{id}.xml` (BibleImportTests.SCR_001_*); the import dialog is C7.2 |
 | SCR-002 | MUST | C7.1a | done |
 | SCR-003 | MUST | C7.1a | done |
-| SCR-004 | MUST | C7.1b | todo |
+| SCR-004 | MUST | C7.1b | done headless (C7.1b: `Bible` record in `bibles/{id}.json`, name and abbreviation required, abbreviation at most 10 characters, `biblename` as the default name; BibleFilesTests.SCR_004_*, BibleImportTests.SCR_004_*); the dialog is C7.2 |
 | SCR-005 | MUST | C7.1a | done |
 | SCR-006 | MUST | C7.1a | done |
 | SCR-007 | MUST | C7.2 | todo |
