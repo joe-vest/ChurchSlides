@@ -277,7 +277,7 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Do:** Rehearse → Live switch while presenting; per-Service log files written while Live, with replace semantics and no dialogs; CSV export by date range in Settings.
 - **Tests:** AS-07 end to end, including idempotent logging and distinct-Service counting.
 
-#### C6.2: Pre-service check. Size M
+#### C6.2: Pre-service check. Size M (split C6.2a headless, C6.2b Home panel; plan agreed 2026-12-06)
 - **FRD:** CHK-001..004, ACT-041, LIB-011, TPL-027, SLD-028.
 - **Do:** `ICheckRule` per CHK-001 item (including the zero-delay Action cycle rule); panel with click-through; per-Service dismissals in the Service state file; auto-run when presenting starts.
 

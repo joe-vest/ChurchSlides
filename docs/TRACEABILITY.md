@@ -249,10 +249,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SCR-014 | COULD | C7.2 | todo |
 | SCR-015 | COULD | C7.2 | todo |
 | SCR-016 | MUST NOT | C7.2 | todo |
-| CHK-001 | MUST | C6.2 | todo |
-| CHK-002 | MUST | C6.2 | todo |
-| CHK-003 | SHOULD | C6.2 | todo |
-| CHK-004 | SHOULD | C6.2 | todo |
+| CHK-001 | MUST | C6.2a, C6.2b, C7 | todo (rules C6.2a, inputs from the App C6.2b; Scripture Items in C7) |
+| CHK-002 | MUST | C6.2a, C6.2b | todo |
+| CHK-003 | SHOULD | C6.2b | todo |
+| CHK-004 | SHOULD | C6.2b | todo |
 | SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*; C2.7: a copy editor's Save asks over the copy editor, ServiceSlideEditingTests.SAFE_001_*; C3.1a: Template drafts, TemplateEditSessionTests.SAFE_001_*; C3.1b: Template editor draft and close prompt, TemplateEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
 | SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_002_*) |
 | SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*; C3.1b: whole-Template history, 50 steps, TemplateEditorViewModelTests.SAFE_003_*) |

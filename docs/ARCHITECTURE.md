@@ -241,7 +241,7 @@ Logging is best effort (C6.1, DEC-011): no dialogs and no safety nets. `UsageLog
 
 ### 6.7 Pre-service check (CHK)
 
-`CheckService` runs a list of `ICheckRule`s (one per CHK-001 bullet) over the Service plus resolved models and returns `Warning(severity, message, itemId?, slideId?)`. Rules are independent, so adding one is trivial. Dismissals are stored in the Service state file (LIB-013), keyed by rule and target. It never blocks (DEC-012). The zero-delay loop rule builds a small graph of "slide X, when displayed with no delay, goes to slide Y" and reports any cycle.
+`ServiceCheck` (Engine, `Check/`) runs a list of `ICheckRule`s (one per CHK-001 bullet) over the Service plus the resolved models of its displayable slides (Skipped slides aren't checked) and returns `CheckWarning(rule, target, message, itemId?, slideId?)`. There is no severity: every row is a warning. Rules are independent, so adding one is trivial. Anything WPF or OS-bound comes in as plain inputs from the App, so Engine stays free of WPF: an overflow function (the App passes `TextLayout`, SLD-028), a media-exists function, the Library problems (LIB-009) and whether the Output is full screen on a second display (LIVE-002). Dismissals are stored in the Service state file (LIB-013), keyed by rule and a stable target text, and hidden until Show again. It never blocks (DEC-012). The check runs on demand from the Home screen's check panel and once after presenting starts (CHK-004, at Background priority after the first slide is shown); it isn't re-run on every edit. The zero-delay loop rule builds a small graph of "slide X, when displayed (or entered from another Show) with no delay, goes to slide Y" and reports any cycle (C6.2 decision 7).
 
 ---
 
