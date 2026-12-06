@@ -61,7 +61,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, a) => log.Write($"Fatal exception: {a.ExceptionObject}");
         log.Write("Starting");
 
-        var folder = LibraryPrompt.Resolve(new LocalSettingsStore(paths), log);
+        var folder = LibraryPrompt.Resolve(new LocalSettingsStore(paths), log, paths.BibleCacheFolder);
         if (folder is null)
         {
             Shutdown();
@@ -135,7 +135,8 @@ public partial class App : Application
         var model = new SettingsViewModel(
             c.Settings(), c.Loaded, c.Library.Layout, new LocalSettingsStore(paths), c.Library.Layout.Root, () => c.Displays,
             c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts,
-            new CcliReportViewModel(c.Library.UsageLogs, c.Clock, prompts, line => log?.Write(line)));
+            new CcliReportViewModel(c.Library.UsageLogs, c.Clock, prompts, line => log?.Write(line)),
+            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges));
         var window = new SettingsWindow(model);
         prompts.Owner = window;
         c.LibraryChanged += model.OnLibraryChanged;

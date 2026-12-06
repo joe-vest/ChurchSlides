@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.App.Editing;
 
 namespace ChurchSlides.App.Settings;
@@ -37,6 +39,12 @@ public interface ISettingsPrompts
     /// <summary>Timers tab Add Timer… (TMR-001): a new name. Null when cancelled.</summary>
     string? AskTimerName();
 
+    /// <summary>Settings ▸ Bibles Import… (SCR-001): a Zefania XML file. Null when cancelled.</summary>
+    string? ChooseBibleFile();
+
+    /// <summary>Import… and Edit… (SCR-004): a Bible's name and abbreviation, preset. Null when cancelled.</summary>
+    BibleNames? AskBibleNames(string heading, string name, string abbreviation);
+
     void ShowError(string message);
 }
 
@@ -70,6 +78,48 @@ public sealed class SettingsPrompts(Window? owner) : WindowPrompts(owner), ISett
     {
         var dialog = new SaveFileDialog { Title = "Export the CCLI report", FileName = defaultName, DefaultExt = ".csv", Filter = "CSV files (*.csv)|*.csv" };
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
+    public string? ChooseBibleFile()
+    {
+        var dialog = new OpenFileDialog { Title = "Import a Bible", Filter = "Zefania XML Bibles (*.xml)|*.xml" };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+    }
+
+    /// <summary>A small dialog with the two boxes; Enter presses the first button.</summary>
+    public BibleNames? AskBibleNames(string heading, string name, string abbreviation)
+    {
+        var nameBox = new TextBox { Text = name, MinWidth = 280, Margin = new Thickness(0, 2, 0, 10) };
+        var abbreviationBox = new TextBox { Text = abbreviation, Width = 120, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 12) };
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(new TextBlock { Text = "Name" });
+        panel.Children.Add(nameBox);
+        panel.Children.Add(new TextBlock { Text = $"Abbreviation, shown on the reference line (at most {Bible.MaxAbbreviationLength} characters)" });
+        panel.Children.Add(abbreviationBox);
+
+        var dialog = new Window
+        {
+            Title = heading,
+            Content = panel,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false,
+            WindowStartupLocation = Owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
+            Owner = Owner is { IsLoaded: true } ? Owner : null,
+        };
+        var ok = new Button { Content = heading.StartsWith("Import", StringComparison.Ordinal) ? "Import" : "Save", MinWidth = 90, IsDefault = true, Margin = new Thickness(6, 0, 0, 0) };
+        var cancel = new Button { Content = "Cancel", MinWidth = 90, IsCancel = true, Margin = new Thickness(6, 0, 0, 0) };
+        ok.Click += (_, _) => dialog.DialogResult = true;
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        panel.Children.Add(buttons);
+        dialog.Loaded += (_, _) =>
+        {
+            nameBox.Focus();
+            nameBox.SelectAll();
+        };
+        return dialog.ShowDialog() == true ? new BibleNames(nameBox.Text, abbreviationBox.Text) : null;
     }
 
     public string? ChooseFolder()

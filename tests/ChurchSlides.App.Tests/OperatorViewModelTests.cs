@@ -28,7 +28,7 @@ public sealed class OperatorViewModelTests : IDisposable
     private string LibraryFolder => Path.Combine(root, "Library");
     private string LocalFolder => Path.Combine(root, "Local");
 
-    public OperatorViewModelTests() => Assert.Empty(SampleLibrary.Write(new FolderLibrary(LibraryFolder)));
+    public OperatorViewModelTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles")));
 
     /// <summary>The image cache may still be writing a pre-rendered background when the test ends: retry, then leave it.</summary>
     public void Dispose()
@@ -817,10 +817,9 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.Empty(vm.Check.Rows);
 
         Dispatching.Until(() => vm.IsCheckOpen);
-        // The sample's Placeholder, missing Show and audio file, and one display only (LIVE-002); until C7.2b generates
-        // them on create, the Scripture reading's slides too.
+        // The sample's Placeholder, missing Show and audio file, and one display only (LIVE-002).
         Assert.Equal(
-            [CheckRules.Placeholder, CheckRules.MissingShow, CheckRules.ScriptureSlides, CheckRules.MissingMedia, CheckRules.OutputDisplay],
+            [CheckRules.Placeholder, CheckRules.MissingShow, CheckRules.MissingMedia, CheckRules.OutputDisplay],
             vm.Check.Rows.Select(r => r.Warning.Rule));
     });
 
@@ -837,7 +836,7 @@ public sealed class OperatorViewModelTests : IDisposable
         Dispatching.For(200);
 
         Assert.False(vm.IsCheckOpen);
-        Assert.Equal("5 dismissed", vm.Check.DismissedText);
+        Assert.Equal("4 dismissed", vm.Check.DismissedText);
     });
 
     [Fact]
@@ -861,7 +860,7 @@ public sealed class OperatorViewModelTests : IDisposable
 
         vm.CheckCommand.Execute(null);
         Assert.True(vm.IsCheckOpen);
-        Assert.Equal("Check: 5 warnings", vm.Check.Header);
+        Assert.Equal("Check: 4 warnings", vm.Check.Header);
 
         vm.CheckCommand.Execute(null);
         Assert.False(vm.IsCheckOpen);
@@ -919,7 +918,7 @@ public sealed class OperatorViewModelTests : IDisposable
 
         Assert.Equal(Visibility.Visible, panel.Visibility);
         var texts = Descendants<TextBlock>(panel).Select(t => t.Text).ToList();
-        Assert.Contains("Check: 5 warnings", texts);
+        Assert.Contains("Check: 4 warnings", texts);
         Assert.Contains(vm.Check.Rows[0].Message, texts);
         window.Close();
     });

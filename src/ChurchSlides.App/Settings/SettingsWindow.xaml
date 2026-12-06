@@ -277,6 +277,39 @@
                     </Grid>
                 </DockPanel>
             </TabItem>
+            <!-- C7.2b, SCR-001, SCR-004: the Library's Bibles. Import and Edit save at once. -->
+            <TabItem x:Name="BiblesTab" Header="Bibles">
+                <DockPanel DataContext="{Binding Bibles}">
+                    <TextBlock DockPanel.Dock="Top" Foreground="#5F6368" Margin="0,0,0,8" TextWrapping="Wrap"
+                               Text="Bibles for Scripture readings, shared by every computer that uses this Library. Import and Edit save at once." />
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Import…" Click="OnImportBible" ToolTip="A Zefania XML Bible file" />
+                        <Button Content="Edit…" Click="OnEditBible" IsEnabled="{Binding HasSelected}" ToolTip="The name and abbreviation" />
+                    </StackPanel>
+                    <Grid>
+                        <TextBlock Text="The Library has no Bibles. Import one to add Scripture readings to a Service." Foreground="#5F6368">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Rows.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ListView x:Name="BibleList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MouseDoubleClick="OnEditBible">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" Width="320" />
+                                    <GridViewColumn Header="Abbreviation" DisplayMemberBinding="{Binding Abbreviation}" Width="120" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
             <TabItem Header="This computer">
                 <Grid>
                     <Grid.ColumnDefinitions>

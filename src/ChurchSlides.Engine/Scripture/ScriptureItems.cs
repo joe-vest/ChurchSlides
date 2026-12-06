@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
@@ -99,5 +100,32 @@ public static class ScriptureItems
         return above
             ?? (Present(lastBibleId) ? lastBibleId : null)
             ?? bibles.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase).FirstOrDefault()?.Id.ToString();
+    }
+
+    /// <summary>
+    /// Makes the slides of every Scripture Item in the Library's Services that has a reference but none, and saves those
+    /// Services: Create sample Library's last step, with the App's measure (C7.2 decision 13). The problems, if any.
+    /// </summary>
+    public static IReadOnlyList<string> GenerateMissing(ILibrary library, string cacheFolder, Func<RenderModel, IEnumerable<Id<SlideTextBox>?>> overflowing)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+        var loaded = LoadedLibrary.Load(library);
+        var sources = ScriptureSources.For(loaded, library.Layout, cacheFolder, overflowing);
+        var problems = new List<string>();
+        foreach (var service in loaded.Services)
+        {
+            var items = service.Items.Select(item =>
+            {
+                if (item is not ScriptureItem { Generated: null } scripture || string.IsNullOrWhiteSpace(scripture.Scripture.Reference)) return item;
+                var edit = Regenerate(scripture, sources);
+                if (edit.Error is { } error) problems.Add($"{service.Name}, {scripture.Scripture.Reference}: {error}");
+                return edit.Item;
+            }).ToImmutableArray();
+            if (items.SequenceEqual(service.Items)) continue;
+
+            var saved = library.Services.Save(service with { Items = items }, library.Services.Load(service.Id)?.Stamp);
+            if (!saved.Succeeded) problems.Add($"{service.Name}: {saved.Error ?? saved.Outcome.ToString()}");
+        }
+        return problems;
     }
 }

@@ -98,6 +98,23 @@ public class LocalDataTests
         Assert.Null(loaded.OutputDisplay);
     }
 
+    // ---- SVC-002: the Bible last chosen on this computer (C7.2 decision 14) ----
+
+    [Fact]
+    public void SVC_002_the_last_chosen_Bible_round_trips_and_is_optional()
+    {
+        using var temp = new TempFolder();
+        var store = new LocalSettingsStore(new LocalDataPaths(temp.Path));
+        var settings = new LocalSettings { LibraryPath = @"D:\Lib", LastBibleId = "0f8fad5b-d9cb-469f-a165-70867728950e" };
+
+        store.Save(settings);
+
+        Assert.Equal(settings, store.Load());
+        Assert.Contains("\"schemaVersion\": 1", File.ReadAllText(temp.Combine("settings.json")));
+        store.Save(settings with { LastBibleId = null });
+        Assert.DoesNotContain("lastBibleId", File.ReadAllText(temp.Combine("settings.json")));
+    }
+
     // ---- SAFE-001 / SAFE-002 ----
 
     [Fact]

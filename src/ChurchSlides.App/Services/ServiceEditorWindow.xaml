@@ -154,6 +154,8 @@
                                     ToolTip="A slide for this Service only, to edit (Edit slides…)" />
                             <Button Content="Add Placeholder…" Click="OnAddPlaceholder" Style="{StaticResource ToolButton}"
                                     ToolTip="An empty slot to fill each week from the Catalog" />
+                            <Button Content="Add Scripture" Click="OnAddScripture" Style="{StaticResource ToolButton}"
+                                    ToolTip="A Bible reading: type its reference and the slides are made" />
                             <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding CanRemove}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
                             <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
                             <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
@@ -200,8 +202,17 @@
                         </ListBox>
                     </DockPanel>
 
-                    <!-- The Catalog search to add from (decision 6): search, Enter, search, Enter. -->
+                    <!-- The Catalog search to add from (decision 6): search, Enter, search, Enter. Hidden while a Scripture Item is selected. -->
                     <DockPanel Grid.Column="2">
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsScriptureSelected}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
                         <TextBlock x:Name="SearchHeadingText" DockPanel.Dock="Top" Text="{Binding SearchHeading}" Style="{StaticResource ColumnHeading}" />
                         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
                             <Button x:Name="AddButton" DockPanel.Dock="Right" Content="{Binding AddButtonText}" Click="OnAdd" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0"
@@ -209,6 +220,56 @@
                         </DockPanel>
                         <catalog:ShowSearchView x:Name="SearchView" DataContext="{Binding Search}" />
                     </DockPanel>
+
+                    <!-- C7.2 decision 9: the selected Scripture Item. Text boxes commit on Enter or on leaving them. -->
+                    <Border Grid.Column="2" Visibility="{Binding IsScriptureSelected, Converter={StaticResource Visible}}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel DataContext="{Binding Scripture}">
+                                <TextBlock Text="Scripture" Style="{StaticResource ColumnHeading}" />
+                                <Grid IsEnabled="{Binding CanEdit}" ToolTip="{Binding CanEditToolTip}" ToolTipService.ShowOnDisabled="True">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Label" VerticalAlignment="Center" Margin="0,4,10,4" />
+                                    <TextBox x:Name="ScriptureLabelBox" Grid.Column="1" Margin="0,4" Padding="2,3" PreviewKeyDown="OnValueKey"
+                                             Text="{Binding Label, UpdateSourceTrigger=LostFocus}"
+                                             ToolTip="Such as Old Testament reading: shown while the reference is empty" />
+                                    <TextBlock Grid.Row="1" Text="Bible" VerticalAlignment="Center" Margin="0,4,10,4" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,4" ItemsSource="{Binding BibleChoices}" SelectedItem="{Binding Bible}"
+                                              DisplayMemberPath="Name" />
+                                    <TextBlock Grid.Row="2" Text="Reference" VerticalAlignment="Top" Margin="0,7,10,4" />
+                                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,4">
+                                        <TextBox x:Name="ReferenceBox" Padding="2,3" PreviewKeyDown="OnValueKey"
+                                                 Text="{Binding Reference, UpdateSourceTrigger=LostFocus}" ToolTip="Such as Rom 8:28-39; Ps 23" />
+                                        <TextBlock Text="{Binding Error}" Foreground="#C5221F" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="3" Text="Template" VerticalAlignment="Center" Margin="0,4,10,4" />
+                                    <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,4" ItemsSource="{Binding TemplateChoices}" SelectedItem="{Binding Template}"
+                                              DisplayMemberPath="Name" />
+                                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,6">
+                                        <CheckBox Content="Verse numbers" IsChecked="{Binding ShowVerseNumbers}" Margin="0,0,16,0" />
+                                        <CheckBox Content="Reference line" IsChecked="{Binding ShowReferenceLine}"
+                                                  ToolTip="In the Template's box named reference" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Regenerate" Click="OnRegenerate" IsEnabled="{Binding CanEdit}" Style="{StaticResource ToolButton}"
+                                            ToolTip="Makes the slides again from the Bible" />
+                                    <Button Content="Edit slides…" Click="OnEditSlides" Style="{StaticResource ToolButton}"
+                                            ToolTip="Change the generated slides for this Service" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Notice}" Foreground="#B06000" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
                 </Grid>
             </TabItem>
             <!-- VAR-007, C3.2 decisions 4-9 (sketch in docs/plans/C3.2.md): one row per Variable the slides use; Tab between values. -->

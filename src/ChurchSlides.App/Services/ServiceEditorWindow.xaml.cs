@@ -161,17 +161,30 @@ public partial class ServiceEditorWindow : Window
 
     private void OnEditPlaceholder(object sender, RoutedEventArgs e) => Do(vm.EditPlaceholder);
 
+    /// <summary>Add Scripture: the new slot is selected, the caret in its Reference box (C7.2 decision 14).</summary>
+    private void OnAddScripture(object sender, RoutedEventArgs e)
+    {
+        Do(vm.AddScripture);
+        Dispatcher.BeginInvoke(() => ReferenceBox.Focus(), DispatcherPriority.Input);
+    }
+
+    private void OnRegenerate(object sender, RoutedEventArgs e) => Do(vm.Scripture.Regenerate);
+
     private void OnClear(object sender, RoutedEventArgs e) => Do(vm.ClearToPlaceholder);
 
     private void OnSaveAsTemplate(object sender, RoutedEventArgs e) => Do(vm.SaveAsServiceTemplate);
 
-    /// <summary>Clicking a Placeholder puts the caret in the search box, ready to type (SVC-031). Arrow keys keep the list focus.</summary>
+    /// <summary>
+    /// Clicking a Placeholder puts the caret in the search box, ready to type (SVC-031), and an empty Scripture slot in its
+    /// Reference box. Arrow keys keep the list focus.
+    /// </summary>
     private void OnItemClicked(object sender, MouseButtonEventArgs e)
     {
         if (ListReorder.RowAt(ItemList, e.OriginalSource) is null) return;
         Dispatcher.BeginInvoke(() =>
         {
             if (vm.IsFilling) SearchView.FocusBox();
+            else if (vm.IsScriptureSelected && vm.Scripture.Reference.Length == 0) ReferenceBox.Focus(); // an empty slot: ready to type (SCR-021)
         }, DispatcherPriority.Input);
     }
 

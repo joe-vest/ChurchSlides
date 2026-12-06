@@ -13,6 +13,7 @@ using ChurchSlides.Engine;
 using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
 using ChurchSlides.Engine.Check;
+using ChurchSlides.Engine.Scripture;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -37,6 +38,7 @@ public sealed class Composition : IDisposable
     private const long WaveformCacheBytes = 5L << 20;
 
     private readonly FileLog log;
+    private readonly LocalDataPaths paths;
     private readonly IClock clock;
     private readonly Dispatcher dispatcher;
     private readonly SlideModels models;
@@ -63,6 +65,7 @@ public sealed class Composition : IDisposable
         IAudioPlayer? audio = null, IAudioPlayer? editorAudio = null)
     {
         this.log = log;
+        this.paths = paths;
         this.clock = clock;
         this.displays = displays;
         dispatcher = Dispatcher.CurrentDispatcher;
@@ -227,6 +230,17 @@ public sealed class Composition : IDisposable
     public TemplateOperations Templates(Func<Id<Template>, bool> isOpenInEditor) =>
         new(Library, Loaded, Drafts, isOpenInEditor, ApplyChanges);
 
+    /// <summary>
+    /// The Service Editor's Scripture panel (C7.2b): the Library's Bibles read through this computer's cache, fitted with
+    /// the check's measure, and this computer's last chosen Bible (decision 14).
+    /// </summary>
+    public Services.ScriptureEditing ScriptureEditing() => new(
+        () => ScriptureSources.For(Loaded, Library.Layout, paths.BibleCacheFolder, SlideMeasure.Overflowing(Loaded.Settings.Canvas)),
+        new LocalSettingsStore(paths));
+
+    /// <summary>The cache folder Bibles are indexed into on import (SCR-005).</summary>
+    public string BibleCacheFolder => paths.BibleCacheFolder;
+
     /// <summary>Copies a chosen image into the Library's media/images/ (LIB-003; the slide background override, C3.1 decision 13).</summary>
     public MediaImport ImportImage(string path) => MediaFiles.Import(Library.Layout, path, MediaFileKind.Image);
 
@@ -304,11 +318,10 @@ public sealed class Composition : IDisposable
     {
         if (Session is not { } session)
             return null;
-        var canvas = Rendering.Placement.CanvasSize(new PixelSize(1920, 1080), Loaded.Settings.Canvas);
         var root = Library.Layout.Root;
         return CheckInput.For(session.State.Service, Loaded) with
         {
-            Overflowing = model => model.TextBoxes.Where(box => TextLayout.Layout(box, canvas).Overflows).Select(box => box.SourceId),
+            Overflowing = SlideMeasure.Overflowing(Loaded.Settings.Canvas),
             MediaExists = path => File.Exists(path.ResolveUnder(root)),
             LibraryProblems = Library.Monitor.Problems,
             OutputFullScreen = Placement.FullScreen,

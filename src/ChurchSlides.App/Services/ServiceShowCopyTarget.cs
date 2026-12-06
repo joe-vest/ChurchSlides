@@ -12,7 +12,8 @@ namespace ChurchSlides.App.Services;
 /// goes straight into the Service editor's draft, so there is no separate draft, and Save saves the whole Service. A
 /// reference forks into a Show Copy on the first change (<see cref="ShowCopying.Fork"/>, which keeps the item, slide and
 /// Text Box Ids, so a presenting session stays on its slide, LIVE-040); opening and closing with no change leaves the
-/// reference. Closing never prompts: the Service editor does.
+/// reference. A Scripture Item's generated slides are edited in place and marked edited (SCR-011). Closing never
+/// prompts: the Service editor does.
 /// </summary>
 public sealed class ServiceShowCopyTarget : IShowEditTarget
 {
@@ -36,7 +37,12 @@ public sealed class ServiceShowCopyTarget : IShowEditTarget
 
     public Id<ServiceItem> ItemId { get; }
 
-    public Show Show => Item is ShowCopyItem copy ? copy.LocalShow : opened;
+    public Show Show => Item switch
+    {
+        ShowCopyItem copy => copy.LocalShow,
+        ScriptureItem { Generated: { } generated } => generated,
+        _ => opened,
+    };
 
     public bool IsDirty => editor.IsDirty;
 
@@ -53,6 +59,12 @@ public sealed class ServiceShowCopyTarget : IShowEditTarget
     public void Change(Show show)
     {
         if (closed || dropChanges) return;
+        if (Item is ScriptureItem { Generated: { } generated } scripture)
+        {
+            // The generated slides edited by hand: regenerating asks first from now on (C7.2 decision 12, SCR-012).
+            editor.ApplyFromCopy(scripture with { Generated = show with { Id = generated.Id }, SlidesEdited = true });
+            return;
+        }
         var copy = Item switch
         {
             ShowCopyItem c => c,

@@ -11,6 +11,7 @@ using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Scripture;
 using ChurchSlides.Rendering;
 using ChurchSlides.Storage.Search;
 
@@ -72,6 +73,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private readonly IServicePrompts prompts;
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
     private readonly ServiceTemplateOperations? templates;
+    private readonly ScriptureEditing? scripture;
     private readonly UndoHistory<Service, Id<ServiceItem>?> history = new(UndoSteps, VersionedFile.Serialize);
     private readonly List<ServiceShowCopyTarget> copies = [];
     private ServiceSequence sequence = null!;
@@ -96,9 +98,12 @@ public sealed class ServiceEditorViewModel : ObservableObject
         ICatalogSearch search,
         IServicePrompts prompts,
         Func<RenderModel, Task<ImageSource?>>? thumbnails = null,
-        ServiceTemplateOperations? templates = null)
+        ServiceTemplateOperations? templates = null,
+        ScriptureEditing? scripture = null)
     {
         this.templates = templates;
+        this.scripture = scripture;
+        Scripture = new ScripturePanelViewModel(this, library, prompts, scripture);
         this.session = session;
         this.library = library;
         this.prompts = prompts;
@@ -186,8 +191,8 @@ public sealed class ServiceEditorViewModel : ObservableObject
     /// <summary>Remove: not while the item is open in a copy editor (decision 13).</summary>
     public bool CanRemove => HasSelection && !SelectedIsOpen;
 
-    /// <summary>Edit slides: an item with a Show, in the Catalog or copied (SVC-022).</summary>
-    public bool CanEditSlides => SelectedItem is ShowItem && SelectedShow is not null;
+    /// <summary>Edit slides: an item with a Show, in the Catalog or copied (SVC-022), or a Scripture Item's slides (SCR-011).</summary>
+    public bool CanEditSlides => SelectedItem is ShowItem or ScriptureItem && SelectedShow is not null;
 
     /// <summary>The selected item is a Show Copy: Revert to catalog version is offered (SVC-024).</summary>
     public bool IsCopy => SelectedItem is ShowCopyItem;
@@ -281,7 +286,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     /// <summary>The selected item's Show: the catalog Show of a reference, a copy's own Show, or null.</summary>
     private Show? SelectedShow => SelectedItem is { } item ? sequence.Items.First(i => i.ItemId == item.Id).Show : null;
 
-    private bool SelectedIsOpen => SelectedItem is { } item && copies.Any(c => c.ItemId == item.Id);
+    private bool SelectedIsOpen => SelectedItem is { } item && IsOpenInCopyEditor(item.Id);
 
     // ---- Items (decision 7; SVC-002, SVC-020, SVC-027) ----
 
@@ -363,6 +368,31 @@ public sealed class ServiceEditorViewModel : ObservableObject
         if (item is ShowCopyItem && !prompts.Confirm("If you clear to placeholder, you will lose the changes you made to these slides.", "Clear")) return;
         ReplaceSelected(ShowItems.ClearToPlaceholder(item));
     }
+
+    // ---- Scripture Items (SVC-002, SCR-021; C7.2 decisions 9, 10, 14) ----
+
+    /// <summary>The panel shown in place of the Catalog search while a Scripture Item is selected.</summary>
+    public ScripturePanelViewModel Scripture { get; }
+
+    public bool IsScriptureSelected => SelectedItem is ScriptureItem;
+
+    /// <summary>
+    /// Add Scripture: an empty slot after the selected item, selected (one undo step). Its Bible: the nearest Scripture
+    /// Item's above it, else the last chosen on this computer, else the first by name (decision 14).
+    /// </summary>
+    public void AddScripture()
+    {
+        var at = itemIndex + 1;
+        var bible = ScriptureItems.DefaultBible(Service, at, scripture?.Local.Load().LastBibleId, library.Bibles) ?? "";
+        var item = ScriptureItems.New("", bible);
+        Change(ServiceItems.Insert(Service, at, item), item.Id);
+    }
+
+    /// <summary>A change from the Scripture panel: one undo step.</summary>
+    internal void ReplaceScripture(ScriptureItem item) => ReplaceSelected(item);
+
+    /// <summary>Whether the item's slides are open in the Show Editor (decision 13).</summary>
+    internal bool IsOpenInCopyEditor(Id<ServiceItem> id) => copies.Any(c => c.ItemId == id);
 
     // ---- Save as Service Template (SVC-005; C3.3 decisions 3-5) ----
 
@@ -687,10 +717,16 @@ public sealed class ServiceEditorViewModel : ObservableObject
         {
             var entry = sequence.Items[n];
             var (title, kind, status) = ServiceItemRow.Describe(item, entry);
-            var fills = item is ShowItem { FilledFrom: { } from } ? $"for {from.Label}" : null;
+            var fills = item switch
+            {
+                ShowItem { FilledFrom: { } from } => $"for {from.Label}",
+                ScriptureItem { Scripture: { Label.Length: > 0 } spec } when entry.Status != SequenceItemStatus.UnfilledPlaceholder => $"for {spec.Label}",
+                _ => null,
+            };
             return new ServiceEditorItemRow(n + 1, item.Id, title, kind, status, item is ShowCopyItem, entry.Slides.Count(s => s.IsSkipped), fills);
         })];
         UpdateFillMode();
+        Scripture.Show(SelectedItem as ScriptureItem);
         RefreshSlides();
         RefreshVariables();
         RefreshActions();
@@ -702,7 +738,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
                      nameof(CanRemove), nameof(CanEditSlides), nameof(IsCopy), nameof(CanRevert), nameof(RevertToolTip), nameof(CanUndo),
                      nameof(CanRedo), nameof(UndoToolTip), nameof(RedoToolTip), nameof(Notices), nameof(UnfilledCount),
                      nameof(VariablesHeader), nameof(FirstUnfilledIndex), nameof(IsFilling), nameof(AddButtonText), nameof(SearchHeading),
-                     nameof(CanClear), nameof(IsFilled), nameof(ClearToolTip),
+                     nameof(CanClear), nameof(IsFilled), nameof(ClearToolTip), nameof(IsScriptureSelected),
                  })
         {
             OnPropertyChanged(name);

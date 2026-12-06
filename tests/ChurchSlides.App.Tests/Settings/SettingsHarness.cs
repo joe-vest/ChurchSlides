@@ -52,6 +52,9 @@ internal sealed class SettingsHarness : IDisposable
     public List<string?> Moves { get; } = [];
     public int Restarts { get; private set; }
 
+    /// <summary>The <c>Bibles</c> flag of each own change Settings ▸ Bibles reported.</summary>
+    public List<bool> BiblesChanged { get; } = [];
+
     /// <summary>A folder outside the Library, for files the operator picks.</summary>
     public string Outside => Path.Combine(root, "Outside");
 
@@ -91,9 +94,14 @@ internal sealed class SettingsHarness : IDisposable
     {
         SettingsViewModel? created = null;
         var operations = new SettingsOperations(Library, Loaded, changes => created?.OnLibraryChanged(changes));
+        var bibles = new SettingsBiblesViewModel(Loaded, Library, Path.Combine(root, "Local", "cache", "bibles"), Prompts, changes =>
+        {
+            BiblesChanged.Add(changes.Bibles);
+            created?.OnLibraryChanged(changes);
+        });
         created = new SettingsViewModel(
             operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts,
-            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add));
+            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add), bibles);
         created.RestartRequested += () => Restarts++;
         return created;
     }
@@ -111,6 +119,11 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     public Queue<string?> VariableNames { get; } = new();
     public Queue<string?> TimerNames { get; } = new();
     public Queue<string?> CsvFiles { get; } = new();
+    public Queue<string?> BibleFiles { get; } = new();
+    public Queue<BibleNames?> BibleNames { get; } = new();
+
+    /// <summary>The heading and presets of the last Bible dialog.</summary>
+    public (string Heading, string Name, string Abbreviation)? LastBibleNames { get; private set; }
 
     /// <summary>The default file name each Save dialog offered.</summary>
     public List<string> CsvNames { get; } = [];
@@ -162,6 +175,14 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     {
         Asked.Add("timer name");
         return TimerNames.Dequeue();
+    }
+
+    public string? ChooseBibleFile() => BibleFiles.Dequeue();
+
+    public BibleNames? AskBibleNames(string heading, string name, string abbreviation)
+    {
+        LastBibleNames = (heading, name, abbreviation);
+        return BibleNames.Dequeue();
     }
 
     public void ShowError(string message) => Errors.Add(message);

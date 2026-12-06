@@ -43,6 +43,10 @@ public partial class SettingsWindow : Window
 
     private void OnAddTimer(object sender, RoutedEventArgs e) => vm.Timers.Add();
 
+    private void OnImportBible(object sender, RoutedEventArgs e) => vm.Bibles.Import();
+
+    private void OnEditBible(object sender, RoutedEventArgs e) => vm.Bibles.Edit();
+
     private void OnRemoveTimer(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: SettingsTimerRow row }) vm.Timers.Remove(row.Name);

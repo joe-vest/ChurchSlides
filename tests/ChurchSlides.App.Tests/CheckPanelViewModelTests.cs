@@ -18,10 +18,9 @@ public sealed class CheckPanelViewModelTests : IDisposable
     public CheckPanelViewModelTests()
     {
         library = new FolderLibrary(root);
-        Assert.Empty(SampleLibrary.Write(library));
+        Assert.Empty(SampleSetup.Write(library, Path.Combine(root, "cache")));
         loaded = LoadedLibrary.Load(library);
-        // The sample's three deliberate gaps (Placeholder, missing Show, audio file) plus the display (LIVE-002), and,
-        // until C7.2b generates them on create, the Scripture reading's slides.
+        // The sample's three deliberate gaps (Placeholder, missing Show, audio file) plus the display (LIVE-002).
         input = CheckInput.For(loaded.FindService(SampleLibrary.ServiceId)!, loaded) with
         {
             MediaExists = path => File.Exists(path.ResolveUnder(root)),
@@ -52,9 +51,9 @@ public sealed class CheckPanelViewModelTests : IDisposable
         panel.Run();
 
         Assert.Equal(
-            [CheckRules.Placeholder, CheckRules.MissingShow, CheckRules.ScriptureSlides, CheckRules.MissingMedia, CheckRules.OutputDisplay],
+            [CheckRules.Placeholder, CheckRules.MissingShow, CheckRules.MissingMedia, CheckRules.OutputDisplay],
             panel.Rows.Select(r => r.Warning.Rule));
-        Assert.Equal("Check: 5 warnings", panel.Header);
+        Assert.Equal("Check: 4 warnings", panel.Header);
         Assert.False(panel.HasDismissed);
     }
 
@@ -79,15 +78,15 @@ public sealed class CheckPanelViewModelTests : IDisposable
 
         panel.DismissCommand.Execute(placeholder);
 
-        Assert.Equal(4, panel.Rows.Count);
+        Assert.Equal(3, panel.Rows.Count);
         Assert.DoesNotContain(panel.Rows, r => r.Warning == placeholder.Warning);
-        Assert.Equal("Check: 4 warnings", panel.Header);
+        Assert.Equal("Check: 3 warnings", panel.Header);
         Assert.True(panel.HasDismissed);
         Assert.Equal("1 dismissed", panel.DismissedText);
 
         var restarted = Panel();
         restarted.Run();
-        Assert.Equal(4, restarted.Rows.Count);
+        Assert.Equal(3, restarted.Rows.Count);
         Assert.Equal("1 dismissed", restarted.DismissedText);
     }
 
@@ -101,7 +100,7 @@ public sealed class CheckPanelViewModelTests : IDisposable
 
         panel.ShowAgainCommand.Execute(null);
 
-        Assert.Equal(5, panel.Rows.Count);
+        Assert.Equal(4, panel.Rows.Count);
         Assert.False(panel.HasDismissed);
         Assert.Empty(library.ServiceStates.Load(SampleLibrary.ServiceId).State.Dismissals);
     }
@@ -130,7 +129,7 @@ public sealed class CheckPanelViewModelTests : IDisposable
         panel.CheckAgainCommand.Execute(null);
 
         Assert.DoesNotContain(panel.Rows, r => r.Warning.Rule == CheckRules.OutputDisplay);
-        Assert.Equal(4, panel.Rows.Count);
+        Assert.Equal(3, panel.Rows.Count);
     }
 
     [Fact]

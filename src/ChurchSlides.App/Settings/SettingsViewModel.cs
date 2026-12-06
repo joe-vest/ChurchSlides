@@ -73,7 +73,8 @@ public sealed class SettingsViewModel : ObservableObject
         Action<string?> setOutputDisplay,
         Func<bool> isPresenting,
         ISettingsPrompts prompts,
-        CcliReportViewModel ccliReport)
+        CcliReportViewModel ccliReport,
+        SettingsBiblesViewModel bibles)
     {
         this.operations = operations;
         this.loaded = loaded;
@@ -85,6 +86,7 @@ public sealed class SettingsViewModel : ObservableObject
         this.isPresenting = isPresenting;
         this.prompts = prompts;
         CcliReport = ccliReport;
+        Bibles = bibles;
 
         SaveCommand = new RelayCommand(() => Save(), () => IsDirty);
         ChooseLogoCommand = new RelayCommand(ChooseLogo);
@@ -237,6 +239,9 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>The Library tab's CCLI report (CCLI-020).</summary>
     public CcliReportViewModel CcliReport { get; }
 
+    /// <summary>Settings ▸ Bibles (C7.2b): saved at once, outside this window's Save.</summary>
+    public SettingsBiblesViewModel Bibles { get; }
+
     private VariableDefinition? Selected => selectedVariable is { } name ? ServiceVariables.Find(Library(), name) : null;
 
     // The This computer tab.
@@ -304,6 +309,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         if (changes.Templates || changes.Settings) RefreshTemplateChoices();
         if (changes.Shows.Count > 0) Timers.Refresh(force: true);
+        if (changes.Bibles) Bibles.Refresh();
         if (!changes.Settings || changes.IsOwn) return;
         if (IsLibraryDirty) ElsewhereNotice = ElsewhereText;
         else LoadLibrary(operations.Load());
@@ -349,7 +355,8 @@ public sealed class SettingsViewModel : ObservableObject
         var folderChanged = !SameFolder(libraryFolder, SavedFolder);
         var display = outputDisplay?.Value;
         var displayChanged = display != savedLocal.OutputDisplay;
-        var local = savedLocal with { LibraryPath = folderChanged ? libraryFolder : savedLocal.LibraryPath, OutputDisplay = display };
+        // Read again: the Service Editor may have remembered a Bible since this window opened (C7.2 decision 14).
+        var local = localStore.Load() with { LibraryPath = folderChanged ? libraryFolder : savedLocal.LibraryPath, OutputDisplay = display };
         var result = localStore.Save(local);
         if (result.Outcome != SaveOutcome.Saved)
         {

@@ -2,6 +2,7 @@ using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine.Scripture;
 using ChurchSlides.Scripture.Index;
+using ChurchSlides.Storage.Samples;
 using static ChurchSlides.Engine.Tests.TestLibrary;
 
 namespace ChurchSlides.Engine.Tests;
@@ -170,5 +171,23 @@ public sealed class ScriptureItemsTests : IDisposable
 
         Assert.Equal(Amp.Id.ToString(), ScriptureItems.DefaultBible(service, 2, I<Bible>(99).ToString(), [Esv, Amp]));
         Assert.Null(ScriptureItems.DefaultBible(service, 2, Esv.Id.ToString(), []));
+    }
+
+    [Fact]
+    public void SCR_008_LIB_004_generating_the_missing_slides_fills_the_sample_Services_Scripture_reading_on_disk()
+    {
+        using var lib = new TestLibrary();
+        Assert.Empty(SampleLibrary.Write(lib.Library));
+
+        var problems = ScriptureItems.GenerateMissing(lib.Library, Path.Combine(lib.Root, "cache"), _ => []);
+
+        Assert.Empty(problems);
+        var saved = lib.Library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!;
+        var reading = Assert.IsType<ScriptureItem>(saved.Items.Single(i => i.Id == SampleLibrary.ScriptureReadingId));
+        Assert.Equal("Romans 8:28–39", reading.Generated!.Title);
+        Assert.False(reading.SlidesEdited);
+        // An empty slot stays empty (the Service Template's): nothing to generate.
+        var template = lib.Library.ServiceTemplates.LoadAll().Single().Result.Value!;
+        Assert.All(template.Items.OfType<ScriptureItem>(), s => Assert.Null(s.Generated));
     }
 }

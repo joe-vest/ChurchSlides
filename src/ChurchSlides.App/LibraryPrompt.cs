@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using Microsoft.Win32;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
-using ChurchSlides.Storage.Samples;
 
 namespace ChurchSlides.App;
 
@@ -13,10 +12,12 @@ namespace ChurchSlides.App;
 /// </summary>
 internal sealed class LibraryPrompt : Window
 {
+    private readonly string bibleCacheFolder;
     private string? folder;
 
-    private LibraryPrompt(string message)
+    private LibraryPrompt(string message, string bibleCacheFolder)
     {
+        this.bibleCacheFolder = bibleCacheFolder;
         Title = "ChurchSlides";
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
@@ -32,8 +33,11 @@ internal sealed class LibraryPrompt : Window
         Content = panel;
     }
 
-    /// <summary>The Library folder to open, or null to exit. A newly chosen folder is saved to local settings.</summary>
-    public static string? Resolve(ILocalSettingsStore store, FileLog log)
+    /// <summary>
+    /// The Library folder to open, or null to exit. A newly chosen folder is saved to local settings. A sample Library's
+    /// Bible is indexed into <paramref name="bibleCacheFolder"/>.
+    /// </summary>
+    public static string? Resolve(ILocalSettingsStore store, FileLog log, string bibleCacheFolder)
     {
         var settings = store.Load();
         if (settings.LibraryPath is { } path && Directory.Exists(path))
@@ -41,7 +45,7 @@ internal sealed class LibraryPrompt : Window
 
         var prompt = new LibraryPrompt(settings.LibraryPath is null
             ? "Choose the Library folder: the folder that holds your Shows, Services and Templates. Or create a sample Library to try ChurchSlides."
-            : $"The Library folder can't be found:\n{settings.LibraryPath}\n\nChoose another folder, or create a sample Library.");
+            : $"The Library folder can't be found:\n{settings.LibraryPath}\n\nChoose another folder, or create a sample Library.", bibleCacheFolder);
         prompt.ShowDialog();
         if (prompt.folder is null)
             return null;
@@ -73,7 +77,7 @@ internal sealed class LibraryPrompt : Window
         var dialog = new OpenFolderDialog { Title = "Choose an empty folder for the sample Library" };
         if (dialog.ShowDialog(this) != true)
             return;
-        var problems = SampleLibrary.Write(new FolderLibrary(dialog.FolderName));
+        var problems = SampleSetup.Write(new FolderLibrary(dialog.FolderName), bibleCacheFolder);
         if (problems.Count > 0)
             MessageBox.Show(this, "Some sample files weren't written:\n" + string.Join("\n", problems), "ChurchSlides");
         folder = dialog.FolderName;

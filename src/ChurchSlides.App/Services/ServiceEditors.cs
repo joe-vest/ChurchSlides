@@ -69,7 +69,7 @@ public sealed class ServiceEditors : IDisposable
         }
 
         var prompts = new ServicePrompts(owner);
-        var vm = new ServiceEditorViewModel(session, composition.Loaded, composition.Search, prompts, composition.ThumbnailAsync, composition.ServiceTemplates());
+        var vm = new ServiceEditorViewModel(session, composition.Loaded, composition.Search, prompts, composition.ThumbnailAsync, composition.ServiceTemplates(), composition.ScriptureEditing());
         var window = new ServiceEditorWindow(vm);
         prompts.Owner = window;
         window.SlideEditRequested += opening => OpenSlides(opening, window);
