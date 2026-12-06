@@ -124,7 +124,7 @@ public sealed class CategoriesViewModelTests : IDisposable
     {
         Select("Welcome");
 
-        Assert.Equal(["None (the Library default: Plain)", "Hymns", "Plain", "Worship"], vm.TemplateChoices.Select(c => c.Name));
+        Assert.Equal(["None (the Library default: Plain)", "Hymns", "Plain", "Scripture", "Worship"], vm.TemplateChoices.Select(c => c.Name));
         Assert.Null(vm.SelectedTemplate?.Value);
         Select("Hymns");
         Assert.Equal("Hymns", vm.SelectedTemplate?.Name);

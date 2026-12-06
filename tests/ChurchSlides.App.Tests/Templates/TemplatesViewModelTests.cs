@@ -11,7 +11,7 @@ public sealed class TemplatesViewModelTests : IDisposable
 
     [Fact]
     public void TPL_002_lists_the_templates_by_name_with_where_each_is_the_default() => Assert.Equal(
-        [("Hymns", "Default for: Hymns"), ("Plain", "Default for: Library"), ("Worship", "Default for: Worship")],
+        [("Hymns", "Default for: Hymns"), ("Plain", "Default for: Library"), ("Scripture", "Default for: Scripture"), ("Worship", "Default for: Worship")],
         h.ViewModel.Items.Select(r => (r.Name, r.DefaultFor)));
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class TemplatesViewModelTests : IDisposable
         h.ViewModel.Selected = h.ViewModel.Items.Single(r => r.Name == "Hymns");
         h.ViewModel.DuplicateCommand.Execute(null);
         Assert.Equal("Hymns (copy)", h.ViewModel.Selected!.Name);
-        Assert.Equal(4, h.ViewModel.Items.Count);
+        Assert.Equal(5, h.ViewModel.Items.Count);
     }
 
     [Fact]

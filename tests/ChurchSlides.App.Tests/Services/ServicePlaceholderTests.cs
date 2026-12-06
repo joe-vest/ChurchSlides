@@ -48,7 +48,7 @@ public sealed class ServicePlaceholderTests : IDisposable
         Assert.True(vm.IsDirty);
 
         vm.Undo();
-        Assert.Equal(11, vm.Service.Items.Length);
+        Assert.Equal(12, vm.Service.Items.Length);
         vm.Redo();
         Assert.IsType<PlaceholderItem>(vm.Service.Items[2]);
     }
@@ -73,7 +73,7 @@ public sealed class ServicePlaceholderTests : IDisposable
         Assert.IsType<ShowCopyItem>(h.OnDisk(vm.ServiceId).Items[2]);
 
         vm.Undo();
-        Assert.Equal(11, vm.Service.Items.Length);
+        Assert.Equal(12, vm.Service.Items.Length);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class ServicePlaceholderTests : IDisposable
         h.Prompts.Placeholders.Enqueue(new PlaceholderSpec { Label = "   " });
         vm.AddPlaceholder();
 
-        Assert.Equal(11, vm.Service.Items.Length);
+        Assert.Equal(12, vm.Service.Items.Length);
         Assert.Equal(["A Placeholder needs a label."], h.Prompts.Errors);
         Assert.False(vm.IsDirty);
     }
@@ -160,7 +160,7 @@ public sealed class ServicePlaceholderTests : IDisposable
         Assert.Equal(id, filled.Id);
         Assert.Equal(song.Id, filled.ShowId);
         Assert.Equal("Response song", filled.FilledFrom?.Label);
-        Assert.Equal(11, vm.Service.Items.Length);
+        Assert.Equal(12, vm.Service.Items.Length);
         Assert.Equal(ResponseSong, vm.ItemIndex);
         Assert.Equal("Morning Light", vm.Items[ResponseSong].Title);
         Assert.Equal("for Response song", vm.Items[ResponseSong].FillsNote);

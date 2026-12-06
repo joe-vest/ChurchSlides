@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "data": {
     "id": "00000000-0000-0000-0000-000000000008",
     "name": "Sunday Morning",
@@ -24,12 +24,13 @@
         "$type": "scripture",
         "id": "00000000-0000-0000-0000-000000000202",
         "scripture": {
+          "label": "Psalm",
           "bibleId": "esv",
-          "reference": "Ps 23",
-          "versesPerSlide": 2,
+          "reference": "",
           "showVerseNumbers": true,
           "showReferenceLine": true
         },
+        "slidesEdited": false,
         "actions": []
       }
     ],

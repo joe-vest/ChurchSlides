@@ -16,10 +16,10 @@ public enum SequenceItemStatus
     /// <summary>The referenced Show isn't in the Catalog (SVC-026).</summary>
     MissingShow,
 
-    /// <summary>An unfilled Placeholder (SVC-034).</summary>
+    /// <summary>An unfilled Placeholder (SVC-034), or a Scripture Item whose reference is empty (SCR-021).</summary>
     UnfilledPlaceholder,
 
-    /// <summary>A Scripture Item whose slides haven't been generated yet.</summary>
+    /// <summary>A Scripture Item with a reference but no slides (generation failed or hasn't run).</summary>
     NotGenerated,
 }
 
@@ -78,6 +78,7 @@ public sealed class ServiceSequence
         {
             ShowReferenceItem r => findShow(r.ShowId) is { } s ? (SequenceItemStatus.Show, s) : (SequenceItemStatus.MissingShow, null),
             ShowCopyItem c => (SequenceItemStatus.Show, c.LocalShow),
+            ScriptureItem s when string.IsNullOrWhiteSpace(s.Scripture.Reference) => (SequenceItemStatus.UnfilledPlaceholder, null),
             ScriptureItem { Generated: { } g } => (SequenceItemStatus.Show, g),
             ScriptureItem => (SequenceItemStatus.NotGenerated, null),
             PlaceholderItem => (SequenceItemStatus.UnfilledPlaceholder, (Show?)null),

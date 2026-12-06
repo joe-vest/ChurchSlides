@@ -199,7 +199,7 @@ public sealed class ServiceSlideEditingTests : IDisposable
         Assert.IsType<ShowCopyItem>(vm.Service.Items[Welcome]);
         Assert.False(vm.CanRemove);
         vm.RemoveItem();
-        Assert.Equal(11, vm.Service.Items.Length);
+        Assert.Equal(12, vm.Service.Items.Length);
         Assert.False(vm.CanRevert);
         Assert.Equal(ServiceEditorViewModel.CopyOpenReason, vm.RevertToolTip);
 

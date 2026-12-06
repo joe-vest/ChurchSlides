@@ -80,11 +80,17 @@ public sealed record PlaceholderItem : ServiceItem
     [JsonRequired] public PlaceholderSpec Placeholder { get; init; } = null!;
 }
 
-/// <summary>Generates ordinary Service-local slides from a Bible passage (SCR-008). Generated is null until generated.</summary>
+/// <summary>
+/// Generates ordinary Service-local slides from a Bible passage (SCR-008). Generated is null until generated, and
+/// while the reference is empty the item is a labelled slot shown as a Placeholder (SCR-021).
+/// </summary>
 public sealed record ScriptureItem : ServiceItem
 {
     [JsonRequired] public ScriptureSpec Scripture { get; init; } = null!;
     public Show? Generated { get; init; }
+
+    /// <summary>Set when the generated slides were edited by hand, so regenerating asks first (SCR-012).</summary>
+    public bool SlidesEdited { get; init; }
 }
 
 public sealed record PlaceholderSpec
@@ -96,9 +102,10 @@ public sealed record PlaceholderSpec
 
 public sealed record ScriptureSpec
 {
+    /// <summary>The slot's name, such as "Old Testament reading"; may be empty (SCR-021).</summary>
+    [JsonRequired] public string Label { get; init; } = "";
     [JsonRequired] public string BibleId { get; init; } = "";
     [JsonRequired] public string Reference { get; init; } = "";
-    [JsonRequired] public int VersesPerSlide { get; init; } = 2;
     [JsonRequired] public bool ShowVerseNumbers { get; init; } = true;
     [JsonRequired] public bool ShowReferenceLine { get; init; } = true;
     public Id<Template>? TemplateId { get; init; }

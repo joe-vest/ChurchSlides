@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "data": {
     "id": "00000000-0000-0000-0000-000000000007",
     "name": "Sunday Morning",
@@ -89,9 +89,9 @@
         "$type": "scripture",
         "id": "00000000-0000-0000-0000-000000000103",
         "scripture": {
+          "label": "Sermon text",
           "bibleId": "esv",
           "reference": "Rom 8:28-39",
-          "versesPerSlide": 2,
           "showVerseNumbers": false,
           "showReferenceLine": true,
           "templateId": "00000000-0000-0000-0000-000000000003"
@@ -131,6 +131,7 @@
           ],
           "actions": []
         },
+        "slidesEdited": true,
         "actions": []
       }
     ],

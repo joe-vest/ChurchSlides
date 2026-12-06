@@ -102,6 +102,31 @@ public sealed class ReferenceParserTests(SampleBible sample) : IClassFixture<Sam
         Assert.Equal("Matthew 17:21 isn't in this Bible.", ReferenceParser.Parse("Matt 17:21", index).Error);
     }
 
+    public static TheoryData<string, string[]> SegmentRuns() => new()
+    {
+        { "John 3:16; Rom 5:8", ["43 3:16", "45 5:8"] },
+        { "Ps 23; 24", ["19 23:1-6", "19 24:1-10"] },
+        { "Rom 8:28,31; 1 Cor 13:4-5", ["45 8:28 45 8:31", "46 13:4-5"] },
+        { "John 3:16; John 3:16", ["43 3:16"] },
+        { "John 3:16", ["43 3:16"] },
+    };
+
+    /// <summary>Each expected entry is one segment: its runs ("45 8:28") joined by spaces.</summary>
+    [Theory]
+    [MemberData(nameof(SegmentRuns))]
+    public void SCR_006_SCR_020_the_passage_keeps_each_segments_verses(string text, string[] expected)
+    {
+        var passage = ReferenceParser.Parse(text, sample.Index).Passage!;
+
+        var want = expected.Select(e =>
+        {
+            var words = e.Split(' ');
+            return Keys([.. Enumerable.Range(0, words.Length / 2).Select(i => words[2 * i] + " " + words[2 * i + 1])]);
+        });
+        Assert.Equal(want, passage.Segments.Select(s => s.ToList()));
+        Assert.Equal(passage.Verses, passage.Segments.SelectMany(s => s));
+    }
+
     public static TheoryData<string, string> Errors() => new()
     {
         { "", "Type a Bible reference such as John 3:16." },

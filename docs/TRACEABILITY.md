@@ -94,10 +94,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | VAR-009 | SHOULD | C3.2 | partial (C3.2a: LibrarySettings.Variables in library.json, VariableListEditing, SaveValidation, sample list, VariablesTests.VAR_009_*, SchemaAndValidationTests.VAR_009_*, SampleLibraryTests.VAR_009_*); done in C3.2b: Settings ▸ Variables tab, editable drop-downs in the Service form, SettingsViewModelTests.VAR_009_*, ServiceVariablesTabTests.VAR_009_* |
 | VAR-010 | SHOULD | C3.2 | partial (C3.2a: values keep line breaks as newlines, resolved within the token's paragraph and formatting, VariablesTests.VAR_010_*, LineBreakTests.VAR_010_*, golden linebreak.png, sample Show "Catechism"); done in C3.2b: tall Long text boxes with a thumbnail, "too long for its box" mark, ServiceVariablesTabTests.VAR_010_*, ServiceVariablesTabTests.SLD_028_* |
 | SVC-001 | MUST | C2.5 | done (C2.5b: Services and Edit Service buttons, ServicesWindow, ServiceEditorWindow, OperatorViewModelTests.SVC_001_*, ServicesViewModelTests.SVC_001_*) |
-| SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders: Add and Edit Placeholder in C3.3b (ServicePlaceholderTests.SVC_002_*); Blank slide for one Service (owner, 2026-12-02; ServicePlaceholderTests.SVC_002_add_blank_slide_*); Scripture C7.x |
+| SVC-002 | MUST | C2.5 | done for catalog Shows (C2.5a: ServiceItems, ServiceItemsTests.SVC_002_*; C2.5b: editor add, remove, move, drop, undo, ServiceEditorViewModelTests.SVC_002_*, ServiceWindowTests.SVC_002_*); Placeholders: Add and Edit Placeholder in C3.3b (ServicePlaceholderTests.SVC_002_*); Blank slide for one Service (owner, 2026-12-02; ServicePlaceholderTests.SVC_002_add_blank_slide_*); Scripture: C7.2a `ScriptureItems.New` and `DefaultBible` (ScriptureItemsTests.SVC_002_*), the button is C7.2b |
 | SVC-003 | MUST | C2.5 | done (C1.2b duplicate logic; C2.5a ServiceOperations, ServiceDates; C2.5b Services window New/Duplicate/Delete and editor name/date, ServicesViewModelTests.SVC_003_*, ServiceEditorViewModelTests.SVC_003_*) |
 | SVC-004 | MUST | C2.5 | done (C2.5a newest first in LoadedLibrary; C2.5b Services window list, ServicesViewModelTests.SVC_004_*, ServiceWindowTests.SVC_004_*) |
-| SVC-005 | SHOULD | C3.3 | partial (C3.3a: ServiceCopying.ToTemplate, ServiceTemplateOperations, ServiceCopyingTests.SVC_005_*, ServiceTemplateOperationsTests.SVC_005_*; C3.3b: Save as Service Template button and dialog, replace, left-out list, ServicePlaceholderTests.SVC_005_*) |
+| SVC-005 | SHOULD | C3.3 | partial (C3.3a: ServiceCopying.ToTemplate, ServiceTemplateOperations, ServiceCopyingTests.SVC_005_*, ServiceTemplateOperationsTests.SVC_005_*; C3.3b: Save as Service Template button and dialog, replace, left-out list, ServicePlaceholderTests.SVC_005_*; C7.2a: a Scripture slot keeps its label, Bible, Template and settings, ServiceCopyingTests.SVC_005_SCR_021_*) |
 | SVC-020 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b Add from the Catalog search, ServiceEditorViewModelTests.SVC_020_*) |
 | SVC-021 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5b right-click Skip/Include per Service, ServiceEditorViewModelTests.SVC_021_*) |
 | SVC-022 | MUST | C1.2, C2.5 | done (C1.2b logic; C2.5c Edit slides…: Presentations fork on the first change, Songs ask (Q-002), copy editor on the Service draft, ServiceSlideEditingTests.AS_06_SVC_022_*, SVC_022_*, ShowEditorWindowTests.SVC_022_*, CompositionTests.LIVE_040_AS_06_*) |
@@ -239,22 +239,22 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SCR-004 | MUST | C7.1b | done headless (C7.1b: `Bible` record in `bibles/{id}.json`, name and abbreviation required, abbreviation at most 10 characters, `biblename` as the default name; BibleFilesTests.SCR_004_*, BibleImportTests.SCR_004_*); the dialog is C7.2 |
 | SCR-005 | MUST | C7.1a | done |
 | SCR-006 | MUST | C7.1a | done |
-| SCR-007 | MUST | C7.2 | todo |
-| SCR-008 | MUST | C7.2 | todo |
-| SCR-009 | MUST | C7.2 | todo |
-| SCR-010 | MUST | C7.2 | todo |
-| SCR-011 | MUST | C7.2 | todo |
-| SCR-012 | MUST | C7.2 | todo |
-| SCR-013 | MUST | C1.3c, C7.2 | partial (C1.3c: built-in Scripture Category; generation in C7.2) |
+| SCR-007 | MUST | C7.2a/b | done headless (C7.2a: schema step to 3, `ScriptureSpec.Label`, `VersesPerSlide` dropped, `LibraryMigrations`; SchemaAndValidationTests.SCR_007_*); the panel is C7.2b |
+| SCR-008 | MUST | C7.2a/b | done headless (C7.2a: `ScriptureGenerator`, `ScriptureItems`; ScriptureGeneratorTests.SCR_008_*, ScriptureItemsTests.SCR_008_*); the panel is C7.2b |
+| SCR-009 | MUST | C7.2a/b | done headless (C7.2a: number runs at 0.6 × size; ScriptureGeneratorTests.SCR_009_*) |
+| SCR-010 | MUST | C7.2a/b | done headless (C7.2a: `ReferenceText`, the `reference` box, per-slide lines with the abbreviation; ReferenceTextTests.SCR_010_*, ScriptureGeneratorTests.SCR_010_*, ScriptureItemsTests.SCR_010_*) |
+| SCR-011 | MUST | C7.2a/b | partial (C7.2a: generated slides are ordinary slides in `ScriptureItem.Generated`; editing them is C7.2b) |
+| SCR-012 | MUST | C7.2a/b | done headless (C7.2a: `SlidesEdited`, every change but the label regenerates and clears it; ScriptureItemsTests.SCR_012_*); the warning is C7.2b |
+| SCR-013 | MUST | C1.3c, C7.2a | done (C1.3c: built-in Scripture Category; C7.2a: generated Shows in it with the item's Template, the Category default otherwise; ScriptureGeneratorTests.SCR_008_SCR_013_SCR_016_*) |
 | SCR-014 | WITHDRAWN | none | withdrawn (owner, 2026-12-06: replaced by SCR-017) |
 | SCR-015 | COULD | C7.2 | todo |
-| SCR-016 | MUST NOT | C7.2 | todo |
-| SCR-017 | MUST | C7.2 | todo |
-| SCR-018 | MUST | C7.2 | todo |
-| SCR-019 | SHOULD | C7.2 | todo |
-| SCR-020 | MUST | C7.2 | todo |
-| SCR-021 | MUST | C7.2 | todo |
-| CHK-001 | MUST | C6.2a, C6.2b, C7 | done for C6.2 (C6.2a: `ServiceCheck` rules, ItemRulesTests, SlideRulesTests, ActionCheckRulesTests, EnvironmentRulesTests, ServiceCheckTests.CHK_001_*; C6.2b: `Composition.PreServiceCheckInput`, Home panel `CheckPanelViewModel`, CheckPanelViewModelTests.CHK_001_*, OperatorViewModelTests.CHK_001_*; Scripture Items in C7) |
+| SCR-016 | MUST NOT | C7.2a/b | done (C7.2a: generated Shows have copyright None; ScriptureGeneratorTests.SCR_008_SCR_013_SCR_016_*) |
+| SCR-017 | MUST | C7.2a/b | done headless (C7.2a: ScriptureGeneratorTests.SCR_017_*, AS01_ScriptureSlotTests); checked on the projector in C7.2b |
+| SCR-018 | MUST | C7.2a/b | done headless (C7.2a: ScriptureGeneratorTests.SCR_018_*) |
+| SCR-019 | SHOULD | C7.2a/b | done headless (C7.2a: ScriptureGeneratorTests.SCR_019_*) |
+| SCR-020 | MUST | C7.2a/b | done headless (C7.2a: `Passage.Segments`; ReferenceParserTests.SCR_006_SCR_020_*, ScriptureGeneratorTests.SCR_020_*) |
+| SCR-021 | MUST | C7.2a/b | done headless (C7.2a: label, empty reference is an `UnfilledPlaceholder` in the sequence, Save as Service Template keeps the slot, sample slot; ServiceSequenceTests.SCR_021_*, ServiceCopyingTests.SVC_005_SCR_021_*, ScriptureCheckTests, AS01_ScriptureSlotTests); the rows are C7.2b |
+| CHK-001 | MUST | C6.2a, C6.2b, C7 | done for C6.2 (C6.2a: `ServiceCheck` rules, ItemRulesTests, SlideRulesTests, ActionCheckRulesTests, EnvironmentRulesTests, ServiceCheckTests.CHK_001_*; C6.2b: `Composition.PreServiceCheckInput`, Home panel `CheckPanelViewModel`, CheckPanelViewModelTests.CHK_001_*, OperatorViewModelTests.CHK_001_*; C7.2a: Scripture Items, `ScriptureRule`, ScriptureCheckTests.CHK_001_*) |
 | CHK-002 | MUST | C6.2a, C6.2b | done (C6.2a: `CheckDismissals`, `ServiceCheck.Visible`, ServiceCheckTests.CHK_002_*; C6.2b: × and Show again, CheckPanelViewModelTests.CHK_002_*) |
 | CHK-003 | SHOULD | C6.2b | done (`OperatorViewModel.OpenWarning`, `ServiceEditors.Open(..., select)`; CheckPanelViewModelTests.CHK_003_*, OperatorViewModelTests.CHK_003_*) |
 | CHK-004 | SHOULD | C6.2b | done (runs at Background priority after presenting starts, panel opens with warnings; OperatorViewModelTests.CHK_004_*) |
@@ -279,7 +279,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
 | LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; C6.1: the Mode switch is saved, ServiceStateRecorderTests.MODE_002_*; dismissals in C6.2) |
-| CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*) |
+| CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*; C7.2a: generated Shows go in it, the sample gives it a "Scripture" Template) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
 | LIVE-042 | SHOULD | C3.4 | done in C3.4b: OperatorViewModel.EditSlideCommand, slide context menu in MainWindow.xaml, ServiceEditors.EditFromOperator, ServiceEditorViewModel.SelectItem, ServiceEditorWindow.EditSlidesAt, OperatorViewModelTests.LIVE_042_*, ServiceOperatorEditingTests.LIVE_042_* |

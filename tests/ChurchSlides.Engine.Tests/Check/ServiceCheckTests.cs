@@ -2,6 +2,7 @@ using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Engine.Check;
+using ChurchSlides.Engine.Scripture;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Samples;
 using static ChurchSlides.Engine.Tests.Check.CheckFixture;
@@ -101,6 +102,13 @@ public class ServiceCheckTests
         Assert.Empty(SampleLibrary.Write(lib.Library));
         var loaded = LoadedLibrary.Load(lib.Library);
         var service = loaded.FindService(SampleLibrary.ServiceId)!;
+
+        // Its Scripture reading gets its slides when the app creates the sample (generating needs the App's measure).
+        var sources = ScriptureSources.For(loaded, lib.Library.Layout, Path.Combine(lib.Root, "cache"), _ => []);
+        service = service with
+        {
+            Items = [.. service.Items.Select(i => i is ScriptureItem s ? ScriptureItems.Regenerate(s, sources).Item : i)],
+        };
         var input = CheckInput.For(service, loaded) with { MediaExists = path => File.Exists(path.ResolveUnder(lib.Root)) };
 
         // The sample keeps a Placeholder, a missing Show and a cued song without its audio file on purpose; nothing else is flagged.

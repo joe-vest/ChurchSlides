@@ -43,6 +43,13 @@ public static class SampleLibrary
     private static readonly Id<Template> HymnsTemplate = Fixed<Template>(20);
     private static readonly Id<Template> WorshipTemplate = Fixed<Template>(21);
     private static readonly Id<Template> PlainTemplate = Fixed<Template>(22);
+    private static readonly Id<Template> ScriptureTemplate = Fixed<Template>(23);
+
+    /// <summary>The Bible "KJV (sample)": public-domain King James Version excerpts (C7.2 decision 13).</summary>
+    public static Id<Bible> BibleId { get; } = Fixed<Bible>(70);
+
+    /// <summary>The Service's "Scripture reading" slot, filled with <c>Rom 8:28-39</c> (C7.2 decision 13).</summary>
+    public static Id<ServiceItem> ScriptureReadingId { get; } = Fixed<ServiceItem>(51);
 
     private const string Body = "Body";
     private const string Copyright = "Copyright";
@@ -50,6 +57,7 @@ public static class SampleLibrary
     private const string Background4x3 = "background-4x3.jpg";
     private const string Background16x9 = "background-16x9.jpg";
     private const string Logo = "logo.png";
+    private const string KjvSample = "kjv-sample.xml";
 
     /// <summary>
     /// Writes the sample into <paramref name="library"/> and its media folder. Never overwrites: a file that already
@@ -73,12 +81,16 @@ public static class SampleLibrary
         foreach (var show in shows) Check(library.Shows.Save(show, null), show.Title);
         Check(library.Services.Save(Service(shows), null), "Service");
         Check(library.ServiceTemplates.Save(ServiceTemplate(), null), "Service Template");
+        WriteResource(KjvSample, BibleFiles.XmlPath(library.Layout, BibleId), problems);
+        Check(library.Bibles.Save(new Bible { Id = BibleId, Name = "KJV (sample)", Abbreviation = "KJV" }, null), "Bible");
         return problems;
     }
 
-    private static void WriteMedia(string root, string name, List<string> problems)
+    private static void WriteMedia(string root, string name, List<string> problems) =>
+        WriteResource(name, LibraryRelativePath.Create(ImagesFolder + name).ResolveUnder(root), problems);
+
+    private static void WriteResource(string name, string path, List<string> problems)
     {
-        var path = LibraryRelativePath.Create(ImagesFolder + name).ResolveUnder(root);
         if (File.Exists(path))
         {
             problems.Add($"{name}: already exists");
@@ -89,7 +101,7 @@ public static class SampleLibrary
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             using var source = typeof(SampleLibrary).Assembly.GetManifestResourceStream("Samples." + name)
-                ?? throw new InvalidOperationException($"The sample image {name} is not embedded.");
+                ?? throw new InvalidOperationException($"The sample file {name} is not embedded.");
             using var target = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
             source.CopyTo(target);
         }
@@ -146,7 +158,7 @@ public static class SampleLibrary
             new Category { Id = Worship, Name = "Worship", DefaultTemplateId = WorshipTemplate },
             new Category { Id = Welcome, Name = "Welcome" },
             new Category { Id = CommunionLiturgy, Name = "Communion liturgy" },
-            BuiltInCategories.Scripture,
+            BuiltInCategories.Scripture with { DefaultTemplateId = ScriptureTemplate },
         ],
     };
 
@@ -166,7 +178,36 @@ public static class SampleLibrary
             Fit = BackgroundFit.Fill,
         }),
         Template(PlainTemplate, "Plain", new Background { Kind = MediaKind.SolidColor, ColorHex = "#102030" }),
+        Scripture(),
     ];
+
+    /// <summary>
+    /// "Scripture": the verses left-aligned in the body box over a smaller reference line in the box named
+    /// <c>reference</c> (SCR-010, C7.2 decision 13), on the Plain background.
+    /// </summary>
+    private static Template Scripture()
+    {
+        var plain = Template(ScriptureTemplate, "Scripture", new Background { Kind = MediaKind.SolidColor, ColorHex = "#102030" });
+        return plain with
+        {
+            Boxes =
+            [
+                new TemplateBox
+                {
+                    Name = Body,
+                    Geometry = new RectRelative(0.08, 0.08, 0.84, 0.68),
+                    Defaults = new TextDefaults { FontSizeRelative = 0.055, HAlign = HorizontalAlign.Left, VAlign = VerticalAlign.Top },
+                },
+                new TemplateBox
+                {
+                    Name = "Reference",
+                    Geometry = new RectRelative(0.08, 0.77, 0.84, 0.08),
+                    Defaults = new TextDefaults { FontSizeRelative = 0.04, ColorHex = "#D0D0D0", HAlign = HorizontalAlign.Right, Italic = true },
+                },
+                plain.Boxes[1],
+            ],
+        };
+    }
 
     private static Template Template(Id<Template> id, string name, Background background) => new()
     {
@@ -246,6 +287,7 @@ public static class SampleLibrary
                 Slot(62, "Hymn", Hymns, null),
                 Slot(63, "Communion liturgy", CommunionLiturgy, null),
                 Slot(64, "Response song", Worship, null),
+                ScriptureReading(67, ""),
                 Reference(65, 38),
             ],
             Variables =
@@ -463,6 +505,7 @@ public static class SampleLibrary
                         Slides = [welcome.Slides[0] with { TextBoxes = [welcome.Slides[0].TextBoxes[0] with { Content = Lines("Announcements", "Coffee after the service") }] }],
                     },
                 },
+                ScriptureReading(51, "Rom 8:28-39"),
                 Reference(49, 38),
                 Reference(47, 34),
                 Reference(48, 35),
@@ -481,6 +524,16 @@ public static class SampleLibrary
             ],
         };
     }
+
+    /// <summary>
+    /// The "Scripture reading" slot (SCR-021): the sample KJV, verse numbers and reference line on, the Category's
+    /// Template. Slides are made by the app when it creates the sample, since generating needs text measuring.
+    /// </summary>
+    private static ScriptureItem ScriptureReading(int item, string reference) => new()
+    {
+        Id = Fixed<ServiceItem>(item),
+        Scripture = new ScriptureSpec { Label = "Scripture reading", BibleId = BibleId.ToString(), Reference = reference },
+    };
 
     private static RichText Lines(params string[] lines) =>
         new() { Paragraphs = [.. lines.Select(l => new Paragraph { Inlines = [new TextRun { Text = l }] })] };

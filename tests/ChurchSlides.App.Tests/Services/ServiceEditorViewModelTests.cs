@@ -11,7 +11,7 @@ namespace ChurchSlides.App.Tests.Services;
 /// <summary>
 /// The Service editor (C2.5b decisions 6-9, 15) on the sample Service: 1 Welcome, 2 Amazing Grace (Verse 3 skipped),
 /// 3 Morning Light (Tag skipped), 4 a Placeholder, 5 a missing Show, 6 River of Grace (cued), 7 a Welcome copy,
-/// 8 Doxology, 9 Benediction.
+/// 8 the Scripture reading, 9 the Catechism, 10 Doxology, 11 Benediction (0 is the countdown).
 /// </summary>
 public sealed class ServiceEditorViewModelTests : IDisposable
 {
@@ -44,7 +44,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         var added = Assert.IsType<ShowReferenceItem>(vm.Service.Items[2]);
         Assert.Equal(song.Id, added.ShowId);
         Assert.Equal(SkipRules.DefaultsFor(song).ToArray(), added.SkippedSlideIds.ToArray());
-        Assert.Equal(12, vm.Items.Count);
+        Assert.Equal(13, vm.Items.Count);
         Assert.Equal(2, vm.ItemIndex);
         Assert.Equal("Amazing Grace", vm.Items[2].Title);
         Assert.Equal("1 skipped", vm.Items[2].SkippedNote);
@@ -92,13 +92,13 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.Equal([start[1], start[0], .. start[2..]], Ids(vm));
         Assert.Equal(1, vm.ItemIndex);
 
-        vm.DropItem(from: 1, gap: 11); // to the end
+        vm.DropItem(from: 1, gap: 12); // to the end
         Assert.Equal(start[0], Ids(vm)[^1]);
-        Assert.Equal(10, vm.ItemIndex);
+        Assert.Equal(11, vm.ItemIndex);
 
         vm.RemoveItem();
-        Assert.Equal(10, vm.Service.Items.Length);
-        Assert.Equal(9, vm.ItemIndex); // the new last
+        Assert.Equal(11, vm.Service.Items.Length);
+        Assert.Equal(10, vm.ItemIndex); // the new last
         Assert.DoesNotContain(start[0], Ids(vm));
 
         vm.Undo();
@@ -121,9 +121,9 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         var vm = h.Edit();
         vm.ItemIndex = 0;
         vm.MoveItemUp();
-        vm.ItemIndex = 10;
+        vm.ItemIndex = 11;
         vm.MoveItemDown();
-        vm.DropItem(from: 10, gap: 11);
+        vm.DropItem(from: 11, gap: 12);
 
         Assert.False(vm.CanUndo);
         Assert.False(vm.IsDirty);
@@ -141,7 +141,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         vm.MoveItemDown();
         Assert.IsType<PlaceholderItem>(vm.Service.Items[Missing]);
         vm.RemoveItem();
-        Assert.Equal(10, vm.Service.Items.Length);
+        Assert.Equal(11, vm.Service.Items.Length);
     }
 
     // ---- Missing show (decision 9) ----
@@ -160,7 +160,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         vm.RemoveItem();
         Assert.True(vm.Save());
 
-        Assert.Equal(10, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+        Assert.Equal(11, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
     }
 
     // ---- Skipping (decision 8) ----
@@ -278,11 +278,11 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         h.Prompts.Close.Enqueue(CloseChoice.Discard);
         Assert.True(vm.ConfirmClose());
         Assert.Null(h.Drafts.Load(DraftKind.Service, SampleLibrary.ServiceId.Value));
-        Assert.Equal(11, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+        Assert.Equal(12, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
 
         h.Prompts.Close.Enqueue(CloseChoice.Save);
         Assert.True(vm.ConfirmClose());
-        Assert.Equal(10, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+        Assert.Equal(11, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
     }
 
     [Fact]
@@ -344,7 +344,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.True(vm.Save());
 
         Assert.Empty(vm.Notices);
-        Assert.Equal(10, vm.Items.Count);
+        Assert.Equal(11, vm.Items.Count);
         Assert.False(vm.IsDirty);
     }
 }

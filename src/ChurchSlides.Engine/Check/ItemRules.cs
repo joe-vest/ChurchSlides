@@ -26,6 +26,28 @@ internal sealed class MissingShowRule : ICheckRule
                 $"{x.n + 1}. The Show is missing from the Catalog.", x.item.ItemId));
 }
 
+/// <summary>
+/// Scripture Items with a reference (CHK-001, C7.2 decision 11): a Bible no longer in the Library, and slides that
+/// couldn't be made. Empty references are the Placeholder rule's.
+/// </summary>
+internal sealed class ScriptureRule : ICheckRule
+{
+    public IEnumerable<CheckWarning> Check(CheckContext context)
+    {
+        for (var n = 0; n < context.Service.Items.Length; n++)
+        {
+            if (context.Service.Items[n] is not ScriptureItem item || string.IsNullOrWhiteSpace(item.Scripture.Reference)) continue;
+
+            if (!context.Input.BibleExists(item.Scripture.BibleId))
+                yield return new CheckWarning(CheckRules.ScriptureBible, item.Id.ToString(),
+                    $"{context.ItemName(n)}: the Bible isn't in this Library, so the slides can't be regenerated.", item.Id);
+            if (item.Generated is null)
+                yield return new CheckWarning(CheckRules.ScriptureSlides, item.Id.ToString(),
+                    $"{context.ItemName(n)}: no slides (the reference couldn't be read).", item.Id);
+        }
+    }
+}
+
 /// <summary>Songs, not public domain, without a copyright notice or authors (CHK-001, CCLI-003).</summary>
 internal sealed class SongDetailsRule : ICheckRule
 {

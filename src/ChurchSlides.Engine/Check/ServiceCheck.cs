@@ -12,7 +12,7 @@ public static class ServiceCheck
     /// <summary>The rules in the order they run (C6.2 decision 4).</summary>
     private static readonly ImmutableArray<ICheckRule> Rules =
     [
-        new PlaceholderRule(), new MissingShowRule(), new VariableRule(), new MissingMediaRule(), new SongDetailsRule(),
+        new PlaceholderRule(), new MissingShowRule(), new ScriptureRule(), new VariableRule(), new MissingMediaRule(), new SongDetailsRule(),
         new SongCcliRule(), new OverflowRule(), new TemplateRule(), new ActionTargetRule(), new CueSlideRule(),
         new TimerTokenRule(), new ActionCycleRule(), new LibraryRule(), new OutputDisplayRule(),
     ];

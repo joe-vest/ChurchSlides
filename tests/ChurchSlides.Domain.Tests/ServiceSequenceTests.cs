@@ -232,4 +232,16 @@ public class ServiceSequenceTests
         Assert.Equal(R(2, 1), seq.NextDisplayable(R(1, 2)));
         Assert.Equal(R(1, 2), seq.PreviousDisplayable(R(2, 1)));
     }
+
+    [Fact]
+    public void SCR_021_a_scripture_item_with_an_empty_reference_is_an_unfilled_placeholder_and_next_passes_over_it()
+    {
+        var song = ShowWith(1, 1);
+        var slot = Scripture(2, null) with { Scripture = new ScriptureSpec { Label = "Old Testament reading", BibleId = "esv", Reference = " " } };
+        var seq = Build([song], Ref(1, song), slot, Scripture(3, ShowWith(2, 2)));
+
+        Assert.Equal(SequenceItemStatus.UnfilledPlaceholder, seq.Items[1].Status);
+        Assert.Equal(SequenceItemStatus.NotGenerated, Mixed().Items[3].Status); // a reference without slides
+        Assert.Equal(R(3, 2), seq.NextDisplayable(R(1, 1)));
+    }
 }

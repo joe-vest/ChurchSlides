@@ -88,7 +88,7 @@ public static class ServiceCopying
             SkippedSlideIds = copy.SkippedSlideIds,
         },
         ShowCopyItem => null,
-        ScriptureItem scripture => scripture with { Scripture = scripture.Scripture with { Reference = "" }, Generated = null },
+        ScriptureItem scripture => scripture with { Scripture = scripture.Scripture with { Reference = "" }, Generated = null, SlidesEdited = false },
         _ => item,
     };
 

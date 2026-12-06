@@ -23,10 +23,34 @@ public class SampleLibraryTests
         Assert.Empty(scan.Problems);
         Assert.All(library.Shows.LoadAll(), f => Assert.Equal(LoadStatus.Ok, f.Result.Status));
         Assert.Equal(11, library.Shows.LoadAll().Count);
-        Assert.Equal(3, library.Templates.LoadAll().Count);
+        Assert.Equal(4, library.Templates.LoadAll().Count);
         var service = Assert.Single(library.Services.LoadAll()).Result.Value!;
         Assert.Equal(SampleLibrary.ServiceId, service.Id);
         Assert.Contains(library.Categories.Load().Result.Value!.Categories, c => c.Id == BuiltInCategories.ScriptureId);
+    }
+
+    [Fact]
+    public void SCR_021_AS_01_the_sample_has_the_KJV_extract_a_Scripture_Template_and_a_Scripture_reading_slot()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+
+        var bible = library.Bibles.Load(SampleLibrary.BibleId)!.Result.Value!;
+        Assert.Equal(("KJV (sample)", "KJV"), (bible.Name, bible.Abbreviation));
+        Assert.True(File.Exists(BibleFiles.XmlPath(library.Layout, bible.Id)));
+
+        var scripture = library.Categories.Load().Result.Value!.Categories.Single(c => c.Id == BuiltInCategories.ScriptureId);
+        var template = library.Templates.Load(scripture.DefaultTemplateId!.Value)!.Result.Value!;
+        Assert.NotNull(TemplateBoxes.Find(template, "reference"));
+
+        var slot = library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!.Items.OfType<ScriptureItem>().Single();
+        Assert.Equal(SampleLibrary.ScriptureReadingId, slot.Id);
+        Assert.Equal(("Scripture reading", "Rom 8:28-39", bible.Id.ToString()), (slot.Scripture.Label, slot.Scripture.Reference, slot.Scripture.BibleId));
+        Assert.True(slot.Scripture.ShowVerseNumbers && slot.Scripture.ShowReferenceLine);
+
+        var empty = library.ServiceTemplates.Load(SampleLibrary.ServiceTemplateId)!.Result.Value!.Items.OfType<ScriptureItem>().Single();
+        Assert.Equal(("Scripture reading", ""), (empty.Scripture.Label, empty.Scripture.Reference));
     }
 
     [Fact]

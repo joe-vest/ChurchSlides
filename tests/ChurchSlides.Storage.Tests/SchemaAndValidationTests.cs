@@ -248,13 +248,13 @@ public class SchemaAndValidationTests
     }
 
     [Fact]
-    public void LIB_004_the_C5_1c_versions_move_timers_from_services_to_the_library()
+    public void LIB_004_the_current_schema_versions()
     {
         // When this fails, a kind has been bumped again: add its migration step and an end-to-end load test.
         Assert.Equal(1, SchemaVersions.Current<Show>());
-        Assert.Equal(2, SchemaVersions.Current<Service>());
+        Assert.Equal(3, SchemaVersions.Current<Service>());
         Assert.Equal(1, SchemaVersions.Current<Template>());
-        Assert.Equal(2, SchemaVersions.Current<ServiceTemplate>());
+        Assert.Equal(3, SchemaVersions.Current<ServiceTemplate>());
         Assert.Equal(1, SchemaVersions.Current<CategoryList>());
         Assert.Equal(2, SchemaVersions.Current<LibrarySettings>());
     }
@@ -268,11 +268,12 @@ public class SchemaAndValidationTests
         ]
         """;
 
-    /// <summary>A file as the C5.1b app wrote it: version 1, with a "timers" list.</summary>
+    /// <summary>A file as the C5.1b app wrote it: version 1, with a "timers" list (and the version 2 Scripture shape).</summary>
     private static void WriteVersion1(string path, string current, bool withTimers = true)
     {
         var envelope = JsonNode.Parse(current)!.AsObject();
         envelope["schemaVersion"] = 1;
+        ToVersion2Scripture(envelope);
         if (withTimers) envelope["data"]!["timers"] = JsonNode.Parse(TimersV1);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, envelope.ToJsonString());
@@ -296,7 +297,7 @@ public class SchemaAndValidationTests
     }
 
     [Fact]
-    public void LIB_004_TMR_001_a_migrated_service_saves_as_version_2_without_timers()
+    public void LIB_004_TMR_001_a_migrated_service_saves_as_the_current_version_without_timers()
     {
         using var temp = new TempFolder();
         var service = Samples.Service();
@@ -308,7 +309,7 @@ public class SchemaAndValidationTests
         Assert.True(lib.Services.Save(loaded.Result.Value! with { Name = "Renamed" }, loaded.Stamp).Succeeded);
 
         var text = File.ReadAllText(path);
-        Assert.Contains("\"schemaVersion\": 2", text);
+        Assert.Contains("\"schemaVersion\": 3", text);
         Assert.DoesNotContain("timers", text);
     }
 
@@ -338,6 +339,90 @@ public class SchemaAndValidationTests
 
         Assert.NotNull(loaded.Result.Value);
         Assert.Empty(dropped);
+    }
+
+    // ---- SCR-007, SCR-021, SCR-012: the v2 -> v3 steps (C7.2 decision 1) ----
+
+    /// <summary>Turns the current Scripture shape back into version 2's: verses-per-slide, no label, no SlidesEdited.</summary>
+    private static void ToVersion2Scripture(JsonObject envelope)
+    {
+        var items = envelope["data"]!["items"]?.AsArray() ?? [];
+        foreach (var item in items.OfType<JsonObject>().Where(i => (string?)i["$type"] == "scripture"))
+        {
+            var spec = item["scripture"]!.AsObject();
+            spec.Remove("label");
+            spec["versesPerSlide"] = 2;
+            item.Remove("slidesEdited");
+        }
+    }
+
+    private static void WriteVersion2(string path, string current)
+    {
+        var envelope = JsonNode.Parse(current)!.AsObject();
+        envelope["schemaVersion"] = 2;
+        ToVersion2Scripture(envelope);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, envelope.ToJsonString());
+    }
+
+    private static ScriptureItem LabelledScripture(int id, string reference) => new()
+    {
+        Id = new Id<ServiceItem>(new Guid(id, 0, 0, new byte[8])),
+        Scripture = new ScriptureSpec { Label = "Sermon text", BibleId = "esv", Reference = reference, ShowVerseNumbers = false },
+        SlidesEdited = true,
+    };
+
+    [Fact]
+    public void SCR_007_SCR_021_a_version_2_service_gets_an_empty_label_and_drops_verses_per_slide()
+    {
+        using var temp = new TempFolder();
+        var service = Samples.Service() with { Items = [LabelledScripture(1, "Rom 8:28-39")] };
+        var path = temp.Combine("services", $"{service.Id}.json");
+        WriteVersion2(path, VersionedFile.Serialize(service));
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.Services.Load(service.Id)!;
+
+        Assert.Equal(LoadStatus.Ok, loaded.Result.Status);
+        Assert.Equal(2, loaded.Result.FileVersion);
+        var item = Assert.IsType<ScriptureItem>(Assert.Single(loaded.Result.Value!.Items));
+        Assert.Equal("", item.Scripture.Label);
+        Assert.Equal("Rom 8:28-39", item.Scripture.Reference);
+        Assert.False(item.Scripture.ShowVerseNumbers);
+        Assert.False(item.SlidesEdited);
+
+        Assert.True(lib.Services.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"schemaVersion\": 3", text);
+        Assert.DoesNotContain("versesPerSlide", text);
+    }
+
+    [Fact]
+    public void SCR_007_SCR_021_a_version_2_service_template_gets_an_empty_label_and_drops_verses_per_slide()
+    {
+        using var temp = new TempFolder();
+        var template = Samples.ServiceTemplate() with { Items = [LabelledScripture(2, "")] };
+        WriteVersion2(temp.Combine("service-templates", $"{template.Id}.json"), VersionedFile.Serialize(template));
+
+        var loaded = new FolderLibrary(temp.Path).ServiceTemplates.Load(template.Id)!;
+
+        Assert.Equal(LoadStatus.Ok, loaded.Result.Status);
+        var item = Assert.IsType<ScriptureItem>(Assert.Single(loaded.Result.Value!.Items));
+        Assert.Equal("", item.Scripture.Label);
+        Assert.Equal("esv", item.Scripture.BibleId);
+    }
+
+    [Fact]
+    public void SCR_007_SCR_012_the_version_3_scripture_shape_round_trips()
+    {
+        var service = Samples.Service() with { Items = [LabelledScripture(3, "John 3:16")] };
+
+        var back = VersionedFile.Deserialize<Service>(VersionedFile.Serialize(service));
+
+        Assert.Equal(LoadStatus.Ok, back.Status);
+        var item = Assert.IsType<ScriptureItem>(Assert.Single(back.Value!.Items));
+        Assert.Equal("Sermon text", item.Scripture.Label);
+        Assert.True(item.SlidesEdited);
     }
 
     [Fact]

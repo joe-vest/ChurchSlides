@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\ChurchSlides.Storage\Samples\kjv-sample.xml" Link="Fixtures\kjv-sample.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

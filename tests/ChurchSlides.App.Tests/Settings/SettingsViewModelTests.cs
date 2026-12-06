@@ -183,7 +183,7 @@ public sealed class SettingsViewModelTests : IDisposable
     [Fact]
     public void TPL_010_the_default_template_lists_built_in_plain_then_the_templates_by_name_and_is_saved()
     {
-        Assert.Equal([SettingsViewModel.BuiltInName, "Hymns", "Plain", "Worship"], Vm.TemplateChoices.Select(c => c.Name));
+        Assert.Equal([SettingsViewModel.BuiltInName, "Hymns", "Plain", "Scripture", "Worship"], Vm.TemplateChoices.Select(c => c.Name));
 
         Vm.DefaultTemplate = Vm.TemplateChoices.Single(c => c.Name == "Hymns");
         Assert.True(Vm.Save());

@@ -244,15 +244,17 @@ public class ServiceCopyingTests
     }
 
     [Fact]
-    public void SVC_005_a_scripture_item_becomes_a_stub_keeping_bible_and_settings()
+    public void SVC_005_SCR_021_a_scripture_item_becomes_a_stub_keeping_label_bible_template_and_settings()
     {
         var template = ToTemplate(SampleData.Service()); // the sample Service has a generated Scripture Item
 
         var stub = Assert.IsType<ScriptureItem>(template.Items.Single(i => i is ScriptureItem));
         Assert.Null(stub.Generated);
+        Assert.False(stub.SlidesEdited);
         Assert.Equal("", stub.Scripture.Reference);
+        Assert.Equal("Sermon text", stub.Scripture.Label);
         Assert.Equal("esv", stub.Scripture.BibleId);
-        Assert.Equal(2, stub.Scripture.VersesPerSlide);
+        Assert.True(stub.Scripture.ShowReferenceLine);
         Assert.False(stub.Scripture.ShowVerseNumbers);
         Assert.Equal(I<Template>(3), stub.Scripture.TemplateId);
     }

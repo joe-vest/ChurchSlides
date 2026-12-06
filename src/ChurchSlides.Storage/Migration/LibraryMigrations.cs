@@ -24,7 +24,21 @@ public static class LibraryMigrations
         [
             new MigrationStep<Service>(1, DropTimers),
             new MigrationStep<ServiceTemplate>(1, DropTimers),
+            new MigrationStep<Service>(2, LabelScripture),
+            new MigrationStep<ServiceTemplate>(2, LabelScripture),
             new MigrationStep<LibrarySettings>(1, _ => { }), // may now have "timers"; nothing to change
         ]);
+    }
+
+    /// <summary>C7.2 decision 1: each Scripture Item gains an empty label and loses its verses-per-slide setting.</summary>
+    private static void LabelScripture(JsonObject data)
+    {
+        if (data["items"] is not JsonArray items) return;
+        foreach (var item in items.OfType<JsonObject>())
+        {
+            if (item["$type"]?.GetValue<string>() != "scripture" || item["scripture"] is not JsonObject spec) continue;
+            spec.Remove("versesPerSlide");
+            spec.TryAdd("label", "");
+        }
     }
 }

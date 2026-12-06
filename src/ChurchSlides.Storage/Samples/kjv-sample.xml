@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Public-domain King James Version excerpts, a test fixture for C7.1a (SCR-001..006). -->
+<!-- Public-domain King James Version excerpts: the sample Library's Bible (C7.2) and a test fixture (C7.1a). -->
 <XMLBIBLE xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" biblename="King James Version (sample)">
   <BIBLEBOOK bnumber="19" bname="Psalms">
     <CHAPTER cnumber="23">

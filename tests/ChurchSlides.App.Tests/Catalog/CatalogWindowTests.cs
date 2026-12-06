@@ -47,7 +47,7 @@ public sealed class CatalogWindowTests
         list.SelectedIndex = 1; // Hymns (after Communion liturgy)
         Dispatching.Until(() => templates.IsEnabled);
         Assert.Equal("Hymns", Assert.IsType<EditorChoice<Id<Template>?>>(templates.SelectedItem).Name);
-        Assert.Equal(4, templates.Items.Count); // None, Hymns, Plain, Worship
+        Assert.Equal(5, templates.Items.Count); // None, Hymns, Plain, Scripture, Worship
 
         window.Close();
     });

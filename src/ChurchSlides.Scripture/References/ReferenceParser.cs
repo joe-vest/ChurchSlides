@@ -23,6 +23,7 @@ public static class ReferenceParser
 
         var segments = text.Split(';');
         var verses = new List<VerseKey>();
+        var parts = new List<IReadOnlyList<VerseKey>>();
         var seen = new HashSet<VerseKey>();
         IndexedBook? book = null;
         for (var i = 0; i < segments.Length; i++)
@@ -34,9 +35,12 @@ public static class ReferenceParser
             var error = new SegmentParser(segment, index, book).Parse(out book, out var found);
             if (error is not null)
                 return ReferenceResult.Failed(segments.Length > 1 ? $"In '{segment}': {error}" : error);
-            verses.AddRange(found.Where(seen.Add));
+            List<VerseKey> fresh = [.. found.Where(seen.Add)];
+            if (fresh.Count > 0)
+                parts.Add(fresh);
+            verses.AddRange(fresh);
         }
-        return new ReferenceResult(new Passage(verses), null);
+        return new ReferenceResult(new Passage(verses) { Segments = parts }, null);
     }
 
     private enum TokenKind { Number, Colon, Dash, Comma }

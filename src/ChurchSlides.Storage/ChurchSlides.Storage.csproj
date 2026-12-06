@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Samples\*.jpg;Samples\*.png" LogicalName="Samples.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Samples\*.jpg;Samples\*.png;Samples\*.xml" LogicalName="Samples.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

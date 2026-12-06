@@ -36,7 +36,7 @@ public sealed class ServiceWindowTests
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
 
-        Assert.Equal(11, Find<ListBox>(window, "ItemList").Items.Count);
+        Assert.Equal(12, Find<ListBox>(window, "ItemList").Items.Count);
         vm.ItemIndex = 2; // Amazing Grace
         Dispatching.Until(() => Find<ListBox>(window, "SlideList").Items.Count == 4);
         Assert.Equal(11, Find<ListBox>(window, "List").Items.Count); // the Catalog search
@@ -117,7 +117,7 @@ public sealed class ServiceWindowTests
                                 rows.ItemContainerGenerator.ContainerFromIndex(0) is ContentPresenter { IsLoaded: true });
 
         var owners = Find<ListBox>(window, "OwnerList");
-        Assert.Equal(12, owners.Items.Count); // the Service, then its 11 items
+        Assert.Equal(13, owners.Items.Count); // the Service, then its 12 items
         Assert.Equal(0, owners.SelectedIndex);
         Assert.Equal("Service Actions", Find<TextBlock>(window, "HeadingText").Text);
         var row = (ContentPresenter)Find<ItemsControl>(window, "ActionRows").ItemContainerGenerator.ContainerFromIndex(0);

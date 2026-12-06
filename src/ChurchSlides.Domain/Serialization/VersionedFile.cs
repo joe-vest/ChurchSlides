@@ -27,9 +27,9 @@ internal sealed record EnvelopeHeader
 public static class SchemaVersions
 {
     public const int Show = 1;
-    public const int Service = 2; // C5.1c: Timers moved to the Library
+    public const int Service = 3; // C7.2: Scripture label and SlidesEdited, verses-per-slide gone
     public const int Template = 1;
-    public const int ServiceTemplate = 2; // C5.1c: Timers moved to the Library
+    public const int ServiceTemplate = 3; // C7.2: as Service
     public const int CategoryList = 1;
     public const int LibrarySettings = 2; // C5.1c: Timers moved to the Library
     public const int ServiceState = 1;

@@ -52,7 +52,7 @@ public sealed class TemplateWindowTests : IDisposable
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
 
-        Assert.Equal(3, Find<ListBox>(window).Items.Count);
+        Assert.Equal(4, Find<ListBox>(window).Items.Count);
 
         window.Close();
     });

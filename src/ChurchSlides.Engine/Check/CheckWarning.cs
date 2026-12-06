@@ -19,6 +19,8 @@ public static class CheckRules
 {
     public const string Placeholder = "placeholder";
     public const string MissingShow = "missing-show";
+    public const string ScriptureBible = "scripture-bible";
+    public const string ScriptureSlides = "scripture-slides";
     public const string Variable = "variable";
     public const string MissingMedia = "missing-media";
     public const string SongDetails = "song-details";
@@ -54,6 +56,9 @@ public sealed record CheckInput
     public required LibrarySettings Settings { get; init; }
     public Func<RenderModel, IEnumerable<Id<SlideTextBox>?>> Overflowing { get; init; } = _ => [];
     public Func<LibraryRelativePath, bool> MediaExists { get; init; } = _ => true;
+
+    /// <summary>Whether a Scripture Item's Bible (its <c>BibleId</c> text) is in the Library.</summary>
+    public Func<string, bool> BibleExists { get; init; } = _ => true;
     public IReadOnlyList<LibraryProblem> LibraryProblems { get; init; } = [];
     public bool OutputFullScreen { get; init; } = true;
 
@@ -64,6 +69,7 @@ public sealed record CheckInput
         FindShow = library.FindShow,
         Templates = library.TemplateSet,
         Settings = library.Settings,
+        BibleExists = id => Guid.TryParse(id, out var guid) && library.FindBible(new Id<Bible>(guid)) is not null,
     };
 }
 
@@ -100,6 +106,7 @@ public sealed class CheckContext
         var title = Sequence.Items[index].Show?.Title ?? Service.Items[index] switch
         {
             PlaceholderItem p => p.Placeholder.Label,
+            ScriptureItem s when string.IsNullOrWhiteSpace(s.Scripture.Reference) => s.Scripture.Label is { Length: > 0 } label ? label : "Scripture",
             ScriptureItem s => s.Scripture.Reference,
             _ => "Missing Show",
         };
