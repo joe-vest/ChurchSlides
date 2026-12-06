@@ -367,6 +367,8 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 - A Bible's display name and abbreviation are a Library object, `bibles/{id}.json`, beside the original XML (C7.1).
 - Our own English book table (names, abbreviations, unique prefixes) plus the Bible's own `bname`/`bsname` feeds the reference parser (`Jn`, `1 Cor`, `Ps 23`, `Rom 8:28,31-39`, `John 3:16; Rom 5:8`). Built in-house, no third-party parser (C7.1).
 - A Scripture Item generates ordinary Service-local slides (SCR-008) through the normal Template pipeline, with `reference` as a named Template Box. "Regenerate" rebuilds them after a warning.
+- Generation **splits to fit** (SCR-017..020, owner 2026-12-06): whole verses fill each slide's text box at the Template's font and size; a verse too long alone breaks at a sentence, clause or word; slides are balanced; each semicolon segment starts a slide. The Engine stays free of WPF, so the App passes in the renderer's text measurement as a function, as it already does for the pre-service check's overflow rule (`CheckInput.Overflowing`).
+- A Scripture Item has an optional label and shows as a Placeholder while its reference is empty (SCR-021). Adding the label to `ScriptureSpec` (and dropping `VersesPerSlide`) changes the Service and Service Template file shape, so it takes a schema version step (C7.2).
 - The generated Show is in the built-in **Scripture Category** (CAT-010, D-11), whose ID is a fixed constant in `Domain` so both machines agree. Its default Template is the default Scripture Template, so Template resolution has no special case. `categories.json` gains the Scripture Category on first load if it's missing. Deleting it is refused.
 
 ---
@@ -466,7 +468,7 @@ All recommendations in the table below were accepted.
 | Q-A1 | Actions may be attached to **Service Items** (owned by the Service / Service Template), and `GoToSlide` also supports a "within this Show" target. Catalog Shows stay valid in any Service. Needs an FRD amendment to ACT-002. |
 | Q-A2 | Fork preserves Slide IDs. Duplicate and Service Template instantiation mint new IDs and remap references via `IdRemapper`. |
 | Q-A3 | A timer token is a **standalone** element in its Text Box (not mid-sentence). Simplest and flicker-proof. |
-| Q-A4 | No fit estimation in Scripture generation. Rely on the pre-service check (CHK-001). |
+| Q-A4 | Reversed (owner, 2026-12-06): Scripture generation splits to fit, measuring text with the renderer (SCR-017, §9.3). The pre-service check still flags overflow on the presenting machine. Was: no fit estimation, rely on the check. |
 | Q-A5 | No global keyboard hook. Clickers work while one of our windows has focus. |
 | Q-A6 | FRD §0 point 6 should say Section 23. Cosmetic. |
 | Q-A7 | **Option 3.** Operator-initiated change to a different item stops audio. Actions and Cues don't. See §6.5. A persistent audio indicator with a Stop button is always visible in the operator UI. |
@@ -498,7 +500,7 @@ I lean towards (2) or (3) with the stop being explicit in the UI ("Audio stopped
 
 **Q-A6: FRD housekeeping.** §0 point 6 says open questions are in "Section 18", but they are in Section 23. Not blocking.
 
-Still open in the FRD (v0.3): Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001, Q-006 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-005, Q-008, Q-009 and Q-010 are resolved.
+Still open in the FRD (v0.3): Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-005, Q-006 (2026-12-06: per-slide reference range), Q-008, Q-009 and Q-010 are resolved.
 
 ---
 

@@ -246,9 +246,14 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SCR-011 | MUST | C7.2 | todo |
 | SCR-012 | MUST | C7.2 | todo |
 | SCR-013 | MUST | C1.3c, C7.2 | partial (C1.3c: built-in Scripture Category; generation in C7.2) |
-| SCR-014 | COULD | C7.2 | todo |
+| SCR-014 | WITHDRAWN | none | withdrawn (owner, 2026-12-06: replaced by SCR-017) |
 | SCR-015 | COULD | C7.2 | todo |
 | SCR-016 | MUST NOT | C7.2 | todo |
+| SCR-017 | MUST | C7.2 | todo |
+| SCR-018 | MUST | C7.2 | todo |
+| SCR-019 | SHOULD | C7.2 | todo |
+| SCR-020 | MUST | C7.2 | todo |
+| SCR-021 | MUST | C7.2 | todo |
 | CHK-001 | MUST | C6.2a, C6.2b, C7 | done for C6.2 (C6.2a: `ServiceCheck` rules, ItemRulesTests, SlideRulesTests, ActionCheckRulesTests, EnvironmentRulesTests, ServiceCheckTests.CHK_001_*; C6.2b: `Composition.PreServiceCheckInput`, Home panel `CheckPanelViewModel`, CheckPanelViewModelTests.CHK_001_*, OperatorViewModelTests.CHK_001_*; Scripture Items in C7) |
 | CHK-002 | MUST | C6.2a, C6.2b | done (C6.2a: `CheckDismissals`, `ServiceCheck.Visible`, ServiceCheckTests.CHK_002_*; C6.2b: × and Show again, CheckPanelViewModelTests.CHK_002_*) |
 | CHK-003 | SHOULD | C6.2b | done (`OperatorViewModel.OpenWarning`, `ServiceEditors.Open(..., select)`; CheckPanelViewModelTests.CHK_003_*, OperatorViewModelTests.CHK_003_*) |

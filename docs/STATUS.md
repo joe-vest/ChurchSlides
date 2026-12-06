@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-06 (C7.1a done)
+Last updated: 2026-12-06 (C7.1a done; Scripture requirements revised for C7.2)
 
 ## Chunks
 
@@ -97,13 +97,13 @@ Last updated: 2026-12-06 (C7.1a done)
 - Owner, 2026-12-06 (C6.1 plan): CCLI reporting is **best effort** (CCLI doesn't charge by the report; it only shares royalties among artists, and it is sent rarely). DEC-011 and CCLI-010: the log is written while Live, without asking. MODE-002: only Rehearse → Live switches mid-presentation. Withdrawn: CCLI-016 (log-as-live question), CCLI-017 (Usage Log viewer), CCLI-018 (crash safety net), CCLI-022/023 (reporting period and banners). C6.3 keeps only CCLI-021 (CSV columns, Q-005).
 
 - Owner, 2026-12-06 (C7.1 plan): reference parsing built in-house (no NuGet parser). English book names only, plus the Bible's own. Semicolons separate segments across books; after a chapter-crossing range a bare number is a verse in the last chapter (`John 3:16-4:2,5` → 4:5). The NKJV's brackets around supplied words are removed on slides (done in C7.2; the ESV's bracketed notes stay). The import pre-fills `biblename`, shortened by hand.
+- Owner, 2026-12-06 (after C7.1a, for C7.2): Scripture slides **split to fit** instead of a verses-per-slide setting (dropped): whole verses per slide, a verse too long alone breaks at a sentence, clause or word, slides balanced, a new slide per semicolon segment (SCR-017..020; SCR-014 withdrawn; ARCH Q-A4 reversed). Generated slides stay editable; changing the reference, Bible, Template or settings regenerates with a warning (SCR-011, SCR-012). A Scripture Item gets an optional label and shows as a Placeholder while its reference is empty, keeping its own Bible and Template, so a Service Template can hold "Old Testament reading" and "Sermon text" slots (SCR-021). Q-006 resolved: the reference line shows that slide's verses. Needs a schema step in C7.2. FRD, ARCH 9.3 and 15, DEVELOPMENT-PLAN C7.2 and TRACEABILITY updated.
 - Owner, 2026-12-06 (C6.3 plan): Q-005 resolved on its default. The CCLI CSV keeps the CCLI-020 columns (no CCLI template matched); CCLI-021 withdrawn. The church's licence has no "true-up" obligation.
 
 ## Open FRD questions
 
 | Question | Needed by |
 |---|---|
-| Q-006 Scripture reference line scope (default: per-slide range) | C7.2 |
 | Q-011 Slide text on the phone remote (default: resolved values, Timers as names) | C8.1 |
 | Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |
 

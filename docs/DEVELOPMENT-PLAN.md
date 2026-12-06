@@ -296,10 +296,10 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 - **Do:** Zefania importer (`System.Xml.Linq`, tolerant of extra markup); per-Bible index cache; book alias table; reference parser for all FRD forms with clear errors.
 - **Tests:** table-driven reference cases; a fixture Bible file; malformed XML.
 
-#### C7.2: Scripture items. Size M
-- **FRD:** SCR-007..013, SCR-016, SVC-002.
-- **Do:** slide generation (verses per slide, inline verse numbers, per-slide reference line); Service-local result in the Scripture Category (CAT-010); Regenerate with warning; Scripture Items with an empty reference (stubs from a Service Template); import UI (display name, abbreviation).
-- **Tests:** generation shape and boundaries; AS-01's Rom 8:28-39 case.
+#### C7.2: Scripture items. Size L (split at plan time, likely headless generation / UI)
+- **FRD:** SCR-007..013, SCR-016..021, SVC-002, SVC-030, CHK-001 (Scripture checks).
+- **Do:** slide generation split to fit (whole verses per slide measured with the renderer passed in as a function; long verses split at sentence, clause or word; balanced slides; a new slide per semicolon segment), inline verse numbers, per-slide reference line; Service-local result in the Scripture Category (CAT-010); Regenerate with warning, also on changing the reference, Bible, Template or settings; Scripture Item label, shown as a Placeholder while the reference is empty (schema step: `ScriptureSpec.Label` added, `VersesPerSlide` dropped); a "Scripture reading" slot in the sample "Sunday Morning" template for AS-01; pre-service check rules for a missing Bible or empty reference; import UI (display name, abbreviation).
+- **Tests:** fit splitting with a fake measurer (boundaries, a verse longer than a slide, balancing, segments); AS-01's Rom 8:28-39 case; migration of the saved shape.
 
 ---
 
@@ -389,7 +389,7 @@ Notes on ordering:
 | ~~Before C6.3~~ | ~~CCLI's current manual-reporting spreadsheet (Q-005).~~ Resolved 2026-12-06: CCLI-020 columns kept. |
 | Before C2.6 | Q-012 (what changing the canvas aspect ratio should do). |
 | Before C8.1 | Q-011 (slide text on the phone remote). |
-| Anytime | Confirm or change the defaults of Q-001, Q-002, Q-006 (needed by C7.2) and Q-007. |
+| Anytime | Confirm or change the defaults of Q-001, Q-002 and Q-007 (Q-006 resolved 2026-12-06: per-slide reference range). |
 
 ---
 

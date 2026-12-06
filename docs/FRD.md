@@ -94,7 +94,7 @@ Use these names exactly.
 | Service Item | `ServiceItem` | One entry in a Service. It has one of four forms: Show Reference, Show Copy, Placeholder, or Scripture. Shown in the UI as a Show (or a Placeholder). |
 | Show Reference | `ServiceItemKind.ShowReference` | A Service Item pointing to a catalog Show. It may carry a list of skipped slides. |
 | Show Copy | `ServiceItemKind.ShowCopy` | A Service Item holding its own Service-local copy of a Show, created by forking a reference. |
-| Placeholder | `ServiceItemKind.Placeholder` | An unfilled slot in a Service, optionally restricted to a Category and/or Kind. It is filled by choosing a Show. The word means only this. |
+| Placeholder | `ServiceItemKind.Placeholder` | An unfilled slot in a Service, optionally restricted to a Category and/or Kind. It is filled by choosing a Show. The word means only this, except that the UI also shows a Scripture Item with no reference yet as a Placeholder (SCR-021); in code it stays a `ScriptureItem`. |
 | Scripture Item | `ServiceItemKind.Scripture` | A Service Item that generates Service-local slides from a Bible passage. |
 | Service Template | `ServiceTemplate` | A blueprint for creating new Services: Service Items (including Placeholders), variable definitions, and service-level actions. |
 | Variable | `Variable` | A named value defined on a Service, such as `preacher`. Slides reference it with a token. |
@@ -122,7 +122,7 @@ Use these names exactly.
 
 The Slide title is `Label` in code and files.
 
-**UI wording** (C5.2d). In the UI a Service entry that has slides (a Show Reference, a Show Copy or Scripture) is a **Show**, and an empty slot is a **Placeholder**. The UI never says "item" or "Service Item"; a Show Copy is called out as "Modified for this Service". Code, files, ARCHITECTURE and model prose in this FRD keep `ServiceItem` and the names built on it (`NextItem`, `GoToItem`, `ItemNumber`). Requirement text that quotes a UI label quotes the UI word. Developer-facing text (exception messages, log lines, test names) keeps "Service Item". Plans written before C5.2d use the older UI wording.
+**UI wording** (C5.2d). In the UI a Service entry that has slides (a Show Reference, a Show Copy or Scripture) is a **Show**, and an empty slot is a **Placeholder** (a Placeholder, or a Scripture Item with no reference yet, SCR-021). The UI never says "item" or "Service Item"; a Show Copy is called out as "Modified for this Service". Code, files, ARCHITECTURE and model prose in this FRD keep `ServiceItem` and the names built on it (`NextItem`, `GoToItem`, `ItemNumber`). Requirement text that quotes a UI label quotes the UI word. Developer-facing text (exception messages, log lines, test names) keeps "Service Item". Plans written before C5.2d use the older UI wording.
 
 **Screens** (C5.2f). Each screen has a proper name, in title case. Its title bar shows that name (the Home screen shows the app name only), and the UI, the checklists and the user documentation use these names exactly. Requirement text written before C5.2f may say "operator window" (the Home screen) or "Show editor" (the Show Editor).
 
@@ -238,7 +238,7 @@ record ServiceItem(
 record PlaceholderSpec(string Label, Guid? CategoryFilter, ShowKind? KindFilter);
 
 record ScriptureSpec(
-  string BibleId, string Reference, int VersesPerSlide,
+  string Label, string BibleId, string Reference,   // Label may be empty (SCR-021)
   bool ShowVerseNumbers, bool ShowReferenceLine, Guid? TemplateId);
 
 record Variable(string Name, string Value);
@@ -437,7 +437,7 @@ Library/
 
 | ID | Priority | Requirement |
 |---|---|---|
-| SVC-030 | MUST | A Service Template contains an ordered list of items (Show References, Placeholders, Scripture Item stubs), Variable definitions with defaults, Timer definitions, and service-level Actions. A Scripture Item stub keeps the Bible and the settings of SCR-007 with an empty reference, to be filled in each week. |
+| SVC-030 | MUST | A Service Template contains an ordered list of items (Show References, Placeholders, Scripture Item stubs), Variable definitions with defaults, Timer definitions, and service-level Actions. A Scripture Item stub keeps the label, the Bible and the settings of SCR-007 with an empty reference, to be filled in each week. It shows as a Placeholder until then (SCR-021). |
 | SVC-031 | MUST | A Placeholder has a label (for example "Opening song") and an optional Category filter and/or Kind filter. Filling it opens a search list restricted to matching Shows. The chosen Show replaces the Placeholder as a Show Reference in the same position. |
 | SVC-032 | MUST | A Placeholder keyed to a Category supports the rotating-liturgy case: a Category such as "Communion liturgy" holds several Shows, and each week the user picks one. |
 | SVC-033 | SHOULD | A filled Placeholder remembers its original label and filter, so the item can be cleared back to a Placeholder and re-filled. |
@@ -699,16 +699,21 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | SCR-004 | MUST | Each imported Bible has a display name (default from `biblename`) and a short abbreviation (for example "ESV", "NKJV"), set by the user. |
 | SCR-005 | MUST | A parsed index per Bible is cached locally (LIB-008) for fast lookup, and rebuilt if missing or stale. |
 | SCR-006 | MUST | Reference parser: accepts common forms such as `John 3:16`, `Jn 3:16-18`, `John 3:16-4:2`, `Ps 23`, `1 Cor 13:4-7`, comma-separated parts (`Rom 8:28,31-39`, and `John 3:16-4:2,5` meaning 4:5), chapter ranges (`Ps 23-24`), a bare number as a verse in a one-chapter book (`Jude 3`), and semicolon-separated segments, each naming a book or continuing the previous one (`John 3:16; Rom 5:8`, `John 3:16; 4:2`). The app supplies its own list of English book names and abbreviations, since `bsname` is optional, and also accepts the Bible's own `bname` and `bsname`. Invalid references give a clear error. |
-| SCR-007 | MUST | A Scripture Item stores: Bible, reference, verses per slide, show verse numbers (on/off), show reference line (on/off), and an optional Template. |
+| SCR-007 | MUST | A Scripture Item stores: a label (may be empty, SCR-021), Bible, reference, show verse numbers (on/off), show reference line (on/off), and an optional Template. There is no verses-per-slide setting: slides are filled to fit (SCR-017). |
 | SCR-008 | MUST | During Service prep, a Scripture Item **generates ordinary slides**, local to the Service, using the chosen or default Scripture Template. The generated Show is in the Scripture Category (CAT-010) and uses the Item's chosen Template as its default Template, so normal Template resolution (TPL-010) applies. There is no live Scripture lookup. |
 | SCR-009 | MUST | Verse numbers, when enabled, render inline (for example as superscript or a smaller run) from `vnumber`. |
-| SCR-010 | MUST | The reference line, when enabled, renders in a Template Box named for it (for example `reference`). It shows the verses on that slide plus the translation abbreviation, such as `John 3:16–17 (ESV)`. ASSUMPTION: per-slide range rather than the whole passage. |
-| SCR-011 | MUST | Generated slides can be edited like any slide (for example to rebalance a long verse). |
-| SCR-012 | MUST | "Regenerate" rebuilds the slides from the stored reference and settings, with a warning that manual edits will be lost. |
+| SCR-010 | MUST | The reference line, when enabled, renders in a Template Box named for it (for example `reference`). It shows the verses on that slide plus the translation abbreviation, such as `John 3:16–17 (ESV)` (per-slide range, Q-006 resolved). |
+| SCR-011 | MUST | Generated slides can be edited like any slide (for example to bold a word, add a line break, or rebalance a long verse). The editor's overflow indicator (SLD-028) applies to them like any slide. |
+| SCR-012 | MUST | "Regenerate" rebuilds the slides from the stored reference and settings, with a warning that manual edits will be lost. Changing the reference, the Bible, the Template, or the verse number or reference line settings regenerates the slides the same way (with the warning when the slides have been edited since they were generated). |
 | SCR-013 | MUST | The default Scripture Template is the default Template of the Scripture Category (CAT-010). There is no separate Library setting for it. |
-| SCR-014 | COULD | Split by maximum characters per slide, in addition to verses per slide. |
+| SCR-014 | WITHDRAWN | Withdrawn (owner, 2026-12-06: replaced by splitting to fit, SCR-017). Was: split by maximum characters per slide, in addition to verses per slide. |
 | SCR-015 | COULD | Show the same passage in two translations. |
 | SCR-016 | MUST NOT | No copyright notice is required on Scripture slides. |
+| SCR-017 | MUST | **Split to fit.** Generation fills each slide with as many whole verses as fit in the Template's text box, at the Template's font and size and with verse numbers if shown, and starts a new slide with the next verse. Text is never cut off and never shrunk (SLD-029 stays out). Fit is measured the same way as the overflow indicator (SLD-028), on the machine that generates; if another machine renders the text larger (a missing font), the pre-service check flags the overflow there (CHK-001). |
+| SCR-018 | MUST | A verse too long to fit on a slide by itself is split: after the last sentence end that fits, else after the last semicolon, colon or comma that fits, else after the last word that fits. The rest continues on the next slide, its verse number repeated when verse numbers are shown. The reference line of both slides names that verse. |
+| SCR-019 | SHOULD | **Balanced slides.** When a run of verses needs several slides, the verses are spread so the slides are about equally full instead of leaving a short last slide (for example 3 + 2 verses, not 4 + 1). Balancing never adds a slide. |
+| SCR-020 | MUST | Each semicolon-separated segment of the reference (SCR-006) starts a new slide, so each slide's reference line names one place. |
+| SCR-021 | MUST | **Scripture slot.** A Scripture Item has an optional label, for example "Old Testament reading" or "Sermon text". While its reference is empty it has no slides, the Service Editor and the Home screen show it as a Placeholder with its label (or "Scripture" with no label), presentation passes over it (LIVE-006), and the pre-service check flags it (CHK-001). Typing a reference fills it with generated slides; clearing the reference empties it again. The label, Bible, Template and settings are kept throughout, and Save as Service Template keeps them (SVC-005, SVC-030). Its Bible, Template and settings can be set in the Service Template, so each slot can differ. |
 
 ---
 
@@ -796,7 +801,7 @@ Ask the product owner before implementing these.
 | Q-003 | RESOLVED by DEC-020: operator-initiated item changes stop audio. Actions and Cues don't. No default `ShowEnded → StopAudio`. | n/a |
 | Q-004 | RESOLVED: Black, Clear, and Logo stay on through navigation until toggled off (LIVE-014). | n/a |
 | Q-005 | RESOLVED (owner, 2026-12-06, C6.3 plan): the CSV keeps the CCLI-020 columns (CCLI-021 withdrawn). The church's licence has no separate "true-up" obligation. | n/a |
-| Q-006 | Scripture reference line: per-slide verse range (default) or the whole passage on every slide? | Per-slide range. |
+| Q-006 | RESOLVED (owner, 2026-12-06): the reference line shows the verses on that slide, not the whole passage (SCR-010). | n/a |
 | Q-007 | Default Copyright Placement for Songs: first or last slide? | First slide. |
 | Q-008 | RESOLVED by CCLI-002: any Show with a CCLI number that isn't public domain is reportable. Kind doesn't matter. | n/a |
 | Q-009 | RESOLVED by DEC-021 and MODE-005: Go Live and Rehearse buttons start presenting and set the Mode. The rest of the mode indicator's look is UI design. | n/a |
@@ -828,7 +833,7 @@ Each phase should produce something usable on the church machine.
 
 End-to-end scenarios the finished app must pass. Use them as integration tests.
 
-**AS-01: Sunday build at home, present at church.** Create a Service from the "Sunday Morning" Service Template. Fill three song Placeholders through search, and fill the "Communion liturgy" Placeholder by choosing from its Category. Set the `preacher` and `sermon_title` Variables, and add a Scripture Item (ESV, `Rom 8:28-39`, 2 verses per slide). Save. On the church machine, after Drive syncs, open the Service. All content, media, and Variables appear correctly.
+**AS-01: Sunday build at home, present at church.** Create a Service from the "Sunday Morning" Service Template. Fill three song Placeholders through search, and fill the "Communion liturgy" Placeholder by choosing from its Category. Set the `preacher` and `sermon_title` Variables, and fill the template's "Scripture reading" Scripture Item with `Rom 8:28-39` (ESV; the slides split to fit, SCR-017). Save. On the church machine, after Drive syncs, open the Service. All content, media, and Variables appear correctly.
 
 **AS-02: Continuous flow.** Pressing Next (keyboard, clicker, or phone) from the first slide to the last of the Service never needs any other control. It crosses every item boundary, passes over skipped slides and unfilled Placeholders, and stops at the end.
 
@@ -898,3 +903,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - C6.2 (owner, plan agreed 2026-12-06): CHK-001: slides marked Skipped in the Service aren't checked; the display warning covers any Output that isn't full screen on a second display (no display besides the primary, or the chosen one missing); the Scripture checks come with C7. CHK-004: the summary is the Home screen's check panel opening after the first slide is shown.
 - C6.3 (owner, plan agreed 2026-12-06): Q-005 resolved on its default. The CSV keeps the CCLI-020 columns and CCLI-021 is withdrawn. The church's licence has no "true-up" obligation.
 - C7.1 (owner, plan agreed 2026-12-06): Bible display name and abbreviation in `bibles/{id}.json` (section 5). SCR-003: books outside 1–66 are skipped. SCR-006: chapter ranges, one-chapter books, a bare number after a chapter-crossing range is a verse in the last chapter, semicolon-separated segments across books; English book names plus the Bible's own.
+- Scripture (owner, 2026-12-06, discussion after C7.1a): generated slides split to fit instead of a verses-per-slide count (SCR-007 drops it; new SCR-017; SCR-014 withdrawn), long verses split at sentence, clause or word (SCR-018), balanced slides (SCR-019), a new slide at each semicolon segment (SCR-020). A Scripture Item has an optional label and shows as a Placeholder while its reference is empty (SCR-021; SCR-007, SVC-030, glossary Placeholder, UI wording, section 4 sketch). SCR-011 and SCR-012: editing generated slides, and changing the reference, Bible, Template or settings regenerates with a warning. AS-01 fills a Scripture slot from the template. Q-006 resolved: per-slide reference range (SCR-010).
