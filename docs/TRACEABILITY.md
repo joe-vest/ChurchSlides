@@ -24,7 +24,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-009 | SHOULD | C1.4, C9.1 | done (C1.4a: problems detected, C7.1b: in `bibles/` too; C9.1b: Home's read-only Library problems panel with a count and Show in folder, LibraryProblemsTests.LIB_009_*) |
 | LIB-010 | MUST | C1.4, C9.1 | done, confirmed in the C9.1 plan (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; C2.2b: startup prompt; C2.6b: Choose another folder… and restart, SettingsViewModelTests.LIB_010_*) |
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
-| LIB-012 | COULD | backlog | todo |
+| LIB-012 | SHOULD | C10.6 | todo (raised from COULD, FRD v0.5) |
 | CAT-001 | MUST | C2.4 | done (C2.4b: Kind and Category filters in the Catalog, ShowSearchViewModelTests.CAT_001_*; C5.2e: slide count and ♪ / ⚡ marks in the list, ShowSearchViewModelTests.CAT_001_*) |
 | CAT-002 | MUST | C2.4 | done (C2.4a: CategoryEditing add/rename/remove with unique names, CatalogOperations.DeleteCategory moves Shows then saves the list, CatalogEditingTests.CAT_002_*, CatalogOperationsTests.CAT_002_*; C2.4b: Categories dialog, CategoriesViewModelTests.CAT_002_*, CatalogWindowTests.CAT_002_*) |
 | CAT-003 | MUST | C1.4 | done (C1.4b, storage level; C2.4b: results on every keystroke, ShowSearchViewModelTests.CAT_003_*, CatalogWindowTests.CAT_003_*) |
@@ -32,8 +32,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-005 | MUST | C1.4 | done (C1.4b, storage level; C2.4a: Composition keeps the search in step with our own saves and watcher changes, CompositionTests.CAT_005_*; C2.4b: the Catalog list follows Library changes keeping the selection, ShowSearchViewModelTests.CAT_005_*) |
 | CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5; C3.3b fill mode presets and locks Kind and Category per Placeholder; C5.2e: slide count and marks in the Service editor's search too, ServiceEditorViewModelTests.CAT_006_*) |
 | CAT-007 | MUST | C2.4 | done (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
-| CAT-008 | COULD | backlog | todo |
-| CAT-009 | COULD | backlog | todo |
+| CAT-008 | SHOULD | C10.2 | todo (raised from COULD, FRD v0.5) |
+| CAT-009 | SHOULD | C10.4 | todo (raised from COULD, FRD v0.5) |
 | SHOW-001 | MUST | C2.4 | done (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; C2.4c: editor buttons, Ctrl+Up/Down, drag and drop, empty Shows, ShowEditorShellTests.SHOW_001_*, ShowEditorWindowTests.SHOW_001_*) |
 | SHOW-002 | MUST | C2.4 | done (C2.4a: ShowSlides.SetLabel; C2.4c: label field, never rendered, ShowEditorShellTests.SHOW_002_*; C2.7: FRD wording "Slide title") |
 | SHOW-003 | MUST | C2.4 | done (C2.4c: Details tab, Save refuses an empty title, ShowEditorShellTests.SHOW_003_*) |
@@ -59,11 +59,11 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SLD-023 | SHOULD | C2.3 | done (C2.3b: vertical alignment in the editor, SlideTextEditorTests.SLD_023_*; C2.3c: per-box alignment and line spacing, ShowEditorViewModelTests.SLD_023_*) |
 | SLD-024 | SHOULD | C3.1L | done (C3.1La: Paragraph.List/Indent, RichTextEdit.SetList/ChangeIndent, ListNumbering, resolver markers and indent step, per-paragraph TextLayout, ListAndUnderlineTests.SLD_024_*, ListLayoutTests.SLD_024_*, golden outline.png, sample "Sermon outline" SampleLibraryTests.SLD_024_*; C3.1Lb: FlowConverter lists, toolbar buttons, Tab/Shift+Tab/Enter/Backspace, paste keeps lists, ListEditorTests.SLD_024_*, EditorClipboardTests.SLD_024_*, ShowEditorWindowTests.SLD_024_SLD_021a_*) |
 | SLD-025 | SHOULD | C3.1 | done (C3.1c: the Template editor Shadow tick, TemplateEditorViewModelTests.SLD_025_*; drawn at pre-render, SlideRendererTests.SLD_025_*, golden shadow.png; pre-render time in the log, PreRenderTests.SLD_025_*; C5.1b: on Timer slots too, TimerSlotTests.SLD_025_*, golden timer-slot.png). Owner checks the look and time on the church PC |
-| SLD-025a | COULD | backlog | todo (text outline) |
+| SLD-025a | SHOULD | C10.5 | todo (text outline, raised from COULD, FRD v0.5; measured at the church visit) |
 | SLD-026 | MUST | C2.3 | done (C2.3b: editor breaks lines like the renderer, EditorAgreementTests.SLD_026_*; C3.1Lb: list lines and their text start agree, EditorAgreementTests.SLD_026_list_*; C2.3c: canvas is the renderer's picture, ShowEditorViewModelTests.SLD_026_*, ShowEditorWindowTests.SLD_026_*) |
 | SLD-027 | MUST | C2.3 | done (C2.3a: tokens as tagged runs, markup read as tokens; C2.3b: TokenChips guards, InsertToken, chip copy/paste; C2.3c: Insert menu, ShowEditorViewModelTests.SLD_027_*) |
 | SLD-028 | SHOULD | C2.3 | done (C2.1a: the renderer reports overflowing Text Boxes, SlideRendererTests.SLD_028_*; C2.3c: box and slide-row flag, ShowEditorViewModelTests.SLD_028_*) |
-| SLD-029 | COULD | backlog | todo |
+| SLD-029 | COULD | none | kept off (owner, 2026-12-07) |
 | SLD-030 | SHOULD | C3.1M | done (C3.1Ma: SlidePictureBox, Slide.PictureBoxes written only when set, RenderModel.Pictures, drawn into the text layer under the Text Boxes with Fit/Fill/Stretch clipped to the box and grey when missing, SaveValidation, sample logo on "Sermon outline", PictureBoxTests.SLD_030_*, PictureBoxRenderTests.SLD_030_*, SchemaAndValidationTests.SLD_030_*, SampleLibraryTests.SLD_030_*, golden picture.png; C3.1Mb: both editors, ShowEditorViewModelTests.SLD_032_*, TemplateEditorViewModelTests.SLD_033_*; owner checklist docs/checklists/C3.1M.md) |
 | SLD-031 | SHOULD | C3.1M | done (C3.1Ma: SlideImages.LoadAsync decodes each picture through ImageCache at its box's pixel size, transparency kept, PictureBoxRenderTests.SLD_031_*) |
 | SLD-032 | SHOULD | C3.1M | done (C3.1Ma: PictureBoxEditing Add/Move/SetFit/Remove/NewGeometry, ShowSlides.SetPictureBoxes, PictureBoxTests.SLD_032_*; C3.1Mb: Show editor Add picture…, select, move, resize, Fit, Delete box, undo, ShowEditorViewModelTests.SLD_032_*, ShowEditorWindowTests.SLD_032_*) |
@@ -72,7 +72,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-002 | MUST | C3.1 | partial (C1.2a: fall-through and reporting; C3.1a: create, duplicate, rename, delete and usage, TemplateEditingTests.TPL_002_*, TemplateUsageTests.TPL_002_*, TemplateOperationsTests.TPL_002_*; C3.1b: the Templates window, TemplatesViewModelTests.TPL_002_*) |
 | TPL-003 | MUST | C1.2, C3.1 | logic done (C1.2a); C3.1a: a Template save reaches the Output, CompositionTests.TPL_003_*, AS-05 TemplateChangeTests.AS_05_*; C3.1b: an editor save goes into the loaded Library, TemplateEditorViewModelTests.TPL_003_* |
 | TPL-010 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.SetTemplateOverride, ShowFactory resolves the new slide's Template; C2.4c: slide Template and Show Default Template drop-downs, ShowEditorShellTests.SHOW_005_TPL_010_*; C2.6a: a saved Library default Template, SettingsOperationsTests.TPL_010_*, CompositionTests.TPL_010_*; C2.6b: the Default Template drop-down, SettingsViewModelTests.TPL_010_*; Category defaults in C3.1) |
-| TPL-011 | COULD | backlog | todo |
+| TPL-011 | COULD | none | kept off (owner, 2026-12-07): fork the Show for a special Service |
 | TPL-012 | MUST | C3.1 | done (C3.1a: CatalogOperations.SetCategoryTemplate, CatalogEditingTests.TPL_012_*, TemplateOperationsTests.TPL_012_*; C3.1c: the Categories dialog Default Template drop-down, CategoriesViewModelTests.TPL_012_*) |
 | TPL-013 | MUST | C1.2, C3.1 | done (C1.2a logic; C3.1a: AS-05 TemplateChangeTests.AS_05_*; C3.1c: a Category default reaches the presenting slide, CompositionTests.TPL_013_*) |
 | TPL-020 | MUST | C1.2 | done (C1.2a logic; C2.3c: bound and detached boxes in the Show editor) |
@@ -82,7 +82,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_*; C3.1La: clears underline, keeps lists and indent, ListAndUnderlineTests.TPL_025_*; C3.1Lb: in the editor, ListEditorTests.TPL_025_* |
 | TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*) |
-| TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*; C3.1b: the rename and remove warnings, TemplateEditorViewModelTests.TPL_027_*) |
+| TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*; C3.1b: the rename and remove warnings, TemplateEditorViewModelTests.TPL_027_*); Q-001 resolved 2026-12-07, rule kept |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c; C3.2a: form rows match ignoring case, VariablesTests.VAR_001_*); C3.2b: Settings Add refuses bad and repeated names, SettingsViewModelTests.VAR_001_VAR_009_*, ShowEditorViewModelTests.SLD_027_VAR_001_* |
 | VAR-002 | MUST | C1.2, C3.2 | logic done (C1.2a); C3.2b: Insert ▸ Variable lists the names, ShowEditorViewModelTests.VAR_002_*; a value change redraws the Service editor's thumbnails, ServiceVariablesTabTests.VAR_002_* |
 | VAR-003 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
@@ -104,7 +104,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-023 | MUST | C1.2, C2.5 | done (C1.2b data kept; C2.5b "Modified for this Service" on Show Copies; C2.5c set by a fork, ServiceSlideEditingTests.AS_06_SVC_022_SVC_023_*) |
 | SVC-024 | SHOULD | C2.5 | done (C1.2b logic; C2.5c Revert to catalog version, confirmed, disabled when the catalog Show is gone, ServiceSlideEditingTests.SVC_024_*) |
 | SVC-025 | MUST | C1.2, C1.3c, C2.5 | done (C1.2b logic, C1.3c InForce; C2.4c catalog Skip disabled; C2.5b Service Skip/Include disabled with the reason, ServiceEditorViewModelTests.SVC_025_*; C4.2a: the first Cue clears the catalog Skipped marks with a note, AudioEditingTests.SVC_025_*, AudioTabViewModelTests.SVC_025_*) |
-| SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: Missing show, passed over; C2.5b: editor label, move and remove, ServiceEditorViewModelTests.SVC_026_*); pre-service check C6.2 |
+| SVC-026 | MUST | C1.2, C1.5, C2.5 | partial (C1.5a: Missing show, passed over; C2.5b: editor label, move and remove, ServiceEditorViewModelTests.SVC_026_*); pre-service check C6.2; C10.1: "Missing show: *title*" (FRD v0.5), todo |
 | SVC-030 | MUST | C3.3 | logic done (C1.2b instantiate; C3.3a ServiceOperations.CreateFromTemplate, sample "Sunday Morning", SundayBuildTests.AS_01_*); C3.3b: Services window New with Start from, ServicesViewModelTests.SVC_003_* |
 | SVC-031 | MUST | C3.3 | partial (C3.3a: ServiceItems.NewPlaceholder/EditPlaceholder, fill through the search with the Placeholder filters, ServiceItemsTests.SVC_031_*, SundayBuildTests.AS_01_*); C3.3b: fill mode in the Service editor, ShowSearchViewModel EnterFill/ExitFill, ServicePlaceholderTests.SVC_031_*, ServiceWindowTests.SVC_031_* |
 | SVC-032 | MUST | C3.3 | partial (C3.3a: sample Category "Communion liturgy", SundayBuildTests.AS_01_*); C3.3b: ServicePlaceholderTests.SVC_032_* |
@@ -113,7 +113,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-035 | MUST | C3.3 | done (C1.2b; C3.3a ServiceCopyingTests.SVC_035_*, ServiceTemplateOperationsTests.SVC_035_*) |
 | SVC-036 | MUST | C7.4 | done: `ShowItems.FillWithNewShow`, `ShowCopying.NewBlank` Kind and Category (SkipRulesTests.SVC_036_*, ServiceCopyingTests.SVC_036_*); `ServiceEditorViewModel.NewShowForService`, the Clear question, "For this Service only" (ServicePlaceholderTests.SVC_036_*, ServiceWindowTests.SVC_031_SVC_036_*); sample "Sermon" Placeholder (SampleLibraryTests.SVC_030_SVC_036_*); SundayBuildTests.AS_01_SVC_036_sermon_slot_round_trip |
 | AUD-001 | MUST | C4.1 | done in C4.1b: NAudioPlayer on Mp3FileReader (MP3 only, decision 8), NAudioPlayerTests, real playback checked on the development PC |
-| AUD-002 | MUST | C4.1 | done in C4.1b: WasapiPlayer shared 50 ms on the default device with stream routing, no volume or device choice; Stop disposes the output, NAudioPlayerTests.AUD_002_* |
+| AUD-002 | MUST | C4.1 | done in C4.1b: WasapiPlayer shared 50 ms on the default device with stream routing, no volume or device choice; Stop disposes the output, NAudioPlayerTests.AUD_002_*; amended in FRD v0.5 (per-song volume and fade-out, AUD-022/023 in C10.3) |
 | AUD-003 | MUST | C4.1 | done in C4.1b: TrimmedProvider ends in samples at Trim End, play seeks to Trim Start, TrimmedProviderTests.AUD_003_*, NAudioPlayerTests.AUD_003_* |
 | AUD-004 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_004_*; C4.1b: NAudioPlayer, CuePoller, operator indicator: CuePoller posts when NextCueAt is due, CompositionTests.AS_03_*) |
 | AUD-005 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_005_*; C4.1b: NAudioPlayer, CuePoller, operator indicator) |
@@ -140,13 +140,13 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TMR-006 | MUST | C5.1 | done (C5.1a: warning flag and defaults, TimerTests.TMR_006_*, TimerListEditingTests.TMR_006_*; C5.1b: color on the slot, TimerSlotTests.TMR_006_*, golden timer-slot.png, OutputStageTests.TMR_006_*; tab in Settings ▸ Timers since C5.1cb, SettingsTimersViewModelTests) |
 | TMR-007 | MUST | C5.1 | done (C5.1a: TimerExpired event once per start, TimerTests.TMR_007_*, TMR_005_TMR_007_*; its Actions are ACT-015 in C5.2) |
 | TMR-008 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_008_*) |
-| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; C5.1a: display format, TimerFormatTests.TMR_009_*; C5.1b: drawn in its slot, TimerSlotTests, OutputStageTests.TMR_010_*; C5.1cb: Insert ▸ Timer lists the Library's Timers, ShowEditorViewModelTests.TMR_009_the_insert_timer_list_*) |
+| TMR-009 | MUST | C1.3c (problem report), C2.3 (editor), C5.1 | partial (C1.3c: TimerTokenNotAlone problem; C2.3a: TokenRules shared by editor and resolver; C2.3c: Insert Timer only in an empty box, mixed box flagged, ShowEditorViewModelTests.TMR_009_*; C5.1a: display format, TimerFormatTests.TMR_009_*; C5.1b: drawn in its slot, TimerSlotTests, OutputStageTests.TMR_010_*; C5.1cb: Insert ▸ Timer lists the Library's Timers, ShowEditorViewModelTests.TMR_009_the_insert_timer_list_*); C10.1: `0:ss` below a minute and `-0:05` (FRD v0.5), todo |
 | TMR-010 | MUST | C5.1 | done (C2.1a: the renderer reserves and reports each Timer slot, LiveSlot; C5.1a: Reserve on the run, values apart from the state, TimerFormatTests.TMR_010_*, TimerTests.TMR_010_*; C5.1b: widest-digit cells, right-aligned, TimerSlotTests.TMR_010_*; only changed slots redrawn, no swap, OutputStageTests.TMR_010_*) |
 | TMR-011 | MUST | C5.1 | done (C5.1a: whole-second ends and alignment arithmetic, TimerTests.TMR_011_*, SecondAlignmentTests.TMR_011_*; C5.1b: SecondTicker, SecondTickerTests.TMR_011_*) |
 | TMR-012 | MUST | C5.1 | done (C5.1a: StartTimer / StopTimer on the session, TimerTests.TMR_012_*; run from Actions as ACT-029/030 in C5.2) |
 | TMR-013 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_*; C5.1ca: TimerListEditingTests.TMR_013_*; C5.1b: Start when displayed in the tab, in Settings ▸ Timers since C5.1cb, SettingsTimersViewModelTests) |
 | TMR-014 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_014_*; C5.1b: Stopped values drawn like any other, OutputStageTests.TMR_010_*) |
-| TMR-015 | COULD | C5.1 | todo |
+| TMR-015 | COULD | none | kept off (owner, 2026-12-07); the default format changes instead (TMR-009, C10.1) |
 | TMR-016 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_013_TMR_016_*, TMR_016_MODE_002_*) |
 | ACT-001 | MUST | C5.2 | done (C5.2a: run with delays, ActionTests.ACT_001_*; C5.2b: ActionEditing, Actions tab view-models and auto-advance, ActionEditingTests.ACT_001_*, ShowActionsTabTests.ACT_001_*, ServiceActionsTabTests.ACT_001_*; C5.2c: Actions tab, Auto-advance… and marks, ShowEditorWindowTests.ACT_001_ACT_010_*, the sample loop SampleLibraryTests.AS_04_ACT_001_*; C5.2e: ⚡ in the Show search list, ShowSearchViewModelTests.CAT_001_AUD_008_ACT_001_marks) |
 | ACT-002 | MUST | C5.2 | done (C1.1 model, C1.2b id remap, C5.2a: run at every level, ServiceCopyingTests.ACT_002_*; C5.2b: item Actions edited in the Service editor, ServiceActionsTabTests.ACT_002_*; C5.2c: Actions tabs in both editors, ServiceWindowTests.ACT_002_ACT_015_*) |
@@ -187,19 +187,19 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-004 | MUST | C1.2, C1.3c, C2.6 | logic done (C1.2a; cued Shows ignore stale skips C1.3c); C2.6b: Copyright format setting and Reset to default, SettingsViewModelTests.CCLI_004_*; C3.1b: the Template copyright box tick, TemplateEditorViewModelTests.CCLI_004_* |
 | CCLI-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | CCLI-010 | MUST | C6.1 | done (amended 2026-12-06: written while Live, no dialog; C6.1: `UsageLogRecorder`, UsageLogRecorderTests.CCLI_010_*, AS_07_*) |
-| CCLI-011 | MUST | C6.1 | done (C6.1: UsageLogRulesTests.CCLI_011_*, DEC_011_*) |
+| CCLI-011 | MUST | C6.1, C10.4 | done for C6.1 (UsageLogRulesTests.CCLI_011_*, DEC_011_*); C10.4: every Show logged with a reportable flag (FRD v0.5), todo |
 | CCLI-012 | MUST | C6.1 | done (C6.1: UsageLogRulesTests.CCLI_012_*) |
 | CCLI-013 | MUST | C6.1 | done (C6.1: `logs/ccli/{serviceId}.json`, UsageLogRepositoryTests.CCLI_013_*) |
-| CCLI-014 | MUST | C6.1 | done (C6.1: snapshot entries, UsageLogRulesTests.CCLI_012_CCLI_014_*, UsageLogRepositoryTests.CCLI_014_*) |
+| CCLI-014 | MUST | C6.1, C10.4 | done for C6.1 (snapshot entries, UsageLogRulesTests.CCLI_012_CCLI_014_*, UsageLogRepositoryTests.CCLI_014_*); C10.4: the reportable flag (FRD v0.5), todo |
 | CCLI-015 | MUST | C6.1 | done (C6.1: UsageLogRepositoryTests.CCLI_015_*) |
 | CCLI-016 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-017 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
-| CCLI-020 | MUST | C6.1 | done (C6.1: `UsageCsv`, Settings ▸ Library ▸ CCLI report, UsageCsvTests.CCLI_020_*, SettingsViewModelTests.CCLI_020_*, UsageLogRecorderTests.AS_07_*) |
+| CCLI-020 | MUST | C6.1 | done (C6.1: `UsageCsv`, Settings ▸ Library ▸ CCLI report, UsageCsvTests.CCLI_020_*, SettingsViewModelTests.CCLI_020_*, UsageLogRecorderTests.AS_07_*); C10.4: reportable entries only (FRD v0.5), todo |
 | CCLI-021 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.3 plan: Q-005 resolved, CCLI-020 columns kept) |
 | CCLI-022 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-023 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-024 | MUST NOT | C6.1 | done (C6.1: no write-ins and no submission; the CSV is the only output) |
-| LIVE-001 | MUST | C2.2 | done (C2.2b: OutputPlacement picks the chosen or first non-primary display, OutputWindow borderless topmost at exact pixels, OutputPlacementTests.LIVE_001_*; C2.6a: Composition.SetOutputDisplay, CompositionTests.LIVE_001_*; C2.6b: the Output display list, SettingsViewModelTests.LIVE_001_*) |
+| LIVE-001 | MUST | C2.2 | done (C2.2b: OutputPlacement picks the chosen or first non-primary display, OutputWindow borderless topmost at exact pixels, OutputPlacementTests.LIVE_001_*; C2.6a: Composition.SetOutputDisplay, CompositionTests.LIVE_001_*; C2.6b: the Output display list, SettingsViewModelTests.LIVE_001_*); C10.1: the Settings list follows display changes (FRD v0.5), todo |
 | LIVE-002 | MUST | C2.2 | done (C2.2b: windowed fallback on the primary with a notice, re-checked on display changes, OutputPlacementTests.LIVE_002_*, CompositionTests.LIVE_002_*; C2.2c: notice in the status bar, OperatorViewModelTests.LIVE_002_*) |
 | LIVE-003 | MUST | C2.2 | done (C2.2a: OutputDriver feeds both Previews the Output's models, Cut; OutputDriverTests. C2.2b: Preview stages share the Output's pre-render window; C2.2c: Current and Next Previews in the operator window) |
 | LIVE-004 | MUST | C2.2 | done (C2.1b: Thumbnails at the canvas aspect in a byte-capped cache; C2.2c: virtualized Service list of items and slides, thumbnails loaded when shown, click displays or selects, OperatorViewModelTests.LIVE_004_*, DEC_021_*) |
@@ -218,7 +218,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-020 | MUST | C2.2 | done (C2.2c: HotkeyMap, caught in PreviewKeyDown on both windows, HotkeyMapTests.LIVE_020_*, OperatorViewModelTests.LIVE_020_*) |
 | LIVE-021 | MUST | C2.2 | done (C2.2c: KeyRouter on the operator and Output windows, skipped in text fields, HotkeyMapTests.LIVE_021_*) |
 | LIVE-022 | MUST | C2.2 | done (C2.2c: Page Up/Down, `.` (main and number pad) and B, HotkeyMapTests.LIVE_022_*) |
-| LIVE-023 | COULD | C2.2 | todo |
+| LIVE-023 | COULD | none | kept off (owner, 2026-12-07) |
 | LIVE-030 | MUST | C2.2 | done (C2.2a: crossfade clamped to 100-1000 ms, OutputDriverTests.LIVE_030_*; C2.2b: two-group crossfade, OutputStageTests.LIVE_030_*; C2.6a: library.json refuses a crossfade outside 100-1000 ms, SchemaAndValidationTests.LIVE_030_*, saved Cut applies at the next change, CompositionTests.LIVE_030_*; C2.6b: Cut / Crossfade and the duration slider, SettingsViewModelTests.LIVE_030_*) |
 | LIVE-031 | MUST | C2.2 | done (C2.2b: Cut swaps at once, OutputStageTests.LIVE_031_*; G0 kept the crossfade; C2.6b: the setting stays visible; C9.2a: fades and dropped frames in the presenting summary, PresentingFiguresTests.LIVE_031_*; C9.2b reconsiders from the church figures) |
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage; C5.1b: Timer ticks never swap or fade, a fade carries the slot, OutputStageTests.TMR_010_LIVE_032_*, LIVE_032_*) |
@@ -234,7 +234,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | REM-008 | SHOULD | C8.1a | done in C8.1a: large Previous / Next at thumb height (owner checklist C8.1a) |
 | REM-009 | MUST NOT | C8.1a, C8.1b | done in C8.1a: only the listed endpoints, POST header required (RemoteHostTests.REM_009_*); C8.1b adds `POST /api/goto` |
 | REM-010 | SHOULD | C8.1a | done in C8.1a: first-time note once (RemoteSettingsTests.REM_010_*); firewall blocking can't be detected without administrator rights, so the checklist covers it |
-| REM-011 | SHOULD | C8.1b | done in C8.1b: `RemoteView.Outline` (RemoteViewTests.REM_011_*), the outline event sent on connect and only when changed, `POST /api/goto` (RemoteHostTests.REM_011_*), as Operator (RemoteControlTests.REM_011_*); the Slides tab and its follow-the-current-Show rule: owner checklist C8.1b |
+| REM-011 | SHOULD | C8.1b | done in C8.1b: `RemoteView.Outline` (RemoteViewTests.REM_011_*), the outline event sent on connect and only when changed, `POST /api/goto` (RemoteHostTests.REM_011_*), as Operator (RemoteControlTests.REM_011_*); the Slides tab and its follow-the-current-Show rule: owner checklist C8.1b; C10.2: card outline in the Slide title color (FRD v0.5), todo |
 | SCR-001 | MUST | C7.1a/b | done headless: C7.1a reader and cache, C7.1b `BibleImport` copies the XML to `bibles/{id}.xml` (BibleImportTests.SCR_001_*); C7.2b Settings ▸ Bibles Import… (SettingsBiblesViewModelTests.SCR_001_*) |
 | SCR-002 | MUST | C7.1a | done |
 | SCR-003 | MUST | C7.1a | done |
@@ -249,7 +249,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SCR-012 | MUST | C7.2a/b | done (C7.2a: `SlidesEdited`, every change but the label regenerates and clears it; ScriptureItemsTests.SCR_012_*; C7.2b: the question, Cancel keeps the old value; ServiceScriptureTests.SCR_012_*) |
 | SCR-013 | MUST | C1.3c, C7.2a | done (C1.3c: built-in Scripture Category; C7.2a: generated Shows in it with the item's Template, the Category default otherwise; ScriptureGeneratorTests.SCR_008_SCR_013_SCR_016_*) |
 | SCR-014 | WITHDRAWN | none | withdrawn (owner, 2026-12-06: replaced by SCR-017) |
-| SCR-015 | COULD | C7.2 | todo |
+| SCR-015 | COULD | none | kept off (owner, 2026-12-07) |
 | SCR-016 | MUST NOT | C7.2a/b | done (C7.2a: generated Shows have copyright None; ScriptureGeneratorTests.SCR_008_SCR_013_SCR_016_*) |
 | SCR-017 | MUST | C7.2a/b | done headless (C7.2a: ScriptureGeneratorTests.SCR_017_*, AS01_ScriptureSlotTests); C7.2b measures with `SlideMeasure`; projector check in docs/checklists/C7.2.md |
 | SCR-018 | MUST | C7.2a/b | done headless (C7.2a: ScriptureGeneratorTests.SCR_018_*) |
@@ -268,10 +268,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SAFE-005 | SHOULD | C9.1 | done (C9.1a: LastSessionStoreTests.SAFE_005_*, LastSessionRecorderTests.SAFE_005_*, CrashReopenTests.SAFE_005_*) |
 | SAFE-006 | MUST | C9.1 | done (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself; C4.1b: a missing or unplayable audio file or a device change shows a notice and presenting goes on, OperatorViewModelTests.SAFE_006_*, NAudioPlayerTests.SAFE_006_*; C9.1b: the watcher, Cue poller and render thread log and carry on, the remote answers 500 and goes on, ErrorGuard logs and shows a Home notice for 60 s, WatchingTests, CuePollerTests, RenderThreadTests, RemoteHostTests and ErrorGuardTests SAFE_006_*) |
 | SAFE-007 | MUST NOT | C9.1 | done (no history feature exists; confirmed in the C9.1 plan) |
-| IMP-001 | COULD | C9.5 (deferred) | todo |
-| IMP-002 | COULD | C9.5 (deferred) | todo |
-| IMP-003 | COULD | C9.5 (deferred) | todo |
-| IMP-004 | COULD | C9.5 (deferred) | todo |
+| IMP-001 | SHOULD | C10.8 | todo (raised from COULD, FRD v0.5) |
+| IMP-002 | SHOULD | C10.8 | todo (raised from COULD, FRD v0.5) |
+| IMP-003 | SHOULD | C10.7 | todo (raised from COULD, FRD v0.5) |
+| IMP-004 | COULD | none | kept off (owner, 2026-12-07): done by hand |
 | FUT-001 | MUST | C1.5, C2.1 | partial (C1.1: types and file format; behavior in later chunks) |
 | FUT-002 | MUST | C1.5, C2.1 | todo |
 | FUT-003 | MUST | C1.5, C2.1 | partial (C2.1a: RenderedSlide keeps background and text layers apart, SlideVisual composes them; the Output uses the same layering in C2.2) |
@@ -281,7 +281,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SVC-028 | SHOULD | C1.2b, C2.5 | done (C1.2b logic; C2.5b Reset to catalog defaults, ServiceEditorViewModelTests.SVC_028_*) |
 | LIVE-017 | MUST | C1.5, C2.2 | done (C1.5 logic; C2.2c: greyed with a SKIPPED badge, clicking displays it, OperatorViewModelTests.LIVE_017_*) |
 | TPL-014 | MUST | C1.2a | logic done (C1.2a) |
-| LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; C6.1: the Mode switch is saved, ServiceStateRecorderTests.MODE_002_*; dismissals in C6.2) |
+| LIB-013 | MUST | C1.3c, C1.4, C6.1, C6.2 | partial (C1.3c: state file and repository; C1.4a: watched; C2.5a: deleted with its Service, ServiceOperationsTests.LIB_013_*; C6.1: the Mode switch is saved, ServiceStateRecorderTests.MODE_002_*; dismissals in C6.2); C10.1: unused `LogPromptDeclined` dropped, todo |
 | CAT-010 | MUST | C1.3c, C2.4, C7.2 | partial (C1.3c: added on load, save refused without it; C2.4a: renamed but never removed, CategoryEditing.CanRemove, CatalogEditingTests.CAT_010_*; C2.4b: Delete disabled with the reason, CategoriesViewModelTests.CAT_010_*; C7.2a: generated Shows go in it, the sample gives it a "Scripture" Template) |
 | LIVE-018 | MUST | C1.5, C2.2 | done (C1.5b logic; C2.2a: OutputDriver sends black when not presenting; C2.2b: OutputStageTests.LIVE_018_*, CompositionTests) |
 | LIVE-041 | MUST | C1.5 | done (C1.5b) |
@@ -296,3 +296,6 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-021 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*) |
 | TMR-017 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_017_*) |
 | CCLI-018 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
+| SHOW-009 | SHOULD | C10.2 | todo (new in FRD v0.5: Slide title colors) |
+| AUD-022 | SHOULD | C10.3 | todo (new in FRD v0.5: fade-out on stop) |
+| AUD-023 | SHOULD | C10.2 (field), C10.3 | todo (new in FRD v0.5: per-song volume) |

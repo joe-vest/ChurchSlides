@@ -1,7 +1,7 @@
 # Functional Requirements: Church Presentation App
 
-Version: 0.4 (draft)
-Date: 2026-12-06
+Version: 0.5 (draft)
+Date: 2026-12-07
 Changes since 0.1: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -59,7 +59,7 @@ Target environment for reference: the church projector is 1440×900 (16:10). The
 | DEC-008 | There's **no text view** for editing a Song as plain text. Plain-text import, if built, is a one-time conversion into slides. | FreeShow's text view caused more problems than it solved. |
 | DEC-009 | Variables are **per Service**, not global. Slides contain variable tokens by name. Values are always per Service; the Library keeps only a list of names with their kind and choices (VAR-009, owner 2026-12-01). | FreeShow's global variables were a pain point. |
 | DEC-010 | Rehearse mode and Live mode look and behave **identically**. The only difference is CCLI logging (Section 14). | Rehearsal must test the real thing. |
-| DEC-011 | CCLI logging rule: while a Service is presented in Live, every Show in it with a CCLI number is logged, whether or not it was displayed. Display activity isn't tracked. Reporting is best effort (C6.1, owner 2026-12-06): no dialogs and no safety nets. | Skipping a planned song almost never happens. Simplicity matters more. CCLI doesn't charge by the report; it only shares royalties among artists. |
+| DEC-011 | CCLI logging rule: while a Service is presented in Live, every Show in it with a CCLI number is logged, whether or not it was displayed. Display activity isn't tracked. Reporting is best effort (C6.1, owner 2026-12-06): no dialogs and no safety nets. The log also records the Service's other Shows, marked not reportable, for usage statistics (CAT-009, owner 2026-12-07); they never reach the report. | Skipping a planned song almost never happens. Simplicity matters more. CCLI doesn't charge by the report; it only shares royalties among artists. |
 | DEC-012 | The pre-service check is **advisory only**. It never blocks opening, presenting, or going Live. | Product owner requirement. |
 | DEC-013 | Manual navigation between slides of the same Show during audio playback never stops, pauses, or seeks the audio. (Changing to a different Service Item is covered by DEC-020.) | Manual navigation mid-song is a correction, not a change of plan. |
 | DEC-014 | Folder sync is done by an external tool (Google Drive for Desktop in mirror mode). The app doesn't do its own network sync. It only has to behave safely in a synced folder. | The shared Drive folder works already. The app only needs to avoid conflicts. |
@@ -89,7 +89,7 @@ Use these names exactly.
 | Template | `Template` | A reusable layout: a background, named Template Boxes, default text formatting, and optional Picture Boxes. |
 | Template Box | `TemplateBox` | A named, positioned text region inside a Template, with default formatting. |
 | Category | `Category` | A flat label. Each Show has exactly one. Categories drive default Templates and Placeholder filtering. One built-in Category, Scripture, always exists (CAT-010). |
-| Tag | `Tag` | Optional, many per Show. `[COULD]` |
+| Tag | `Tag` | Optional, many per Show, free text. Used to filter the Catalog and the Service Editor's search (CAT-008). |
 | Service | `Service` | One dated run order. It holds an ordered list of Service Items, Variables, service-level actions, and a mode (Rehearse or Live). |
 | Service Item | `ServiceItem` | One entry in a Service. It has one of four forms: Show Reference, Show Copy, Placeholder, or Scripture. Shown in the UI as a Show (or a Placeholder). |
 | Show Reference | `ServiceItemKind.ShowReference` | A Service Item pointing to a catalog Show. It may carry a list of skipped slides. |
@@ -192,7 +192,7 @@ record SongMetadata(
   string? Authors, string? Copyright, string? CcliSongNumber, bool IsPublicDomain);
 
 record Slide(
-  Guid Id, string Label /* Slide title */, bool SkippedByDefault, Guid? TemplateOverrideId, Background? BackgroundOverride,
+  Guid Id, string Label /* Slide title */, string? LabelColor /* SHOW-009, only when chosen */, bool SkippedByDefault, Guid? TemplateOverrideId, Background? BackgroundOverride,
   List<TextBox> TextBoxes, List<Action> Actions);
 
 record Background(MediaKind Kind, string? MediaPath, string? ColorHex, BackgroundFit Fit);
@@ -216,7 +216,7 @@ record TextDefaults(
   HorizontalAlign HAlign, VerticalAlign VAlign, Outline? Outline, Shadow? Shadow);
 
 record AudioTrack(
-  string MediaPath, TimeSpan? TrimStart, TimeSpan? TrimEnd, List<Cue> Cues);
+  string MediaPath, TimeSpan? TrimStart, TimeSpan? TrimEnd, double Volume /* 0..1, AUD-023 */, List<Cue> Cues);
 
 record Cue(Guid SlideId, TimeSpan Position); // Position = absolute file time
 
@@ -228,6 +228,7 @@ record Service(
 record ServiceItem(
   Guid Id, ServiceItemKind Kind,
   Guid? ShowId,                     // ShowReference
+  string? ShowTitle,                // ShowReference: the Show's title when last saved (SVC-026)
   List<Guid> SkippedSlideIds,       // ShowReference only
   Show? LocalShow,                  // ShowCopy, Scripture (generated slides)
   PlaceholderSpec? Placeholder,     // Placeholder
@@ -268,7 +269,7 @@ record Action(Trigger Trigger, TimeSpan Delay, List<Command> Commands);
 | LIB-009 | SHOULD | Detect files that look like sync-tool conflict copies (for example names containing `(1)`, `conflict`, or a duplicate `Id` in two files). List them in a "Library problems" panel. Don't load them silently as separate objects. |
 | LIB-010 | MUST | If the Library folder is unavailable at startup, show a clear message and let the user choose another folder. Don't crash. |
 | LIB-011 | SHOULD | A media file that is referenced but missing renders as a neutral fallback (for example a solid dark background) and is flagged by the pre-service check. It must never crash or block the Output. |
-| LIB-012 | COULD | A "clean up unused media" tool lists media files no object references. |
+| LIB-012 | SHOULD | **Clean up unused media**: a command lists the files in `media/` that nothing in the Library references (Shows, Show Copies and generated slides in Services and Service Templates, Templates, the logo), with name, size and type. The files the user ticks are moved to the Windows Recycle Bin. Nothing else is deleted. |
 | LIB-013 | MUST | Facts about a Service that change outside its editor are saved in a separate **Service state file** (`service-state/{id}.json`, its own folder so it is never mistaken for a Service), not in the Service file: the Mode (MODE-001), and pre-service check dismissals (CHK-002). Writing them never conflicts with an open Service draft (SAFE-001). The state file is small and the last write wins (no LIB-006 prompt). A missing state file means Rehearse mode and no dismissals. |
 
 Suggested folder layout (non-normative):
@@ -302,8 +303,8 @@ Library/
 | CAT-005 | MUST | The search index is built locally (LIB-008) and updates incrementally when Shows change. |
 | CAT-006 | MUST | Search is available wherever a Show is chosen: the Catalog, adding an item to a Service, and filling a Placeholder (SVC-031). |
 | CAT-007 | MUST | Shows can be created, duplicated (independent copy, DEC-005), renamed, recategorized, and deleted. Deleting a Show referenced by a Service warns and lists those Services. |
-| CAT-008 | COULD | Tags: many per Show. They are filtered by picking from a list of existing tags, not by typing. |
-| CAT-009 | COULD | Usage statistics per Song, such as last-used date and count over the last N months, derived from the Usage Log. |
+| CAT-008 | SHOULD | Tags: any number per Show, typed on the Show Editor's Details tab with suggestions from the tags already in use. The Catalog and the Service Editor's search filter by tags picked from a list of existing tags, not typed. Placeholders don't filter by tag. |
+| CAT-009 | SHOULD | Usage statistics per Show, of every Kind, from the usage logs (CCLI-011): **Last used** (the latest Service date) and **Times used** (Services in the last 12 months), as Catalog columns that can be sorted. Shows with no use sort below every used Show, whichever column and direction. Only Live Services count (MODE-003), once per Service. Logs written before CCLI-011 recorded every Show count only the reportable Shows they hold. Past Services needn't be kept: deleted Services' logs still count (CCLI-015). |
 | CAT-010 | MUST | A built-in **Scripture** Category always exists. It has a fixed, well-known ID (the same on every machine, so two machines never create two of them). It can be renamed but not deleted. Its default Template (TPL-012) is the default Scripture Template (SCR-013). Slides generated by Scripture Items belong to it, and catalog Shows may use it too. |
 
 ---
@@ -317,11 +318,12 @@ Library/
 | SHOW-001 | MUST | A Show is an ordered list of Slides. Slides can be added, duplicated, deleted, and moved up or down within the list. |
 | SHOW-002 | MUST | Each Slide has a free-text Slide title (for example "Verse 1a", "Chorus", "Bridge"). The Slide title shows in the operator UI and on the phone remote. It is never projected. |
 | SHOW-003 | MUST | Song metadata fields: Title (required), Authors, Copyright, CCLI Song Number, Is Public Domain. All except Title are optional. These fields are available on Presentations too, but are normally empty. |
-| SHOW-004 | MUST | Each Show has a Copyright Placement setting: None, First Slide, or Last Slide. The default for Songs is First Slide (ASSUMPTION), and the default for Presentations is None. |
+| SHOW-004 | MUST | Each Show has a Copyright Placement setting: None, First Slide, or Last Slide. The default for Songs is First Slide (Q-007), and the default for Presentations is None. |
 | SHOW-005 | MUST | A Show may have a default Template (see TPL-010). |
 | SHOW-006 | MUST | A Show may have at most one Audio Track (Section 11). |
 | SHOW-007 | MUST | A Show may have Actions (Section 13). |
 | SHOW-008 | MUST | A Slide may be marked **Skipped** in the catalog. This is only a default for Services that add the Show (SVC-027). The slide still exists and is still shown in the editor. Not allowed for a Show with an Audio Track that has Cues (SVC-025). |
+| SHOW-009 | SHOULD | Each Slide title has a color, shown wherever Slide titles appear in the editors, the operator UI and the phone remote (never projected). By default it follows the title's first word, ignoring case: Verse blue, Chorus or Refrain red, Pre-chorus orange, Bridge purple, Tag, Ending or Outro green, Intro or Interlude grey-teal, anything else neutral. Right-click a slide ▸ Title color offers a fixed palette of about 8 colors and Automatic; the choice applies to every slide in the Show with the same title, and Automatic returns to the rule. A color is saved only when chosen. No settings. |
 
 ### 7.2 Slides and canvas
 
@@ -350,7 +352,7 @@ Library/
 | SLD-023 | SHOULD | Text Boxes support horizontal and vertical alignment and line spacing. |
 | SLD-024 | SHOULD | Paragraphs can be bulleted or numbered lists and indented up to 4 levels, over ranges of paragraphs. Markers and indent follow the Text Box's Template defaults. |
 | SLD-025 | SHOULD | A drop shadow per Template Box (a **Shadow** tick with a color; fixed offset and blur scaled to the canvas), drawn when the slide is pre-rendered. Only kept if it renders well on integrated graphics (PLT-002). |
-| SLD-025a | COULD | Text outline, per Text Box or per range. Only build it if it renders well on integrated graphics (PLT-002). |
+| SLD-025a | SHOULD | A text outline per Template Box (an **Outline** tick with a color and a width scaled to the canvas), drawn when the slide is pre-rendered, like the shadow (SLD-025). Only kept if it renders well on the church PC (PLT-002, checked at the church visit). |
 | SLD-026 | MUST | The editor shows the slide as it will appear on the Output (WYSIWYG at reduced scale), using the same renderer as the Output. |
 | SLD-027 | MUST | Text Box content may contain tokens: Variables (VAR-002), Timers (TMR-009), and Show metadata (CCLI-003). In the editor, tokens appear as recognizable markers. On the Output they show their resolved values. |
 | SLD-028 | SHOULD | The editor flags text that overflows its Text Box (a visual indicator). The pre-service check reports it too (CHK-001). |
@@ -386,7 +388,7 @@ Library/
 | TPL-024 | MUST | Inline range formatting (SLD-021) always belongs to the text and survives Template changes. Template defaults apply only to text without explicit formatting. |
 | TPL-025 | SHOULD | A "Clear formatting" action on a Text Box or selection removes inline formatting so Template defaults apply again. |
 | TPL-026 | MUST | New slides created in a Show get one bound Text Box for each Template Box of the resolved Template, except the copyright box. |
-| TPL-027 | MUST (ASSUMPTION) | Mismatch rule: if a bound Text Box's name doesn't exist in the resolved Template, render it in the Template's first non-copyright box. Flag the slide in the editor and in the pre-service check. Don't lose any content. |
+| TPL-027 | MUST | Mismatch rule (Q-001): if a bound Text Box's name doesn't exist in the resolved Template, render it in the Template's first non-copyright box. Flag the slide in the editor and in the pre-service check. Don't lose any content. |
 
 ---
 
@@ -429,7 +431,7 @@ Library/
 | SVC-023 | MUST | A forked item is clearly marked as "Modified for this Service" in the Service Editor. |
 | SVC-024 | SHOULD | A Show Copy offers "Revert to catalog version", which discards the copy and restores the reference. |
 | SVC-025 | MUST | Skipping slides is disabled for a Show that has an Audio Track with Cues. The UI explains why (audio cues require the full sequence). The same rule applies to catalog Skipped marks (SHOW-008). If Cues are added after a Service already skips slides of that Show, the Service's skip list is ignored during presentation (all slides are displayable). |
-| SVC-026 | MUST | If a referenced Show is deleted from the Catalog, the Service Item shows as "Missing show" and the pre-service check flags it. The Service still opens. |
+| SVC-026 | MUST | If a referenced Show is deleted from the Catalog, or hasn't arrived by sync yet, the Service Item shows as "Missing show: *title*" (the Show's title kept in the Service Item when the Service was last saved; just "Missing show" for an entry saved before titles were kept), and the pre-service check flags it. The Service still opens. The entry becomes the Show again as soon as the Show is in the Library (LIVE-040). |
 | SVC-027 | MUST | When a catalog Show is added to a Service (directly, or by filling a Placeholder), the Show's catalog Skipped marks (SHOW-008) are **copied** into the Service Item's skip list. From then on the Service Item is independent: later changes to the catalog marks don't affect it. Example: verses 5 and 6 are Skipped in the catalog. A new Service starts with 5 and 6 skipped. In that Service the user un-skips them and skips 3 and 4. The catalog is untouched. |
 | SVC-028 | SHOULD | The Service Editor offers "Reset to catalog defaults" on a Show Reference, which replaces its skip list with the current catalog marks. |
 
@@ -452,7 +454,7 @@ Library/
 | ID | Priority | Requirement |
 |---|---|---|
 | AUD-001 | MUST | A Show may have one Audio Track. MP3 MUST be supported. Other formats (WAV, others) are supported only if the chosen audio library handles them with no extra work. NAudio is the suggested library. |
-| AUD-002 | MUST | Audio plays to the Windows default output device. There's no in-app volume control, device selection, fade, or crossfade. |
+| AUD-002 | MUST | Audio plays to the Windows default output device. There's no master volume control, device selection, fade-in, or crossfade. A per-song volume (AUD-023) and a fade-out on stop (AUD-022) are the only level changes. |
 | AUD-003 | MUST | Trim: an optional Trim Start and Trim End per Audio Track. Playback starts at Trim Start and stops at Trim End (or at the end of the file). |
 | AUD-004 | MUST | Cues: each Cue pairs a Slide with a position in the audio. When playback reaches a Cue's position, that Slide is displayed. |
 | AUD-005 | MUST | Cue positions are stored as **absolute file time**, not relative to Trim Start, so changing the trim doesn't shift the cues. (This changes an earlier conversational suggestion. Absolute time is more robust.) |
@@ -472,6 +474,8 @@ Library/
 | AUD-019 | SHOULD | Audio Tracks are referenced by path so the same file can be used by more than one Show. |
 | AUD-020 | MUST | The audio engine is behind an interface, so a future video player can share the same clock and cue model (FUT-002). |
 | AUD-021 | MUST | `StartAudio` starts audio only while the current slide is the **first displayable slide** of the Show that owns the Audio Track. Otherwise it does nothing. So entering a song at its last slide (Previous crossing back, LIVE-005) or by clicking a slide in the middle (LIVE-004) doesn't start the audio. Restart (AUD-013) displays the first slide, so it always plays. |
+| AUD-022 | SHOULD | Fade-out on stop: audio stopped by the Stop button, an operator change to another Show (DEC-020), a `StopAudio` Action or stopping presenting fades out over 1.5 s instead of cutting off. Playback reaching Trim End fades out over its last 0.5 s; a file playing to its own end doesn't fade. The track counts as stopped when the fade begins, so no Cues fire during it. Starting audio during a fade cuts the fading track at once (AUD-015). No setting. |
+| AUD-023 | SHOULD | Per-song volume: a **Volume** setting on the Show Editor's Audio tab, 0-100% (turn down only), default 100%, saved with the Audio Track. Live playback and the editor's preview player both use it. |
 
 ---
 
@@ -487,7 +491,7 @@ Library/
 | TMR-006 | MUST | Warning: one threshold in seconds and one warning color per Timer. When remaining time is at or below the threshold, the Timer's text shows in the warning color. Above the threshold it uses the text's own formatting. Only one threshold is supported. A Timer with no warning color doesn't change color. New Timers created in the UI default to red. |
 | TMR-007 | MUST | When a Running Timer reaches zero, it changes to Expired and fires its `TimerExpired` trigger **exactly once** per start, whatever the end behavior. |
 | TMR-008 | MUST | If a Countdown-to-clock-time Timer is started after its target time has already passed today, it goes straight to Expired, shows zero (or negative, under Continue negative), and **doesn't** fire its trigger. |
-| TMR-009 | MUST | A slide shows a Timer with a token such as `{{timer:ServiceStart}}` inside a Text Box. The default display format drops leading zero parts: `h:mm:ss` while there are hours (`1:05:09`), then `mm:ss` (`12:00`), `m:ss` below ten minutes (`9:59`), and `:ss` below one minute (`:59`). A negative value keeps the same form after its minus sign (TMR-005). As the leading parts drop away, the remaining digits keep their places on the slide (TMR-010). The token stands alone in its Text Box. It isn't embedded in running text. The editor only inserts Timer tokens on their own. A Timer token found next to other text (for example from a paste or an import) is reported as a problem and flagged by the pre-service check. |
+| TMR-009 | MUST | A slide shows a Timer with a token such as `{{timer:ServiceStart}}` inside a Text Box. The default display format drops leading zero parts: `h:mm:ss` while there are hours (`1:05:09`), then `mm:ss` (`12:00`), `m:ss` below ten minutes (`9:59`), and `0:ss` below one minute (`0:59`). A negative value keeps the same form after its minus sign (`-0:05`, `-1:30`; TMR-005). As the leading parts drop away, the remaining digits keep their places on the slide (TMR-010). The token stands alone in its Text Box. It isn't embedded in running text. The editor only inserts Timer tokens on their own. A Timer token found next to other text (for example from a paste or an import) is reported as a problem and flagged by the pre-service check. |
 | TMR-010 | MUST | Timer display is smooth: digits use fixed-width (tabular) figures, or the timer run is laid out at a fixed width, so the text around it doesn't shift. Only the timer's text is updated each tick. The slide isn't re-rendered, and transitions don't apply to timer ticks. |
 | TMR-011 | MUST | Timers tick on whole seconds, tied to the system clock (not an accumulating interval timer), so they don't drift. |
 | TMR-012 | MUST | Commands: Start Timer (name) and Stop Timer (name). Stop returns the Timer to Stopped and resets it. Starting a Running Timer does nothing. Starting an Expired Timer restarts it, the same as Stop followed by Start (TMR-008 still applies to clock-time Timers). |
@@ -588,10 +592,10 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | ID | Priority | Requirement |
 |---|---|---|
 | CCLI-010 | MUST | While a Service is presented in Live, its log is written without asking: when Live starts (Go Live, or switching from Rehearse), and again whenever what it would contain changes while still Live (a song swapped, a Show's metadata edited). Rehearse never writes or deletes a log. A log written by mistake is removed by deleting its file. |
-| CCLI-011 | MUST | Every reportable Show in the Service is logged, whether displayed or not (DEC-011). Unfilled Placeholders are ignored. Show Copies are logged using their own metadata. |
+| CCLI-011 | MUST | Every Show in the Service is logged, whether displayed or not (DEC-011), each marked reportable or not (CCLI-002). Only reportable entries reach the report (CCLI-020); the others serve the usage statistics (CAT-009). Unfilled Placeholders, Scripture Items and missing Shows are ignored. Show Copies are logged using their own metadata. |
 | CCLI-012 | MUST | The log date is the Service's date, not the date of closing. |
 | CCLI-013 | MUST | Each Service writes its own log file (`logs/ccli/{serviceId}.json`). Logging a Service again **replaces** its file, so reopening and closing doesn't double-count, and song swaps update the log. |
-| CCLI-014 | MUST | Log entries store a snapshot: service ID, service name, service date, show ID, title, authors, copyright, CCLI song number, and logged-at timestamp. Later Show edits or deletions don't alter past entries. |
+| CCLI-014 | MUST | Log entries store a snapshot: service ID, service name, service date, show ID, title, authors, copyright, CCLI song number, whether it is reportable, and logged-at timestamp. Later Show edits or deletions don't alter past entries. |
 | CCLI-015 | MUST | Deleting a Service doesn't delete its log file. |
 | CCLI-016 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: logging happens at Go Live, so there is no close to catch). Was: safety net: when a Service in Rehearse mode is closed, its date is today or earlier, it has reportable Shows, and it has no log file, ask once: "Log this as a live service?" If the user answers Yes, set the Mode to Live and run CCLI-010. If No, don't ask again for this Service (the answer is kept in the Service state file, LIB-013). |
 | CCLI-017 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: the exported CSV opened in Excel is the viewer). Was: a Usage Log viewer lists entries by date. Entries can be deleted, and a Service's log can be regenerated from the Service if it still exists. |
@@ -601,7 +605,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| CCLI-020 | MUST | Export a CSV for a chosen date range, with one row per CCLI song number, columns `CCLI Song Number`, `Title`, `Authors`, `Uses`. Uses counts distinct Services, not slides. |
+| CCLI-020 | MUST | Export a CSV for a chosen date range, with one row per CCLI song number, columns `CCLI Song Number`, `Title`, `Authors`, `Uses`. Uses counts distinct Services, not slides. Only reportable entries are exported (CCLI-011). |
 | CCLI-021 | WITHDRAWN | Withdrawn (C6.3, owner 2026-12-06: Q-005 resolved, the CSV keeps the CCLI-020 columns). Was: make the CSV columns match CCLI's current manual-reporting spreadsheet template. |
 | CCLI-022 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06: reporting is rare and best effort). Was: Library setting: the current CCLI reporting period (start date, end date), entered from CCLI's notice. |
 | CCLI-023 | WITHDRAWN | Withdrawn (C6.1, owner 2026-12-06, with CCLI-022). Was: during the reporting period, show a non-blocking banner at the start of the period and again 14 days before it ends, with the count of logged uses in the period and a shortcut to export. |
@@ -615,7 +619,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| LIVE-001 | MUST | The Output is a borderless full-screen window on a display chosen in local settings. The choice is remembered per machine. |
+| LIVE-001 | MUST | The Output is a borderless full-screen window on a display chosen in local settings. The choice is remembered per machine. The display list in Settings follows displays connected or disconnected while it is open. |
 | LIVE-002 | MUST | If the chosen display isn't connected, fall back to a resizable window on the primary display and show a notice. |
 | LIVE-003 | MUST | The operator UI shows a Preview of the **current** slide (exactly as on the Output, including Black/Logo/Clear state) and the **next** slide. |
 | LIVE-004 | MUST | The operator UI shows the entire Service as one scrollable list of items and their slides (Slide titles and thumbnails or text), with the current slide highlighted. While presenting, clicking any slide displays it immediately. While not presenting, clicking a slide only selects it (DEC-021). |
@@ -687,7 +691,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | REM-008 | SHOULD | Large touch targets usable one-handed. |
 | REM-009 | MUST NOT | The remote can't edit content, change Mode, or open Services. |
 | REM-010 | SHOULD | The first time the remote is enabled, the app explains that Windows may ask for firewall permission. If possible, it detects and reports when the port is blocked. |
-| REM-011 | SHOULD | A second screen, **Slides**, chosen with tabs at the bottom of the page beside the controls screen. It lists every Show in the Service to choose from (unfilled Placeholders and Shows with no slides can't be chosen) and shows the chosen Show's slides in two columns, each with its number, title and text. Choosing a Show doesn't change the Output; tapping a slide displays it (Skipped slides too, LIVE-017). It starts at the current Show and follows it, unless the user has chosen another Show. Nothing responds while not presenting. Each phone keeps its own screen and Show choice. |
+| REM-011 | SHOULD | A second screen, **Slides**, chosen with tabs at the bottom of the page beside the controls screen. It lists every Show in the Service to choose from (unfilled Placeholders and Shows with no slides can't be chosen) and shows the chosen Show's slides in two columns, each with its number, title and text. Choosing a Show doesn't change the Output; tapping a slide displays it (Skipped slides too, LIVE-017). It starts at the current Show and follows it, unless the user has chosen another Show. Nothing responds while not presenting. Each phone keeps its own screen and Show choice. Each slide card has an outline in its Slide title color (SHOW-009). |
 
 ---
 
@@ -749,9 +753,9 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| IMP-001 | COULD | One-time batch import of FreeShow shows into the Catalog: slide text, Slide titles, and metadata (title, authors, CCLI number) where present. FreeShow's file format must be inspected first. |
-| IMP-002 | COULD | During FreeShow import, strip inline formatting by default so imported Songs follow Templates (TPL-024). Offer an option to keep formatting. |
-| IMP-003 | COULD | One-time plain-text lyric import: paste text, split into slides at blank lines, use bracketed or first-line Slide titles where present ("[Verse 1]"). The result is ordinary slides. There's no round-trip back to text (DEC-008). |
+| IMP-001 | SHOULD | One-time batch import of FreeShow shows into the Catalog from a FreeShow data folder the user chooses: slide text in FreeShow's playback order (repeated groups become duplicated slides, DEC-003), Slide titles from group names, Slide title colors from group colors where they differ from the automatic ones (SHOW-009), and metadata (title, authors, CCLI number) where present. The user picks the shows to import and a Kind and Category for the batch; a show whose title is already in the Catalog is flagged, not duplicated. FreeShow's file format must be inspected first. |
+| IMP-002 | SHOULD | During FreeShow import, strip inline formatting by default so imported Songs follow Templates (TPL-024). Offer an option to keep bold and italic, as paste does. |
+| IMP-003 | SHOULD | One-time plain-text lyric import, **New Show from text…** in the Catalog: paste text, split into slides at blank lines, use bracketed or first-line Slide titles where present ("[Verse 1]"), preview, then create. Sections stay as pasted (no repeats are added). The result is ordinary slides. There's no round-trip back to text (DEC-008). |
 | IMP-004 | COULD | Import of audio, Cues, and Templates from FreeShow. Expected to be done manually instead. |
 
 ---
@@ -782,7 +786,7 @@ Don't build any of the following unless asked:
 - Live Scripture lookup during presentation.
 - Global Variable values (the Library list of names, kinds and choices is VAR-009).
 - Multi-stage Timer warnings.
-- Audio volume control, fades, crossfades, device selection, or multiple simultaneous tracks.
+- Master audio volume, fade-in, crossfades, device selection, or multiple simultaneous tracks (a per-song volume, AUD-023, and a fade-out on stop, AUD-022, are in).
 - Service archiving or snapshot of past Services.
 - Version history.
 - Built-in cloud sync, user accounts, or multi-user permissions.
@@ -799,13 +803,13 @@ Ask the product owner before implementing these.
 
 | ID | Question | Current default |
 |---|---|---|
-| Q-001 | Text Box mismatch rule (TPL-027): is "render in the first box and flag it" acceptable? | Implement as written. |
+| Q-001 | RESOLVED (owner, 2026-12-07): "render in the first non-copyright box and flag it" is the rule (TPL-027 as written). | n/a |
 | Q-002 | RESOLVED (owner, 2026-12-01, C2.5 plan): a Song edited from a Service prompts, with catalog edit as the default (SVC-022 as written). | n/a |
 | Q-003 | RESOLVED by DEC-020: operator-initiated item changes stop audio. Actions and Cues don't. No default `ShowEnded → StopAudio`. | n/a |
 | Q-004 | RESOLVED: Black, Clear, and Logo stay on through navigation until toggled off (LIVE-014). | n/a |
 | Q-005 | RESOLVED (owner, 2026-12-06, C6.3 plan): the CSV keeps the CCLI-020 columns (CCLI-021 withdrawn). The church's licence has no separate "true-up" obligation. | n/a |
 | Q-006 | RESOLVED (owner, 2026-12-06): the reference line shows the verses on that slide, not the whole passage (SCR-010). | n/a |
-| Q-007 | Default Copyright Placement for Songs: first or last slide? | First slide. |
+| Q-007 | RESOLVED (owner, 2026-12-07): First Slide (SHOW-004), as the church does today. | n/a |
 | Q-008 | RESOLVED by CCLI-002: any Show with a CCLI number that isn't public domain is reportable. Kind doesn't matter. | n/a |
 | Q-009 | RESOLVED by DEC-021 and MODE-005: Go Live and Rehearse buttons start presenting and set the Mode. The rest of the mode indicator's look is UI design. | n/a |
 | Q-010 | RESOLVED: the product name is ChurchSlides. | n/a |
@@ -911,3 +915,6 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Service-only sermon Shows (owner, 2026-12-06, after C7.2b): new SVC-036, a Placeholder can be filled with a new Show for this Service, titled with its label, in its Category, remembering the Placeholder so Save as Service Template keeps the slot. SVC-005 and SVC-031 note it. SVC-002: the "Add blank slide" button is labelled "New Show for this Service". No DEC changed, no schema change.
 - C8.1 (owner, plan agreed 2026-12-06): phone remote. REM-005 reworded (Next, Previous and a Screen choice that sets Normal / Black / Clear / Logo; no Next Show / Previous Show). REM-006: header is the Show title and the slide's place in the Show, the next Show's title when it differs, no copyright line, Q-011 resolved (resolved Variables and metadata, Timers by name). New REM-011, the Slides screen. No DEC changed.
 - C9.1 (owner, plan agreed 2026-12-07): SAFE-004 reworded (a Home notice names leftover drafts; each editor restores its own; no startup dialog). SAFE-005 reworded (the last Service opens with the last slide selected, not presenting, with no question asked).
+
+**0.5 (2026-12-07)**
+- Owner review of everything deferred or out of scope (2026-12-07). Raised from COULD to SHOULD and reworded: LIB-012 (clean up unused media, ticked files to the Recycle Bin), CAT-008 (Tags, no Placeholder filter), CAT-009 (Last used and Times used columns from the usage logs, every Kind, never-used Shows sort last), SLD-025a (text outline per Template Box, like the shadow), IMP-001 and IMP-002 (FreeShow import, with Slide title colors), IMP-003 (New Show from text…). New SHOW-009 (Slide title colors, automatic from the title plus a right-click palette), AUD-022 (fade-out on stop: 1.5 s, 0.5 s at Trim End), AUD-023 (per-song volume, turn down only). AUD-002 and section 22 trimmed to match. CCLI-011, CCLI-014 and CCLI-020: the usage log records every Show with a reportable flag, the report exports only reportable entries; DEC-011 notes it (what is reported is unchanged). TMR-009: `0:59` below a minute and `-0:05` (was `:59`, `-:05`). SVC-026: "Missing show: *title*", the title kept in the Service Item (schema step). LIVE-001: the Settings display list follows display changes. REM-011: slide cards outlined in the Slide title color. Q-001 and Q-007 resolved on their defaults (TPL-027, SHOW-004 lose ASSUMPTION). Glossary Tag and the section 4 sketch updated. Kept off: SLD-029, TPL-011, TMR-015, LIVE-023, SCR-015, IMP-004 and the rest of section 22.

@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-07 (C9.2a done; owner checklists C7.2, C7.3, C7.4, C8.1a, C8.1b, C9.1a and C9.1b open; church visit checklist C9.2 waiting for a visit)
+Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase 10, C10.1-C10.8, FRD v0.5; owner checklists C7.2, C7.3, C7.4, C8.1a, C8.1b, C9.1a and C9.1b open; church visit checklist C9.2 waiting for a visit)
 
 ## Chunks
 
@@ -52,8 +52,17 @@ Last updated: 2026-12-07 (C9.2a done; owner checklists C7.2, C7.3, C7.4, C8.1a, 
 | C8.1 | Phone remote, split C8.1a (host, security, settings, QR window, Controls screen) and C8.1b (Slides screen) | plan agreed 2026-12-06 (docs/plans/C8.1.md). C8.1a done: `LocalSettings` remote fields (Storage); `RemoteView` state and slide text (Engine); `RemoteHost` with token cookie, private-address filter, POST header, SSE latest-only with 8 streams, Controls page (Remote); `RemoteControl` (ASP.NET loads only while on), Settings ▸ This computer rows, first-time note, 📱 Remote button and Phone Remote window with QRCoder (App); 206 storage, 393 engine, 30 remote, 629 app tests. Port 8088 is reserved by Windows on the development PC: reported as in use, use 9123 there (deviations in the plan). Working set: off 154 MB, on with one phone 174 MB. Owner checklist: docs/checklists/C8.1a.md. C8.1b done: `RemoteView.Outline` with `RemoteOutline` / `RemoteEntry` / `RemoteCard` (Engine); the outline event, sent on connect and when its JSON changes, and `POST /api/goto` (Remote); `RemoteCommands.GoToSlide` as Operator, the outline rebuilt only when the Service, its sequence or the Library changes (App); the page's Controls / Slides tabs, the Show list and two-column slide cards; 396 engine, 38 remote, 630 app tests. Owner checklist: docs/checklists/C8.1b.md. C9.1 next |
 | C9.1 | Recovery and safety, split C9.1a (last session, crash reopen, drafts notice, bring to front) and C9.1b (Library problems panel, exception audit) | done. Plan agreed 2026-12-07 (docs/plans/C9.1.md; questions A and B as proposed). C9.1a done: `LastSession` / `LastSessionStore` (Storage); `LastSessionRecorder` with 2 s throttled writes and `LeftoverDrafts` (the editors' draft test now shared, `LeftoverDrafts.Differing`) (Engine); `Composition` writes `running` at start and clears it on Dispose, reopens the crashed Service with the slide selected and nothing presented (`Reopened`); Home's reopen and drafts notices, checked again when an editor closes (`EditorClosed`); `SingleInstance` (mutex and activate event, the second copy exits silently) (App); 212 storage, 404 engine, 641 app tests. Owner checklist: docs/checklists/C9.1a.md. C9.1b done: `FolderWatcher.Failed` and a catch-all pass (Storage); `CuePoller` failure callback with a 1 s pause (Audio); `RenderThread` dispatcher guard (Rendering); the remote answers 500 for a throwing command (Remote); `ErrorGuard` with the 60 s Home notice, `LibraryProblemsViewModel`, the **Library problems (N)** button and panel with Show in folder, `Composition.LibraryProblemsChanged` (App); 213 storage, 36 audio, 132 rendering, 39 remote, 648 app tests. Owner checklist: docs/checklists/C9.1b.md |
 | C9.2 | Performance pass, split C9.2a (development PC: log summary and startup lines, disk cache sweep, leak tests, baseline, church checklist) and C9.2b (deferred: reconsider from church figures) | plan agreed 2026-12-07 (docs/plans/C9.2.md). C9.2a done: `CacheSweep` (Storage); `FrameCounter.FadeMeasured` (Rendering); `PresentingFigures` (one "Presenting" log line per run; only swaps over 100 ms logged one by one), `StartupTimes` (one "Startup" line), `SystemReadout.Sampled`, the startup sweep at 300 MB images and 50 MB waveforms (App); leak tests for every window, Service switching, the pre-render window and an aspect change found no leak in the app's code (WPF keeps the last few closed editors for a while, see Follow-ups); opt-in `BaselineRun`; 217 storage, 132 rendering, 672 app tests. Development-PC baseline at 1440×900, 15 min: "226 swaps, p50 0 ms, p95 0 ms, max 10 ms; 226 fades, 0.2 dropped avg, worst 9; working set peak 234 MB; Timer redraw max 3.5 ms" (test host). Church checklist: docs/checklists/C9.2.md (G1b and AS-09 in one visit). C9.2b deferred until a church visit, before the final release. C9.3a next |
-| C9.3 | Packaging, split C9.3a (prep: publish script, ReadyToRun for x86-64-v1, icon, version stamp) and C9.3b (release: installer or zip, first-run guide, update procedure) | todo. C9.3a after C9.2a; C9.3b waits for the owner's feature changes |
-| C9.4 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C9.3 | Packaging, split C9.3a (prep: publish script, ReadyToRun for x86-64-v1, icon, version stamp) and C9.3b (release: installer or zip, first-run guide, update procedure) | todo. C9.3a after C9.2a; C9.3b waits for Phase 10 |
+| C9.4 | Acceptance run | todo |
+| C9.5 | Optional imports | replaced by C10.7 and C10.8 (owner, 2026-12-07) |
+| C10.1 | Small fixes before release (TMR-009 format, Missing show title, display list, drop `LogPromptDeclined`) | todo |
+| C10.2 | Tags and Slide title colors (one Show schema step) | todo |
+| C10.3 | Audio fade-out and per-song volume | todo |
+| C10.4 | Usage statistics | todo |
+| C10.5 | Text outline | todo |
+| C10.6 | Clean up unused media | todo |
+| C10.7 | New Show from text | todo |
+| C10.8 | FreeShow import | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -119,27 +128,40 @@ Last updated: 2026-12-07 (C9.2a done; owner checklists C7.2, C7.3, C7.4, C8.1a, 
 - Owner, 2026-12-07 (C9.2 plan): no performance issues expected on the church PC (EasyWorship and FreeShow present well there; slow only while editing). C9.2 splits: C9.2a on the development PC now; C9.2b, reconsidering from actual church testing, deferred until a church visit. Packaging goes as far as prep (C9.3a); no release yet, since the owner has feature and function changes to consider first (C9.3b after them). PLT-002 is checked on the church PC as it is. Disk cache caps 300 MB (images) and 50 MB (waveforms).
 - Owner, 2026-12-07 (C9.1 plan): the crash reopen asks no question (SAFE-005 reworded). Drafts whose object was deleted are left out of the notice and left in place (SAFE-004 reworded). FRD, ARCH 4.3 and 8.1, TRACEABILITY updated.
 
+- Owner, 2026-12-07 (review of everything deferred or out of scope; FRD v0.5, section 26): added as Phase 10 (DEVELOPMENT-PLAN), before C9.2b and C9.3b:
+  - **C10.1** small fixes: Timer `0:45` and `-0:05` below a minute (TMR-009), "Missing show: *title*" with the title kept in the Service Item (SVC-026), the Settings display list follows display changes (LIVE-001), `LogPromptDeclined` dropped so the first release is clean.
+  - **C10.2** Tags (CAT-008, no Placeholder tag filter) and Slide title colors (SHOW-009: automatic from the title's first word, right-click palette applied to every slide with the same title, outlined cards on the remote's Slides screen), in one Show schema step with the volume field.
+  - **C10.3** fade-out on stop (AUD-022: 1.5 s, 0.5 s at Trim End, a new start cuts the fade) and per-song volume (AUD-023: turn down only, 0-100%).
+  - **C10.4** usage statistics (CAT-009): the usage log records every Show of every Kind with a reportable flag (logs outlive Services, which aren't kept long); Last used and Times used (12 months) columns, sortable, never-used Shows always below used ones.
+  - **C10.5** text outline per Template Box (SLD-025a), measured at the church visit with the shadow.
+  - **C10.6** clean up unused media (LIB-012), ticked files to the Recycle Bin.
+  - **C10.7** New Show from text (IMP-003).
+  - **C10.8** FreeShow import (IMP-001/002) from `C:\calvary615\Freeshow` (765 shows; `Documents\FreeShow` is outdated), with group colors as title colors.
+  - Church visit checklist (C9.2) gains: the outline, an audio device change mid-song, slowness on the first pass after a start (persist image hashes only if so), memory after an hour of editing.
+  - Q-001 and Q-007 resolved on their defaults. The copyright box stays a Template Box filled from the Library's copyright format and the Show's Details.
+  - Kept off: SLD-029 auto-fit, TPL-011 (fork the Show for a special Service instead), TMR-015, LIVE-023, SCR-015, IMP-004, a Service Template editor, reporting bad colors, and every other section 22 item (video, animations, shapes and guides, Sections and arrangements, a text view, multiple outputs, live Scripture lookup, global Variable values, multi-stage warnings, master volume and crossfades, archiving, version history, built-in sync, CCLI write-ins, remote editing, Freeze, Scripture copyright notices; the reference line's abbreviation covers ESV and NKJV).
+
 ## Open FRD questions
 
 | Question | Needed by |
 |---|---|
-| Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |
+| none | Q-001 and Q-007 resolved on their defaults (owner, 2026-12-07); the rest earlier |
 
 ## Follow-ups (found, out of scope of the chunk that found them)
 
 - **Scripture inside a Show (owner, 2026-12-06, raised during the C8.1 discussion; next, before C8.1).** A Scripture Item exists only as a Service entry (SCR-008), so a sermon outline Show can't hold generated Scripture slides, and moving between the outline and its readings means moving between Shows. The owner had understood otherwise. Decided (owner, 2026-12-06): Insert Scripture in the Show Editor makes ordinary slides in any Show, one-time with no Regenerate, each with the default Scripture Template as its slide override; Scripture Items unchanged (new SCR-022, FRD updated). Chunk C7.3 added to DEVELOPMENT-PLAN and TRACEABILITY; plan and build it before C8.1.
 
-- From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape. Drop it with the next schema step that touches the Service state file, not on its own.
+- From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape. Owner, 2026-12-07: drop it before the first release, in C10.1.
 
-- User documentation (owner, 2026-12-04): an operator and editor guide, written **after all coding is complete**. No chunk plans it yet. It must use the screen names exactly as the window titles and buttons show them (C5.2f puts the list of screen names in FRD section 3, with title-case names such as "Show Editor"), and the UI wording rule from C5.2d (the UI says Show or Placeholder, never "item"). The checklists in `docs/checklists/` are the nearest thing until then and a source for it.
+- User documentation (owner, 2026-12-04): an operator and editor guide, written **after all coding is complete**. No chunk plans it yet. It must use the screen names exactly as the window titles and buttons show them (C5.2f puts the list of screen names in FRD section 3, with title-case names such as "Show Editor"), and the UI wording rule from C5.2d (the UI says Show or Placeholder, never "item"). The checklists in `docs/checklists/` are the nearest thing until then and a source for it. Owner, 2026-12-07: the guide should say that Google Drive keeps each Library file's version history (drive.google.com, right-click a file ▸ Manage versions; deleted files stay in Drive's trash for 30 days), since the app keeps none (SAFE-007).
 
-- From C9.2a (leak tests): WPF's binding engine keeps the collection view of a plain list bound in a recently closed window (the Show Editor's Cue rows, the Service Editor's Variable rows) until its next cleanup, and the row's callback reaches the closed editor. Bounded (after 30 opens only the last editor was still held), so the leak tests allow the last three windows. If memory grows while editing at church, expose those rows as one long-lived `ObservableCollection` instead of a new list on each change.
+- From C9.2a (leak tests): WPF's binding engine keeps the collection view of a plain list bound in a recently closed window (the Show Editor's Cue rows, the Service Editor's Variable rows) until its next cleanup, and the row's callback reaches the closed editor. Bounded (after 30 opens only the last editor was still held), so the leak tests allow the last three windows. If memory grows while editing at church, expose those rows as one long-lived `ObservableCollection` instead of a new list on each change. On the church visit checklist (owner, 2026-12-07).
 
 - From C9.1b: `ListEditorTests.SLD_024_a_tab_key_press_reaches_the_editor_and_inserts_nothing` failed once in a full `check.ps1` run and passed in the next three App runs: probably the same keyboard-focus race as the C3.1Ma list key tests (windows in parallel tests take focus). Change it as C3.2b changed those if it fails again.
 
 - From C5.1a: one full `dotnet test` run (right after `dotnet format`) exited 1 and reported only 74 passed, 0 failed, for App.Tests (normally 468), as if the test host stopped early. The reason was not captured. Not reproduced in the next 10 runs. If it happens again, keep the whole output (`--blame` names the running test).
 
-- From C4.1 (owner, 2026-12-02): changing the Windows default output device mid-song is not yet checked. Check it before or at G4: does the sound follow the new device (stream routing), or stop with "Audio stopped: output device changed"?
+- From C4.1 (owner, 2026-12-02): changing the Windows default output device mid-song is not yet checked. Check it before or at G4: does the sound follow the new device (stream routing), or stop with "Audio stopped: output device changed"? On the church visit checklist (owner, 2026-12-07).
 - From G0 (details in docs/SPIKE-RESULTS.md, "Open items"):
   - Owner: is a 15-25 s cold start acceptable (S7-1). (Windows 10 with no updates: accepted for the remote, 2026-12-06, C8.1 plan; the first-time note warns.)
   - Owner at G1: Fit, Fill and Stretch by eye on the 4:3 background (S2-5 inconclusive, probably a 16:10 image selected). At the first church run with C2.3: typing feel (S3-4).
@@ -149,17 +171,17 @@ Last updated: 2026-12-07 (C9.2a done; owner checklists C7.2, C7.3, C7.4, C8.1a, 
   - C9.3: ReadyToRun for x86-64-v1, composite with the framework (the church CPU rejects most of the default code). Check the startup method count, imitating the old CPU on the development PC first.
 
 - From C2.1a:
-  - An unreadable color in a resolved model falls back (text white, solid background black) rather than throwing. The pre-service check (C6.2) could report bad colors, if the editors can ever produce them.
+  - An unreadable color in a resolved model falls back (text white, solid background black) rather than throwing. The pre-service check (C6.2) could report bad colors, if the editors can ever produce them. Owner, 2026-12-07: left off; the editors can't write a bad color, and the imports (C10.7, C10.8) mustn't.
 - From C2.1b:
   - ~~Nothing removes old copies from `cache\images\`.~~ Done in C9.2a: a startup sweep keeps `cache\images\` under 300 MB and `cache\waveforms\` under 50 MB (`CacheSweep`).
-  - Content hashes are kept per run only, so each image is hashed once per start (about 10 ms for a 5 MB JPEG). Persist them if startup or the first pre-render feels slow at G1.
+  - Content hashes are kept per run only, so each image is hashed once per start (about 10 ms for a 5 MB JPEG). Persist them if startup or the first pre-render feels slow at G1. On the church visit checklist (owner, 2026-12-07).
   - C2.2: make a new `PreRenderWindow` and `Thumbnails` when the output size or canvas aspect changes, and pass the `ImageCache` the canvas size, not the screen size (the window does this).
 - From C2.2b:
   - ~~The single-instance check only says "already running".~~ Done in C9.1a: a second start brings the running copy to the front.
   - ~~Every Output swap writes one log line.~~ Done in C9.2a: only swaps over 100 ms get a line; every presenting run ends with one "Presenting" summary line.
 - From C2.2c:
   - PLT-005: working set reached about 430 MB after presenting the sample Service with a 4K Output on the development PC (S6 peaked at 304 MB). Check the church PC's figure at G1 (its Output is smaller); if it is high there too, look at the pre-render window and caches in C9.2. C9.2a: 234 MB at 1440×900 on the development PC over 15 minutes; the church figure comes from docs/checklists/C9.2.md, C9.2b acts on it.
-  - The operator list doesn't show a missing Show's title (the Service only holds its Id). The pre-service check (C6.2) or C2.5 could remember it.
+  - ~~The operator list doesn't show a missing Show's title (the Service only holds its Id).~~ Planned in C10.1 (SVC-026, owner 2026-12-07).
 - From the owner's FreeShow screenshots (2026-11-30, local only in `temp/`):
   - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits draw the shadow too (C5.1b).
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill. Planned in docs/plans/C3.2.md.
@@ -189,7 +211,7 @@ Last updated: 2026-12-07 (C9.2a done; owner checklists C7.2, C7.3, C7.4, C8.1a, 
 - From C2.6b:
   - The Settings window passed the owner checklist (2026-12-01). The restart (closing the main window, then starting a new copy in `OnExit`) still has no automated test.
   - The **Settings** button sits after **Edit Service** (the plan says after Services; Edit Service was added next to Services in C2.5).
-  - The Output display list is built when the window opens; a display plugged in while it's open shows after reopening it.
+  - The Output display list is built when the window opens; a display plugged in while it's open shows after reopening it. Planned in C10.1 (LIVE-001, owner 2026-12-07).
   - A logo copied at Save stays in `media/images/` when that Save then hits ChangedElsewhere (it's reused on the next Save; LIB-012 clean-up comes later).
 - From C3.1b:
   - The Template editor window was checked by its smoke test and an off-screen render only; nobody has dragged a box on screen yet. The checklist covers it.

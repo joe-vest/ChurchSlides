@@ -333,7 +333,7 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 #### C9.2: Performance pass. Size M
 - **FRD:** PLT-002/005/006/007, LIVE-031.
 - **Do:** profile on the church machine against AS-09; tune cache sizes and prerender window; decide crossfade vs Cut-only from data; startup time; fix leaks.
-- **Split (owner, 2026-12-07; docs/plans/C9.2.md):** **C9.2a** on the development PC (presenting summary and startup lines in the log, disk cache sweep, leak tests and fixes, a 1440×900 baseline, the church checklist). **C9.2b, deferred until a church visit:** reconsider from the church figures: resident next slide, crossfade or Cut only (LIVE-031), pre-render window and cache sizes if over 300 MB (PLT-005), the shadow tick (SLD-025), PLT-002/005/006/007 marked with figures. Run before the final release.
+- **Split (owner, 2026-12-07; docs/plans/C9.2.md):** **C9.2a** on the development PC (presenting summary and startup lines in the log, disk cache sweep, leak tests and fixes, a 1440×900 baseline, the church checklist). **C9.2b, deferred until a church visit:** reconsider from the church figures: resident next slide, crossfade or Cut only (LIVE-031), pre-render window and cache sizes if over 300 MB (PLT-005), the shadow and outline ticks (SLD-025, SLD-025a), PLT-002/005/006/007 marked with figures. Run before the final release.
 
 #### C9.3: Packaging. Size S
 - **Do:** self-contained x64 ReadyToRun publish; installer or zip with a first-run guide; app icon; version stamp; update procedure.
@@ -342,9 +342,55 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 #### C9.4: Acceptance run. Size M
 - **Do:** automate AS-01..AS-09 as far as possible (`Acceptance.Tests`); owner checklist for the rest.
 
-#### C9.5: Optional imports. Size M each, only if wanted (IMP-001/003). **Deferred until requested.**
+#### C9.5: Optional imports. Replaced (owner, 2026-12-07): IMP-003 is C10.7 and IMP-001/002 are C10.8.
 
 **G9 (owner):** full acceptance run at church.
+
+---
+
+### Phase 10: Pre-release additions (owner, 2026-12-07)
+
+The owner's review of everything deferred or out of scope (FRD v0.5) added these. They are the "feature changes" that C9.2b and C9.3b wait for. C10.5 comes before the church visit so the outline is measured there; C10.8 comes last so the import can fill in Tags and Slide title colors.
+
+#### C10.1: Small fixes before release. Size S
+- **FRD:** TMR-009, SVC-026, LIVE-001, LIB-013.
+- **Do:** Timer format `0:ss` below a minute and `-0:05` when negative (`TimerFormat`; golden images and checklists that show `:ss` updated); Service Items keep the referenced Show's title (`ShowTitle`, set on add, fill and every save; Service and Service Template schema step), and the operator list, Service Editor and pre-service check say "Missing show: *title*"; the Settings Output display list rebuilds when displays change while it is open; `ServiceState.LogPromptDeclined` dropped (Service state file schema step, the migration drops the field).
+- **Tests:** format table including negatives and the hour boundary; the title kept through save, duplicate and Save as Service Template; an old Service with no title still says "Missing show"; an entry becomes the Show again when its file arrives; old state files load; the display list follows a fake display change.
+
+#### C10.2: Show additions: Tags and Slide title colors. Size L, split at plan time (suggested: C10.2a one Show schema step and headless rules, C10.2b Tags UI, C10.2c title colors UI)
+- **FRD:** CAT-008, SHOW-009, REM-011 (card outline), AUD-023 (the field only; its UI is C10.3).
+- **Do:** one Show schema step adding `Tags`, `Slide.LabelColor` and `AudioTrack.Volume`, with migration; the title color rule (first word, ignoring case) and the fixed palette in Domain; tags on the Details tab with suggestions from tags in use; a tag filter in the shared Show search (Catalog and Service Editor), picked from a list; colored Slide title chips in the Show Editor, the Service Editor and the operator list; right-click ▸ Title color (palette and Automatic) applied to every slide in the Show with the same title, one undo step; card outlines on the remote's Slides screen. Plan decides: two picked tags mean any or all; whether tags can be renamed or removed across Shows; whether the search text matches tags.
+- **Tests:** the rule table; same-title apply and Automatic; migration of old Shows; tag suggestions and the filter; a color is saved only when chosen.
+
+#### C10.3: Audio fade-out and per-song volume. Size S
+- **FRD:** AUD-022, AUD-023, AUD-002 (amended), AUD-015.
+- **Do:** a gain stage in the player for the 1.5 s fade on Stop, an operator Show change, `StopAudio` and stopping presenting, and the 0.5 s fade before Trim End; the track counts as stopped when the fade begins (no Cues); a new start cuts a fade; the **Volume** slider (0-100%) on the Audio tab, used live and by the editor's preview player. ARCH 6 "hard stop, no fade" updated.
+- **Tests:** rules on the fake player (stopped at fade start, no Cue during a fade, a new start cuts it, no fade at the file's own end); sample-level tests of the ramp and the volume; by ear on the owner checklist.
+
+#### C10.4: Usage statistics. Size M
+- **FRD:** CAT-009, CCLI-011, CCLI-014, CCLI-020, DEC-011 (note).
+- **Do:** the usage log's schema step to 2: every Show in the Service with a `Reportable` flag (version 1 logs read as all reportable); the CSV exports reportable entries only; usage figures from all logs (last used by Service date, times used in the 12 months before today on `IClock`); **Last used** and **Times used** Catalog columns, sortable, with never-used Shows below every used one in either direction; the figures follow new logs (the watcher ignores `logs/` today: plan decides).
+- **Tests:** AS-07's report unchanged; figures from mixed version 1 and 2 logs; a deleted Service's log still counts; one count per Service; the sort rule in both directions and on both columns.
+
+#### C10.5: Text outline. Size M
+- **FRD:** SLD-025a, PLT-002.
+- **Do:** Template Box **Outline** (tick, color, width scaled to the canvas) drawn as geometry at pre-render alongside the shadow (Template schema step); the Template Editor row; pre-render time logged with ", with outline"; a church checklist line (docs/checklists/C9.2.md).
+- **Tests:** a golden image; schema and migration; the editor view-model; the editor and the renderer agree on line breaks with an outline.
+
+#### C10.6: Clean up unused media. Size S
+- **FRD:** LIB-012, LIB-003.
+- **Do:** an Engine scan of every media reference (Shows, Show Copies and generated slides in Services and Service Templates, Templates, library.json's logo) against the files in `media/`; a window from Settings ▸ Library listing unused files (name, size, type) with tick boxes; ticked files moved to the Recycle Bin.
+- **Tests:** each kind of reference counts as used; references compared ignoring case and separators; only ticked files go; a failed move is reported and the rest carry on.
+
+#### C10.7: New Show from text. Size S
+- **FRD:** IMP-003, DEC-008, TPL-026.
+- **Do:** a Domain parser (slides at blank lines, bracketed titles, optional first-line titles); **New Show from text…** in the Catalog: paste box, preview of the slides, title, Kind, Category, Create; slides made like any new slide (bound boxes from the Template).
+- **Tests:** blank-line runs, CRLF, bracketed and unbracketed titles, text with no titles, a SongSelect-style sample (made up, not a real song).
+
+#### C10.8: FreeShow import. Size L, split at plan time
+- **FRD:** IMP-001, IMP-002, SHOW-009, DEC-003.
+- **Do:** inspect the `.show` files first: the church's current data is `C:\calvary615\Freeshow\Shows` (765 shows on 2026-12-07; `Documents\FreeShow` is outdated, don't use it). A reader without WPF; an import window (choose the folder, a list with tick boxes, Kind and Category for the batch, titles already in the Catalog flagged); arrangements expanded into duplicated slides; group names as Slide titles; group colors as Slide title colors where they differ from the automatic ones; formatting stripped, with an option to keep bold and italic.
+- **Tests:** the reader on small made-up `.show` files (no church lyrics in the repository); arrangement expansion; metadata; duplicates flagged; a dry run over the real folder with its counts recorded in the plan.
 
 ---
 
@@ -362,7 +408,7 @@ C0.1 ──► C1.1 ──► C1.2 ──► C1.3 ──► C1.3c ──► C1.4
                                               ▼
                           C3.1 ► C3.2 ► C3.3 ► C3.4 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
                                                                                           │
-                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► (feature changes) ► C9.2b ► C9.3b ► C9.4 ◄──┘
+                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► C10.1 ► … ► C10.8 ► C9.2b ► C9.3b ► C9.4 ◄──┘
 ```
 
 Notes on ordering:
@@ -401,7 +447,7 @@ Notes on ordering:
 | ~~Before C6.3~~ | ~~CCLI's current manual-reporting spreadsheet (Q-005).~~ Resolved 2026-12-06: CCLI-020 columns kept. |
 | Before C2.6 | Q-012 (what changing the canvas aspect ratio should do). |
 | Before C8.1 | Q-011 (slide text on the phone remote). Resolved 2026-12-06. |
-| Anytime | Confirm or change the defaults of Q-001, Q-002 and Q-007 (Q-006 resolved 2026-12-06: per-slide reference range). |
+| ~~Anytime~~ | ~~Confirm or change the defaults of Q-001, Q-002 and Q-007.~~ All resolved (Q-001 and Q-007 on 2026-12-07). |
 
 ---
 
