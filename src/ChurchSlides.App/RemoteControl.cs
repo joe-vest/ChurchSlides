@@ -2,6 +2,9 @@ using System.Globalization;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Windows.Threading;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Remote;
 using ChurchSlides.Remote;
@@ -53,6 +56,8 @@ internal sealed class RemoteCommands(Func<ICommandApi?> session, Action<Action> 
     public void Previous() => post(() => session()?.Previous(CommandOrigin.Operator));
 
     public void SetScreen(ScreenState screen) => post(() => session()?.SetScreen(screen, CommandOrigin.Operator));
+
+    public void GoToSlide(Id<ServiceItem> item, Id<Slide> slide) => post(() => session()?.GoToSlide(new SlideTarget(slide, item), CommandOrigin.Operator));
 }
 
 /// <summary>
@@ -69,6 +74,7 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
     private object? host;
     private Task work = Task.CompletedTask;
     private PresentationSession? session;
+    private (Service, ServiceSequence, RemoteOutline)? outline;
 
     public RemoteControl(Composition composition, FileLog log)
     {
@@ -153,16 +159,37 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
 
     private void OnState(PresentationState _) => Publish();
 
-    private void OnLibraryChanged(LibraryChanges _) => Publish(); // slide text may have changed
+    private void OnLibraryChanged(LibraryChanges _)
+    {
+        outline = null; // slide text may have changed
+        Publish();
+    }
 
     private void Publish()
     {
-        if (host is not null)
-            PublishTo(RemoteView.State(composition.Session?.State, composition.ModelFor));
+        if (host is null)
+            return;
+        var state = composition.Session?.State;
+        PublishTo(RemoteView.State(state, composition.ModelFor), OutlineOf(state));
+    }
+
+    /// <summary>
+    /// The Slides screen's outline (C8.1 decision 12), built again only when the Service or its sequence changes, or the
+    /// Library does: a slide change keeps both, so Next doesn't rebuild every card's text.
+    /// </summary>
+    private RemoteOutline OutlineOf(PresentationState? state)
+    {
+        if (state is null)
+            return new RemoteOutline([]);
+        if (outline is var (service, sequence, built) && ReferenceEquals(service, state.Service) && ReferenceEquals(sequence, state.Sequence))
+            return built;
+        var fresh = RemoteView.Outline(state, composition.ModelFor, (item, entry) => ServiceItemRow.Describe(item, entry).Title);
+        outline = (state.Service, state.Sequence, fresh);
+        return fresh;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void PublishTo(RemoteState state) => ((RemoteHost)host!).Publish(state);
+    private void PublishTo(RemoteState state, RemoteOutline outline) => ((RemoteHost)host!).Publish(state, outline);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private async Task<bool> StartHost(int port, string token)

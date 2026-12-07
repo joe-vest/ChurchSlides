@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body {
   display: flex; flex-direction: column;
@@ -32,3 +33,40 @@ footer { padding: 10px 14px 14px; background: #ece5d6; }
 }
 #previous { background: #4a5670; }
 .buttons button:disabled, .screen select:disabled { opacity: .4; }
+.screen-page { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+
+/* Slides screen (C8.1b, REM-011) */
+.pick {
+  width: 100%; text-align: left; font: inherit; font-weight: 700; font-size: 19px; color: inherit;
+  background: none; border: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card {
+  font: inherit; color: inherit; text-align: left; background: #fff; border: 2px solid #d8cfbd; border-radius: 10px;
+  padding: 8px 10px; min-height: 84px; touch-action: manipulation;
+}
+.card.current { border-color: #c62828; background: #fdeeee; }
+.card.skipped { opacity: .5; }
+.card .head { display: flex; gap: 6px; font-weight: 700; font-size: 15px; }
+.card .num { color: #4a5670; }
+.card .tag { margin-left: auto; font-size: 12px; text-transform: uppercase; color: #7a5b00; }
+.card .text {
+  font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden;
+}
+.cards.off .card { opacity: .6; }
+.picker { position: absolute; inset: 0; background: #f7f3ea; overflow-y: auto; }
+.picker ul { list-style: none; margin: 0; padding: 0; }
+.picker button {
+  width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0;
+  border-bottom: 1px solid #d8cfbd; padding: 14px; display: flex; gap: 8px;
+}
+.picker button:disabled { color: #9a9a9a; }
+.picker .mark { width: 1.2em; color: #c62828; }
+
+/* Tabs */
+.tabs { display: flex; background: #1b2a4a; }
+.tabs button {
+  flex: 1; font: inherit; font-weight: 600; color: #c9cfdb; background: none; border: 0; padding: 12px;
+  border-top: 3px solid transparent;
+}
+.tabs button.selected { color: #fff; border-top-color: #f7f3ea; }

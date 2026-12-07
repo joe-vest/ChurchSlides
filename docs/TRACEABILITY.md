@@ -230,11 +230,11 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | REM-004 | SHOULD | C8.1a | done in C8.1a: private-address filter (RemoteHostTests.REM_004_*) |
 | REM-005 | SHOULD | C8.1a | done in C8.1a: Next, Previous, Screen set (RemoteHostTests.REM_005_*, RemoteControlTests.FUT_004_*); the page's buttons and Screen choice: owner checklist C8.1a |
 | REM-006 | SHOULD | C8.1a | done in C8.1a: `RemoteView.State` and `TextOf` (RemoteViewTests.REM_006_*, RemoteViewTests.Q_011_*); the page: owner checklist C8.1a |
-| REM-007 | SHOULD | C8.1a | done in C8.1a: SSE state on connect and on change, latest-only per phone, 8 streams (RemoteHostTests.REM_007_*) |
+| REM-007 | SHOULD | C8.1a, C8.1b | done in C8.1a: SSE state on connect and on change, latest-only per phone, 8 streams (RemoteHostTests.REM_007_*); C8.1b adds the outline event |
 | REM-008 | SHOULD | C8.1a | done in C8.1a: large Previous / Next at thumb height (owner checklist C8.1a) |
-| REM-009 | MUST NOT | C8.1a | done in C8.1a: only the listed endpoints, POST header required (RemoteHostTests.REM_009_*) |
+| REM-009 | MUST NOT | C8.1a, C8.1b | done in C8.1a: only the listed endpoints, POST header required (RemoteHostTests.REM_009_*); C8.1b adds `POST /api/goto` |
 | REM-010 | SHOULD | C8.1a | done in C8.1a: first-time note once (RemoteSettingsTests.REM_010_*); firewall blocking can't be detected without administrator rights, so the checklist covers it |
-| REM-011 | SHOULD | C8.1b | todo |
+| REM-011 | SHOULD | C8.1b | done in C8.1b: `RemoteView.Outline` (RemoteViewTests.REM_011_*), the outline event sent on connect and only when changed, `POST /api/goto` (RemoteHostTests.REM_011_*), as Operator (RemoteControlTests.REM_011_*); the Slides tab and its follow-the-current-Show rule: owner checklist C8.1b |
 | SCR-001 | MUST | C7.1a/b | done headless: C7.1a reader and cache, C7.1b `BibleImport` copies the XML to `bibles/{id}.xml` (BibleImportTests.SCR_001_*); C7.2b Settings ▸ Bibles Import… (SettingsBiblesViewModelTests.SCR_001_*) |
 | SCR-002 | MUST | C7.1a | done |
 | SCR-003 | MUST | C7.1a | done |

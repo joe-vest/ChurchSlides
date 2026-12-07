@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
@@ -25,6 +26,20 @@ public sealed record RemoteSlide(string Item, string Slide, string Show, int Num
 
 /// <summary>Where Next goes. <see cref="Show"/> is set only when that slide is in another Service entry (decision 2).</summary>
 public sealed record RemoteNext(string? Show, string Title, string Text);
+
+/// <summary>
+/// The phone remote's <c>outline</c> event (C8.1 decision 12): every Service entry, for the Slides screen (REM-011).
+/// </summary>
+public sealed record RemoteOutline(IReadOnlyList<RemoteEntry> Items);
+
+/// <summary>
+/// One Service entry with its number from 1. Only an entry with a Show that has slides is <see cref="Choosable"/>;
+/// the others have no slides (C8.1 decision 4).
+/// </summary>
+public sealed record RemoteEntry(string Item, int Number, string Title, bool Choosable, IReadOnlyList<RemoteCard> Slides);
+
+/// <summary>A slide card: its number in the Show, title and text (decision 3), and whether it is Skipped (LIVE-017).</summary>
+public sealed record RemoteCard(string Slide, int Number, string Title, string Text, bool Skipped);
 
 /// <summary>
 /// Builds what the phone remote shows from the presentation state (C8.1 decision 14). Pure: the caller passes the
@@ -56,6 +71,24 @@ public static class RemoteView
             Current = current,
             Next = next,
         };
+    }
+
+    /// <summary>
+    /// Every Service entry with its slides, for the Slides screen (C8.1 decision 4). <paramref name="titleOf"/> names an
+    /// entry as the operator window does. Empty with no Service open.
+    /// </summary>
+    public static RemoteOutline Outline(PresentationState? state, Func<SlideRef, RenderModel?> modelFor, Func<ServiceItem, SequenceItem, string> titleOf)
+    {
+        if (state is null)
+            return new RemoteOutline([]);
+        return new RemoteOutline([.. state.Sequence.Items.Select((item, n) =>
+        {
+            RemoteCard[] cards = item is { Status: SequenceItemStatus.Show, Show: { } show }
+                ? [.. item.Slides.Select((s, i) => new RemoteCard(s.SlideId.ToString(), i + 1, TitleOf(show, s.SlideId, i + 1), TextOf(modelFor(new SlideRef(item.ItemId, s.SlideId))), s.IsSkipped))]
+                : [];
+            var title = titleOf(state.Service.Items.First(i => i.Id == item.ItemId), item);
+            return new RemoteEntry(item.ItemId.ToString(), n + 1, title, cards.Length > 0, cards);
+        })]);
     }
 
     /// <summary>
@@ -93,11 +126,15 @@ public static class RemoteView
     private static RemoteSlide SlideOf((SequenceItem Item, int Index) at, SlideRef slide, Func<SlideRef, RenderModel?> modelFor)
     {
         var show = at.Item.Show!;
-        var label = show.Slides.FirstOrDefault(s => s.Id == slide.SlideId)?.Label;
         var number = at.Index + 1;
-        var title = string.IsNullOrWhiteSpace(label) ? string.Create(CultureInfo.InvariantCulture, $"Slide {number}") : label;
-        return new RemoteSlide(slide.ItemId.ToString(), slide.SlideId.ToString(), show.Title, number, at.Item.Slides.Length, title, TextOf(modelFor(slide)));
+        return new RemoteSlide(slide.ItemId.ToString(), slide.SlideId.ToString(), show.Title, number, at.Item.Slides.Length, TitleOf(show, slide.SlideId, number), TextOf(modelFor(slide)));
     }
+
+    /// <summary>The slide's title, or "Slide n" when it has none (decision 3).</summary>
+    private static string TitleOf(Show show, Id<Slide> slide, int number) =>
+        show.Slides.FirstOrDefault(s => s.Id == slide)?.Label is { } label && !string.IsNullOrWhiteSpace(label)
+            ? label
+            : string.Create(CultureInfo.InvariantCulture, $"Slide {number}");
 
     private static (SequenceItem Item, int Index)? Find(ServiceSequence sequence, SlideRef slide)
     {

@@ -1,5 +1,7 @@
 using System.Net.Sockets;
 using System.Text.Json;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Remote;
 using Microsoft.AspNetCore.Builder;
@@ -14,7 +16,7 @@ namespace ChurchSlides.Remote;
 
 /// <summary>
 /// The phone remote's web server (ARCH 10, C8.1 decisions 10-13): Kestrel on every interface, one page, a state event
-/// stream and three commands. It never touches the session: <see cref="Publish"/> is called from the UI thread with
+/// stream and four commands. It never touches the session: <see cref="Publish"/> is called from the UI thread with
 /// a ready snapshot, and commands go to <see cref="IRemoteCommands"/>. The token is fixed for the host's life; a new
 /// token means a new host.
 /// </summary>
@@ -34,6 +36,7 @@ public sealed class RemoteHost : IAsyncDisposable
     private readonly Lock gate = new();
     private readonly List<EventMailbox> streams = [];
     private string? latestState;
+    private string? latestOutline;
     private WebApplication? app;
 
     public RemoteHost(IRemoteCommands commands, string token, int port)
@@ -93,15 +96,25 @@ public sealed class RemoteHost : IAsyncDisposable
 
     public ValueTask DisposeAsync() => new(StopAsync());
 
-    /// <summary>Sends the state to every phone, and to each phone that connects later (REM-007). Any thread.</summary>
-    public void Publish(RemoteState state)
+    /// <summary>
+    /// Sends the state to every phone, and to each phone that connects later (REM-007). The outline goes only when its
+    /// JSON differs from the last one sent, since it is the large part (C8.1 decision 12). Any thread.
+    /// </summary>
+    public void Publish(RemoteState state, RemoteOutline outline)
     {
-        var json = JsonSerializer.Serialize(state, RemoteJson.Default.RemoteState);
+        var stateJson = JsonSerializer.Serialize(state, RemoteJson.Default.RemoteState);
+        var outlineJson = JsonSerializer.Serialize(outline, RemoteJson.Default.RemoteOutline);
         lock (gate)
         {
-            latestState = json;
+            latestState = stateJson;
+            var outlineChanged = outlineJson != latestOutline;
+            latestOutline = outlineJson;
             foreach (var stream in streams)
-                stream.Post("state", json);
+            {
+                stream.Post("state", stateJson);
+                if (outlineChanged)
+                    stream.Post("outline", outlineJson);
+            }
         }
     }
 
@@ -165,6 +178,8 @@ public sealed class RemoteHost : IAsyncDisposable
 
         if (!HttpMethods.IsPost(context.Request.Method))
             return NotFound(context);
+        if (path == "/api/goto")
+            return GoTo(context);
         Action? command = path switch
         {
             "/api/next" => commands.Next,
@@ -180,6 +195,30 @@ public sealed class RemoteHost : IAsyncDisposable
         command();
         context.Response.StatusCode = StatusCodes.Status204NoContent;
         return Task.CompletedTask;
+    }
+
+    /// <summary>A tapped slide card (REM-011): <c>{item, slide}</c> as GUID strings, else 400.</summary>
+    private async Task GoTo(HttpContext context)
+    {
+        RemoteGoTo? body;
+        try
+        {
+            body = await JsonSerializer.DeserializeAsync(context.Request.Body, RemoteJson.Default.RemoteGoTo, context.RequestAborted).ConfigureAwait(false);
+        }
+        catch (JsonException)
+        {
+            body = null;
+        }
+
+        if (body is not null && Guid.TryParse(body.Item, out var item) && Guid.TryParse(body.Slide, out var slide))
+        {
+            commands.GoToSlide(new Id<ServiceItem>(item), new Id<Slide>(slide));
+            context.Response.StatusCode = StatusCodes.Status204NoContent;
+        }
+        else
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        }
     }
 
     private static Task NotFound(HttpContext context)
@@ -206,6 +245,8 @@ public sealed class RemoteHost : IAsyncDisposable
             streams.Add(mailbox);
             if (latestState is { } state)
                 mailbox.Post("state", state);
+            if (latestOutline is { } outline)
+                mailbox.Post("outline", outline);
         }
 
         var stopping = context.RequestServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;

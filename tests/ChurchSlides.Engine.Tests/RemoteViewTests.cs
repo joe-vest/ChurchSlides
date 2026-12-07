@@ -161,4 +161,53 @@ public class RemoteViewTests
         Assert.Equal("", RemoteView.TextOf(null));
         Assert.Equal("", RemoteView.TextOf(Model()));
     }
+    // ---- C8.1b: the Slides screen's outline (REM-011, decision 4) ----
+
+    private static string TitleOf(ServiceItem item, Domain.Navigation.SequenceItem entry) =>
+        entry.Show?.Title ?? (item is PlaceholderItem p ? p.Placeholder.Label : "Unknown Show");
+
+    [Fact]
+    public void REM_011_outline_lists_every_entry_with_choosable_flags()
+    {
+        var placeholder = new PlaceholderItem { Id = I<ServiceItem>(300), Placeholder = new PlaceholderSpec { Label = "Sermon" } };
+        using var lib = new TestLibrary().With(
+            Template(),
+            Show(10, 1, 2),
+            Show(30),
+            Service(1, Day, Ref(100, 10), placeholder, Ref(200, 99), Ref(400, 30)));
+        var (models, session) = Rig(lib);
+
+        var outline = RemoteView.Outline(session.State, slide => models.For(session.State, slide), TitleOf);
+
+        Assert.Equal([1, 2, 3, 4], outline.Items.Select(i => i.Number));
+        Assert.Equal([I<ServiceItem>(100).ToString(), I<ServiceItem>(300).ToString(), I<ServiceItem>(200).ToString(), I<ServiceItem>(400).ToString()], outline.Items.Select(i => i.Item));
+        Assert.Equal(["Show 10", "Sermon", "Unknown Show", "Show 30"], outline.Items.Select(i => i.Title));
+        Assert.Equal([true, false, false, false], outline.Items.Select(i => i.Choosable)); // a Placeholder, a missing Show and a Show with no slides can't be chosen
+        Assert.Equal(2, outline.Items[0].Slides.Count);
+        Assert.All(outline.Items.Skip(1), i => Assert.Empty(i.Slides));
+    }
+
+    [Fact]
+    public void REM_011_outline_slides_have_number_title_text_and_skipped()
+    {
+        using var lib = new TestLibrary().With(
+            Template(),
+            Show(10, 1) with { Slides = [Slide(1, "Welcome, {{preacher}}"), Slide(2, "Two") with { Label = "" }, Slide(3, "Three")] },
+            Service(1, Day, Ref(100, 10, 2)));
+        var (models, session) = Rig(lib);
+
+        var slides = RemoteView.Outline(session.State, slide => models.For(session.State, slide), TitleOf).Items[0].Slides;
+
+        Assert.Equal(
+            [
+                new RemoteCard(I<Slide>(1).ToString(), 1, "S1", "Welcome, Pastor Ana", false),
+                new RemoteCard(I<Slide>(2).ToString(), 2, "Slide 2", "Two", true),
+                new RemoteCard(I<Slide>(3).ToString(), 3, "S3", "Three", false),
+            ],
+            slides);
+    }
+
+    [Fact]
+    public void REM_011_no_session_has_an_empty_outline() =>
+        Assert.Empty(RemoteView.Outline(null, _ => null, TitleOf).Items);
 }

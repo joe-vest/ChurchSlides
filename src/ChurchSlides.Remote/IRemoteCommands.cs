@@ -1,3 +1,5 @@
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
 
 namespace ChurchSlides.Remote;
@@ -14,4 +16,7 @@ public interface IRemoteCommands
 
     /// <summary>Sets the screen, never toggles it (REM-005).</summary>
     void SetScreen(ScreenState screen);
+
+    /// <summary>A tapped slide card, Skipped ones too (REM-011, LIVE-017). Unknown ids do nothing.</summary>
+    void GoToSlide(Id<ServiceItem> item, Id<Slide> slide);
 }

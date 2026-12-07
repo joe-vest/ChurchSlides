@@ -9,40 +9,58 @@
 </head>
 <body>
 <div id="reconnecting" hidden>Reconnecting…</div>
-<header>
-  <div class="row">
-    <div id="show" class="show"></div>
-    <div id="mode" class="mode"></div>
+<section id="controls" class="screen-page">
+  <header>
+    <div class="row">
+      <div id="show" class="show"></div>
+      <div id="mode" class="mode"></div>
+    </div>
+    <div id="position" class="position"></div>
+  </header>
+  <main>
+    <p id="notice" class="notice" hidden></p>
+    <section class="slide">
+      <h2 id="title"></h2>
+      <div id="text" class="text"></div>
+    </section>
+    <section id="next" class="next" hidden>
+      <div class="label">Next:</div>
+      <div id="next-show" class="next-show" hidden></div>
+      <h3 id="next-title"></h3>
+      <div id="next-text" class="text"></div>
+    </section>
+  </main>
+  <footer>
+    <label class="screen">Screen
+      <select id="screen">
+        <option value="normal">Normal</option>
+        <option value="black">Black</option>
+        <option value="clear">Clear</option>
+        <option value="logo">Logo</option>
+      </select>
+    </label>
+    <div class="buttons">
+      <button id="previous" type="button">Previous</button>
+      <button id="next-button" type="button">Next</button>
+    </div>
+  </footer>
+</section>
+<section id="slides" class="screen-page" hidden>
+  <header>
+    <button id="pick" class="pick" type="button"></button>
+  </header>
+  <main id="slides-main">
+    <p id="slides-notice" class="notice" hidden></p>
+    <div id="cards" class="cards"></div>
+  </main>
+  <div id="picker" class="picker" hidden>
+    <ul id="entries"></ul>
   </div>
-  <div id="position" class="position"></div>
-</header>
-<main>
-  <p id="notice" class="notice" hidden></p>
-  <section class="slide">
-    <h2 id="title"></h2>
-    <div id="text" class="text"></div>
-  </section>
-  <section id="next" class="next" hidden>
-    <div class="label">Next:</div>
-    <div id="next-show" class="next-show" hidden></div>
-    <h3 id="next-title"></h3>
-    <div id="next-text" class="text"></div>
-  </section>
-</main>
-<footer>
-  <label class="screen">Screen
-    <select id="screen">
-      <option value="normal">Normal</option>
-      <option value="black">Black</option>
-      <option value="clear">Clear</option>
-      <option value="logo">Logo</option>
-    </select>
-  </label>
-  <div class="buttons">
-    <button id="previous" type="button">Previous</button>
-    <button id="next-button" type="button">Next</button>
-  </div>
-</footer>
+</section>
+<nav class="tabs">
+  <button id="tab-controls" type="button" class="selected">Controls</button>
+  <button id="tab-slides" type="button">Slides</button>
+</nav>
 <script src="app.js"></script>
 </body>
 </html>

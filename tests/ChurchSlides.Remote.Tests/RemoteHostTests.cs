@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Remote;
 using Microsoft.AspNetCore.Builder;
@@ -29,6 +31,8 @@ public sealed class RemoteHostTests : IAsyncDisposable
         server.BaseAddress = new Uri("http://192.168.1.20:8088/");
         return (host, server.CreateClient());
     }
+
+    private static readonly RemoteOutline NoEntries = new([]);
 
     private static HttpClient WithCookie(HttpClient client, string token = Token)
     {
@@ -195,7 +199,7 @@ public sealed class RemoteHostTests : IAsyncDisposable
 
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/app.js")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/app.css")).StatusCode);
-        foreach (var path in new[] { "/index.html", "/api", "/api/state", "/api/goto", "/settings.json", "/App.js" })
+        foreach (var path in new[] { "/index.html", "/api", "/api/state", "/api/goto", "/api/outline", "/settings.json", "/App.js" })
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(path)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.SendAsync(Post("/api/stop"))).StatusCode);
         Assert.NotEqual(HttpStatusCode.NoContent, (await client.GetAsync("/api/next")).StatusCode); // a GET never commands
@@ -209,7 +213,7 @@ public sealed class RemoteHostTests : IAsyncDisposable
     {
         var (host, client) = await Start();
         WithCookie(client);
-        host.Publish(new RemoteState { Open = true, Screen = "black" });
+        host.Publish(new RemoteState { Open = true, Screen = "black" }, NoEntries);
 
         using var response = await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead);
         Assert.Equal("text/event-stream", response.Content.Headers.ContentType!.MediaType);
@@ -218,9 +222,10 @@ public sealed class RemoteHostTests : IAsyncDisposable
         var first = await NextEvent(reader);
         Assert.Equal("state", first.Kind);
         Assert.Contains("\"screen\":\"black\"", first.Data);
+        Assert.Equal(("outline", """{"items":[]}"""), await NextEvent(reader));
 
         var sent = DateTime.UtcNow;
-        host.Publish(new RemoteState { Open = true, Presenting = true, Mode = "live" });
+        host.Publish(new RemoteState { Open = true, Presenting = true, Mode = "live" }, NoEntries);
         var second = await NextEvent(reader);
         Assert.True(DateTime.UtcNow - sent < TimeSpan.FromMilliseconds(300), "state reached the phone late");
         Assert.Contains("\"presenting\":true", second.Data);
@@ -258,6 +263,71 @@ public sealed class RemoteHostTests : IAsyncDisposable
 
         Assert.Equal([("state", "3")], mailbox.Take());
         Assert.Empty(mailbox.Take());
+    }
+
+    // ---- REM-011: the Slides screen ----
+
+    private static HttpRequestMessage GoTo(string json)
+    {
+        var request = Post("/api/goto");
+        request.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+        return request;
+    }
+
+    [Fact]
+    public async Task REM_011_goto_calls_GoToSlide()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+        var item = Guid.NewGuid();
+        var slide = Guid.NewGuid();
+
+        var response = await client.SendAsync(GoTo($$"""{"item":"{{item}}","slide":"{{slide}}"}"""));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal([$"GoTo {item} {slide}"], commands.Calls);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("{}")]
+    [InlineData("""{"item":"x","slide":"00000000-0000-0000-0000-000000000001"}""")]
+    [InlineData("""{"item":"00000000-0000-0000-0000-000000000001"}""")]
+    [InlineData("""{"item":1,"slide":2}""")]
+    public async Task REM_011_goto_with_bad_ids_is_400(string body)
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.SendAsync(GoTo(body))).StatusCode);
+        Assert.Equal(0, commands.Count);
+    }
+
+    [Fact]
+    public async Task REM_011_outline_sent_on_connect_and_only_when_changed()
+    {
+        var (host, client) = await Start();
+        WithCookie(client);
+        var a = new RemoteOutline([new RemoteEntry("i1", 1, "Amazing Grace", true, [new RemoteCard("s1", 1, "V1", "Amazing grace", false)])]);
+        var b = new RemoteOutline([new RemoteEntry("i1", 1, "Amazing Grace", true, [new RemoteCard("s1", 1, "V1", "How sweet", false)])]);
+        host.Publish(new RemoteState { Open = true }, a);
+
+        using var response = await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead);
+        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
+        Assert.Equal("state", (await NextEvent(reader)).Kind);
+        var outline = await NextEvent(reader);
+        Assert.Equal("outline", outline.Kind);
+        Assert.Contains("\"title\":\"Amazing Grace\"", outline.Data);
+        Assert.Contains("\"choosable\":true", outline.Data);
+
+        host.Publish(new RemoteState { Open = true, Screen = "black" }, a with { Items = [.. a.Items] }); // equal content: no outline
+        Assert.Equal("state", (await NextEvent(reader)).Kind);
+        host.Publish(new RemoteState { Open = true, Screen = "clear" }, b);
+        Assert.Equal("state", (await NextEvent(reader)).Kind);
+        var changed = await NextEvent(reader);
+        Assert.Equal("outline", changed.Kind);
+        Assert.Contains("How sweet", changed.Data);
     }
 
     // ---- REM-002: the port ----
@@ -321,5 +391,6 @@ public sealed class RemoteHostTests : IAsyncDisposable
         public void Next() => Calls.Add("Next");
         public void Previous() => Calls.Add("Previous");
         public void SetScreen(ScreenState screen) => Calls.Add($"Screen {screen}");
+        public void GoToSlide(Id<ServiceItem> item, Id<Slide> slide) => Calls.Add($"GoTo {item} {slide}");
     }
 }
