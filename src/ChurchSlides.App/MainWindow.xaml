@@ -258,6 +258,9 @@
                     <Button Content="Check" Command="{Binding CheckCommand}" Style="{StaticResource ToolButton}"
                             ToolTip="Pre-service check: what may go wrong in this Service" />
                     <Button Content="Settings" Command="{Binding SettingsCommand}" Style="{StaticResource ToolButton}" />
+                    <Button Content="📱 Remote" Command="{Binding PhoneRemoteCommand}" Style="{StaticResource ToolButton}"
+                            Visibility="{Binding IsRemoteOn, Converter={StaticResource Visible}}"
+                            ToolTip="Phone Remote: the QR code for phones" />
                 </StackPanel>
             </DockPanel>
         </Border>

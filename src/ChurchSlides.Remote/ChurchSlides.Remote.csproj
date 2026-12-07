@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ChurchSlides.Remote.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
     <ProjectReference Include="..\ChurchSlides.Engine\ChurchSlides.Engine.csproj" />
   </ItemGroup>
@@ -13,6 +17,11 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <!-- The phone page (C8.1 decision 14): plain files, served from memory. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Page\index.html" LogicalName="index.html" />
+    <EmbeddedResource Include="Page\app.js" LogicalName="app.js" />
+    <EmbeddedResource Include="Page\app.css" LogicalName="app.css" />
+  </ItemGroup>
+
 </Project>
-
-

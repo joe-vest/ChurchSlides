@@ -30,6 +30,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private readonly Composition composition;
     private readonly FileLog log;
     private readonly IOperatorPrompts prompts;
+    private readonly IRemoteSwitch? remote;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private PresentationSession? session;
     private ServiceSequence? shownSequence;
@@ -47,11 +48,13 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private bool wasPresenting;
     private bool isCheckOpen;
 
-    public OperatorViewModel(Composition composition, FileLog log, IOperatorPrompts prompts)
+    /// <param name="remote">The phone remote, for the 📱 Remote button (C8.1 decision 9); null hides it.</param>
+    public OperatorViewModel(Composition composition, FileLog log, IOperatorPrompts prompts, IRemoteSwitch? remote = null)
     {
         this.composition = composition;
         this.log = log;
         this.prompts = prompts;
+        this.remote = remote;
         placementNotice = composition.Placement.Notice;
 
         GoLiveCommand = new RelayCommand(GoLive, () => session is not null); // also while Rehearsing: switches to Live (MODE-002)
@@ -83,6 +86,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         TemplatesCommand = new RelayCommand(() => TemplatesRequested?.Invoke());
         ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
         SettingsCommand = new RelayCommand(() => SettingsRequested?.Invoke());
+        PhoneRemoteCommand = new RelayCommand(() => PhoneRemoteRequested?.Invoke());
         EditServiceCommand = new RelayCommand(() => EditServiceRequested?.Invoke(selectedService!.Id), () => selectedService is not null);
         Check = new CheckPanelViewModel(composition.PreServiceCheckInput, composition.CheckDismissals, e => log.Error("Pre-service check failed", e));
         Check.OpenRequested += OpenWarning;
@@ -93,6 +97,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.LibraryUnavailable += OnLibraryUnavailable;
         composition.PlacementChanged += OnPlacementChanged;
         composition.SecondTicked += OnSecond;
+        if (remote is not null)
+            remote.StatusChanged += OnRemoteStatus;
         RefreshServices();
         if (composition.Session is { } open)
             Attach(open);
@@ -169,6 +175,16 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand SettingsCommand { get; }
 
     public event Action? SettingsRequested;
+
+    /// <summary>📱 Remote (C8.1 decision 9): the app opens the Phone Remote window with the QR code.</summary>
+    public IRelayCommand PhoneRemoteCommand { get; }
+
+    public event Action? PhoneRemoteRequested;
+
+    /// <summary>The 📱 Remote button shows only while the phone remote runs (C8.1 decision 9).</summary>
+    public bool IsRemoteOn => remote?.Status.State == RemoteRunState.Running;
+
+    private void OnRemoteStatus() => OnPropertyChanged(nameof(IsRemoteOn));
 
     /// <summary>Check (C6.2 decision 6): opens the pre-service check panel, running the check, or closes it.</summary>
     public IRelayCommand CheckCommand { get; }
@@ -366,6 +382,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.LibraryUnavailable -= OnLibraryUnavailable;
         composition.PlacementChanged -= OnPlacementChanged;
         composition.SecondTicked -= OnSecond;
+        if (remote is not null)
+            remote.StatusChanged -= OnRemoteStatus;
         Check.OpenRequested -= OpenWarning;
         Detach();
     }

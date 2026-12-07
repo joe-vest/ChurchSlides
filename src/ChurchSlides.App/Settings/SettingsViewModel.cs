@@ -24,6 +24,13 @@ public sealed class SettingsViewModel : ObservableObject
     public const string CanvasWarningText = "Slides will stretch to the new shape and may need touch-ups.";
     public const string ElsewhereText = "The Library settings were changed on another computer. Save asks what to do.";
     public const string BuiltInName = "Built-in plain";
+    public const string PortRangeText = "The port must be a number from 1024 to 65535.";
+
+    /// <summary>REM-010, C8.1 decision 8: shown the first time the remote is saved on.</summary>
+    public static string RemoteNoteText(bool oldWindows) =>
+        "Windows may ask whether ChurchSlides can use the network. Allow it on private networks (this may need an administrator).\n\n"
+        + "The church Wi-Fi must be set as a private network in Windows, or phones can't connect."
+        + (oldWindows ? "\n\nThis PC no longer gets Windows security updates; use the remote only on the church's own network." : "");
 
     private static readonly string[] Derived =
     [
@@ -41,6 +48,7 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly Action<string?> setOutputDisplay;
     private readonly Func<bool> isPresenting;
     private readonly ISettingsPrompts prompts;
+    private readonly IRemoteSwitch remote;
 
     private SettingsSnapshot snapshot = null!;
     private LocalSettings savedLocal = null!;
@@ -60,6 +68,9 @@ public sealed class SettingsViewModel : ObservableObject
     private ImmutableArray<VariableDefinition> variables = [];
     private ImmutableArray<CountdownTimer> timers = [];
     private string? selectedVariable;
+    private bool remoteEnabled;
+    private int remotePort;
+    private bool newToken;
 
     /// <param name="openFolder">The Library folder the app has open.</param>
     /// <param name="setOutputDisplay">Moves the Output once settings.json has the new display (decision 10).</param>
@@ -74,7 +85,8 @@ public sealed class SettingsViewModel : ObservableObject
         Func<bool> isPresenting,
         ISettingsPrompts prompts,
         CcliReportViewModel ccliReport,
-        SettingsBiblesViewModel bibles)
+        SettingsBiblesViewModel bibles,
+        IRemoteSwitch remote)
     {
         this.operations = operations;
         this.loaded = loaded;
@@ -85,6 +97,7 @@ public sealed class SettingsViewModel : ObservableObject
         this.setOutputDisplay = setOutputDisplay;
         this.isPresenting = isPresenting;
         this.prompts = prompts;
+        this.remote = remote;
         CcliReport = ccliReport;
         Bibles = bibles;
 
@@ -95,6 +108,7 @@ public sealed class SettingsViewModel : ObservableObject
         ChooseFolderCommand = new RelayCommand(ChooseFolder);
         AddVariableCommand = new RelayCommand(AddVariable);
         RemoveVariableCommand = new RelayCommand(RemoveVariable, () => HasSelectedVariable);
+        RegenerateTokenCommand = new RelayCommand(RegenerateToken, () => savedLocal.RemoteToken is not null && !newToken);
         Timers = new SettingsTimersViewModel(Library, EditTimers, () => loaded.Shows, prompts);
 
         LoadLibrary(operations.Load());
@@ -111,6 +125,9 @@ public sealed class SettingsViewModel : ObservableObject
     public IRelayCommand ChooseFolderCommand { get; }
     public IRelayCommand AddVariableCommand { get; }
     public IRelayCommand RemoveVariableCommand { get; }
+
+    /// <summary>A new token at the next Save, so every phone must scan again (REM-003). Asks first.</summary>
+    public IRelayCommand RegenerateTokenCommand { get; }
 
     public string Title => IsDirty ? "Settings ●" : "Settings";
 
@@ -275,7 +292,29 @@ public sealed class SettingsViewModel : ObservableObject
         || !SameVariables(variables, snapshot.Settings.Variables)
         || !timers.SequenceEqual(snapshot.Settings.Timers);
 
-    private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay;
+    /// <summary>The phone remote runs on this computer (REM-002). Saving starts or stops it.</summary>
+    public bool RemoteEnabled
+    {
+        get => remoteEnabled;
+        set => Set(ref remoteEnabled, value);
+    }
+
+    /// <summary>The phone remote's port (REM-002), checked at Save.</summary>
+    public int RemotePort
+    {
+        get => remotePort;
+        set => Set(ref remotePort, value);
+    }
+
+    /// <summary>"Running: http://…", "Port … is in use…" or "Off" (C8.1 decision 7).</summary>
+    public string RemoteStatusText => remote.Status.Text;
+
+    /// <summary>The remote started, stopped or failed: the status line follows.</summary>
+    public void OnRemoteStatusChanged() => OnPropertyChanged(nameof(RemoteStatusText));
+
+    private bool IsRemoteDirty => remoteEnabled != savedLocal.RemoteEnabled || remotePort != savedLocal.RemotePort || newToken;
+
+    private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay || IsRemoteDirty;
 
     private string SavedFolder => savedLocal.LibraryPath ?? openFolder;
 
@@ -352,11 +391,26 @@ public sealed class SettingsViewModel : ObservableObject
 
     private bool SaveLocal()
     {
+        if (remotePort is < 1024 or > 65535)
+        {
+            prompts.ShowError(PortRangeText);
+            return false;
+        }
+
         var folderChanged = !SameFolder(libraryFolder, SavedFolder);
         var display = outputDisplay?.Value;
         var displayChanged = display != savedLocal.OutputDisplay;
         // Read again: the Service Editor may have remembered a Bible since this window opened (C7.2 decision 14).
         var local = localStore.Load() with { LibraryPath = folderChanged ? libraryFolder : savedLocal.LibraryPath, OutputDisplay = display };
+        var remoteChanged = IsRemoteDirty;
+        var showNote = remoteEnabled && !local.RemoteNoteShown;
+        local = local with
+        {
+            RemoteEnabled = remoteEnabled,
+            RemotePort = remotePort,
+            RemoteToken = newToken || (remoteEnabled && local.RemoteToken is null) ? Remote.RemoteAccess.NewToken() : local.RemoteToken,
+            RemoteNoteShown = local.RemoteNoteShown || showNote,
+        };
         var result = localStore.Save(local);
         if (result.Outcome != SaveOutcome.Saved)
         {
@@ -365,8 +419,11 @@ public sealed class SettingsViewModel : ObservableObject
         }
 
         savedLocal = local;
+        newToken = false;
         Changed();
         if (displayChanged) setOutputDisplay(display);
+        if (remoteChanged) remote.Apply(local);
+        if (showNote) prompts.ShowNote(RemoteNoteText(oldWindows: !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)));
         if (folderChanged && prompts.AskRestart(canRestartNow: !isPresenting())) RestartRequested?.Invoke();
         return true;
     }
@@ -426,6 +483,11 @@ public sealed class SettingsViewModel : ObservableObject
             choices.Add(new(saved, $"{DisplayNumber(saved)} (not connected)"));
         DisplayChoices = choices;
         outputDisplay = choices.FirstOrDefault(c => string.Equals(c.Value, local.OutputDisplay, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
+        remoteEnabled = local.RemoteEnabled;
+        remotePort = local.RemotePort;
+        newToken = false;
+        OnPropertyChanged(nameof(RemoteEnabled));
+        OnPropertyChanged(nameof(RemotePort));
         OnPropertyChanged(nameof(LibraryFolder));
         OnPropertyChanged(nameof(OutputDisplay));
         Changed();
@@ -516,6 +578,16 @@ public sealed class SettingsViewModel : ObservableObject
         SaveCommand.NotifyCanExecuteChanged();
         RemoveLogoCommand.NotifyCanExecuteChanged();
         RemoveVariableCommand.NotifyCanExecuteChanged();
+        RegenerateTokenCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RegenerateToken()
+    {
+        if (prompts.Confirm("Make a new access code for the phone remote?\n\nPhones will need to scan the new code.", "New code"))
+        {
+            newToken = true;
+            Changed();
+        }
     }
 
     private static bool SameFolder(string a, string b) =>

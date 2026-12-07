@@ -46,6 +46,9 @@ public interface ISettingsPrompts
     BibleNames? AskBibleNames(string heading, string name, string abbreviation);
 
     void ShowError(string message);
+
+    /// <summary>Information with an OK button, such as the phone remote's first-time note (REM-010).</summary>
+    void ShowNote(string message);
 }
 
 /// <summary>The Settings questions as small dialogs over <see cref="WindowPrompts.Owner"/>.</summary>
@@ -65,6 +68,8 @@ public sealed class SettingsPrompts(Window? owner) : WindowPrompts(owner), ISett
         Choose("ChurchSlides restarts to open the new Library. Stop presenting first, then restart ChurchSlides.", "Later");
         return false;
     }
+
+    public void ShowNote(string message) => Choose(message, "OK");
 
     public override string? ChooseImage() => OpenImage("Choose the logo");
 

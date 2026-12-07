@@ -92,6 +92,30 @@ public sealed class OperatorViewModelTests : IDisposable
     private static ServiceItemRow Row(OperatorViewModel vm, Func<ServiceItemRow, bool> match) => vm.Items.First(match);
 
     [Fact]
+    public void REM_002_button_hidden_while_off() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(LocalFolder, "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, clock, [OneDisplay], log);
+        var remote = new Settings.FakeRemoteSwitch();
+        using var vm = new OperatorViewModel(composition, log, prompts, remote);
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        var opened = 0;
+        vm.PhoneRemoteRequested += () => opened++;
+
+        Assert.False(vm.IsRemoteOn);
+        remote.Set(new RemoteStatus(RemoteRunState.PortInUse, 8088));
+        Assert.False(vm.IsRemoteOn);
+        remote.Set(new RemoteStatus(RemoteRunState.Running, 8088));
+        Assert.True(vm.IsRemoteOn);
+        Assert.Contains(nameof(OperatorViewModel.IsRemoteOn), changed);
+
+        vm.PhoneRemoteCommand.Execute(null);
+        Assert.Equal(1, opened);
+    });
+
+    [Fact]
     public void LIVE_004_LIVE_016_rows_mirror_the_items_and_their_slides_on_two_levels() => WithViewModel((vm, composition) =>
     {
         var sequence = State(composition).Sequence;

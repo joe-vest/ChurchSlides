@@ -30,6 +30,8 @@ public partial class App : Application
     private ServiceEditors? serviceEditors;
     private TemplateEditors? templateEditors;
     private SettingsWindow? settings;
+    private RemoteControl? remote;
+    private PhoneRemoteWindow? phoneRemote;
     private string[] args = [];
     private bool restart;
 
@@ -71,7 +73,8 @@ public partial class App : Application
         var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
         composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
 
-        vm = new OperatorViewModel(composition, log, new OperatorPrompts(() => MainWindow));
+        remote = new RemoteControl(composition, log);
+        vm = new OperatorViewModel(composition, log, new OperatorPrompts(() => MainWindow), remote);
         readout = new SystemReadout(composition.Frames);
         var main = new MainWindow(vm, readout, composition.CurrentPreview, composition.NextPreview);
         MainWindow = main;
@@ -87,6 +90,7 @@ public partial class App : Application
         var templates = templateEditors = new TemplateEditors(composition, log);
         vm.TemplatesRequested += templates.OpenTemplates;
         vm.SettingsRequested += () => OpenSettings(paths);
+        vm.PhoneRemoteRequested += OpenPhoneRemote;
         main.Closing += (_, a) => a.Cancel = !vm.ConfirmClose() || !shows.CloseAll() || !services.CloseAll() || !templates.CloseAll() || !CloseSettings(); // Live asks first (MODE-007), then each editor asks to save (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
@@ -98,6 +102,7 @@ public partial class App : Application
         if (composition.Placement.Notice is { } notice)
             log.Write(notice);
         SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
+        remote.Apply(new LocalSettingsStore(paths).Load()); // the phone remote, if it is on here (REM-002)
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -113,6 +118,7 @@ public partial class App : Application
         serviceEditors?.Dispose();
         templateEditors?.Dispose();
         vm?.Dispose();
+        remote?.Dispose();
         composition?.Dispose();
         log?.Write("Exited");
         single?.ReleaseMutex();
@@ -136,18 +142,33 @@ public partial class App : Application
             c.Settings(), c.Loaded, c.Library.Layout, new LocalSettingsStore(paths), c.Library.Layout.Root, () => c.Displays,
             c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts,
             new CcliReportViewModel(c.Library.UsageLogs, c.Clock, prompts, line => log?.Write(line)),
-            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges));
+            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges), remote!);
         var window = new SettingsWindow(model);
         prompts.Owner = window;
         c.LibraryChanged += model.OnLibraryChanged;
+        remote!.StatusChanged += model.OnRemoteStatusChanged;
         model.RestartRequested += () => Dispatcher.BeginInvoke(Restart); // after the Save (or the close) that asked has finished
         window.Closed += (_, _) =>
         {
             c.LibraryChanged -= model.OnLibraryChanged;
+            remote.StatusChanged -= model.OnRemoteStatusChanged;
             settings = null;
         };
         settings = window;
         window.Show();
+    }
+
+    /// <summary>📱 Remote (C8.1 decision 9): opens the one Phone Remote window, or brings it forward.</summary>
+    private void OpenPhoneRemote()
+    {
+        if (phoneRemote is not null)
+        {
+            phoneRemote.Activate();
+            return;
+        }
+        phoneRemote = new PhoneRemoteWindow(remote!) { Owner = MainWindow };
+        phoneRemote.Closed += (_, _) => phoneRemote = null;
+        phoneRemote.Show();
     }
 
     /// <summary>Asks the Settings window to close (it asks to save first). False when cancelled.</summary>

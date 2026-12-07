@@ -115,6 +115,29 @@ public class LocalDataTests
         Assert.DoesNotContain("lastBibleId", File.ReadAllText(temp.Combine("settings.json")));
     }
 
+    // ---- REM-002 / REM-003: the phone remote (C8.1 decision 7) ----
+
+    [Fact]
+    public void REM_002_remote_settings_round_trip_and_old_file_loads_off()
+    {
+        using var temp = new TempFolder();
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("settings.json"), """{ "schemaVersion": 1, "libraryPath": "D:\\Lib" }""");
+        var store = new LocalSettingsStore(new LocalDataPaths(temp.Path));
+
+        var old = store.Load();
+        Assert.False(old.RemoteEnabled);
+        Assert.Equal(8088, old.RemotePort);
+        Assert.Null(old.RemoteToken);
+        Assert.False(old.RemoteNoteShown);
+
+        var settings = old with { RemoteEnabled = true, RemotePort = 9000, RemoteToken = "abc_-123", RemoteNoteShown = true };
+        store.Save(settings);
+
+        Assert.Equal(settings, store.Load());
+        Assert.Contains("\"schemaVersion\": 1", File.ReadAllText(temp.Combine("settings.json")));
+    }
+
     // ---- SAFE-001 / SAFE-002 ----
 
     [Fact]

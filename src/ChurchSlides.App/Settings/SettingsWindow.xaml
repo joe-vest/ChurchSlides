@@ -337,9 +337,18 @@
                     <ComboBox Grid.Row="2" Grid.Column="1" Width="360" HorizontalAlignment="Left" Margin="0,6"
                               ItemsSource="{Binding DisplayChoices}" SelectedItem="{Binding OutputDisplay}" DisplayMemberPath="Name" />
 
-                    <!-- Phone remote: the fields come with C8.1. -->
-                    <TextBlock Grid.Row="3" Text="Phone remote" Style="{StaticResource Label}" Foreground="#9AA0A6" />
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Comes in a later version" Foreground="#9AA0A6" Margin="0,6" Padding="0,3,0,0" />
+                    <!-- Phone remote (REM-002, REM-003; C8.1 decision 7): saving starts, stops or restarts it. -->
+                    <TextBlock Grid.Row="3" Text="Phone remote" Style="{StaticResource Label}" />
+                    <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,6">
+                        <CheckBox Content="On" IsChecked="{Binding RemoteEnabled}" Margin="0,3,0,6" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="Port" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox Text="{Binding RemotePort, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                            <Button Content="Regenerate token…" Command="{Binding RegenerateTokenCommand}" Margin="12,0,0,0"
+                                    ToolTip="A new access code: every phone must scan the new QR code" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding RemoteStatusText}" Foreground="#5F6368" TextWrapping="Wrap" />
+                    </StackPanel>
                 </Grid>
             </TabItem>
         </TabControl>

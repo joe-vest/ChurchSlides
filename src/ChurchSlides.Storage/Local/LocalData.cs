@@ -40,6 +40,20 @@ public sealed record LocalSettings
 
     /// <summary>The Bible last chosen on a Scripture Item here, for the next new one (SVC-002, C7.2 decision 14).</summary>
     public string? LastBibleId { get; init; }
+
+    /// <summary>The phone remote runs on this computer (REM-002). Off by default.</summary>
+    public bool RemoteEnabled { get; init; }
+
+    /// <summary>The phone remote's port (REM-002).</summary>
+    public int RemotePort { get; init; } = DefaultRemotePort;
+
+    /// <summary>The phone remote's access token, 128 random bits in base64url, made the first time it is turned on (REM-003).</summary>
+    public string? RemoteToken { get; init; }
+
+    /// <summary>The first-time firewall note was shown (REM-010).</summary>
+    public bool RemoteNoteShown { get; init; }
+
+    public const int DefaultRemotePort = 8088;
 }
 
 public interface ILocalSettingsStore
@@ -61,7 +75,17 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
         try
         {
             var file = JsonSerializer.Deserialize(bytes, LocalJsonContext.Default.LocalSettingsFile);
-            return new() { LibraryPath = file?.LibraryPath, OutputDisplay = file?.OutputDisplay, LastBibleId = file?.LastBibleId };
+            if (file is null) return new();
+            return new()
+            {
+                LibraryPath = file.LibraryPath,
+                OutputDisplay = file.OutputDisplay,
+                LastBibleId = file.LastBibleId,
+                RemoteEnabled = file.RemoteEnabled ?? false,
+                RemotePort = file.RemotePort ?? LocalSettings.DefaultRemotePort,
+                RemoteToken = file.RemoteToken,
+                RemoteNoteShown = file.RemoteNoteShown ?? false,
+            };
         }
         catch (JsonException)
         {
@@ -71,7 +95,16 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
 
     public SaveResult Save(LocalSettings settings)
     {
-        var file = new LocalSettingsFile { LibraryPath = settings.LibraryPath, OutputDisplay = settings.OutputDisplay, LastBibleId = settings.LastBibleId };
+        var file = new LocalSettingsFile
+        {
+            LibraryPath = settings.LibraryPath,
+            OutputDisplay = settings.OutputDisplay,
+            LastBibleId = settings.LastBibleId,
+            RemoteEnabled = settings.RemoteEnabled ? true : null,
+            RemotePort = settings.RemotePort == LocalSettings.DefaultRemotePort ? null : settings.RemotePort,
+            RemoteToken = settings.RemoteToken,
+            RemoteNoteShown = settings.RemoteNoteShown ? true : null,
+        };
         return LocalFiles.Write(_writer, paths.SettingsFile, JsonSerializer.SerializeToUtf8Bytes(file, LocalJsonContext.Default.LocalSettingsFile));
     }
 }
@@ -86,6 +119,13 @@ internal sealed record LocalSettingsFile
 
     /// <summary>Optional, added in C7.2b.</summary>
     public string? LastBibleId { get; init; }
+
+    /// <summary>Optional, added in C8.1a (the phone remote); absent means off, port 8088, no token, note not shown.</summary>
+    public bool? RemoteEnabled { get; init; }
+
+    public int? RemotePort { get; init; }
+    public string? RemoteToken { get; init; }
+    public bool? RemoteNoteShown { get; init; }
 }
 
 internal static class LocalFiles

@@ -42,6 +42,9 @@ internal sealed class SettingsHarness : IDisposable
     public List<DisplayInfo> Displays { get; } = [Main, Projector];
     public bool Presenting { get; set; }
 
+    /// <summary>The phone remote: records what Save asked it to run (C8.1).</summary>
+    public FakeRemoteSwitch Remote { get; } = new();
+
     /// <summary>Today is Sunday 6 December 2026.</summary>
     public FakeClock Clock { get; } = new() { Now = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.Zero) };
 
@@ -101,7 +104,7 @@ internal sealed class SettingsHarness : IDisposable
         });
         created = new SettingsViewModel(
             operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts,
-            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add), bibles);
+            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add), bibles, Remote);
         created.RestartRequested += () => Restarts++;
         return created;
     }
@@ -186,4 +189,29 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     }
 
     public void ShowError(string message) => Errors.Add(message);
+
+    /// <summary>The notes shown (REM-010).</summary>
+    public List<string> Notes { get; } = [];
+
+    public void ShowNote(string message) => Notes.Add(message);
+}
+
+/// <summary>A phone remote that only records the settings it was given and reports the status a test sets.</summary>
+internal sealed class FakeRemoteSwitch : IRemoteSwitch
+{
+    public List<LocalSettings> Applied { get; } = [];
+
+    public RemoteStatus Status { get; private set; } = RemoteStatus.Off;
+
+    public string? PhoneUrl => Status.State == RemoteRunState.Running ? "http://192.168.1.20:8088/?t=token" : null;
+
+    public event Action? StatusChanged;
+
+    public void Apply(LocalSettings settings) => Applied.Add(settings);
+
+    public void Set(RemoteStatus status)
+    {
+        Status = status;
+        StatusChanged?.Invoke();
+    }
 }

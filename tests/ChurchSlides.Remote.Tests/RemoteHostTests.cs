@@ -1,0 +1,325 @@
+using System.Net;
+using System.Net.Sockets;
+using ChurchSlides.Engine;
+using ChurchSlides.Engine.Remote;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ChurchSlides.Remote.Tests;
+
+/// <summary>The phone remote's host: access, commands and the event stream (C8.1 decisions 10-12).</summary>
+public sealed class RemoteHostTests : IAsyncDisposable
+{
+    private const string Token = "secret-token_123";
+    private readonly FakeCommands commands = new();
+    private readonly List<RemoteHost> hosts = [];
+
+    /// <summary>Tests choose the caller's address with this header; without it they come from 192.168.1.50.</summary>
+    private const string TestIp = "X-Test-Ip";
+
+    private async Task<(RemoteHost Host, HttpClient Client)> Start(string token = Token)
+    {
+        var host = new RemoteHost(commands, token, 0, web => web.UseTestServer().ConfigureServices(s => s.AddSingleton<IStartupFilter, TestAddress>()));
+        hosts.Add(host);
+        Assert.True(await host.StartAsync());
+        var server = (TestServer)host.Services!.GetRequiredService<IServer>();
+        server.BaseAddress = new Uri("http://192.168.1.20:8088/");
+        return (host, server.CreateClient());
+    }
+
+    private static HttpClient WithCookie(HttpClient client, string token = Token)
+    {
+        client.DefaultRequestHeaders.Add("Cookie", $"cs_remote={token}");
+        return client;
+    }
+
+    private static HttpRequestMessage Post(string path, bool header = true)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path);
+        if (header)
+            request.Headers.Add("X-ChurchSlides", "1");
+        return request;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var host in hosts)
+            await host.DisposeAsync();
+    }
+
+    // ---- REM-003: the token and the cookie ----
+
+    [Fact]
+    public async Task REM_003_token_sets_cookie_and_redirects()
+    {
+        var (_, client) = await Start();
+
+        var response = await client.GetAsync($"/?t={Token}");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/", response.Headers.Location!.OriginalString);
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
+        Assert.StartsWith($"cs_remote={Token}", cookie);
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("max-age=34560000", cookie, StringComparison.OrdinalIgnoreCase);
+
+        var page = await WithCookie(client).GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("text/html", page.Content.Headers.ContentType!.ToString());
+    }
+
+    [Fact]
+    public async Task REM_003_no_cookie_is_401()
+    {
+        var (_, client) = await Start();
+
+        foreach (var path in new[] { "/", "/app.js", "/api/events", $"/?t=wrong" })
+        {
+            var response = await client.GetAsync(path);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.Contains("Scan the QR code on the church computer again.", await response.Content.ReadAsStringAsync());
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await WithCookie(client, "wrong").GetAsync("/")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.SendAsync(Post("/api/next"))).StatusCode);
+        Assert.Equal(0, commands.Count);
+    }
+
+    [Fact]
+    public async Task REM_003_old_token_is_401_after_regenerate()
+    {
+        var (old, _) = await Start();
+        await old.StopAsync();
+        var (_, client) = await Start(RemoteAccess.NewToken());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await WithCookie(client).GetAsync("/")).StatusCode);
+    }
+
+    [Fact]
+    public void REM_003_new_tokens_are_128_bits_of_base64url()
+    {
+        var a = RemoteAccess.NewToken();
+
+        Assert.Equal(22, a.Length);
+        Assert.Matches("^[A-Za-z0-9_-]+$", a);
+        Assert.NotEqual(a, RemoteAccess.NewToken());
+        Assert.True(RemoteAccess.TokenMatches(a, a));
+        Assert.False(RemoteAccess.TokenMatches(null, a));
+        Assert.False(RemoteAccess.TokenMatches(a[..^1], a));
+    }
+
+    // ---- REM-004: private addresses only ----
+
+    [Fact]
+    public async Task REM_004_public_address_is_refused()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+
+        var request = new HttpRequestMessage(HttpMethod.Get, "/");
+        request.Headers.Add(TestIp, "8.8.8.8");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(request)).StatusCode);
+
+        var command = Post("/api/next");
+        command.Headers.Add(TestIp, "2001:4860::8888");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(command)).StatusCode);
+        Assert.Equal(0, commands.Count);
+    }
+
+    [Theory]
+    [InlineData("10.1.2.3", true)]
+    [InlineData("172.16.0.1", true)]
+    [InlineData("172.31.255.255", true)]
+    [InlineData("172.32.0.1", false)]
+    [InlineData("172.15.0.1", false)]
+    [InlineData("192.168.1.50", true)]
+    [InlineData("192.169.0.1", false)]
+    [InlineData("169.254.10.10", true)]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("::1", true)]
+    [InlineData("fe80::1", true)]
+    [InlineData("fd12:3456::1", true)]
+    [InlineData("fc00::1", true)]
+    [InlineData("2001:db8::1", false)]
+    [InlineData("::ffff:192.168.1.5", true)]
+    [InlineData("::ffff:8.8.8.8", false)]
+    [InlineData("8.8.8.8", false)]
+    public void REM_004_private_ranges(string address, bool isPrivate) =>
+        Assert.Equal(isPrivate, RemoteAccess.IsPrivate(IPAddress.Parse(address)));
+
+    // ---- REM-005: commands ----
+
+    [Fact]
+    public async Task REM_005_next_previous_and_screen_call_commands()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+
+        foreach (var path in new[] { "/api/next", "/api/previous", "/api/screen/normal", "/api/screen/black", "/api/screen/clear", "/api/screen/logo" })
+            Assert.Equal(HttpStatusCode.NoContent, (await client.SendAsync(Post(path))).StatusCode);
+
+        Assert.Equal(["Next", "Previous", "Screen Normal", "Screen Black", "Screen Clear", "Screen Logo"], commands.Calls);
+    }
+
+    [Fact]
+    public async Task REM_005_unknown_screen_is_404()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.SendAsync(Post("/api/screen/toggle"))).StatusCode);
+        Assert.Equal(0, commands.Count);
+    }
+
+    // ---- REM-009: nothing else ----
+
+    [Fact]
+    public async Task REM_009_post_without_header_is_refused()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(Post("/api/next", header: false))).StatusCode);
+        Assert.Equal(0, commands.Count);
+    }
+
+    [Fact]
+    public async Task REM_009_no_other_endpoints()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/app.js")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/app.css")).StatusCode);
+        foreach (var path in new[] { "/index.html", "/api", "/api/state", "/api/goto", "/settings.json", "/App.js" })
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.SendAsync(Post("/api/stop"))).StatusCode);
+        Assert.NotEqual(HttpStatusCode.NoContent, (await client.GetAsync("/api/next")).StatusCode); // a GET never commands
+        Assert.Equal(0, commands.Count);
+    }
+
+    // ---- REM-007: the event stream ----
+
+    [Fact]
+    public async Task REM_007_events_stream_sends_the_latest_state_on_connect_and_on_publish()
+    {
+        var (host, client) = await Start();
+        WithCookie(client);
+        host.Publish(new RemoteState { Open = true, Screen = "black" });
+
+        using var response = await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead);
+        Assert.Equal("text/event-stream", response.Content.Headers.ContentType!.MediaType);
+        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
+
+        var first = await NextEvent(reader);
+        Assert.Equal("state", first.Kind);
+        Assert.Contains("\"screen\":\"black\"", first.Data);
+
+        var sent = DateTime.UtcNow;
+        host.Publish(new RemoteState { Open = true, Presenting = true, Mode = "live" });
+        var second = await NextEvent(reader);
+        Assert.True(DateTime.UtcNow - sent < TimeSpan.FromMilliseconds(300), "state reached the phone late");
+        Assert.Contains("\"presenting\":true", second.Data);
+        Assert.Contains("\"mode\":\"live\"", second.Data);
+    }
+
+    [Fact]
+    public async Task REM_007_ninth_stream_is_503()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+        var open = new List<HttpResponseMessage>();
+        for (var i = 0; i < RemoteHost.MaxStreams; i++)
+        {
+            var response = await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            open.Add(response);
+        }
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead)).StatusCode);
+
+        open[0].Dispose(); // a phone leaves: its place is free again
+        await WaitUntil(async () => (await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead)).StatusCode == HttpStatusCode.OK);
+        open.ForEach(r => r.Dispose());
+    }
+
+    [Fact]
+    public void REM_007_slow_client_gets_only_the_latest_state()
+    {
+        var mailbox = new EventMailbox();
+
+        mailbox.Post("state", "1");
+        mailbox.Post("state", "2");
+        mailbox.Post("state", "3");
+
+        Assert.Equal([("state", "3")], mailbox.Take());
+        Assert.Empty(mailbox.Take());
+    }
+
+    // ---- REM-002: the port ----
+
+    [Fact]
+    public async Task REM_002_port_in_use_reports_the_failure()
+    {
+        using var blocker = new TcpListener(IPAddress.IPv6Any, 0);
+        blocker.Server.DualMode = true;
+        blocker.Start();
+        var port = ((IPEndPoint)blocker.LocalEndpoint).Port;
+        await using var host = new RemoteHost(commands, Token, port);
+
+        Assert.False(await host.StartAsync());
+    }
+
+    private static async Task<(string Kind, string Data)> NextEvent(StreamReader reader)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        string? kind = null;
+        while (true)
+        {
+            var line = await reader.ReadLineAsync(timeout.Token) ?? throw new EndOfStreamException();
+            if (line.StartsWith("event: ", StringComparison.Ordinal))
+                kind = line["event: ".Length..];
+            else if (line.StartsWith("data: ", StringComparison.Ordinal))
+                return (kind!, line["data: ".Length..]);
+        }
+    }
+
+    private static async Task WaitUntil(Func<Task<bool>> condition)
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            if (await condition())
+                return;
+            await Task.Delay(20);
+        }
+
+        Assert.Fail("condition not met");
+    }
+
+    /// <summary>TestServer leaves the caller's address empty: set it from <see cref="TestIp"/>, else a private one.</summary>
+    private sealed class TestAddress : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                context.Connection.RemoteIpAddress = IPAddress.Parse(context.Request.Headers[TestIp].FirstOrDefault() ?? "192.168.1.50");
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
+    }
+
+    private sealed class FakeCommands : IRemoteCommands
+    {
+        public List<string> Calls { get; } = [];
+        public int Count => Calls.Count;
+        public void Next() => Calls.Add("Next");
+        public void Previous() => Calls.Add("Previous");
+        public void SetScreen(ScreenState screen) => Calls.Add($"Screen {screen}");
+    }
+}

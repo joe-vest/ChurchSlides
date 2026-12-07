@@ -224,16 +224,16 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage; C5.1b: Timer ticks never swap or fade, a fade carries the slot, OutputStageTests.TMR_010_LIVE_032_*, LIVE_032_*) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
 | LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*; C2.5c: a fork saved while presenting stays on its slide, CompositionTests.LIVE_040_AS_06_*) |
-| REM-001 | SHOULD | C8.1a | todo |
-| REM-002 | SHOULD | C8.1a | todo |
-| REM-003 | SHOULD | C8.1a | todo |
-| REM-004 | SHOULD | C8.1a | todo |
-| REM-005 | SHOULD | C8.1a | todo |
-| REM-006 | SHOULD | C8.1a | todo |
-| REM-007 | SHOULD | C8.1a | todo |
-| REM-008 | SHOULD | C8.1a | todo |
-| REM-009 | MUST NOT | C8.1a | todo |
-| REM-010 | SHOULD | C8.1a | todo |
+| REM-001 | SHOULD | C8.1a | done in C8.1a: `RemoteHost`, Kestrel on every interface serving one page from embedded files (RemoteHostTests.REM_009_*); ASP.NET loads only while the remote is on (`RemoteControl`, measured) |
+| REM-002 | SHOULD | C8.1a | done in C8.1a: `LocalSettings` RemoteEnabled/RemotePort (LocalDataTests.REM_002_*), Settings ▸ This computer rows and status line (RemoteSettingsTests.REM_002_*), port in use or reserved reported (RemoteHostTests.REM_002_*), 📱 Remote button only while running (OperatorViewModelTests.REM_002_*) |
+| REM-003 | SHOULD | C8.1a | done in C8.1a: token cookie, redirect, constant-time check, 401 page (RemoteHostTests.REM_003_*); token made on first enable, Regenerate asks (RemoteSettingsTests.REM_003_*) |
+| REM-004 | SHOULD | C8.1a | done in C8.1a: private-address filter (RemoteHostTests.REM_004_*) |
+| REM-005 | SHOULD | C8.1a | done in C8.1a: Next, Previous, Screen set (RemoteHostTests.REM_005_*, RemoteControlTests.FUT_004_*); the page's buttons and Screen choice: owner checklist C8.1a |
+| REM-006 | SHOULD | C8.1a | done in C8.1a: `RemoteView.State` and `TextOf` (RemoteViewTests.REM_006_*, RemoteViewTests.Q_011_*); the page: owner checklist C8.1a |
+| REM-007 | SHOULD | C8.1a | done in C8.1a: SSE state on connect and on change, latest-only per phone, 8 streams (RemoteHostTests.REM_007_*) |
+| REM-008 | SHOULD | C8.1a | done in C8.1a: large Previous / Next at thumb height (owner checklist C8.1a) |
+| REM-009 | MUST NOT | C8.1a | done in C8.1a: only the listed endpoints, POST header required (RemoteHostTests.REM_009_*) |
+| REM-010 | SHOULD | C8.1a | done in C8.1a: first-time note once (RemoteSettingsTests.REM_010_*); firewall blocking can't be detected without administrator rights, so the checklist covers it |
 | REM-011 | SHOULD | C8.1b | todo |
 | SCR-001 | MUST | C7.1a/b | done headless: C7.1a reader and cache, C7.1b `BibleImport` copies the XML to `bibles/{id}.xml` (BibleImportTests.SCR_001_*); C7.2b Settings ▸ Bibles Import… (SettingsBiblesViewModelTests.SCR_001_*) |
 | SCR-002 | MUST | C7.1a | done |
@@ -275,7 +275,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | FUT-001 | MUST | C1.5, C2.1 | partial (C1.1: types and file format; behavior in later chunks) |
 | FUT-002 | MUST | C1.5, C2.1 | todo |
 | FUT-003 | MUST | C1.5, C2.1 | partial (C2.1a: RenderedSlide keeps background and text layers apart, SlideVisual composes them; the Output uses the same layering in C2.2) |
-| FUT-004 | SHOULD | C1.5, C2.1 | todo |
+| FUT-004 | SHOULD | C1.5, C2.1, C8.1a | partial: the phone remote calls the same command API as the Operator (RemoteControlTests.FUT_004_*) |
 | SHOW-008 | MUST | C1.2a (flag), C1.2b (rules), C2.4 (UI) | done (C1.2b; C2.4c: Skip check boxes, disabled with the reason for cued audio, ShowEditorShellTests.SHOW_008_*, ShowEditorShellTests.SVC_025_*; C2.7: right-click Skip, catalog editor only) |
 | SVC-027 | MUST | C1.2b, C2.5 | done (C1.2b logic; C2.5b Add copies the catalog Skipped marks, ServiceEditorViewModelTests.SVC_020_SVC_027_*; C2.7: no Skipped marks in a copy editor, ServiceSlideEditingTests.SVC_027_*) |
 | SVC-028 | SHOULD | C1.2b, C2.5 | done (C1.2b logic; C2.5b Reset to catalog defaults, ServiceEditorViewModelTests.SVC_028_*) |

@@ -1,0 +1,238 @@
+using System.Net.Sockets;
+using System.Text.Json;
+using ChurchSlides.Engine;
+using ChurchSlides.Engine.Remote;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Connections;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace ChurchSlides.Remote;
+
+/// <summary>
+/// The phone remote's web server (ARCH 10, C8.1 decisions 10-13): Kestrel on every interface, one page, a state event
+/// stream and three commands. It never touches the session: <see cref="Publish"/> is called from the UI thread with
+/// a ready snapshot, and commands go to <see cref="IRemoteCommands"/>. The token is fixed for the host's life; a new
+/// token means a new host.
+/// </summary>
+public sealed class RemoteHost : IAsyncDisposable
+{
+    /// <summary>At most this many phones keep an event stream open (C8.1 decision 10).</summary>
+    public const int MaxStreams = 8;
+
+    internal const string CookieName = "cs_remote";
+    private const string Refused = "<!DOCTYPE html><meta name=viewport content=\"width=device-width\"><p style=\"font:20px sans-serif\">Scan the QR code on the church computer again.</p>";
+    private static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(15);
+
+    private readonly IRemoteCommands commands;
+    private readonly string token;
+    private readonly int port;
+    private readonly Action<IWebHostBuilder>? configure;
+    private readonly Lock gate = new();
+    private readonly List<EventMailbox> streams = [];
+    private string? latestState;
+    private WebApplication? app;
+
+    public RemoteHost(IRemoteCommands commands, string token, int port)
+        : this(commands, token, port, null)
+    {
+    }
+
+    /// <param name="configure">Tests put a TestServer in place of Kestrel here.</param>
+    internal RemoteHost(IRemoteCommands commands, string token, int port, Action<IWebHostBuilder>? configure)
+    {
+        this.commands = commands;
+        this.token = token;
+        this.port = port;
+        this.configure = configure;
+    }
+
+    /// <summary>The running host's services, for tests to reach their TestServer.</summary>
+    internal IServiceProvider? Services => app?.Services;
+
+    /// <summary>Starts listening. False when the port can't be had: another program has it or Windows reserved it (REM-002). Other failures throw.</summary>
+    public async Task<bool> StartAsync()
+    {
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(k =>
+        {
+            k.AddServerHeader = false;
+            k.ListenAnyIP(port);
+        });
+        configure?.Invoke(builder.WebHost);
+        var web = builder.Build();
+        web.Use(Guard);
+        web.Run(Handle);
+        try
+        {
+            await web.StartAsync().ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is IOException { InnerException: AddressInUseException } or SocketException { SocketErrorCode: SocketError.AccessDenied })
+        {
+            // Another program has the port, or Windows reserved it (Hyper-V's excluded ranges refuse with access denied)
+            await web.DisposeAsync().ConfigureAwait(false);
+            return false;
+        }
+
+        app = web;
+        return true;
+    }
+
+    public async Task StopAsync()
+    {
+        if (app is not { } web)
+            return;
+        app = null;
+        await web.StopAsync().ConfigureAwait(false);
+        await web.DisposeAsync().ConfigureAwait(false);
+    }
+
+    public ValueTask DisposeAsync() => new(StopAsync());
+
+    /// <summary>Sends the state to every phone, and to each phone that connects later (REM-007). Any thread.</summary>
+    public void Publish(RemoteState state)
+    {
+        var json = JsonSerializer.Serialize(state, RemoteJson.Default.RemoteState);
+        lock (gate)
+        {
+            latestState = json;
+            foreach (var stream in streams)
+                stream.Post("state", json);
+        }
+    }
+
+    /// <summary>The address check, the token (or its cookie) and the POST header, before anything else (C8.1 decision 10).</summary>
+    private async Task Guard(HttpContext context, RequestDelegate next)
+    {
+        var request = context.Request;
+        if (context.Connection.RemoteIpAddress is not { } ip || !RemoteAccess.IsPrivate(ip))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+
+        if (HttpMethods.IsGet(request.Method) && request.Path == "/" && request.Query.TryGetValue("t", out var given))
+        {
+            if (RemoteAccess.TokenMatches(given.ToString(), token))
+            {
+                context.Response.Cookies.Append(CookieName, token, new CookieOptions
+                {
+                    HttpOnly = true,
+                    SameSite = SameSiteMode.Strict,
+                    MaxAge = TimeSpan.FromDays(400), // the longest a browser keeps a cookie
+                    Path = "/",
+                });
+                context.Response.Redirect("/"); // the token leaves the address bar
+                return;
+            }
+        }
+        else if (RemoteAccess.TokenMatches(request.Cookies[CookieName], token))
+        {
+            if (HttpMethods.IsPost(request.Method) && request.Headers["X-ChurchSlides"] != "1")
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden; // another web page can't send commands
+                return;
+            }
+
+            await next(context).ConfigureAwait(false);
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.WriteAsync(Refused).ConfigureAwait(false);
+    }
+
+    /// <summary>The only endpoints (REM-009, C8.1 decision 11). A command answers 204 even when it does nothing.</summary>
+    private Task Handle(HttpContext context)
+    {
+        var path = context.Request.Path.Value ?? "";
+        if (HttpMethods.IsGet(context.Request.Method))
+        {
+            return path switch
+            {
+                "/" => Page.Send(context, "index.html"),
+                "/app.js" => Page.Send(context, "app.js"),
+                "/app.css" => Page.Send(context, "app.css"),
+                "/api/events" => Events(context),
+                _ => NotFound(context),
+            };
+        }
+
+        if (!HttpMethods.IsPost(context.Request.Method))
+            return NotFound(context);
+        Action? command = path switch
+        {
+            "/api/next" => commands.Next,
+            "/api/previous" => commands.Previous,
+            "/api/screen/normal" => () => commands.SetScreen(ScreenState.Normal),
+            "/api/screen/black" => () => commands.SetScreen(ScreenState.Black),
+            "/api/screen/clear" => () => commands.SetScreen(ScreenState.Clear),
+            "/api/screen/logo" => () => commands.SetScreen(ScreenState.Logo),
+            _ => null,
+        };
+        if (command is null)
+            return NotFound(context);
+        command();
+        context.Response.StatusCode = StatusCodes.Status204NoContent;
+        return Task.CompletedTask;
+    }
+
+    private static Task NotFound(HttpContext context)
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The event stream (REM-007): the latest state at once, then each newer one, and a comment every 15 s so the
+    /// connection stays open. Ends when the phone leaves or the host stops.
+    /// </summary>
+    private async Task Events(HttpContext context)
+    {
+        var mailbox = new EventMailbox();
+        lock (gate)
+        {
+            if (streams.Count >= MaxStreams)
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return;
+            }
+
+            streams.Add(mailbox);
+            if (latestState is { } state)
+                mailbox.Post("state", state);
+        }
+
+        var stopping = context.RequestServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping;
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, stopping);
+        try
+        {
+            var response = context.Response;
+            response.ContentType = "text/event-stream";
+            response.Headers.CacheControl = "no-cache";
+            await response.StartAsync(cancel.Token).ConfigureAwait(false);
+            while (true)
+            {
+                foreach (var (kind, data) in mailbox.Take())
+                    await response.WriteAsync($"event: {kind}\ndata: {data}\n\n", cancel.Token).ConfigureAwait(false);
+                await response.Body.FlushAsync(cancel.Token).ConfigureAwait(false);
+                if (!await mailbox.WaitAsync(KeepAlive, cancel.Token).ConfigureAwait(false))
+                    await response.WriteAsync(": keep-alive\n\n", cancel.Token).ConfigureAwait(false);
+            }
+        }
+        catch (Exception e) when (e is OperationCanceledException or IOException)
+        {
+            // the phone left, or the host is stopping
+        }
+        finally
+        {
+            lock (gate)
+                streams.Remove(mailbox);
+        }
+    }
+}
