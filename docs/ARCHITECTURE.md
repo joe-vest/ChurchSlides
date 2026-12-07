@@ -107,7 +107,7 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 
 ### 4.3 Startup and shutdown
 
-1. Single-instance mutex.
+1. Single-instance mutex. A second start signals the running copy, which comes to the front, and exits (C9.1).
 2. Load local settings from `%LOCALAPPDATA%\ChurchSlides\settings.json` (LIB-008): Library path, output display, remote settings.
 3. Open the Library (LIB-010: if missing, prompt for a folder, don't crash).
 4. Load `library.json`, categories, Templates. Build or load the search index lazily in the background, so the Catalog window is usable immediately.
@@ -302,7 +302,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 
 - Opening an object for editing clones it into a **draft**. Edits only touch the draft. **Save** writes it to the Library through the concurrency check. Closing with changes prompts Save / Discard / Cancel.
 - Drafts autosave to `%LOCALAPPDATA%\ChurchSlides\drafts\` every 30 s and on focus loss. This never writes into the Library, so Drive never sees half-edited files.
-- After a crash, startup offers to restore any drafts (SAFE-004).
+- At startup, a Home notice names any drafts left that differ from their Library object; each editor offers its own draft when opened (SAFE-004, C9.1).
 - Shows (C2.3c): `Engine.ShowEditSession` holds the draft, the file stamp and the draft store. The 30 s run from the first change not yet autosaved, a Show back to its saved state has its draft removed, and a restored draft keeps the stamp it was made from, so saving it over a file changed since gives Reload / Save as copy. Our own saves go into `LoadedLibrary` through `Composition.ApplySavedShow`, because the watcher doesn't report them (LIVE-040).
 - Services (C2.5): the session logic is one generic `Engine.EditSession<T>`; `ShowEditSession` and `ServiceEditSession` differ only in Save as copy. The App's `EditorFlows` holds the found-draft, Save and close flows both editors share.
 - Editing a Service item's slides (C2.5c, SVC-022): the Show Editor works on an `IShowEditTarget`. `CatalogShowTarget` wraps a `ShowEditSession`; `ServiceShowCopyTarget` writes each change straight into the Service Editor's draft (forking a reference into a Show Copy on the first change, with the item, slide and Text Box Ids kept), so there is one draft and one Save per Service. While a copy editor is open the Service Editor's Undo is off and that item can't be removed, reset or reverted; on closing, its changes become one Service undo step. Reload and Save as copy close the copy editors.

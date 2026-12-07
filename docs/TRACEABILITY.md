@@ -21,8 +21,8 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; C2.6a: library.json through SettingsOperations, SettingsOperationsTests.LIB_006_*; C2.6b: Reload or Cancel in the Settings window, SettingsViewModelTests.LIB_006_*; C3.1a: TemplateEditSession, TemplateEditSessionTests.LIB_006_*, Templates.Rename on a deleted file, TemplateOperationsTests.LIB_006_*; the editor's prompts in C3.1b |
 | LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*; C2.6b: the Settings window does the same, SettingsViewModelTests.LIB_007_*; C7.1b: Bibles, LoadedLibraryTests.LIB_007_another_machines_*) |
 | LIB-008 | MUST | C1.3 | done |
-| LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected, C7.1b: in `bibles/` too; panel in C9.1) |
-| LIB-010 | MUST | C1.4 | done (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; C2.2b: startup prompt; C2.6b: Choose another folder… and restart, SettingsViewModelTests.LIB_010_*) |
+| LIB-009 | SHOULD | C1.4 | partial (C1.4a: problems detected, C7.1b: in `bibles/` too; panel planned in C9.1b) |
+| LIB-010 | MUST | C1.4, C9.1 | done, confirmed in the C9.1 plan (C1.4a: folder check and Unavailable; C2.2a: SampleLibrary.Write, SampleLibraryTests; C2.2b: startup prompt; C2.6b: Choose another folder… and restart, SettingsViewModelTests.LIB_010_*) |
 | LIB-011 | SHOULD | C2.1, C6.2 | partial (C2.1: a missing, corrupt or unsupported image is Missing and renders dark gray, never throws; ImageCacheTests.LIB_011_*. Check in C6.2) |
 | LIB-012 | COULD | backlog | todo |
 | CAT-001 | MUST | C2.4 | done (C2.4b: Kind and Category filters in the Catalog, ShowSearchViewModelTests.CAT_001_*; C5.2e: slide count and ♪ / ⚡ marks in the list, ShowSearchViewModelTests.CAT_001_*) |
@@ -264,10 +264,10 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SAFE-001 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store; C2.3c: ShowEditSession drafts, restore/discard on open, Save/Discard/Cancel on close, ShowEditSessionTests.SAFE_001_*, ShowEditorViewModelTests.SAFE_001_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_001_*; C2.5b: Service editor restore and close prompt, ServiceEditorViewModelTests.SAFE_001_*; C2.7: a copy editor's Save asks over the copy editor, ServiceSlideEditingTests.SAFE_001_*; C3.1a: Template drafts, TemplateEditSessionTests.SAFE_001_*; C3.1b: Template editor draft and close prompt, TemplateEditorViewModelTests.SAFE_001_*); other editors in their chunks, startup restore of all drafts in C9.1 |
 | SAFE-002 | MUST | C1.3, C2.3 | done for Shows (C1.3: draft store, outside the Library; C2.3c: 30 s autosave and on losing focus, ShowEditSessionTests.SAFE_002_*, ShowEditorViewModelTests.SAFE_002_*; C2.5a: Service drafts, ServiceEditSessionTests.SAFE_002_*) |
 | SAFE-003 | MUST | C2.3 | done for Shows and Services (C2.3: UndoHistory, whole-Show history, ShowEditorViewModelTests.SAFE_003_*; C2.5b: whole-Service history, 50 steps, ServiceEditorViewModelTests.SVC_002_SAFE_003_*; C3.1b: whole-Template history, 50 steps, TemplateEditorViewModelTests.SAFE_003_*) |
-| SAFE-004 | SHOULD | C9.1 | todo |
-| SAFE-005 | SHOULD | C9.1 | todo |
+| SAFE-004 | SHOULD | C9.1 | planned (C9.1a) |
+| SAFE-005 | SHOULD | C9.1 | planned (C9.1a) |
 | SAFE-006 | MUST | C9.1 | partial (C1.5b: a throwing session listener doesn't stop a move; C2.2a: a failed Service state save is logged, presenting goes on; C2.2b: a failed render keeps the last frame, OutputStageTests.SAFE_006_*, FileLog never throws, unhandled exceptions logged and handled, the Output can't be closed by itself; C4.1b: a missing or unplayable audio file or a device change shows a notice and presenting goes on, OperatorViewModelTests.SAFE_006_*, NAudioPlayerTests.SAFE_006_*) |
-| SAFE-007 | MUST NOT | C9.1 | todo |
+| SAFE-007 | MUST NOT | C9.1 | done (no history feature exists; confirmed in the C9.1 plan) |
 | IMP-001 | COULD | C9.5 (deferred) | todo |
 | IMP-002 | COULD | C9.5 (deferred) | todo |
 | IMP-003 | COULD | C9.5 (deferred) | todo |
