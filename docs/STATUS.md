@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-06 (C7.4 done; owner checklists C7.2, C7.3 and C7.4 open)
+Last updated: 2026-12-06 (C7.4 done; C8.1 plan agreed; owner checklists C7.2, C7.3 and C7.4 open)
 
 ## Chunks
 
@@ -49,7 +49,8 @@ Last updated: 2026-12-06 (C7.4 done; owner checklists C7.2, C7.3 and C7.4 open)
 | C7.2 | Scripture items | plan agreed 2026-12-06 (docs/plans/C7.2.md). Split C7.2a headless (schema step to 3, text clean-up, split-to-fit generation, Scripture Item operations, check rule, sample KJV excerpt and "Scripture reading" slot), C7.2b view (Service Editor Scripture panel, Settings ▸ Bibles, checklist). Owner: spaces added after . ! ? : ; when a letter follows, psalm titles kept; a new Scripture Item takes the Bible of the nearest one above, else the last chosen on this computer, else the first by name. C7.2a done: schema step to 3 (`ScriptureSpec.Label`, `ScriptureItem.SlidesEdited`, verses-per-slide gone, migration), empty reference as an `UnfilledPlaceholder`, `Passage.Segments`, `ScriptureText.ForSlide`, `ReferenceText`, `ScriptureGenerator` (split to fit, balanced, per segment), `ScriptureItems` (operations, `DefaultBible`), `ScriptureSources`, `ScriptureRule` (check), sample "Scripture" Template, "KJV (sample)" Bible and "Scripture reading" slot (before the Catechism; the sample Service's slides come with C7.2b, owner); 718 domain, 204 storage, 211 Scripture, 372 engine, 3 acceptance, 582 app tests. Deviations in the plan. C7.2b done: Service Editor Scripture panel (`ScripturePanelViewModel`: Label, Bible, Reference with its error, Template, Verse numbers, Reference line, Regenerate, Edit slides…; the question before replacing hand edits), Add Scripture, Scripture rows as Placeholders (decision 10), `SlidesEdited` set by the copy editor, Settings ▸ Bibles (`SettingsBiblesViewModel`, Import… and Edit…), `LocalSettings.LastBibleId`, `SlideMeasure` shared with the check, Create sample Library makes the sample's Scripture slides (`SampleSetup`, `ScriptureItems.GenerateMissing`); 718 domain, 205 storage, 211 Scripture, 373 engine, 3 acceptance, 605 app tests. Owner checklist: docs/checklists/C7.2.md |
 | C7.3 | Scripture in a Show | done (docs/plans/C7.3.md, agreed 2026-12-06). `ShowSlides.InsertAfter` (Domain); `ScriptureGenerator.Slides` (fits against a host Show with a slide override; `Generate` built on it, unchanged), `HasReferenceBox` public, `ScriptureInsertion` (`Make`, `Override`, `TemplateFor`), the lookup chain shared with `ScriptureItems.Regenerate`, `ScriptureItems.DefaultBible(lastBibleId, bibles)` (Engine); `InsertScriptureViewModel` / `InsertScriptureWindow`, `ShowEditorViewModel.InsertScripture` (one undo step, first inserted selected, off without `ScriptureEditing`), `IEditorPrompts.AskInsertScripture`, 📖 button, right-click and empty-Show entries, `ShowEditors` passes `ScriptureEditing` (App); 721 domain, 385 engine, 617 app tests. Deviations in the plan. Owner checklist: docs/checklists/C7.3.md |
 | C7.4 | New Show for this Service from a Placeholder | done (docs/plans/C7.4.md, agreed 2026-12-06). `ShowItems.FillWithNewShow`, `ShowCopying.NewBlank` with Kind and Category (Domain); sample "Sunday Morning" gets a "Sermon" Placeholder (Storage); `ServiceEditorViewModel.NewShowForService` replaces `AddBlankSlide` (toolbar button "New Show for this Service", titled "New Show"; fill-panel button beside Fill; Placeholder right-click entry), Clear to Placeholder on a Show with no catalog original asks with its title, rows read "For this Service only" (`CopyNote` replaces `IsModified`) (App); 730 domain, 205 storage, 4 acceptance, 620 app tests. Owner checklist: docs/checklists/C7.4.md. C8.1 next |
-| C8.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
+| C8.1 | Phone remote, split C8.1a (host, security, settings, QR window, Controls screen) and C8.1b (Slides screen) | plan agreed 2026-12-06 (docs/plans/C8.1.md); C8.1a next |
+| C9.1 - C9.5 | See DEVELOPMENT-PLAN.md | todo |
 
 ## Decisions log (since FRD v0.1)
 
@@ -103,24 +104,17 @@ Last updated: 2026-12-06 (C7.4 done; owner checklists C7.2, C7.3 and C7.4 open)
 - Owner, 2026-12-06 (after C7.1a, for C7.2): Scripture slides **split to fit** instead of a verses-per-slide setting (dropped): whole verses per slide, a verse too long alone breaks at a sentence, clause or word, slides balanced, a new slide per semicolon segment (SCR-017..020; SCR-014 withdrawn; ARCH Q-A4 reversed). Generated slides stay editable; changing the reference, Bible, Template or settings regenerates with a warning (SCR-011, SCR-012). A Scripture Item gets an optional label and shows as a Placeholder while its reference is empty, keeping its own Bible and Template, so a Service Template can hold "Old Testament reading" and "Sermon text" slots (SCR-021). Q-006 resolved: the reference line shows that slide's verses. Needs a schema step in C7.2. FRD, ARCH 9.3 and 15, DEVELOPMENT-PLAN C7.2 and TRACEABILITY updated.
 - Owner, 2026-12-06 (C6.3 plan): Q-005 resolved on its default. The CCLI CSV keeps the CCLI-020 columns (no CCLI template matched); CCLI-021 withdrawn. The church's licence has no "true-up" obligation.
 
+- Owner, 2026-12-06 (C8.1 plan): phone remote with a Controls screen and a Slides screen (Show list, two-column slide cards with text; choosing a Show doesn't change the Output, tapping a slide does), tabs at the bottom (REM-011 new, REM-005 and REM-006 reworded, Q-011 resolved). The Windows 10 church PC is accepted for the remote, with a sentence in the first-time note. New packages QRCoder and Microsoft.AspNetCore.TestHost (tests only). QR code in a Phone Remote window opened from Home.
+
 ## Open FRD questions
 
 | Question | Needed by |
 |---|---|
-| Q-011 Slide text on the phone remote (default: resolved values, Timers as names) | C8.1 |
 | Q-001, Q-002, Q-007 | Defaults in FRD are fine until their chunks |
 
 ## Follow-ups (found, out of scope of the chunk that found them)
 
 - **Scripture inside a Show (owner, 2026-12-06, raised during the C8.1 discussion; next, before C8.1).** A Scripture Item exists only as a Service entry (SCR-008), so a sermon outline Show can't hold generated Scripture slides, and moving between the outline and its readings means moving between Shows. The owner had understood otherwise. Decided (owner, 2026-12-06): Insert Scripture in the Show Editor makes ordinary slides in any Show, one-time with no Regenerate, each with the default Scripture Template as its slide override; Scripture Items unchanged (new SCR-022, FRD updated). Chunk C7.3 added to DEVELOPMENT-PLAN and TRACEABILITY; plan and build it before C8.1.
-
-- **C8.1 paused (owner, 2026-12-06): remote decisions agreed so far**, to carry into the C8.1 plan:
-  - Q-011: slide text shows Variables and Show metadata tokens resolved; Timer tokens show as the Timer's name (for example `⏱ ServiceStart`). Record as resolved in FRD section 23.
-  - Header: Show title plus the slide's place in the Show ("Slide 2 of 6"), not the Show's place in the Service.
-  - Black / Clear / Logo / **Normal** in one dropdown on the phone (two taps: open, pick); it sets the screen state rather than toggling. REM-005 to be reworded. Next and Previous get the space.
-  - No Next Show / Previous Show buttons; no copyright line on the remote.
-  - Several phones at once: all see the same state, any can send commands, no controller lock. Each phone scans the QR once; the cookie lasts until Regenerate token; the token and port persist, so the link stays the same week to week (unless the PC's IP changes: suggest a DHCP reservation). The page reconnects by itself and shows "Reconnecting…" with the buttons disabled while it's down.
-  - Proposed, not yet agreed: a second **Slides** screen (new REM-011) listing slides to jump to with one tap, either for the whole Service (scrolled to the current Show, recommended) or the current Show only. Skipped slides tappable, unfilled Placeholders not; taps disabled while not presenting. Possibly split as C8.1a (host and Controls screen) and C8.1b (Slides screen). The answer depends on the Scripture-in-a-Show outcome above.
 
 - From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape. Drop it with the next schema step that touches the Service state file, not on its own.
 
@@ -130,7 +124,7 @@ Last updated: 2026-12-06 (C7.4 done; owner checklists C7.2, C7.3 and C7.4 open)
 
 - From C4.1 (owner, 2026-12-02): changing the Windows default output device mid-song is not yet checked. Check it before or at G4: does the sound follow the new device (stream routing), or stop with "Audio stopped: output device changed"?
 - From G0 (details in docs/SPIKE-RESULTS.md, "Open items"):
-  - Owner: is a 15-25 s cold start acceptable (S7-1), and accept a Windows 10 PC with no updates, especially for the remote (S8, by C8.1).
+  - Owner: is a 15-25 s cold start acceptable (S7-1). (Windows 10 with no updates: accepted for the remote, 2026-12-06, C8.1 plan; the first-time note warns.)
   - Owner at G1: Fit, Fill and Stretch by eye on the 4:3 background (S2-5 inconclusive, probably a 16:10 image selected). At the first church run with C2.3: typing feel (S3-4).
   - C2.1: draw the decoded background directly (no second full-size bitmap), unit-test background placement, watch PLT-005 (304 MB peak in S6). Planned in docs/plans/C2.1.md.
   - C2.2: try keeping the next slide's layers resident (opacity 0) to cut dropped frames per fade.

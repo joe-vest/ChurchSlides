@@ -315,8 +315,8 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 
 ### Phase 8: Phone remote (M8)
 
-#### C8.1: Remote host. Size M
-- **FRD:** REM-001..010, FUT-004. Ask Q-011 (slide text on the remote) at plan time.
+#### C8.1: Remote host. Size L, split C8.1a (host, security, settings, QR window, Controls screen) and C8.1b (Slides screen). Plan: docs/plans/C8.1.md
+- **FRD:** REM-001..011, FUT-004. Q-011 resolved at plan time (resolved values, Timers by name).
 - **Do:** lazy-loaded Kestrel host; embedded single page; token and cookie; private-IP filter; command endpoints into `ICommandApi` (with `Origin = Operator`); SSE state stream; QR code and URL in operator UI; firewall note.
 - **Tests:** endpoint tests with an in-process test server (auth, IP filter, commands, SSE shape). Measure the RAM impact with the remote on and off (PLT-005).
 
@@ -398,7 +398,7 @@ Notes on ordering:
 | G1, G2 | Hands-on review at the projector. |
 | ~~Before C6.3~~ | ~~CCLI's current manual-reporting spreadsheet (Q-005).~~ Resolved 2026-12-06: CCLI-020 columns kept. |
 | Before C2.6 | Q-012 (what changing the canvas aspect ratio should do). |
-| Before C8.1 | Q-011 (slide text on the phone remote). |
+| Before C8.1 | Q-011 (slide text on the phone remote). Resolved 2026-12-06. |
 | Anytime | Confirm or change the defaults of Q-001, Q-002 and Q-007 (Q-006 resolved 2026-12-06: per-slide reference range). |
 
 ---

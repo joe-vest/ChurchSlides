@@ -378,7 +378,7 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 ## 10. Phone remote (REM)
 
 - `Remote` assembly, started only when enabled in local settings. Kestrel on a configurable port serves one embedded static page (plain HTML/CSS/JS, no framework) and a few endpoints.
-- **Transport:** `POST /api/cmd/{next|prev|black|logo|clear}` map to `ICommandApi`. `GET /api/events` is a **Server-Sent Events** stream pushing `PresentationState` summaries (item title, slide label and text, next label and text, mode, screen state) within the 300 ms goal (REM-007). SSE is simpler than WebSockets for one-way push and reconnects automatically.
+- **Transport:** `POST /api/next`, `/api/previous`, `/api/screen/{normal|black|clear|logo}` (`SetScreen`) and `/api/goto` (`GoToSlide`, the Slides screen, REM-011) map to `ICommandApi` with `Origin = Operator`. `GET /api/events` is a **Server-Sent Events** stream pushing a `state` event (Show title, slide n of m, slide title and text, next title and text, mode, screen state) within the 300 ms goal (REM-007), and an `outline` event (every Show's slides as text) when it changes. Engine `RemoteView` builds both from the snapshot. Details: docs/plans/C8.1.md. SSE is simpler than WebSockets for one-way push and reconnects automatically.
 - **Security:** random token in the URL, exchanged for a cookie. Middleware rejects non-private source IPs (REM-004). There are no endpoints for content, mode, or Services (REM-009, DEC-019).
 - Commands are posted to the UI thread via the dispatcher, and state is read from the immutable snapshot. Kestrel never touches editable objects.
 - The operator UI shows the URL and a QR code. A first-run note covers the Windows firewall prompt (REM-010).
@@ -502,7 +502,7 @@ I lean towards (2) or (3) with the stop being explicit in the UI ("Audio stopped
 
 **Q-A6: FRD housekeeping.** §0 point 6 says open questions are in "Section 18", but they are in Section 23. Not blocking.
 
-Still open in the FRD (v0.3): Q-011 (remote slide text, C8.1) and Q-012 (canvas aspect change, settings chunk). Q-001 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-005, Q-006 (2026-12-06: per-slide reference range), Q-008, Q-009 and Q-010 are resolved.
+Still open in the FRD (v0.3): none needing a chunk; Q-011 was resolved in the C8.1 plan and Q-012 in C2.6. Q-001 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-005, Q-006 (2026-12-06: per-slide reference range), Q-008, Q-009 and Q-010 are resolved.
 
 ---
 

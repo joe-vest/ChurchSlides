@@ -681,12 +681,13 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | REM-002 | SHOULD | The remote is off by default and enabled in local settings. The port can be configured. |
 | REM-003 | SHOULD | Access requires a random token. The operator UI shows the remote URL with the token, and a QR code to scan. Settings include "Regenerate token", which invalidates old links. |
 | REM-004 | SHOULD | The server only accepts connections from the local network (private IP ranges). It doesn't need internet exposure. |
-| REM-005 | SHOULD | Controls: Next, Previous, Black, Logo, Clear. These behave exactly like the operator controls. |
-| REM-006 | SHOULD | Display: current item title, current Slide title and text, next Slide title and text (text only, no images), Mode indicator (read-only, DEC-019), and the active screen state (Black, Clear, Logo). |
+| REM-005 | SHOULD | Controls: Next and Previous, which behave exactly like the operator controls, and a Screen choice (Normal, Black, Clear, Logo) that sets the screen state rather than toggling it. No Next Show / Previous Show. |
+| REM-006 | SHOULD | Display: the current Show's title and the slide's place in that Show ("Slide 2 of 6"), current Slide title and text, next Slide title and text (and the next Show's title when it is another Show) (text only, no images, no copyright line), Mode indicator (read-only, DEC-019), and the active screen state (Normal, Black, Clear, Logo). Variables and Show metadata appear resolved; a Timer token appears as the Timer's name (Q-011). |
 | REM-007 | SHOULD | State updates are pushed to the phone (WebSocket or server-sent events) within 300 ms of a change. |
 | REM-008 | SHOULD | Large touch targets usable one-handed. |
 | REM-009 | MUST NOT | The remote can't edit content, change Mode, or open Services. |
 | REM-010 | SHOULD | The first time the remote is enabled, the app explains that Windows may ask for firewall permission. If possible, it detects and reports when the port is blocked. |
+| REM-011 | SHOULD | A second screen, **Slides**, chosen with tabs at the bottom of the page beside the controls screen. It lists every Show in the Service to choose from (unfilled Placeholders and Shows with no slides can't be chosen) and shows the chosen Show's slides in two columns, each with its number, title and text. Choosing a Show doesn't change the Output; tapping a slide displays it (Skipped slides too, LIVE-017). It starts at the current Show and follows it, unless the user has chosen another Show. Nothing responds while not presenting. Each phone keeps its own screen and Show choice. |
 
 ---
 
@@ -808,7 +809,7 @@ Ask the product owner before implementing these.
 | Q-008 | RESOLVED by CCLI-002: any Show with a CCLI number that isn't public domain is reportable. Kind doesn't matter. | n/a |
 | Q-009 | RESOLVED by DEC-021 and MODE-005: Go Live and Rehearse buttons start presenting and set the Mode. The rest of the mode indicator's look is UI design. | n/a |
 | Q-010 | RESOLVED: the product name is ChurchSlides. | n/a |
-| Q-011 | Phone remote slide text (REM-006): show Variables and metadata tokens resolved? And Timer tokens as the live value, or as the Timer's name? | Resolved values; Timers as their name. Ask before C8.1. |
+| Q-011 | RESOLVED (owner, 2026-12-06, C8.1 plan): Variables and metadata tokens appear resolved on the phone remote; Timer tokens appear as the Timer's name (REM-006). | n/a |
 | Q-012 | RESOLVED (owner, 2026-12-01, C2.6 plan): changing the canvas (SLD-004) is a warning only. Boxes stretch with the canvas, no file is rewritten, and switching back restores the old look. | n/a |
 
 ---
@@ -908,3 +909,4 @@ End-to-end scenarios the finished app must pass. Use them as integration tests.
 - Scripture (owner, 2026-12-06, discussion after C7.1a): generated slides split to fit instead of a verses-per-slide count (SCR-007 drops it; new SCR-017; SCR-014 withdrawn), long verses split at sentence, clause or word (SCR-018), balanced slides (SCR-019), a new slide at each semicolon segment (SCR-020). A Scripture Item has an optional label and shows as a Placeholder while its reference is empty (SCR-021; SCR-007, SVC-030, glossary Placeholder, UI wording, section 4 sketch). SCR-011 and SCR-012: editing generated slides, and changing the reference, Bible, Template or settings regenerates with a warning. AS-01 fills a Scripture slot from the template. Q-006 resolved: per-slide reference range (SCR-010).
 - Scripture in a Show (owner, 2026-12-06, after C7.2b): new SCR-022, Insert Scripture in the Show Editor makes ordinary slides in any Show (one-time, no Regenerate), each with the default Scripture Template as its slide Template override, so sermon slides can mix Scripture and outline in one Show. Scripture Items unchanged, for readings and Service Template slots. Glossary (Scripture Item), SCR-008, SCR-011, SCR-012 and SCR-017 note it. No DEC changed, no schema change.
 - Service-only sermon Shows (owner, 2026-12-06, after C7.2b): new SVC-036, a Placeholder can be filled with a new Show for this Service, titled with its label, in its Category, remembering the Placeholder so Save as Service Template keeps the slot. SVC-005 and SVC-031 note it. SVC-002: the "Add blank slide" button is labelled "New Show for this Service". No DEC changed, no schema change.
+- C8.1 (owner, plan agreed 2026-12-06): phone remote. REM-005 reworded (Next, Previous and a Screen choice that sets Normal / Black / Clear / Logo; no Next Show / Previous Show). REM-006: header is the Show title and the slide's place in the Show, the next Show's title when it differs, no copyright line, Q-011 resolved (resolved Variables and metadata, Timers by name). New REM-011, the Slides screen. No DEC changed.

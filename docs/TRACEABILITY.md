@@ -224,16 +224,17 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIVE-032 | MUST | C2.2 | partial (C2.2a: Go Live, Stop and Black/Clear/Logo use the setting's transition, OutputDriverTests; C2.2b: screen states fade as frames on the stage; C5.1b: Timer ticks never swap or fade, a fade carries the slot, OutputStageTests.TMR_010_LIVE_032_*, LIVE_032_*) |
 | LIVE-033 | MUST NOT | C2.2 | partial (C2.2a: Cut setting sends Cut everywhere, OutputDriverTests.LIVE_033_*) |
 | LIVE-040 | SHOULD | C1.5 | done (C1.5b logic; C2.2a: LoadedLibrary.Apply, SlideModels.Clear, OutputDriver.RefreshCurrent cuts; C2.2b: Composition applies watcher updates, CompositionTests.LIVE_040_*; C2.2c: rows rebuilt, position kept, OperatorViewModelTests.LIVE_040_*; C2.3c: our own Show saves, Composition.ApplySavedShow, CompositionTests.LIVE_040_saving_*; C2.5a: our own Service saves, Composition.ApplySavedService, CompositionTests.LIVE_040_a_service_editor_save_*; C2.5c: a fork saved while presenting stays on its slide, CompositionTests.LIVE_040_AS_06_*) |
-| REM-001 | SHOULD | C8.1 | todo |
-| REM-002 | SHOULD | C8.1 | todo |
-| REM-003 | SHOULD | C8.1 | todo |
-| REM-004 | SHOULD | C8.1 | todo |
-| REM-005 | SHOULD | C8.1 | todo |
-| REM-006 | SHOULD | C8.1 | todo |
-| REM-007 | SHOULD | C8.1 | todo |
-| REM-008 | SHOULD | C8.1 | todo |
-| REM-009 | MUST NOT | C8.1 | todo |
-| REM-010 | SHOULD | C8.1 | todo |
+| REM-001 | SHOULD | C8.1a | todo |
+| REM-002 | SHOULD | C8.1a | todo |
+| REM-003 | SHOULD | C8.1a | todo |
+| REM-004 | SHOULD | C8.1a | todo |
+| REM-005 | SHOULD | C8.1a | todo |
+| REM-006 | SHOULD | C8.1a | todo |
+| REM-007 | SHOULD | C8.1a | todo |
+| REM-008 | SHOULD | C8.1a | todo |
+| REM-009 | MUST NOT | C8.1a | todo |
+| REM-010 | SHOULD | C8.1a | todo |
+| REM-011 | SHOULD | C8.1b | todo |
 | SCR-001 | MUST | C7.1a/b | done headless: C7.1a reader and cache, C7.1b `BibleImport` copies the XML to `bibles/{id}.xml` (BibleImportTests.SCR_001_*); C7.2b Settings ▸ Bibles Import… (SettingsBiblesViewModelTests.SCR_001_*) |
 | SCR-002 | MUST | C7.1a | done |
 | SCR-003 | MUST | C7.1a | done |
