@@ -19,6 +19,9 @@ public sealed class ServiceEditors : IDisposable
     private readonly Dictionary<ServiceShowCopyTarget, ShowEditorWindow> copies = [];
     private ServicesWindow? services;
 
+    /// <summary>An editor window closed: Home checks the waiting drafts again (SAFE-004, C9.1 decision 4).</summary>
+    public event Action? EditorClosed;
+
     public ServiceEditors(Composition composition, ShowEditors shows)
     {
         this.composition = composition;
@@ -73,7 +76,11 @@ public sealed class ServiceEditors : IDisposable
         var window = new ServiceEditorWindow(vm);
         prompts.Owner = window;
         window.SlideEditRequested += opening => OpenSlides(opening, window);
-        window.Closed += (_, _) => open.Remove(window);
+        window.Closed += (_, _) =>
+        {
+            open.Remove(window);
+            EditorClosed?.Invoke();
+        };
         open.Add(window);
         window.Show();
         if (select is { } selected) vm.SelectItem(selected);

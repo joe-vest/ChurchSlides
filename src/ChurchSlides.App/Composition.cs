@@ -50,6 +50,8 @@ public sealed class Composition : IDisposable
     private readonly ActionWaker waker;
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
+    private readonly LastSessionStore lastSession;
+    private LastSessionRecorder? lastSessionRecorder;
     private UsageLogRecorder? usageLog;
     private CanvasAspect aspect;
     private string? outputDisplay;
@@ -118,8 +120,34 @@ public sealed class Composition : IDisposable
         waker = new ActionWaker(clock, () => Session?.NextActionDue, () => Session?.RunDueActions(), dispatcher); // C5.2 decision 4
 
         Watcher.Start();
-        if (Loaded.Services.Count > 0)
+        lastSession = new LastSessionStore(paths);
+        var last = lastSession.Load();
+        WriteLastSession(new LastSession { Running = true });
+        if (!Reopen(last) && Loaded.Services.Count > 0)
             Open(Loaded.Services[0].Id); // newest first (decision 5)
+    }
+
+    /// <summary>
+    /// After a crash while presenting (SAFE-005, C9.1 decision 3): opens that Service with the slide that was showing
+    /// selected, and nothing presented. False when the last run ended cleanly, wasn't presenting, or its Service is gone.
+    /// </summary>
+    private bool Reopen(LastSession last)
+    {
+        if (!last.Running)
+            return false;
+        if (!last.Presenting || last.ServiceId is not { } id || Loaded.FindService(id) is null)
+        {
+            log.Write(last.Presenting
+                ? "ChurchSlides didn't close properly; the Service it was presenting is no longer in the Library."
+                : "ChurchSlides didn't close properly (it wasn't presenting).");
+            return false;
+        }
+        Open(id);
+        if (last.ItemId is { } item && last.SlideId is { } slide)
+            Session!.Select(item, slide, CommandOrigin.Operator); // a slide no longer there selects nothing
+        Reopened = Session;
+        log.Write($"ChurchSlides didn't close properly; reopened \"{Session!.State.Service.Name}\" at the slide that was showing.");
+        return true;
     }
 
     /// <summary>A Service was opened (decision 5).</summary>
@@ -172,6 +200,12 @@ public sealed class Composition : IDisposable
     /// <summary>The open Service's session, or null when the Library has no Service.</summary>
     public PresentationSession? Session { get; private set; }
 
+    /// <summary>The session reopened at startup after a crash while presenting (SAFE-005); null after a clean exit.</summary>
+    public PresentationSession? Reopened { get; private set; }
+
+    /// <summary>The editors' drafts waiting from an earlier run, for the Home notice (SAFE-004).</summary>
+    public LeftoverDraftsResult FindLeftoverDrafts() => LeftoverDrafts.Find(Drafts, Loaded);
+
     internal FolderWatcher Watcher { get; }
 
     /// <summary>Opens a Service (decision 5). The caller keeps this away from a session that is presenting.</summary>
@@ -184,6 +218,7 @@ public sealed class Composition : IDisposable
         Session = session;
         driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
+        lastSessionRecorder = new LastSessionRecorder(session, lastSession, clock, log.Write); // SAFE-005
         usageLog = new UsageLogRecorder(session, Library.UsageLogs, Loaded.FindShow, clock, log.Write); // CCLI-010
         session.StateChanged += OnState;
         session.AudioChanged += OnAudio;
@@ -413,6 +448,7 @@ public sealed class Composition : IDisposable
         ticker.Dispose();
         waker.Dispose();
         CloseSession();
+        WriteLastSession(new LastSession()); // a clean exit (SAFE-005)
         poller?.Dispose();
         (audio as IDisposable)?.Dispose();
         (editorPlayer as IDisposable)?.Dispose();
@@ -485,6 +521,7 @@ public sealed class Composition : IDisposable
     internal void OnSecond()
     {
         Session?.TickTimers();
+        lastSessionRecorder?.Tick();
         SecondTicked?.Invoke();
     }
 
@@ -509,14 +546,23 @@ public sealed class Composition : IDisposable
         EditorAudio?.SetBlocked(false);
         driver?.Dispose();
         recorder?.Dispose();
+        lastSessionRecorder?.Dispose();
         usageLog?.Dispose();
         power.Set(false);
         Waveforms.SetPresenting(false);
         Session = null;
         driver = null;
         recorder = null;
+        lastSessionRecorder = null;
         usageLog = null;
         waker.Arm(); // no session: stops
+    }
+
+    private void WriteLastSession(LastSession session)
+    {
+        var result = lastSession.Save(session);
+        if (!result.Succeeded)
+            log.Write($"Last session: not saved ({result.Outcome} {result.Error}).");
     }
 
     private void Guard(string what, Action action)

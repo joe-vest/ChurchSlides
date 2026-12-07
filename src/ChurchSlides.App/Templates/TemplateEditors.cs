@@ -18,6 +18,9 @@ public sealed class TemplateEditors : IDisposable
     private readonly List<TemplateEditorWindow> open = [];
     private TemplatesWindow? list;
 
+    /// <summary>An editor window closed: Home checks the waiting drafts again (SAFE-004, C9.1 decision 4).</summary>
+    public event Action? EditorClosed;
+
     public TemplateEditors(Composition composition, FileLog log)
     {
         this.composition = composition;
@@ -69,6 +72,7 @@ public sealed class TemplateEditors : IDisposable
         {
             open.Remove(window);
             list?.ViewModel.OnEditorsChanged();
+            EditorClosed?.Invoke();
         };
         open.Add(window);
         list?.ViewModel.OnEditorsChanged();

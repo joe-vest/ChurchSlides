@@ -18,6 +18,9 @@ public sealed class ShowEditors : IDisposable
     private readonly List<ShowEditorWindow> open = [];
     private CatalogWindow? catalog;
 
+    /// <summary>An editor window closed: Home checks the waiting drafts again (SAFE-004, C9.1 decision 4).</summary>
+    public event Action? EditorClosed;
+
     public ShowEditors(Composition composition, FileLog log)
     {
         this.composition = composition;
@@ -63,7 +66,11 @@ public sealed class ShowEditors : IDisposable
         }
 
         var window = OpenWindow(new CatalogShowTarget(session), owner, slideIndex);
-        window.Closed += (_, _) => open.Remove(window);
+        window.Closed += (_, _) =>
+        {
+            open.Remove(window);
+            EditorClosed?.Invoke();
+        };
         open.Add(window);
     }
 

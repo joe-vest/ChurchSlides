@@ -96,8 +96,7 @@ public abstract class EditSession<T> where T : class
     /// <summary>Looks for an unsaved draft that differs from the loaded object (call once, after construction).</summary>
     private protected void LookForDraft()
     {
-        if (drafts.Load(kind, IdOf(Draft)) is { } draft && VersionedFile.Deserialize<T>(draft.Text).Value is { } value
-            && VersionedFile.Serialize(value) != savedJson)
+        if (drafts.Load(kind, IdOf(Draft)) is { } draft && LeftoverDrafts.Differing<T>(draft, savedJson) is { } value)
         {
             found = draft;
             FoundDraft = value;

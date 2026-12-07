@@ -12,7 +12,7 @@ using ChurchSlides.Storage.Local;
 namespace ChurchSlides.App;
 
 /// <summary>
-/// Startup and shutdown (ARCH 4.3): one instance, the log and exception guards (SAFE-006), the Library folder
+/// Startup and shutdown (ARCH 4.3): one instance (a second start brings this one to the front), the log and exception guards (SAFE-006), the Library folder
 /// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window, with hotkeys on both.
 /// Start switch: <c>--no-resident-next</c> turns off the resident next slide for the G1 comparison (decision 9).
 /// A new Library folder saved in Settings restarts the app (C2.6 decision 11): the new copy starts once the
@@ -20,7 +20,7 @@ namespace ChurchSlides.App;
 /// </summary>
 public partial class App : Application
 {
-    private Mutex? single;
+    private SingleInstance? single;
     private FileLog? log;
     private Composition? composition;
     private OutputWindow? output;
@@ -38,12 +38,10 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        single = new Mutex(true, @"Local\ChurchSlides.SingleInstance", out var first);
-        if (!first)
+        single = SingleInstance.Claim(() => Dispatcher.BeginInvoke(BringToFront));
+        if (single is null)
         {
-            single = null;
-            MessageBox.Show("ChurchSlides is already running.", "ChurchSlides");
-            Shutdown();
+            Shutdown(); // the running copy comes to the front instead (C9.1 decision 5)
             return;
         }
 
@@ -91,6 +89,9 @@ public partial class App : Application
         vm.TemplatesRequested += templates.OpenTemplates;
         vm.SettingsRequested += () => OpenSettings(paths);
         vm.PhoneRemoteRequested += OpenPhoneRemote;
+        shows.EditorClosed += vm.RefreshDrafts; // the drafts notice follows (SAFE-004)
+        services.EditorClosed += vm.RefreshDrafts;
+        templates.EditorClosed += vm.RefreshDrafts;
         main.Closing += (_, a) => a.Cancel = !vm.ConfirmClose() || !shows.CloseAll() || !services.CloseAll() || !templates.CloseAll() || !CloseSettings(); // Live asks first (MODE-007), then each editor asks to save (SAFE-001)
         main.Closed += (_, _) => Shutdown();
         main.Show();
@@ -121,7 +122,6 @@ public partial class App : Application
         remote?.Dispose();
         composition?.Dispose();
         log?.Write("Exited");
-        single?.ReleaseMutex();
         single?.Dispose();
         if (restart && Environment.ProcessPath is { } exe)
             Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false });
@@ -186,6 +186,16 @@ public partial class App : Application
         MainWindow?.Close();
         if (MainWindow is { IsVisible: true })
             restart = false; // an editor's Cancel kept the app open
+    }
+
+    /// <summary>Another copy was started (C9.1 decision 5): the operator window comes to the front, restored if minimised.</summary>
+    private void BringToFront()
+    {
+        if (MainWindow is not { IsVisible: true } main)
+            return;
+        if (main.WindowState == WindowState.Minimized)
+            main.WindowState = WindowState.Normal;
+        main.Activate();
     }
 
     /// <summary>Raised on a system thread: re-check the displays on the UI thread (ARCH 7.5).</summary>

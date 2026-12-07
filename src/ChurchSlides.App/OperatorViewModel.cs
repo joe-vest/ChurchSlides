@@ -11,6 +11,7 @@ using ChurchSlides.Engine;
 using ChurchSlides.Engine.Actions;
 using ChurchSlides.Engine.Audio;
 using ChurchSlides.Engine.Check;
+using ChurchSlides.Storage.Local;
 
 namespace ChurchSlides.App;
 
@@ -40,6 +41,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private string? placementNotice;
     private string? unavailableNotice;
     private string? deletedNotice;
+    private string? reopenNotice;
+    private string? draftsNotice;
     private AudioStatus audio = AudioStatus.None;
     private IReadOnlyList<PendingAction> pending = [];
     private bool actionsPaused;
@@ -100,9 +103,32 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         if (remote is not null)
             remote.StatusChanged += OnRemoteStatus;
         RefreshServices();
+        var leftover = composition.FindLeftoverDrafts();
+        foreach (var file in leftover.Gone)
+            log.Write($"Draft {file} is left in the drafts folder: its object is no longer in the Library.");
+        foreach (var problem in leftover.Problems)
+            log.Write($"Draft {problem}");
+        ShowDrafts(leftover.Waiting);
         if (composition.Session is { } open)
             Attach(open);
     }
+
+    /// <summary>Checks the waiting drafts again (SAFE-004): the App calls it whenever an editor window closes.</summary>
+    public void RefreshDrafts() => ShowDrafts(composition.FindLeftoverDrafts().Waiting);
+
+    /// <summary>"Unsaved changes are waiting: …" naming the first three drafts (C9.1 decision 4); none, no notice.</summary>
+    private void ShowDrafts(IReadOnlyList<LeftoverDraft> waiting)
+    {
+        var names = string.Join(", ", waiting.Take(3).Select(d => $"{KindLabel(d.Kind)} \"{d.Name}\""));
+        var more = waiting.Count > 3 ? string.Create(CultureInfo.CurrentCulture, $" and {waiting.Count - 3} more") : "";
+        var notice = waiting.Count == 0 ? null : $"Unsaved changes are waiting: {names}{more}. Open each to restore or discard it.";
+        if (notice == draftsNotice)
+            return;
+        draftsNotice = notice;
+        OnPropertyChanged(nameof(Notices));
+    }
+
+    private static string KindLabel(DraftKind kind) => kind == DraftKind.ServiceTemplate ? "Service Template" : kind.ToString();
 
     /// <summary>
     /// Starts presenting in Live Mode. While Rehearsing, switches to Live and presenting carries on (MODE-002). While lit,
@@ -336,10 +362,10 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed,
-    /// Actions paused for the current item.
+    /// Actions paused for the current item, reopened after a crash (SAFE-005), drafts waiting (SAFE-004).
     /// </summary>
     public IReadOnlyList<string> Notices =>
-        [.. new[] { placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null }.OfType<string>()];
+        [.. new[] { reopenNotice, placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null, draftsNotice }.OfType<string>()];
 
     private bool CurrentItemHasAudio => State is { Current: { } current, CurrentRemoved: false } && Row(current.ItemId)?.HasAudio == true;
 
@@ -416,6 +442,9 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         session.AudioChanged += OnAudio;
         session.PendingActionsChanged += OnPending;
         deletedNotice = null;
+        reopenNotice = ReferenceEquals(opened, composition.Reopened) && !opened.State.IsPresenting
+            ? $"ChurchSlides didn't close properly. \"{opened.State.Service.Name}\" is open at the slide that was showing. Press Rehearse or Go Live to carry on."
+            : null; // until presenting starts or another Service is chosen (C9.1 decision 3)
         IsCheckOpen = false;
         Check.Clear();
         selectedService = Services.FirstOrDefault(s => s.Id == opened.State.Service.Id);
@@ -471,6 +500,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         if (actionsPaused != (state.ActionsPausedItemId is not null))
         {
             actionsPaused = !actionsPaused;
+            OnPropertyChanged(nameof(Notices));
+        }
+        if (state.IsPresenting && reopenNotice is not null)
+        {
+            reopenNotice = null;
             OnPropertyChanged(nameof(Notices));
         }
         if (state.IsPresenting && !wasPresenting)

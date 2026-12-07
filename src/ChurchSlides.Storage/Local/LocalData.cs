@@ -5,7 +5,7 @@ namespace ChurchSlides.Storage.Local;
 
 /// <summary>
 /// Machine-local data: never inside the Library and never synced (LIB-008, ARCH 9.1).
-/// Only <see cref="SettingsFile"/> and <see cref="DraftsFolder"/> are used so far. Folders are created when something writes to them.
+/// Folders are created when something writes to them.
 /// </summary>
 public sealed class LocalDataPaths
 {
@@ -166,4 +166,5 @@ internal static class LocalFiles
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(LocalSettingsFile))]
 [JsonSerializable(typeof(DraftFile))]
+[JsonSerializable(typeof(LastSessionFile))]
 internal sealed partial class LocalJsonContext : JsonSerializerContext;

@@ -5,7 +5,7 @@ namespace ChurchSlides.App;
 // Classic DllImport keeps the callback and the fixed-length string structs simple; LibraryImport can't marshal ByValTStr.
 #pragma warning disable SYSLIB1054
 
-/// <summary>The few Win32 calls the app needs: display enumeration, exact window placement and staying awake (ARCH 7.5).</summary>
+/// <summary>The few Win32 calls the app needs: display enumeration, exact window placement and staying awake (ARCH 7.5), and letting the running copy come to the front.</summary>
 internal static class Native
 {
     [StructLayout(LayoutKind.Sequential)]
@@ -73,4 +73,11 @@ internal static class Native
 
     [DllImport("kernel32.dll")]
     public static extern uint SetThreadExecutionState(uint flags);
+
+    /// <summary>Lets any process (here: the running copy) take the foreground (C9.1 decision 5).</summary>
+    public const int ASFW_ANY = -1;
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool AllowSetForegroundWindow(int processId);
 }
