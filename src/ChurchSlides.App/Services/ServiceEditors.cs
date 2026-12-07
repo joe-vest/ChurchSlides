@@ -50,6 +50,9 @@ public sealed class ServiceEditors : IDisposable
         window.Show();
     }
 
+    /// <summary>The open windows, for the leak tests (C9.2 decision 4).</summary>
+    internal IEnumerable<Window> Windows => services is null ? open : [services, .. open];
+
     /// <summary>Whether an editor has the Service open (decision 5).</summary>
     public bool IsOpen(Id<Service> id) => open.Any(w => w.Edits(id));
 

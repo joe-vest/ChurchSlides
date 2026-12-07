@@ -25,6 +25,9 @@ public sealed class FrameCounter
     /// <summary>The last finished fade, or null before the first.</summary>
     public FadeFrames? LastFade { get; private set; }
 
+    /// <summary>A fade finished and was measured (the presenting summary, C9.2 decision 1).</summary>
+    public event Action<FadeFrames>? FadeMeasured;
+
     public void Begin()
     {
         End();
@@ -41,7 +44,9 @@ public sealed class FrameCounter
             return;
         counting = false;
         CompositionTarget.Rendering -= OnRendering;
-        LastFade = Measure(frames, started, clock.Elapsed.TotalMilliseconds, 1000.0 / (RefreshHz > 0 ? RefreshHz : 60));
+        var fade = Measure(frames, started, clock.Elapsed.TotalMilliseconds, 1000.0 / (RefreshHz > 0 ? RefreshHz : 60));
+        LastFade = fade;
+        FadeMeasured?.Invoke(fade);
     }
 
     /// <summary>Frames after <paramref name="from"/> up to <paramref name="to"/>; the first interval starts at <paramref name="from"/>.</summary>

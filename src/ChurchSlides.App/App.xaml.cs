@@ -20,6 +20,9 @@ namespace ChurchSlides.App;
 /// </summary>
 public partial class App : Application
 {
+    private const long ImageCacheCap = 300L << 20;
+    private const long WaveformCacheCap = 50L << 20;
+
     private SingleInstance? single;
     private FileLog? log;
     private ErrorGuard? errors;
@@ -58,20 +61,28 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, a) => log.Write($"Fatal exception: {a.ExceptionObject}");
         log.Write("Starting");
 
+        DateTime started;
+        using (var process = Process.GetCurrentProcess())
+            started = process.StartTime;
+        var startup = new StartupTimes(() => DateTime.Now - started, log.Write); // PLT-002 (C9.2 decision 2)
         var folder = LibraryPrompt.Resolve(new LocalSettingsStore(paths), log, paths.BibleCacheFolder);
         if (folder is null)
         {
             Shutdown();
             return;
         }
+        startup.Mark(StartupPhase.Settings);
+        SweepCaches(paths, log);
 
         var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
         composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
+        startup.Mark(StartupPhase.Library);
 
         remote = new RemoteControl(composition, log);
         vm = new OperatorViewModel(composition, log, new OperatorPrompts(() => MainWindow), remote, errors);
         vm.Problems.ShowInFolderRequested += ShowInFolder;
         readout = new SystemReadout(composition.Frames);
+        readout.Sampled += composition.ReportWorkingSet; // the presenting summary's peak (PLT-005)
         var main = new MainWindow(vm, readout, composition.CurrentPreview, composition.NextPreview);
         MainWindow = main;
         KeyRouter.Attach(main, vm.Press);
@@ -92,11 +103,13 @@ public partial class App : Application
         templates.EditorClosed += vm.RefreshDrafts;
         main.Closing += (_, a) => a.Cancel = !vm.ConfirmClose() || !shows.CloseAll() || !services.CloseAll() || !templates.CloseAll() || !CloseSettings(); // Live asks first (MODE-007), then each editor asks to save (SAFE-001)
         main.Closed += (_, _) => Shutdown();
+        main.ContentRendered += (_, _) => startup.Mark(StartupPhase.MainWindow);
         main.Show();
 
         output = new OutputWindow(composition.OutputStage, composition.Placement);
         composition.PlacementChanged += output.Place;
         KeyRouter.Attach(output, vm.Press); // hotkeys work whichever window has focus (LIVE-021)
+        output.ContentRendered += (_, _) => startup.Mark(StartupPhase.Output);
         output.Show();
         if (composition.Placement.Notice is { } notice)
             log.Write(notice);
@@ -126,6 +139,13 @@ public partial class App : Application
             Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false });
         base.OnExit(e);
     }
+
+    /// <summary>The disk caches' startup sweep (C9.2 decision 3), off the UI thread.</summary>
+    private static void SweepCaches(LocalDataPaths paths, FileLog log) => Task.Run(() =>
+    {
+        CacheSweep.Run(paths.ImageCacheFolder, ImageCacheCap, log.Write);
+        CacheSweep.Run(paths.WaveformCacheFolder, WaveformCacheCap, log.Write);
+    });
 
     /// <summary>Settings (C2.6 decision 2): opens the one Settings window, or brings it forward.</summary>
     private void OpenSettings(LocalDataPaths paths)

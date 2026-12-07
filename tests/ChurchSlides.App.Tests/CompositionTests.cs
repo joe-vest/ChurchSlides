@@ -91,6 +91,45 @@ public sealed class CompositionTests : IDisposable
         Assert.DoesNotContain("Timer \"ServiceStart\"", log);
     });
 
+    private string Log() => File.ReadAllText(Path.Combine(LocalFolder, "logs", "app.log"));
+
+    [Fact]
+    public void PLT_006_stopping_writes_the_presenting_summary_with_its_figures() => OnUiThread(() =>
+    {
+        var clock = new FakeClock();
+        using var composition = Build(clock);
+        var session = composition.Session!;
+
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        Dispatching.Until(() => composition.OutputStage.Showing.Slide is not null && !composition.OutputStage.IsFading);
+        composition.ReportWorkingSet(281L << 20);
+        clock.Now = clock.Now.AddMinutes(3);
+        session.StopPresenting(CommandOrigin.Operator);
+
+        var line = Assert.Single(Log().Split(Environment.NewLine), l => l.Contains(" Presenting ", StringComparison.Ordinal));
+        Assert.Matches(@"Presenting 3 min: [1-9][0-9]* swaps, p50 [0-9]+ ms", line);
+        Assert.Contains("working set peak 281 MB", line);
+        Assert.DoesNotContain("Output swap", Log()); // a quick swap has no line of its own
+    });
+
+    [Fact]
+    public void PLT_006_exit_while_presenting_writes_the_summary() => OnUiThread(() =>
+    {
+        var composition = Build(new FakeClock());
+        composition.Session!.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        composition.Dispose();
+
+        Assert.Contains("Presenting 0 min:", Log());
+    });
+
+    [Fact]
+    public void PLT_006_nothing_is_written_when_presenting_never_started() => OnUiThread(() =>
+    {
+        Build(new FakeClock()).Dispose();
+
+        Assert.DoesNotContain("Presenting ", Log());
+    });
+
     [Fact]
     public void LIVE_009_presents_the_sample_service_end_to_end_and_shuts_down_cleanly() => OnUiThread(() =>
     {

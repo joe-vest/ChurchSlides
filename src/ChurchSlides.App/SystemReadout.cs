@@ -29,6 +29,9 @@ public sealed class SystemReadout : ObservableObject, IDisposable
         Tick();
     }
 
+    /// <summary>Each second's working set in bytes, for the presenting summary (C9.2 decision 1).</summary>
+    public event Action<long>? Sampled;
+
     public string Text
     {
         get => text;
@@ -58,5 +61,6 @@ public sealed class SystemReadout : ObservableObject, IDisposable
         var percent = elapsed > 0 ? (cpu - lastCpu).TotalMilliseconds / elapsed / Environment.ProcessorCount * 100 : 0;
         (lastCpu, lastWall) = (cpu, now);
         Text = Format(process.WorkingSet64, percent, frames.LastFade);
+        Sampled?.Invoke(process.WorkingSet64);
     }
 }

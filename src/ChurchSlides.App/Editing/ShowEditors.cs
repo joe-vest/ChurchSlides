@@ -47,6 +47,9 @@ public sealed class ShowEditors : IDisposable
         window.Show();
     }
 
+    /// <summary>The open windows, for the leak tests (C9.2 decision 4).</summary>
+    internal IEnumerable<Window> Windows => catalog is null ? open : [catalog, .. open];
+
     /// <summary>Whether an editor has the Show open (C2.4 decision 6).</summary>
     public bool IsOpen(Id<Show> id) => open.Any(w => w.Edits(id));
 

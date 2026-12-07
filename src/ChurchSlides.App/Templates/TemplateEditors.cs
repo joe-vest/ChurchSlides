@@ -47,6 +47,9 @@ public sealed class TemplateEditors : IDisposable
         window.Show();
     }
 
+    /// <summary>The open windows, for the leak tests (C9.2 decision 4).</summary>
+    internal IEnumerable<Window> Windows => list is null ? open : [list, .. open];
+
     /// <summary>Whether an editor has the Template open (decision 10: no rename or delete then).</summary>
     public bool IsOpen(Id<Template> id) => open.Any(w => w.ViewModel.TemplateId == id);
 

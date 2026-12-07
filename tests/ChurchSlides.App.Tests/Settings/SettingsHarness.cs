@@ -93,7 +93,8 @@ internal sealed class SettingsHarness : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
-    private SettingsViewModel Create()
+    /// <summary>A new view-model, not kept here: the leak tests open each window on its own, as the app does.</summary>
+    public SettingsViewModel Create()
     {
         SettingsViewModel? created = null;
         var operations = new SettingsOperations(Library, Loaded, changes => created?.OnLibraryChanged(changes));

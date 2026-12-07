@@ -43,6 +43,7 @@ public sealed class Composition : IDisposable
     private readonly Dispatcher dispatcher;
     private readonly SlideModels models;
     private readonly PresentingPower power = new();
+    private readonly PresentingFigures figures = new();
     private readonly IAudioPlayer? audio;
     private readonly IAudioPlayer? editorPlayer;
     private readonly CuePoller? poller;
@@ -113,8 +114,13 @@ public sealed class Composition : IDisposable
         OutputStage.RenderFailed += e => log.Error("Output render failed", e);
         CurrentPreview.RenderFailed += e => log.Error("Preview render failed", e);
         NextPreview.RenderFailed += e => log.Error("Preview render failed", e);
-        OutputStage.Swapped += (_, time) => log.Write(string.Create(CultureInfo.InvariantCulture, $"Output swap {time.TotalMilliseconds:F0} ms after Show"));
-        OutputStage.TimersRedrawn += time => LogSlowRedraw("Output", time);
+        OutputStage.Swapped += (_, time) => OnSwapped(time);
+        Frames.FadeMeasured += figures.Fade;
+        OutputStage.TimersRedrawn += time =>
+        {
+            figures.TimerRedraw(time);
+            LogSlowRedraw("Output", time);
+        };
         CurrentPreview.TimersRedrawn += time => LogSlowRedraw("Current Preview", time);
         NextPreview.TimersRedrawn += time => LogSlowRedraw("Next Preview", time);
         RefreshLogo();
@@ -480,6 +486,24 @@ public sealed class Composition : IDisposable
             log.Write(string.Create(CultureInfo.InvariantCulture, $"{stage} Timer redraw {time.TotalMilliseconds:F1} ms"));
     }
 
+    /// <summary>PLT-006: every swap goes into the presenting summary; only a slow one gets its own line (C9.2 decision 1).</summary>
+    private void OnSwapped(TimeSpan time)
+    {
+        figures.Swap(time);
+        if (PresentingFigures.SlowSwapLine(time) is { } line)
+            log.Write(line);
+    }
+
+    /// <summary>The status bar's working-set sample, each second (PLT-005): its peak while presenting goes into the summary.</summary>
+    public void ReportWorkingSet(long bytes) => figures.WorkingSet(bytes);
+
+    /// <summary>A presenting run ended (stop, a Service closed or exit): its summary line (C9.2 decision 1).</summary>
+    private void WriteFigures()
+    {
+        if (figures.Stop(clock.Now) is { } line)
+            log.Write(line);
+    }
+
     /// <summary>A new pre-render window for the output size and canvas aspect (C2.1b follow-up), then everything re-sent.</summary>
     private void ReplaceWindow()
     {
@@ -522,6 +546,10 @@ public sealed class Composition : IDisposable
     {
         power.Set(state.IsPresenting);
         Waveforms.SetPresenting(state.IsPresenting);
+        if (state.IsPresenting && !figures.IsRunning)
+            figures.Start(clock.Now);
+        else if (!state.IsPresenting)
+            WriteFigures();
     }
 
     /// <summary>Each second from the <see cref="SecondTicker"/> (tests call it too). The session ignores ticks while not presenting.</summary>
@@ -550,6 +578,7 @@ public sealed class Composition : IDisposable
         Session.AudioChanged -= OnAudio;
         Session.PendingActionsChanged -= OnPendingActions;
         audio?.Stop(); // the session is going: nothing may play on without it
+        WriteFigures(); // exit while presenting
         EditorAudio?.SetBlocked(false);
         driver?.Dispose();
         recorder?.Dispose();
