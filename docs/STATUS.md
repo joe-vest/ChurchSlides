@@ -106,6 +106,14 @@ Last updated: 2026-12-07 (C8.1 done; owner checklists C7.2, C7.3, C7.4, C8.1a an
 
 - Owner, 2026-12-06 (C8.1 plan): phone remote with a Controls screen and a Slides screen (Show list, two-column slide cards with text; choosing a Show doesn't change the Output, tapping a slide does), tabs at the bottom (REM-011 new, REM-005 and REM-006 reworded, Q-011 resolved). The Windows 10 church PC is accepted for the remote, with a sentence in the first-time note. New packages QRCoder and Microsoft.AspNetCore.TestHost (tests only). QR code in a Phone Remote window opened from Home.
 
+- Owner, 2026-12-07 (before the C9.1 plan):
+  - **Crash detection:** a "running" flag in `last-session.json`, cleared on a clean exit, used for SAFE-005 only. Drafts (SAFE-004) are offered whenever any are left at startup, crash or not.
+  - **SAFE-005 reopen:** opens the last Service with the last slide **selected only**, and **not presenting**: neither Rehearse nor Live is pressed, whatever the Mode was at the crash. Nothing goes on the Output until the operator presses Rehearse or Go Live, so no second CCLI log is written. No audio; Timers Stopped (TMR-017).
+  - **SAFE-004:** keep the current per-editor restore offer when an editor opens, and add a notice on Home that drafts are waiting. No startup dialog listing them.
+  - **Last slide save:** keep it simple. Losing the last few seconds in a crash is fine, so writes can be throttled.
+  - **LIB-009 panel:** a read-only list on Home with a count badge, and "Show in folder" for each file. No delete or merge in the app.
+  - **In scope:** starting a second copy brings the running one to the front (from Follow-ups).
+
 ## Open FRD questions
 
 | Question | Needed by |
