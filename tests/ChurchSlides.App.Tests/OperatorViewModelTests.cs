@@ -203,7 +203,7 @@ public sealed class OperatorViewModelTests : IDisposable
         Assert.Contains("Response song", placeholder.Title);
         Assert.Empty(placeholder.Slides);
         Assert.Single(vm.Items, r => r.Status == "Missing show");
-        Assert.Single(vm.Items, r => r.IsModified); // the Show Copy (SVC-022)
+        Assert.Single(vm.Items, r => r.CopyNote == ServiceItemRow.ModifiedNote); // the Show Copy (SVC-022)
     });
 
     [Fact]

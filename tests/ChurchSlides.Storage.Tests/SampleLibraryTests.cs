@@ -160,7 +160,7 @@ public class SampleLibraryTests
     }
 
     [Fact]
-    public void SVC_030_the_sample_library_has_the_sunday_morning_service_template_with_filtered_placeholders_and_empty_variables()
+    public void SVC_030_SVC_036_the_sample_library_has_the_sunday_morning_service_template_with_filtered_placeholders_and_empty_variables()
     {
         using var temp = new TempFolder();
         var library = new FolderLibrary(temp.Path);
@@ -172,7 +172,7 @@ public class SampleLibraryTests
 
         Assert.Equal("Sunday Morning", template.Name);
         Assert.Equal(
-            ["Opening song", "Hymn", "Communion liturgy", "Response song"],
+            ["Opening song", "Hymn", "Communion liturgy", "Response song", "Sermon"],
             template.Items.OfType<PlaceholderItem>().Select(p => p.Placeholder.Label));
         Assert.Equal(ShowKind.Song, template.Items.OfType<PlaceholderItem>().First().Placeholder.KindFilter);
         Assert.Equal(liturgy, template.Items.OfType<PlaceholderItem>().Single(p => p.Placeholder.Label == "Communion liturgy").Placeholder.CategoryFilter);

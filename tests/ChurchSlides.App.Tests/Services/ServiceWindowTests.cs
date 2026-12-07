@@ -87,7 +87,7 @@ public sealed class ServiceWindowTests
     });
 
     [Fact]
-    public void SVC_031_the_service_editor_shows_the_fill_line_and_a_fill_button_for_a_selected_placeholder() => OnUiThread(h =>
+    public void SVC_031_SVC_036_the_service_editor_shows_the_fill_line_and_fill_buttons_for_a_selected_placeholder() => OnUiThread(h =>
     {
         var vm = h.Edit();
         var window = new ServiceEditorWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
@@ -99,6 +99,11 @@ public sealed class ServiceWindowTests
 
         Assert.Equal("Fill from the Catalog", Find<TextBlock>(window, "SearchHeadingText").Text);
         Assert.False(Find<ComboBox>(window, "CategoryBox").IsEnabled);
+        Assert.Equal(Visibility.Visible, Find<Button>(window, "NewShowFillButton").Visibility); // SVC-036
+        Assert.NotNull(window.FindName("NewShowItem"));
+
+        vm.ItemIndex = 0;
+        Dispatching.Until(() => Find<Button>(window, "NewShowFillButton").Visibility == Visibility.Collapsed);
 
         h.Prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();

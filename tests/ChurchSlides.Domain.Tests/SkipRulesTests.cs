@@ -1,5 +1,6 @@
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
 using static ChurchSlides.Domain.Tests.Fx;
 
 namespace ChurchSlides.Domain.Tests;
@@ -238,5 +239,86 @@ public class SkipRulesTests
     {
         Assert.Equal(SlideEditAction.ForkAutomatically, EditPolicy.ForSlideEdit(SampleData.SmallPresentation()));
         Assert.Equal(SlideEditAction.PromptCatalogOrCopy, EditPolicy.ForSlideEdit(SampleData.Song()));
+    }
+    // ---- SVC-036: a Placeholder filled with a new Show for this Service --------------------
+
+    private static PlaceholderItem Sermon(Id<Category>? category = null, ShowKind? kind = null) => new()
+    {
+        Id = I<ServiceItem>(300),
+        Placeholder = new PlaceholderSpec { Label = "Sermon", CategoryFilter = category, KindFilter = kind },
+        Actions = [new TriggeredAction { Trigger = new ShowEnded(), Commands = [new StopAudio()] }],
+        TemplateOverrideId = I<Template>(4),
+    };
+
+    [Fact]
+    public void SVC_036_new_Show_is_titled_with_the_label_and_keeps_the_Placeholder_Id_Actions_and_override()
+    {
+        var placeholder = Sermon();
+
+        var filled = ShowItems.FillWithNewShow(placeholder, Set([Tpl(1)], libraryDefault: I<Template>(1)));
+
+        Assert.Equal("Sermon", filled.LocalShow.Title);
+        Assert.Equal(placeholder.Id, filled.Id);
+        Assert.Equal(placeholder.Actions, filled.Actions);
+        Assert.Equal(placeholder.TemplateOverrideId, filled.TemplateOverrideId);
+        Assert.Equal(placeholder.Placeholder, filled.FilledFrom);
+    }
+
+    [Fact]
+    public void SVC_036_new_Show_is_in_the_Category_filter_and_its_slide_uses_that_Category_default_Template()
+    {
+        var lyrics = Tpl(2) with
+        {
+            Boxes = [new TemplateBox { Name = "lyrics", Geometry = new RectRelative(0, 0, 1, 0.5) }],
+        };
+        var set = Set([Tpl(1), lyrics], libraryDefault: I<Template>(1), categoryDefault: I<Template>(2));
+
+        var filled = ShowItems.FillWithNewShow(Sermon(category: I<Category>(1)), set);
+
+        Assert.Equal(I<Category>(1), filled.LocalShow.CategoryId);
+        Assert.Equal(["lyrics"], Assert.Single(filled.LocalShow.Slides).TextBoxes.Select(b => b.TemplateBoxName));
+    }
+
+    [Fact]
+    public void SVC_036_deleted_Category_filter_gives_no_Category_but_is_remembered()
+    {
+        var placeholder = Sermon(category: I<Category>(77));
+
+        var filled = ShowItems.FillWithNewShow(placeholder, Set([Tpl(1)], libraryDefault: I<Template>(1)));
+
+        Assert.Equal(default, filled.LocalShow.CategoryId);
+        Assert.Equal(I<Category>(77), filled.FilledFrom!.CategoryFilter);
+    }
+
+    [Theory]
+    [InlineData(ShowKind.Song, ShowKind.Song)]
+    [InlineData(ShowKind.Presentation, ShowKind.Presentation)]
+    [InlineData(null, ShowKind.Presentation)]
+    public void SVC_036_Kind_filter_Song_makes_a_Song_else_a_Presentation(ShowKind? filter, ShowKind expected)
+    {
+        var filled = ShowItems.FillWithNewShow(Sermon(kind: filter), TemplateSet.Empty);
+
+        Assert.Equal(expected, filled.LocalShow.Kind);
+        Assert.Equal(Show.DefaultCopyrightPlacement(expected), filled.LocalShow.CopyrightPlacement);
+    }
+
+    [Fact]
+    public void SVC_036_new_Show_has_one_blank_slide_and_no_origin()
+    {
+        var filled = ShowItems.FillWithNewShow(Sermon(), Set([Tpl(1)], libraryDefault: I<Template>(1)));
+
+        Assert.Single(filled.LocalShow.Slides);
+        Assert.Null(filled.OriginShowId);
+        Assert.Empty(filled.SkippedSlideIds);
+        Assert.False(ShowCopying.CanRevert(filled));
+    }
+
+    [Fact]
+    public void SVC_036_SVC_033_ClearToPlaceholder_gives_back_the_same_Placeholder()
+    {
+        var placeholder = Sermon(category: I<Category>(1), kind: ShowKind.Presentation);
+        var filled = ShowItems.FillWithNewShow(placeholder, TemplateSet.Empty);
+
+        Assert.Equal(placeholder, ShowItems.ClearToPlaceholder(filled));
     }
 }

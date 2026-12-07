@@ -18,7 +18,7 @@ using ChurchSlides.Storage.Search;
 namespace ChurchSlides.App.Services;
 
 /// <summary>An item in the Service editor's list (C2.5 decision 6).</summary>
-public sealed record ServiceEditorItemRow(int Number, Id<ServiceItem> ItemId, string Title, string Kind, string? Status, bool IsModified, int SkippedCount, string? FillsNote = null)
+public sealed record ServiceEditorItemRow(int Number, Id<ServiceItem> ItemId, string Title, string Kind, string? Status, string? CopyNote, int SkippedCount, string? FillsNote = null)
 {
     /// <summary>"2 skipped", or null when no slide is skipped.</summary>
     public string? SkippedNote => SkippedCount > 0 ? $"{SkippedCount} skipped" : null;
@@ -313,12 +313,26 @@ public sealed class ServiceEditorViewModel : ObservableObject
         Change(ServiceItems.Replace(Service, filled), filled.Id);
     }
 
-    /// <summary>Add blank slide: a Service-only item with one empty slide, after the selected item, selected (one undo step).</summary>
-    public void AddBlankSlide()
+    /// <summary>
+    /// New Show for this Service: fills the selected Placeholder in place with an empty Service-only Show titled with its
+    /// label (SVC-036), else adds one titled "New Show" after the selected item (SVC-002). One undo step, the item selected.
+    /// </summary>
+    public void NewShowForService()
     {
-        var item = ShowCopying.NewBlank("Blank slide", library.TemplateSet);
+        if (SelectedItem is PlaceholderItem placeholder)
+        {
+            var filled = ShowItems.FillWithNewShow(placeholder, library.TemplateSet);
+            Change(ServiceItems.Replace(Service, filled), filled.Id);
+            return;
+        }
+        var item = ShowCopying.NewBlank("New Show", library.TemplateSet);
         Change(ServiceItems.Insert(Service, itemIndex + 1, item), item.Id);
     }
+
+    /// <summary>The fill panel's New Show for this Service button, shown while filling (SVC-036).</summary>
+    public string? NewShowFillToolTip => SelectedItem is PlaceholderItem p
+        ? $"Fills \"{p.Placeholder.Label}\" with an empty Show for this Service only"
+        : null;
 
     // ---- Placeholders (SVC-002, SVC-031, SVC-033; C3.3 decisions 8-10) ----
 
@@ -361,11 +375,20 @@ public sealed class ServiceEditorViewModel : ObservableObject
 
     public string? ClearToolTip => SelectedIsOpen ? CopyOpenReason : null;
 
-    /// <summary>A Show Copy asks first: its changes for this Service are lost.</summary>
+    /// <summary>
+    /// A Show Copy asks first: its changes for this Service are lost, or, with no catalog original, its slides, which
+    /// exist nowhere else (SVC-036).
+    /// </summary>
     public void ClearToPlaceholder()
     {
         if (!CanClear || SelectedItem is not ShowItem item) return;
-        if (item is ShowCopyItem && !prompts.Confirm("If you clear to placeholder, you will lose the changes you made to these slides.", "Clear")) return;
+        var question = item switch
+        {
+            ShowCopyItem { OriginShowId: null } copy => $"\"{copy.LocalShow.Title}\" exists only in this Service. If you clear to placeholder, its slides will be lost.",
+            ShowCopyItem => "If you clear to placeholder, you will lose the changes you made to these slides.",
+            _ => null,
+        };
+        if (question is not null && !prompts.Confirm(question, "Clear")) return;
         ReplaceSelected(ShowItems.ClearToPlaceholder(item));
     }
 
@@ -723,7 +746,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
                 ScriptureItem { Scripture: { Label.Length: > 0 } spec } when entry.Status != SequenceItemStatus.UnfilledPlaceholder => $"for {spec.Label}",
                 _ => null,
             };
-            return new ServiceEditorItemRow(n + 1, item.Id, title, kind, status, item is ShowCopyItem, entry.Slides.Count(s => s.IsSkipped), fills);
+            return new ServiceEditorItemRow(n + 1, item.Id, title, kind, status, ServiceItemRow.CopyNoteFor(item), entry.Slides.Count(s => s.IsSkipped), fills);
         })];
         UpdateFillMode();
         Scripture.Show(SelectedItem as ScriptureItem);
@@ -737,7 +760,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
                      nameof(ItemIndex), nameof(SelectedItem), nameof(HasSelection), nameof(CanSkip), nameof(SkipToolTip), nameof(CanReset),
                      nameof(CanRemove), nameof(CanEditSlides), nameof(IsCopy), nameof(CanRevert), nameof(RevertToolTip), nameof(CanUndo),
                      nameof(CanRedo), nameof(UndoToolTip), nameof(RedoToolTip), nameof(Notices), nameof(UnfilledCount),
-                     nameof(VariablesHeader), nameof(FirstUnfilledIndex), nameof(IsFilling), nameof(AddButtonText), nameof(SearchHeading),
+                     nameof(VariablesHeader), nameof(FirstUnfilledIndex), nameof(IsFilling), nameof(AddButtonText), nameof(SearchHeading), nameof(NewShowFillToolTip),
                      nameof(CanClear), nameof(IsFilled), nameof(ClearToolTip), nameof(IsScriptureSelected),
                  })
         {

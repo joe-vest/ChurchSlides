@@ -54,26 +54,89 @@ public sealed class ServicePlaceholderTests : IDisposable
     }
 
     [Fact]
-    public void SVC_002_add_blank_slide_inserts_a_service_only_item_after_the_selection_as_one_undo_step()
+    public void SVC_002_NewShowForService_without_a_Placeholder_inserts_New_Show_after_the_selection()
     {
         var vm = h.Edit();
         vm.ItemIndex = 1;
 
-        vm.AddBlankSlide();
+        vm.NewShowForService();
 
         var added = Assert.IsType<ShowCopyItem>(vm.Service.Items[2]);
         Assert.Null(added.OriginShowId);
+        Assert.Null(added.FilledFrom);
+        Assert.Equal("New Show", added.LocalShow.Title);
         Assert.Single(added.LocalShow.Slides);
         Assert.Equal(2, vm.ItemIndex);
         Assert.Single(vm.Slides);
         Assert.True(vm.CanEditSlides);
         Assert.False(vm.CanRevert);
+        Assert.Equal(ServiceItemRow.ServiceOnlyNote, vm.Items[2].CopyNote);
 
         Assert.True(vm.Save());
         Assert.IsType<ShowCopyItem>(h.OnDisk(vm.ServiceId).Items[2]);
 
         vm.Undo();
         Assert.Equal(12, vm.Service.Items.Length);
+    }
+
+    [Fact]
+    public void SVC_036_NewShowForService_fills_the_selected_Placeholder_in_place_as_one_undo_step()
+    {
+        var vm = h.Edit();
+        vm.ItemIndex = ResponseSong;
+        var placeholder = Assert.IsType<PlaceholderItem>(vm.Service.Items[ResponseSong]);
+
+        vm.NewShowForService();
+
+        var filled = Assert.IsType<ShowCopyItem>(vm.Service.Items[ResponseSong]);
+        Assert.Equal(placeholder.Id, filled.Id);
+        Assert.Equal(placeholder.Placeholder, filled.FilledFrom);
+        Assert.Equal("Response song", filled.LocalShow.Title);
+        Assert.Equal(CategoryNamed("Worship"), filled.LocalShow.CategoryId);
+        Assert.Null(filled.OriginShowId);
+        Assert.Equal(12, vm.Service.Items.Length);
+        Assert.Equal(ResponseSong, vm.ItemIndex);
+        Assert.Equal("for Response song", vm.Items[ResponseSong].FillsNote);
+        Assert.Equal(ServiceItemRow.ServiceOnlyNote, vm.Items[ResponseSong].CopyNote);
+        Assert.True(vm.CanEditSlides);
+        Assert.False(vm.CanRevert);
+        Assert.True(vm.CanClear);
+        Assert.False(vm.IsFilling);
+
+        vm.Undo();
+        Assert.Equal(placeholder, vm.Service.Items[ResponseSong]);
+        Assert.True(vm.IsFilling);
+    }
+
+    [Fact]
+    public void SVC_036_fill_panel_button_shows_only_while_filling()
+    {
+        var vm = h.Edit();
+        vm.ItemIndex = 0;
+        Assert.False(vm.IsFilling);
+
+        vm.ItemIndex = ResponseSong;
+
+        Assert.True(vm.IsFilling);
+        Assert.Equal("Fills \"Response song\" with an empty Show for this Service only", vm.NewShowFillToolTip);
+    }
+
+    [Fact]
+    public void SVC_036_Clear_on_a_new_Show_asks_with_its_title_and_Cancel_keeps_it()
+    {
+        var vm = FromTemplate();
+        var index = vm.Service.Items.ToList().FindIndex(i => i is PlaceholderItem { Placeholder.Label: "Sermon" });
+        vm.ItemIndex = index;
+        vm.NewShowForService();
+
+        h.Prompts.Confirms.Enqueue(false);
+        vm.ClearToPlaceholder();
+        Assert.IsType<ShowCopyItem>(vm.Service.Items[index]);
+        Assert.Equal("\"Sermon\" exists only in this Service. If you clear to placeholder, its slides will be lost.", h.Prompts.Asked[^1]);
+
+        h.Prompts.Confirms.Enqueue(true);
+        vm.ClearToPlaceholder();
+        Assert.Equal("Sermon", Assert.IsType<PlaceholderItem>(vm.Service.Items[index]).Placeholder.Label);
     }
 
     [Fact]
@@ -204,7 +267,7 @@ public sealed class ServicePlaceholderTests : IDisposable
     }
 
     [Fact]
-    public void SVC_033_clear_to_placeholder_gives_the_slot_back_with_the_same_id()
+    public void SVC_033_Clear_on_a_Show_Reference_does_not_ask_and_gives_the_slot_back_with_the_same_id()
     {
         var vm = h.Edit();
         vm.ItemIndex = ResponseSong;

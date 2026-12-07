@@ -1,5 +1,6 @@
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
 using static ChurchSlides.Domain.Tests.Fx;
 
@@ -206,6 +207,18 @@ public class ServiceCopyingTests
         var template = ToTemplate(SampleData.Service() with { Items = [item], Actions = [] }); // even when its catalog Show is gone
 
         Assert.Equal(OpeningSong, Assert.IsType<PlaceholderItem>(Assert.Single(template.Items)).Placeholder);
+    }
+
+    [Fact]
+    public void SVC_036_SVC_005_save_as_template_turns_it_back_into_the_Placeholder_and_leaves_nothing_out()
+    {
+        var sermon = new PlaceholderItem { Id = I<ServiceItem>(1), Placeholder = new PlaceholderSpec { Label = "Sermon" } };
+        var item = ShowItems.FillWithNewShow(sermon, TemplateSet.Empty);
+
+        var made = ServiceCopying.ToTemplate(SampleData.Service() with { Items = [item], Actions = [] }, "x", _ => null);
+
+        Assert.Equal(sermon.Placeholder, Assert.IsType<PlaceholderItem>(Assert.Single(made.Template.Items)).Placeholder);
+        Assert.Empty(made.LeftOut);
     }
 
     [Fact]

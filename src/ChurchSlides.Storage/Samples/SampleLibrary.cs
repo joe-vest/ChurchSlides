@@ -263,8 +263,8 @@ public static class SampleLibrary
         Presentation(n, title, slides) with { CategoryId = CommunionLiturgy };
 
     /// <summary>
-    /// "Sunday Morning": the weekly run order with Placeholders for the songs and the rotating liturgy (SVC-002,
-    /// SVC-030, SVC-032). Its Variables have names and no values (VAR-004).
+    /// "Sunday Morning": the weekly run order with Placeholders for the songs, the rotating liturgy and the sermon
+    /// (SVC-002, SVC-030, SVC-032, SVC-036). Its Variables have names and no values (VAR-004).
     /// </summary>
     private static ServiceTemplate ServiceTemplate()
     {
@@ -288,6 +288,7 @@ public static class SampleLibrary
                 Slot(63, "Communion liturgy", CommunionLiturgy, null),
                 Slot(64, "Response song", Worship, null),
                 ScriptureReading(67, ""),
+                Slot(68, "Sermon", null, ShowKind.Presentation),
                 Reference(65, 38),
             ],
             Variables =

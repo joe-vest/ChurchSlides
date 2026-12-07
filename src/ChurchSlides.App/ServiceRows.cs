@@ -9,7 +9,7 @@ namespace ChurchSlides.App;
 
 /// <summary>
 /// One Service Item in the operator's list (LIVE-004, LIVE-016; C2.2 decision 7): a header with its number, title,
-/// Kind, status and Modified flag, a ♪ while its audio plays, and its slides beneath.
+/// Kind, status and copy note, a ♪ while its audio plays, and its slides beneath.
 /// </summary>
 public sealed class ServiceItemRow : ObservableObject
 {
@@ -20,7 +20,7 @@ public sealed class ServiceItemRow : ObservableObject
     {
         Number = number;
         ItemId = item.Id;
-        IsModified = item is ShowCopyItem;
+        CopyNote = CopyNoteFor(item);
         HasAudio = sequence.Show?.Audio is not null;
         (Title, Kind, Status) = Describe(item, sequence);
         var slides = sequence.Show?.Slides ?? [];
@@ -62,8 +62,21 @@ public sealed class ServiceItemRow : ObservableObject
     /// <summary>Missing show, Empty Placeholder or Not generated (LIVE-006); null for a playable item.</summary>
     public string? Status { get; }
 
-    /// <summary>A Show Copy: "Modified for this Service" (SVC-022).</summary>
-    public bool IsModified { get; }
+    public const string ModifiedNote = "Modified for this Service";
+    public const string ServiceOnlyNote = "For this Service only";
+
+    /// <summary>
+    /// A Show Copy's note: "Modified for this Service" (SVC-022), or "For this Service only" when it has no catalog
+    /// original (C7.4 decision 6); null for anything else.
+    /// </summary>
+    public static string? CopyNoteFor(ServiceItem item) => item switch
+    {
+        ShowCopyItem { OriginShowId: null } => ServiceOnlyNote,
+        ShowCopyItem => ModifiedNote,
+        _ => null,
+    };
+
+    public string? CopyNote { get; }
 
     public IReadOnlyList<SlideRow> Slides { get; }
 

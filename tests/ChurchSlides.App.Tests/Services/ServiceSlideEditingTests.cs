@@ -50,7 +50,7 @@ public sealed class ServiceSlideEditingTests : IDisposable
         Assert.Equal(itemId, forked.Id);
         Assert.Equal(h.ShowTitled("Welcome").Id, forked.OriginShowId);
         Assert.Equal("Welcome, friends", FirstText(forked.LocalShow));
-        Assert.True(vm.Items[Welcome].IsModified); // "Modified for this Service"
+        Assert.Equal(ServiceItemRow.ModifiedNote, vm.Items[Welcome].CopyNote);
         Assert.True(vm.IsDirty);
         Assert.True(vm.Save());
 
@@ -161,7 +161,7 @@ public sealed class ServiceSlideEditingTests : IDisposable
         Assert.Equal(copyItem.Id, reverted.Id);
         Assert.Equal(h.ShowTitled("Welcome").Id, reverted.ShowId);
         Assert.Equal(new[] { copyItem.LocalShow.Slides[0].Id }, reverted.SkippedSlideIds.ToArray());
-        Assert.False(vm.Items[WelcomeCopy].IsModified);
+        Assert.Null(vm.Items[WelcomeCopy].CopyNote);
         Assert.False(vm.IsCopy);
     }
 

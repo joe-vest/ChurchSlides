@@ -222,7 +222,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.Equal(SkipRules.DefaultsFor(song).ToArray(), Item(vm, AmazingGrace).SkippedSlideIds.ToArray());
         vm.ItemIndex = WelcomeCopy;
         Assert.False(vm.CanReset);
-        Assert.True(vm.Items[WelcomeCopy].IsModified);
+        Assert.Equal(ServiceItemRow.ModifiedNote, vm.Items[WelcomeCopy].CopyNote);
     }
 
     // ---- Name, date, Save and close (decisions 6, 15) ----

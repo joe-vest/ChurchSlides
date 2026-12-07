@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Resolution;
 
 namespace ChurchSlides.Domain.Editing;
 
@@ -92,6 +93,25 @@ public static class ShowItems
         SkippedSlideIds = SkipRules.DefaultsFor(show),
         FilledFrom = placeholder.Placeholder,
     };
+
+    /// <summary>
+    /// Fills a Placeholder with an empty Show for this Service only (SVC-036): titled with the label, a Song only when
+    /// the Kind filter is Song, in the Category filter while that Category still exists. The item keeps the Placeholder's
+    /// ID, Actions and Template override and remembers it (even a deleted Category) so it can be cleared back (SVC-033).
+    /// </summary>
+    public static ShowCopyItem FillWithNewShow(PlaceholderItem placeholder, TemplateSet templates)
+    {
+        var spec = placeholder.Placeholder;
+        var kind = spec.KindFilter == ShowKind.Song ? ShowKind.Song : ShowKind.Presentation;
+        var category = spec.CategoryFilter is { } c && templates.Categories.ContainsKey(c) ? c : default;
+        return ShowCopying.NewBlank(spec.Label, templates, kind, category) with
+        {
+            Id = placeholder.Id,
+            TemplateOverrideId = placeholder.TemplateOverrideId,
+            Actions = placeholder.Actions,
+            FilledFrom = spec,
+        };
+    }
 
     /// <summary>
     /// Gives a filled item back as the Placeholder it came from (SVC-033): same Id, Actions and Template override.

@@ -29,13 +29,17 @@ public static class ShowCopying
 
     /// <summary>
     /// A Service-only item with one blank slide and no catalog Show (owner, 2026-12-02): a Show Copy with no origin, so it
-    /// can't be reverted and Save as Service Template leaves it out.
+    /// can't be reverted and Save as Service Template leaves it out (unless it fills a Placeholder, SVC-036).
     /// </summary>
-    public static ShowCopyItem NewBlank(string title, TemplateSet templates) => new()
-    {
-        Id = Id<ServiceItem>.New(),
-        LocalShow = ShowFactory.New(title, ShowKind.Presentation, default, templates),
-    };
+    public static ShowCopyItem NewBlank(
+        string title,
+        TemplateSet templates,
+        ShowKind kind = ShowKind.Presentation,
+        Id<Category> categoryId = default) => new()
+        {
+            Id = Id<ServiceItem>.New(),
+            LocalShow = ShowFactory.New(title, kind, categoryId, templates),
+        };
 
     public static bool CanRevert(ShowCopyItem copy) => copy.OriginShowId is not null;
 

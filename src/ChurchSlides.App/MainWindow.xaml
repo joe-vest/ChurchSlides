@@ -170,8 +170,7 @@
                                 <TextBlock Text="♪" Foreground="#81C995" HorizontalAlignment="Right" ToolTip="Audio playing"
                                            Visibility="{Binding IsAudioPlaying, Converter={StaticResource Visible}}" />
                             </Border>
-                            <TextBlock DockPanel.Dock="Right" Text="Modified for this Service" Foreground="#8AB4F8" Margin="12,0,0,0"
-                                       Visibility="{Binding IsModified, Converter={StaticResource Visible}}" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding CopyNote}" Foreground="#8AB4F8" Margin="12,0,0,0" />
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="#F28B82" Margin="12,0,0,0" />
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Kind}" Foreground="#9AA0A6" Margin="12,0,0,0" />
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />

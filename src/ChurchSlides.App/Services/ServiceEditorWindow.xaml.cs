@@ -155,7 +155,7 @@ public partial class ServiceEditorWindow : Window
 
     private void OnReset(object sender, RoutedEventArgs e) => Do(vm.ResetToCatalog);
 
-    private void OnAddBlank(object sender, RoutedEventArgs e) => Do(vm.AddBlankSlide);
+    private void OnNewShow(object sender, RoutedEventArgs e) => Do(vm.NewShowForService);
 
     private void OnAddPlaceholder(object sender, RoutedEventArgs e) => Do(vm.AddPlaceholder);
 
@@ -224,6 +224,7 @@ public partial class ServiceEditorWindow : Window
         }
         var isPlaceholder = vm.SelectedItem is PlaceholderItem;
         EditPlaceholderItem.Visibility = isPlaceholder ? Visibility.Visible : Visibility.Collapsed;
+        NewShowItem.Visibility = EditPlaceholderItem.Visibility; // SVC-036
         ClearItem.Visibility = vm.IsFilled ? Visibility.Visible : Visibility.Collapsed;
         ClearItem.IsEnabled = vm.CanClear;
         ClearItem.ToolTip = vm.ClearToolTip ?? "Gives the slot back as an empty Placeholder";

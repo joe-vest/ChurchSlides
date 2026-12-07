@@ -1,6 +1,7 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Text;
 using ChurchSlides.Engine;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -45,7 +46,7 @@ public sealed class SundayBuildTests : IDisposable
         var service = file.Result.Value!;
         Assert.Equal(SampleLibrary.ServiceTemplateId, service.CreatedFromServiceTemplateId);
         Assert.Equal(
-            ["Opening song", "Hymn", "Communion liturgy", "Response song"],
+            ["Opening song", "Hymn", "Communion liturgy", "Response song", "Sermon"],
             service.Items.OfType<PlaceholderItem>().Select(p => p.Placeholder.Label));
         Assert.All(service.Variables, v => Assert.Equal("", v.Value));
 
@@ -88,7 +89,7 @@ public sealed class SundayBuildTests : IDisposable
         Assert.Equal(service.Items.Length, saved.Items.Length);
         Assert.Empty(saved.Items.OfType<PlaceholderItem>());
         Assert.Equal(
-            ["Opening song", "Hymn", "Communion liturgy", "Response song"],
+            ["Opening song", "Hymn", "Communion liturgy", "Response song", "Sermon"],
             saved.Items.OfType<ShowReferenceItem>().Where(i => i.FilledFrom is not null).Select(i => i.FilledFrom!.Label));
         Assert.Equal(
             picked["Communion liturgy"].ShowId,
@@ -96,5 +97,44 @@ public sealed class SundayBuildTests : IDisposable
         Assert.Equal("Pastor Sam", saved.Variables.Single(v => v.Name == "preacher").Value);
         Assert.Equal("Light for the Path", saved.Variables.Single(v => v.Name == "sermonTitle").Value);
         Assert.Equal("", saved.Variables.Single(v => v.Name == "catechismQuestion").Value);
+    }
+    [Fact]
+    public void AS_01_SVC_036_sermon_slot_round_trip()
+    {
+        var library = new FolderLibrary(LibraryFolder);
+        Assert.Empty(SampleLibrary.Write(library));
+        var loaded = LoadedLibrary.Load(library);
+        var drafts = new FileDraftStore(new LocalDataPaths(Path.Combine(root, "local")));
+        var services = new ServiceOperations(library, loaded, drafts, _ => false, _ => false, _ => { });
+        var created = Assert.IsType<ServiceResult.Done>(services.CreateFromTemplate(SampleLibrary.ServiceTemplateId, "Sunday 13 Dec", NextSunday));
+        var file = library.Services.Load(created.ServiceId!.Value)!;
+        var service = file.Result.Value!;
+        var index = service.Items.ToList().FindIndex(i => i is PlaceholderItem { Placeholder.Label: "Sermon" });
+        Assert.True(index >= 0);
+
+        // New Show for this Service on "Sermon", then the week's words on its slide.
+        var filled = ShowItems.FillWithNewShow((PlaceholderItem)service.Items[index], loaded.TemplateSet);
+        var slide = Assert.Single(filled.LocalShow.Slides);
+        var words = new RichText { Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = "Light for the Path" }] }] };
+        filled = filled with
+        {
+            LocalShow = filled.LocalShow with
+            {
+                Slides = [slide with { TextBoxes = [slide.TextBoxes[0] with { Content = words }, .. slide.TextBoxes.Skip(1)] }],
+            },
+        };
+        service = ServiceItems.Replace(service, filled);
+        Assert.True(library.Services.Save(service, file.Stamp).Succeeded);
+
+        var saved = LoadedLibrary.Load(new FolderLibrary(LibraryFolder)).FindService(service.Id)!;
+        var sermon = Assert.IsType<ShowCopyItem>(saved.Items[index]);
+        Assert.Equal("Sermon", sermon.LocalShow.Title);
+        Assert.Equal("Light for the Path", sermon.LocalShow.Slides[0].TextBoxes[0].Content.ToPlainText());
+
+        // Save as Service Template gives the slot back, in the same place, and leaves nothing out (SVC-005).
+        var made = ServiceCopying.ToTemplate(saved, "Sunday Morning (2)", loaded.FindShow);
+        Assert.Empty(made.LeftOut);
+        Assert.Equal(saved.Items.Length, made.Template.Items.Length);
+        Assert.Equal("Sermon", Assert.IsType<PlaceholderItem>(made.Template.Items[index]).Placeholder.Label);
     }
 }
