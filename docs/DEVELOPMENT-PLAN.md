@@ -333,9 +333,11 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 #### C9.2: Performance pass. Size M
 - **FRD:** PLT-002/005/006/007, LIVE-031.
 - **Do:** profile on the church machine against AS-09; tune cache sizes and prerender window; decide crossfade vs Cut-only from data; startup time; fix leaks.
+- **Split (owner, 2026-12-07; docs/plans/C9.2.md):** **C9.2a** on the development PC (presenting summary and startup lines in the log, disk cache sweep, leak tests and fixes, a 1440×900 baseline, the church checklist). **C9.2b, deferred until a church visit:** reconsider from the church figures: resident next slide, crossfade or Cut only (LIVE-031), pre-render window and cache sizes if over 300 MB (PLT-005), the shadow tick (SLD-025), PLT-002/005/006/007 marked with figures. Run before the final release.
 
 #### C9.3: Packaging. Size S
 - **Do:** self-contained x64 ReadyToRun publish; installer or zip with a first-run guide; app icon; version stamp; update procedure.
+- **Split (owner, 2026-12-07):** **C9.3a packaging prep**: a publish script, self-contained x64, ReadyToRun for x86-64-v1 (composite with the framework, startup method count checked by imitating the old CPU), app icon, version stamp. **C9.3b release**: installer or zip, first-run guide, update procedure; waits until the owner's feature changes before release are settled.
 
 #### C9.4: Acceptance run. Size M
 - **Do:** automate AS-01..AS-09 as far as possible (`Acceptance.Tests`); owner checklist for the rest.
@@ -360,7 +362,7 @@ C0.1 ──► C1.1 ──► C1.2 ──► C1.3 ──► C1.3c ──► C1.4
                                               ▼
                           C3.1 ► C3.2 ► C3.3 ► C3.4 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
                                                                                           │
-                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1..C9.4 ◄──┘
+                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► (feature changes) ► C9.2b ► C9.3b ► C9.4 ◄──┘
 ```
 
 Notes on ordering:
