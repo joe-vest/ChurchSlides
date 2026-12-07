@@ -22,6 +22,7 @@ public partial class App : Application
 {
     private SingleInstance? single;
     private FileLog? log;
+    private ErrorGuard? errors;
     private Composition? composition;
     private OutputWindow? output;
     private OperatorViewModel? vm;
@@ -48,11 +49,7 @@ public partial class App : Application
         args = e.Args;
         var paths = LocalDataPaths.Default();
         log = new FileLog(paths.LogFile);
-        DispatcherUnhandledException += (_, a) =>
-        {
-            log.Error("Unhandled exception", a.Exception);
-            a.Handled = true; // never close the app or blank the Output (SAFE-006)
-        };
+        errors = new ErrorGuard(Dispatcher, log); // never close the app or blank the Output (SAFE-006)
         TaskScheduler.UnobservedTaskException += (_, a) =>
         {
             log.Error("Unobserved task exception", a.Exception);
@@ -72,7 +69,8 @@ public partial class App : Application
         composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
 
         remote = new RemoteControl(composition, log);
-        vm = new OperatorViewModel(composition, log, new OperatorPrompts(() => MainWindow), remote);
+        vm = new OperatorViewModel(composition, log, new OperatorPrompts(() => MainWindow), remote, errors);
+        vm.Problems.ShowInFolderRequested += ShowInFolder;
         readout = new SystemReadout(composition.Frames);
         var main = new MainWindow(vm, readout, composition.CurrentPreview, composition.NextPreview);
         MainWindow = main;
@@ -121,6 +119,7 @@ public partial class App : Application
         vm?.Dispose();
         remote?.Dispose();
         composition?.Dispose();
+        errors?.Dispose();
         log?.Write("Exited");
         single?.Dispose();
         if (restart && Environment.ProcessPath is { } exe)
@@ -169,6 +168,19 @@ public partial class App : Application
         phoneRemote = new PhoneRemoteWindow(remote!) { Owner = MainWindow };
         phoneRemote.Closed += (_, _) => phoneRemote = null;
         phoneRemote.Show();
+    }
+
+    /// <summary>Show in folder (LIB-009): Explorer opens the file's folder with the file selected.</summary>
+    private void ShowInFolder(string path)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = false });
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            log?.Error("Show in folder failed", e);
+        }
     }
 
     /// <summary>Asks the Settings window to close (it asks to save first). False when cancelled.</summary>

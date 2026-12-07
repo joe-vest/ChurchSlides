@@ -151,7 +151,14 @@ public sealed class RemoteHost : IAsyncDisposable
                 return;
             }
 
-            await next(context).ConfigureAwait(false);
+            try
+            {
+                await next(context).ConfigureAwait(false);
+            }
+            catch (Exception) when (!context.Response.HasStarted)
+            {
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError; // the host goes on answering (SAFE-006)
+            }
             return;
         }
 

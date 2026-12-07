@@ -257,6 +257,10 @@
                             ToolTip="Edit the Service chosen in the drop-down" />
                     <Button Content="Check" Command="{Binding CheckCommand}" Style="{StaticResource ToolButton}"
                             ToolTip="Pre-service check: what may go wrong in this Service" />
+                    <!-- Only while the Library folder has files it can't load (LIB-009, C9.1 decision 6). -->
+                    <Button x:Name="ProblemsButton" Content="{Binding Problems.ButtonLabel}" Command="{Binding ProblemsCommand}" Style="{StaticResource ToolButton}"
+                            Visibility="{Binding Problems.HasProblems, Converter={StaticResource Visible}}"
+                            ToolTip="Files in the Library folder that aren't loaded" />
                     <Button Content="Settings" Command="{Binding SettingsCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="📱 Remote" Command="{Binding PhoneRemoteCommand}" Style="{StaticResource ToolButton}"
                             Visibility="{Binding IsRemoteOn, Converter={StaticResource Visible}}"
@@ -297,6 +301,34 @@
                 </Border>
                 <TextBlock Text="{Binding Position}" Margin="0,12,0,0" FontSize="15" />
             </StackPanel>
+
+            <!-- Library problems (LIB-009): read-only rows with the path from the Library folder, the message and Show in folder.
+                 In the check panel's place: opening one closes the other. -->
+            <Border x:Name="ProblemsPanel" DockPanel.Dock="Top" Background="#303134" Padding="8" Margin="0,12,0,0" VerticalAlignment="Top"
+                    Visibility="{Binding IsProblemsOpen, Converter={StaticResource Visible}}">
+                <DockPanel DataContext="{Binding Problems}">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding ButtonLabel}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="400">
+                        <ItemsControl x:Name="ProblemRows" ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type app:LibraryProblemRow}">
+                                    <DockPanel Margin="0,2,0,6">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                                Command="{Binding DataContext.ShowInFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="Show in folder" Foreground="#8AB4F8" TextDecorations="Underline" />
+                                        </Button>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding RelativePath}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Message}" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
 
             <!-- Rows with ⚠, the message (a click opens the Show or slide, CHK-003) and × to dismiss (CHK-002). -->
             <Border x:Name="CheckPanel" Background="#303134" Padding="8" Margin="0,12,0,0" VerticalAlignment="Top"

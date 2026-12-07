@@ -32,6 +32,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private readonly FileLog log;
     private readonly IOperatorPrompts prompts;
     private readonly IRemoteSwitch? remote;
+    private readonly ErrorGuard? errors;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private PresentationSession? session;
     private ServiceSequence? shownSequence;
@@ -43,6 +44,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private string? deletedNotice;
     private string? reopenNotice;
     private string? draftsNotice;
+    private string? errorNotice;
+    private DateTimeOffset errorNoticeUntil;
     private AudioStatus audio = AudioStatus.None;
     private IReadOnlyList<PendingAction> pending = [];
     private bool actionsPaused;
@@ -50,14 +53,17 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private bool endLiveArmed;
     private bool wasPresenting;
     private bool isCheckOpen;
+    private bool isProblemsOpen;
 
     /// <param name="remote">The phone remote, for the 📱 Remote button (C8.1 decision 9); null hides it.</param>
-    public OperatorViewModel(Composition composition, FileLog log, IOperatorPrompts prompts, IRemoteSwitch? remote = null)
+    /// <param name="errors">The UI thread's guard, for the error notice (SAFE-006); null shows none.</param>
+    public OperatorViewModel(Composition composition, FileLog log, IOperatorPrompts prompts, IRemoteSwitch? remote = null, ErrorGuard? errors = null)
     {
         this.composition = composition;
         this.log = log;
         this.prompts = prompts;
         this.remote = remote;
+        this.errors = errors;
         placementNotice = composition.Placement.Notice;
 
         GoLiveCommand = new RelayCommand(GoLive, () => session is not null); // also while Rehearsing: switches to Live (MODE-002)
@@ -94,14 +100,19 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         Check = new CheckPanelViewModel(composition.PreServiceCheckInput, composition.CheckDismissals, e => log.Error("Pre-service check failed", e));
         Check.OpenRequested += OpenWarning;
         CheckCommand = new RelayCommand(() => IsCheckOpen = !IsCheckOpen, () => session is not null);
+        Problems = new LibraryProblemsViewModel(() => composition.Library.Monitor.Problems, composition.Library.Layout.Root);
+        ProblemsCommand = new RelayCommand(() => IsProblemsOpen = !IsProblemsOpen);
 
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
         composition.LibraryUnavailable += OnLibraryUnavailable;
         composition.PlacementChanged += OnPlacementChanged;
         composition.SecondTicked += OnSecond;
+        composition.LibraryProblemsChanged += OnProblemsChanged;
         if (remote is not null)
             remote.StatusChanged += OnRemoteStatus;
+        if (errors is not null)
+            errors.Caught += ShowError;
         RefreshServices();
         var leftover = composition.FindLeftoverDrafts();
         foreach (var file in leftover.Gone)
@@ -218,17 +229,57 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     /// <summary>The pre-service check panel below the Next preview (CHK-001..003).</summary>
     public CheckPanelViewModel Check { get; }
 
-    /// <summary>Whether the check panel shows. Opening it runs the check (C6.2 decision 8).</summary>
+    /// <summary>Whether the check panel shows. Opening it runs the check (C6.2 decision 8) and closes the problems panel.</summary>
     public bool IsCheckOpen
     {
         get => isCheckOpen;
         set
         {
             if (value == isCheckOpen) return;
-            if (value) Check.Run();
+            if (value)
+            {
+                Check.Run();
+                IsProblemsOpen = false;
+            }
             SetProperty(ref isCheckOpen, value);
         }
     }
+
+    /// <summary>Library problems (3) (LIB-009, C9.1 decision 6): opens the problems panel in the check panel's place, or closes it.</summary>
+    public IRelayCommand ProblemsCommand { get; }
+
+    /// <summary>The read-only list of Library files that aren't loaded, and the toolbar button's count.</summary>
+    public LibraryProblemsViewModel Problems { get; }
+
+    /// <summary>Whether the problems panel shows. Opening it closes the check panel: one panel at a time.</summary>
+    public bool IsProblemsOpen
+    {
+        get => isProblemsOpen;
+        set
+        {
+            if (value == isProblemsOpen) return;
+            if (value) IsCheckOpen = false;
+            SetProperty(ref isProblemsOpen, value);
+        }
+    }
+
+    /// <summary>The watcher saw problem files come or go: the list and count follow, and the panel closes with none left.</summary>
+    private void OnProblemsChanged()
+    {
+        Problems.Refresh();
+        if (!Problems.HasProblems) IsProblemsOpen = false;
+    }
+
+    /// <summary>The guard caught an exception (SAFE-006, C9.1 decision 7): a notice for 60 s, gone on the first tick after.</summary>
+    private void ShowError()
+    {
+        var now = composition.Clock.Now;
+        errorNoticeUntil = now + ErrorNoticeTime;
+        errorNotice = string.Create(CultureInfo.InvariantCulture, $"Something went wrong and was written to the log at {now:HH:mm}. Presenting goes on.");
+        OnPropertyChanged(nameof(Notices));
+    }
+
+    private static readonly TimeSpan ErrorNoticeTime = TimeSpan.FromSeconds(60);
 
     /// <summary>A check row with a Show but no slide (CHK-003): the app opens the Service Editor with that Show selected.</summary>
     public event Action<Id<Service>, Id<ServiceItem>>? EditItemRequested;
@@ -362,10 +413,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed,
-    /// Actions paused for the current item, reopened after a crash (SAFE-005), drafts waiting (SAFE-004).
+    /// Actions paused for the current item, reopened after a crash (SAFE-005), drafts waiting (SAFE-004), an error caught
+    /// and logged (SAFE-006).
     /// </summary>
     public IReadOnlyList<string> Notices =>
-        [.. new[] { reopenNotice, placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null, draftsNotice }.OfType<string>()];
+        [.. new[] { errorNotice, reopenNotice, placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null, draftsNotice }.OfType<string>()];
 
     private bool CurrentItemHasAudio => State is { Current: { } current, CurrentRemoved: false } && Row(current.ItemId)?.HasAudio == true;
 
@@ -408,8 +460,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.LibraryUnavailable -= OnLibraryUnavailable;
         composition.PlacementChanged -= OnPlacementChanged;
         composition.SecondTicked -= OnSecond;
+        composition.LibraryProblemsChanged -= OnProblemsChanged;
         if (remote is not null)
             remote.StatusChanged -= OnRemoteStatus;
+        if (errors is not null)
+            errors.Caught -= ShowError;
         Check.OpenRequested -= OpenWarning;
         Detach();
     }
@@ -567,6 +622,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private void OnSecond()
     {
         if (pending.Count > 0) OnPropertyChanged(nameof(PendingText));
+        if (errorNotice is not null && composition.Clock.Now >= errorNoticeUntil)
+        {
+            errorNotice = null;
+            OnPropertyChanged(nameof(Notices));
+        }
         NotifyEndLiveArmed();
     }
 

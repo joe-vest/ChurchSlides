@@ -330,6 +330,22 @@ public sealed class RemoteHostTests : IAsyncDisposable
         Assert.Contains("How sweet", changed.Data);
     }
 
+    // ---- SAFE-006 ----
+
+    [Fact]
+    public async Task SAFE_006_a_throwing_remote_command_leaves_the_host_answering()
+    {
+        var (_, client) = await Start();
+        WithCookie(client);
+        commands.Fails = true;
+
+        Assert.Equal(HttpStatusCode.InternalServerError, (await client.SendAsync(Post("/api/next"))).StatusCode);
+
+        commands.Fails = false;
+        Assert.Equal(HttpStatusCode.NoContent, (await client.SendAsync(Post("/api/next"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
+    }
+
     // ---- REM-002: the port ----
 
     [Fact]
@@ -388,7 +404,8 @@ public sealed class RemoteHostTests : IAsyncDisposable
     {
         public List<string> Calls { get; } = [];
         public int Count => Calls.Count;
-        public void Next() => Calls.Add("Next");
+        public bool Fails { get; set; }
+        public void Next() => Calls.Add(Fails ? throw new InvalidOperationException("command fault") : "Next");
         public void Previous() => Calls.Add("Previous");
         public void SetScreen(ScreenState screen) => Calls.Add($"Screen {screen}");
         public void GoToSlide(Id<ServiceItem> item, Id<Slide> slide) => Calls.Add($"GoTo {item} {slide}");

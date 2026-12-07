@@ -76,7 +76,8 @@ public sealed class Composition : IDisposable
         {
             // The player and the poller run on other threads: both reach the session on this one (STATUS, C0.4b).
             audio.Ended += reason => dispatcher.BeginInvoke(() => Session?.ReportAudioEnded(reason));
-            poller = new CuePoller(audio, () => Session?.NextCueAt, new DispatcherSynchronizationContext(dispatcher), () => Session?.ReportAudioPosition());
+            poller = new CuePoller(audio, () => Session?.NextCueAt, new DispatcherSynchronizationContext(dispatcher), () => Session?.ReportAudioPosition(),
+                e => log.Error("Cue poller failed", e)); // SAFE-006
         }
         editorPlayer = editorAudio;
         if (editorAudio is not null)
@@ -95,8 +96,9 @@ public sealed class Composition : IDisposable
         Watcher = new FolderWatcher(Library.Monitor, clock);
         Watcher.Updated += update => dispatcher.BeginInvoke(() => Guard("Library update", () => ApplyLibraryUpdate(update)));
         Watcher.Unavailable += () => dispatcher.BeginInvoke(() => LibraryUnavailable?.Invoke());
+        Watcher.Failed += e => log.Error("Library watcher failed", e); // SAFE-006: it looks at everything again next tick
 
-        RenderThread = new RenderThread();
+        RenderThread = new RenderThread(e => log.Error("Render thread failed", e)); // SAFE-006
         Images = new ImageCache(paths.ImageCacheFolder, libraryFolder, ImageCacheBytes);
         Waveforms = new EditorWaveforms(new WaveformCache(paths.WaveformCacheFolder, WaveformCacheBytes), Library.Layout.Root, log.Write);
         Placement = OutputPlacement.Choose(displays, outputDisplay);
@@ -158,6 +160,9 @@ public sealed class Composition : IDisposable
 
     /// <summary>Just after each whole second, once the Timers have ticked: the operator's pending-Action line counts down (ACT-043).</summary>
     public event Action? SecondTicked;
+
+    /// <summary>The Library folder's problem files changed (LIB-009, C9.1 decision 6): read <see cref="LibraryMonitor.Problems"/> again.</summary>
+    public event Action? LibraryProblemsChanged;
 
     /// <summary>The Library folder went away; what is in memory keeps presenting.</summary>
     public event Action? LibraryUnavailable;
@@ -396,13 +401,15 @@ public sealed class Composition : IDisposable
     /// <summary>
     /// Applies a watcher update on the UI thread (decision 11): reloads the files, drops every cached model, refreshes
     /// the session and re-sends the current slide with a Cut (LIVE-040). A deleted current Service keeps presenting
-    /// from memory.
+    /// from memory. Changed problem files raise <see cref="LibraryProblemsChanged"/> (LIB-009).
     /// </summary>
     internal void ApplyLibraryUpdate(LibraryUpdate update)
     {
         var changes = Loaded.Apply(update, Library);
         if (!changes.IsEmpty)
             ApplyChanges(changes);
+        if (update.ProblemsChanged)
+            LibraryProblemsChanged?.Invoke();
     }
 
     /// <summary>

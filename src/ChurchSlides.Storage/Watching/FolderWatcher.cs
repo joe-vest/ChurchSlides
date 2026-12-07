@@ -35,6 +35,12 @@ public sealed class FolderWatcher : IDisposable
     /// <summary>The Library folder went away. Raised once; <see cref="Updated"/> follows when it is back and differs.</summary>
     public event Action? Unavailable;
 
+    /// <summary>
+    /// A pass failed with something other than a held file (SAFE-006, C9.1 decision 7). Raised on a background thread;
+    /// the watcher carries on and looks at everything again next tick.
+    /// </summary>
+    public event Action<Exception>? Failed;
+
     /// <summary>Starts watching. The caller runs <see cref="LibraryMonitor.Scan"/> first for the startup state.</summary>
     public void Start()
     {
@@ -76,9 +82,11 @@ public sealed class FolderWatcher : IDisposable
         {
             TickOnce();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
-            lock (_gate) _needsRescan = true; // a sync tool held something; look again next tick
+            lock (_gate) _needsRescan = true; // look again next tick
+            if (ex is not (IOException or UnauthorizedAccessException)) // a sync tool holding a file is expected
+                ReportFailure(ex);
         }
         finally
         {
@@ -120,6 +128,19 @@ public sealed class FolderWatcher : IDisposable
 
         var update = rescan ? _monitor.Rescan() : due.Count > 0 ? _monitor.Apply(due) : null;
         if (update is { IsEmpty: false }) Updated?.Invoke(update);
+    }
+
+    /// <summary>An exception on this timer thread would end the process, so a throwing listener is swallowed here.</summary>
+    private void ReportFailure(Exception ex)
+    {
+        try
+        {
+            Failed?.Invoke(ex);
+        }
+        catch (Exception)
+        {
+            // Nowhere left to report it.
+        }
     }
 
     private void DisposeWatcher()

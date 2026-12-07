@@ -370,6 +370,38 @@ public class WatchingTests
     }
 
     [Fact]
+    public void SAFE_006_a_throwing_watcher_pass_is_reported_and_the_next_tick_runs()
+    {
+        using var temp = new TempFolder();
+        var mine = new FolderLibrary(temp.Path);
+        Directory.CreateDirectory(temp.Path);
+        mine.Monitor.Scan();
+        var updates = new UpdateCollector();
+        var failures = new List<Exception>();
+        var first = true;
+        using var watcher = new FolderWatcher(mine.Monitor, new SystemClock(), TimeSpan.FromMilliseconds(150));
+        watcher.Updated += u =>
+        {
+            if (first)
+            {
+                first = false;
+                throw new InvalidOperationException("listener fault"); // on a timer thread this would end the process
+            }
+            updates.Add(u);
+        };
+        watcher.Failed += e => { lock (failures) failures.Add(e); };
+        watcher.Start();
+
+        var other = new FolderLibrary(temp.Path);
+        Assert.True(other.Shows.Save(Samples.Show(1), null).Succeeded);
+        Assert.True(WaitFor(() => { lock (failures) return failures.Count == 1; }));
+        Assert.IsType<InvalidOperationException>(failures[0]);
+
+        Assert.True(other.Shows.Save(Samples.Show(2), null).Succeeded);
+        Assert.True(WaitFor(() => updates.Snapshot().SelectMany(u => u.Changes).Any(c => c.Id == Samples.I<Show>(2).Value)));
+    }
+
+    [Fact]
     public void LIB_010_the_real_watcher_raises_unavailable_when_the_folder_is_deleted()
     {
         using var temp = new TempFolder();

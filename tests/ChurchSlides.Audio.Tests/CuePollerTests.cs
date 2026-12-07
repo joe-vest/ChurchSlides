@@ -65,21 +65,55 @@ public sealed class CuePollerTests
         Assert.Equal(2, context.Posts); // the Cue, then the same Cue again
     }
 
+    [Fact]
+    public void SAFE_006_a_throwing_player_position_is_logged_and_polling_goes_on()
+    {
+        var failures = new List<Exception>();
+        using var reported = new ManualResetEventSlim();
+        using var poller = new CuePoller(player, () => nextCue, context, () => reported.Set(), e => { lock (failures) failures.Add(e); });
+        player.IsPlaying = true;
+        player.PositionFails = true;
+
+        poller.Wake(); // on a background thread an exception would end the process
+        Assert.True(SpinWait.SpinUntil(() => { lock (failures) return failures.Count > 0; }, 5000));
+        Assert.False(reported.IsSet);
+
+        player.PositionFails = false;
+        Assert.True(reported.Wait(5000)); // it polled again
+        lock (failures)
+            Assert.IsType<InvalidOperationException>(failures[0]);
+    }
+
     private sealed class CountingContext : SynchronizationContext
     {
-        public int Posts { get; private set; }
+        private int posts;
+
+        public int Posts => Volatile.Read(ref posts);
 
         public override void Post(SendOrPostCallback d, object? state)
         {
-            Posts++;
+            Interlocked.Increment(ref posts);
             d(state);
         }
     }
 
     private sealed class FakePlayer : IAudioPlayer
     {
-        public TimeSpan Position { get; set; }
-        public bool IsPlaying { get; set; }
+        private TimeSpan position;
+
+        public TimeSpan Position
+        {
+            get => PositionFails ? throw new InvalidOperationException("position fault") : position;
+            set => position = value;
+        }
+
+        private volatile bool positionFails;
+        private volatile bool isPlaying;
+
+        /// <summary>Read on the poller's thread in the SAFE-006 test.</summary>
+        public bool PositionFails { get => positionFails; set => positionFails = value; }
+
+        public bool IsPlaying { get => isPlaying; set => isPlaying = value; }
 
         public event Action<AudioEndReason>? Ended { add { } remove { } }
 

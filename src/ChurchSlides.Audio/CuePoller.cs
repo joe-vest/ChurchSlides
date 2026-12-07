@@ -11,10 +11,14 @@ public sealed class CuePoller : IDisposable
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(10);
 
+    /// <summary>After a failed look, so a fault that stays doesn't write the log 100 times a second.</summary>
+    private static readonly TimeSpan FailurePause = TimeSpan.FromSeconds(1);
+
     private readonly IAudioPlayer player;
     private readonly Func<TimeSpan?> nextCueAt;
     private readonly SynchronizationContext context;
     private readonly Action report;
+    private readonly Action<Exception>? failed;
     private readonly AutoResetEvent wake = new(false);
     private Thread? thread;
     private volatile bool disposed;
@@ -24,12 +28,16 @@ public sealed class CuePoller : IDisposable
 
     /// <param name="nextCueAt">The playing track's next Cue in file time (the session's <c>NextCueAt</c>); read on the poller's thread.</param>
     /// <param name="context">The UI thread's context: <paramref name="report"/> runs there.</param>
-    public CuePoller(IAudioPlayer player, Func<TimeSpan?> nextCueAt, SynchronizationContext context, Action report)
+    /// <param name="failed">
+    /// A look that threw (SAFE-006, C9.1 decision 7), called on the poller's thread; it then pauses and polls again.
+    /// </param>
+    public CuePoller(IAudioPlayer player, Func<TimeSpan?> nextCueAt, SynchronizationContext context, Action report, Action<Exception>? failed = null)
     {
         this.player = player;
         this.nextCueAt = nextCueAt;
         this.context = context;
         this.report = report;
+        this.failed = failed;
     }
 
     /// <summary>Audio started: poll until it stops. Starts the thread the first time.</summary>
@@ -81,14 +89,39 @@ public sealed class CuePoller : IDisposable
         return true;
     }
 
+    /// <summary>An exception on this thread would end the process, so a failed look is reported and polling goes on.</summary>
     private void Run()
     {
         while (!disposed)
         {
-            if (Poll())
+            bool playing;
+            try
+            {
+                playing = Poll();
+            }
+            catch (Exception e)
+            {
+                Report(e);
+                Thread.Sleep(FailurePause);
+                continue;
+            }
+
+            if (playing)
                 Thread.Sleep(Interval);
             else
                 wake.WaitOne();
+        }
+    }
+
+    private void Report(Exception e)
+    {
+        try
+        {
+            failed?.Invoke(e);
+        }
+        catch (Exception)
+        {
+            // Nowhere left to report it.
         }
     }
 }
