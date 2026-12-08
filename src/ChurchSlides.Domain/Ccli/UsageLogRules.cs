@@ -6,20 +6,29 @@ namespace ChurchSlides.Domain.Ccli;
 public static class UsageLogRules
 {
     /// <summary>
-    /// Reportable Shows in Service order: a Show Reference whose Show is found, or a Show Copy (its own metadata), that
-    /// isn't public domain and has a CCLI number (CCLI-002). Placeholders, Scripture and missing Shows are left out.
-    /// Displayed or not doesn't matter (DEC-011).
+    /// Every Show the Service holds, in Service order: a Show Reference whose Show is found, or a Show Copy (its own
+    /// metadata), of every Kind (CCLI-011). Placeholders, Scripture and missing Shows are left out. Displayed or not
+    /// doesn't matter (DEC-011). A Show Copy counts for the Show it was forked from, when it has one.
     /// </summary>
-    public static IEnumerable<Show> Reportable(Service service, Func<Id<Show>, Show?> findShow) =>
-        service.Items
-            .Select(item => item switch
+    public static IEnumerable<(Show Show, Id<Show> CatalogId)> Logged(Service service, Func<Id<Show>, Show?> findShow)
+    {
+        foreach (var item in service.Items)
+        {
+            switch (item)
             {
-                ShowReferenceItem reference => findShow(reference.ShowId),
-                ShowCopyItem copy => copy.LocalShow,
-                _ => null,
-            })
-            .OfType<Show>()
-            .Where(show => show.Metadata is { IsPublicDomain: false, CcliSongNumber: { } number } && !string.IsNullOrWhiteSpace(number));
+                case ShowReferenceItem reference when findShow(reference.ShowId) is { } show:
+                    yield return (show, show.Id);
+                    break;
+                case ShowCopyItem copy:
+                    yield return (copy.LocalShow, copy.OriginShowId ?? copy.LocalShow.Id);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>Not public domain and with a CCLI number (CCLI-002).</summary>
+    private static bool IsReportable(Show show) =>
+        show.Metadata is { IsPublicDomain: false, CcliSongNumber: { } number } && !string.IsNullOrWhiteSpace(number);
 
     /// <summary>The log for the Service as it is now, dated with the Service's date (CCLI-012).</summary>
     public static ServiceUsageLog Build(Service service, Func<Id<Show>, Show?> findShow, DateTimeOffset loggedAt) => new()
@@ -30,13 +39,14 @@ public static class UsageLogRules
         LoggedAt = loggedAt,
         Entries =
         [
-            .. Reportable(service, findShow).Select(show => new UsageLogEntry
+            .. Logged(service, findShow).Select(x => new UsageLogEntry
             {
-                ShowId = show.Id,
-                Title = show.Title,
-                Authors = show.Metadata!.Authors,
-                Copyright = show.Metadata.Copyright,
-                CcliSongNumber = show.Metadata.CcliSongNumber!.Trim(),
+                ShowId = x.CatalogId,
+                Title = x.Show.Title,
+                Authors = x.Show.Metadata?.Authors,
+                Copyright = x.Show.Metadata?.Copyright,
+                CcliSongNumber = string.IsNullOrWhiteSpace(x.Show.Metadata?.CcliSongNumber) ? null : x.Show.Metadata.CcliSongNumber.Trim(),
+                Reportable = IsReportable(x.Show),
             }),
         ],
     };

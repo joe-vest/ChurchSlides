@@ -486,7 +486,7 @@ public sealed class SettingsViewModelTests : IDisposable
         ServiceName = $"Service {service}",
         ServiceDate = date,
         LoggedAt = DateTimeOffset.UnixEpoch,
-        Entries = [new UsageLogEntry { ShowId = new Id<Show>(Guid.NewGuid()), Title = title, Authors = "Writer", CcliSongNumber = number }],
+        Entries = [new UsageLogEntry { ShowId = new Id<Show>(Guid.NewGuid()), Title = title, Authors = "Writer", CcliSongNumber = number, Reportable = true }],
     };
 
     [Fact]

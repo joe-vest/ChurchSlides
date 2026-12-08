@@ -1,4 +1,5 @@
 using ChurchSlides.App.Catalog;
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
 using ChurchSlides.Storage.Samples;
@@ -217,5 +218,73 @@ public sealed class CatalogViewModelTests : IDisposable
         Vm.CategoriesRequested += () => asked++;
         Vm.CategoriesCommand.Execute(null);
         Assert.Equal(1, asked);
+    }
+
+    // ---- CAT-009: the usage figures (C10.4 decision 6) ----
+
+    private ServiceUsageLog UsageLog(int service, DateOnly date, params string[] titles) => new()
+    {
+        ServiceId = new Id<Service>(new Guid(service, 0, 0, new byte[8])),
+        ServiceName = $"Service {service}",
+        ServiceDate = date,
+        LoggedAt = h.Clock.Now,
+        Entries = [.. titles.Select(t => new UsageLogEntry { ShowId = h.ShowTitled(t).Id, Title = t })],
+    };
+
+    private ShowSearchRow Row(string title) => Vm.Search.Results.Single(r => r.Title == title);
+
+    [Fact]
+    public async Task CAT_009_catalog_loads_figures_on_open_with_today_from_the_clock()
+    {
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(1, new DateOnly(2025, 12, 1), "Welcome", "Doxology")).Succeeded);
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(2, new DateOnly(2026, 12, 6), "Welcome")).Succeeded);
+        Assert.Null(Row("Welcome").TimesUsed); // blank until read
+
+        await Vm.LoadUsageAsync();
+
+        Assert.Equal((new DateOnly(2026, 12, 6), 1), (Row("Welcome").LastUsed, Row("Welcome").TimesUsed)); // 1 Dec 2025 is before 8 Dec 2025
+        Assert.Equal((new DateOnly(2025, 12, 1), 0), (Row("Doxology").LastUsed, Row("Doxology").TimesUsed));
+        Assert.Null(Row("Benediction").LastUsed);
+
+        h.Clock.Now = new DateTimeOffset(2026, 11, 30, 9, 0, 0, TimeSpan.Zero);
+        await Vm.LoadUsageAsync();
+        Assert.Equal(2, Row("Welcome").TimesUsed);
+    }
+
+    [Fact]
+    public async Task CAT_009_a_saved_log_updates_an_open_Catalog()
+    {
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(1, new DateOnly(2026, 11, 29), "Welcome")).Succeeded);
+        await Vm.LoadUsageAsync();
+
+        Vm.OnUsageLogSaved(UsageLog(2, new DateOnly(2026, 12, 6), "Welcome", "Doxology"));
+        Assert.Equal((new DateOnly(2026, 12, 6), 2), (Row("Welcome").LastUsed, Row("Welcome").TimesUsed));
+
+        Vm.OnUsageLogSaved(UsageLog(2, new DateOnly(2026, 12, 6), "Doxology")); // the same Service, its song swapped
+        Assert.Equal((new DateOnly(2026, 11, 29), 1), (Row("Welcome").LastUsed, Row("Welcome").TimesUsed));
+        Assert.Equal(1, Row("Doxology").TimesUsed);
+    }
+
+    [Fact]
+    public async Task CAT_009_a_log_saved_while_reading_is_kept()
+    {
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(1, new DateOnly(2026, 11, 29), "Welcome")).Succeeded);
+        Vm.OnUsageLogSaved(UsageLog(1, new DateOnly(2026, 11, 29), "Doxology")); // newer than the file read below
+
+        await Vm.LoadUsageAsync();
+
+        Assert.Null(Row("Welcome").TimesUsed);
+        Assert.Equal(1, Row("Doxology").TimesUsed);
+    }
+
+    [Fact]
+    public async Task CAT_009_reading_the_logs_writes_the_count_and_time_to_the_log()
+    {
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(1, new DateOnly(2026, 11, 29), "Welcome")).Succeeded);
+        Assert.True(h.Library.UsageLogs.Save(UsageLog(2, new DateOnly(2026, 12, 6), "Welcome")).Succeeded);
+
+        await Vm.LoadUsageAsync();
+
+        Assert.Matches(@"^Usage figures: 2 logs in \d+ ms$", Assert.Single(h.Log));
     }
 }

@@ -5,7 +5,7 @@ using ChurchSlides.Domain.Model;
 namespace ChurchSlides.Domain.Ccli;
 
 /// <summary>
-/// The CCLI report (CCLI-020): one row per CCLI song number over the Services dated in a range, Uses counting distinct
+/// The CCLI report (CCLI-020): reportable entries only, one row per CCLI song number over the Services dated in a range, Uses counting distinct
 /// Services. Title and Authors come from the entry with the latest Service date. Sorted by Title. RFC 4180 quoting, CRLF.
 /// </summary>
 public static class UsageCsv
@@ -21,8 +21,8 @@ public static class UsageCsv
     {
         var rows = logs
             .Where(log => log.ServiceDate >= from && log.ServiceDate <= to)
-            .SelectMany(log => log.Entries.Select(entry => (log, entry)))
-            .GroupBy(x => x.entry.CcliSongNumber, StringComparer.OrdinalIgnoreCase)
+            .SelectMany(log => log.Entries.Where(entry => entry.Reportable).Select(entry => (log, entry)))
+            .GroupBy(x => x.entry.CcliSongNumber ?? "", StringComparer.OrdinalIgnoreCase)
             .Select(group =>
             {
                 var latest = group.MaxBy(x => x.log.ServiceDate).entry;

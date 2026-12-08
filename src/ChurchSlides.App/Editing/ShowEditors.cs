@@ -39,10 +39,16 @@ public sealed class ShowEditors : IDisposable
 
         var prompts = new CatalogPrompts();
         CatalogWindow? window = null;
-        var vm = new CatalogViewModel(composition.Loaded, composition.Search, composition.Catalog(IsOpen), prompts, IsOpen, id => Open(id, window!));
+        var vm = new CatalogViewModel(composition.Loaded, composition.Search, composition.Catalog(IsOpen), prompts, IsOpen, id => Open(id, window!),
+            composition.Library.UsageLogs, composition.Clock, log.Write);
         window = new CatalogWindow(vm);
         prompts.Owner = window;
-        window.Closed += (_, _) => catalog = null;
+        composition.UsageLogSaved += vm.OnUsageLogSaved; // C10.4 decision 6
+        window.Closed += (_, _) =>
+        {
+            composition.UsageLogSaved -= vm.OnUsageLogSaved;
+            catalog = null;
+        };
         catalog = window;
         window.Show();
     }

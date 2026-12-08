@@ -39,6 +39,9 @@ public sealed class UsageLogRecorder : IDisposable
         OnState(session.State);
     }
 
+    /// <summary>After a log is written (C10.4 decision 6), on the thread that changed the state.</summary>
+    public event Action<ServiceUsageLog>? Saved;
+
     public void Dispose() => _session.StateChanged -= OnState;
 
     private void OnState(PresentationState state)
@@ -57,6 +60,7 @@ public sealed class UsageLogRecorder : IDisposable
             _last = log;
             var result = _logs.Save(log);
             if (!result.Succeeded) _log($"CCLI log for {state.Service.Name}: not saved ({result.Outcome} {result.Error}).");
+            else Saved?.Invoke(log);
         }
         catch (Exception ex)
         {

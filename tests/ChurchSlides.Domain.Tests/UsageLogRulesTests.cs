@@ -4,7 +4,7 @@ using ChurchSlides.Domain.Serialization;
 
 namespace ChurchSlides.Domain.Tests;
 
-/// <summary>What goes into a Service's CCLI usage log (CCLI-002, CCLI-011, CCLI-012, CCLI-014, DEC-011).</summary>
+/// <summary>What goes into a Service's CCLI usage log (CCLI-002, CCLI-011, CCLI-012, CCLI-014, DEC-011): every found Show, reportable or not..</summary>
 public class UsageLogRulesTests
 {
     private static readonly DateOnly Day = new(2026, 12, 6);
@@ -28,31 +28,64 @@ public class UsageLogRulesTests
 
     private static Func<Id<Show>, Show?> Catalog(params Show[] shows) => id => shows.FirstOrDefault(s => s.Id == id);
 
+    private static int Number(Id<Show> id) => int.Parse(id.ToString()[^12..], System.Globalization.CultureInfo.InvariantCulture);
+
     private static IEnumerable<int> Logged(Service service, Func<Id<Show>, Show?> find) =>
-        UsageLogRules.Build(service, find, Noon).Entries.Select(e => int.Parse(e.ShowId.ToString()[^12..], System.Globalization.CultureInfo.InvariantCulture));
+        UsageLogRules.Build(service, find, Noon).Entries.Select(e => Number(e.ShowId));
+
+    private static Show Presentation(int n) => new()
+    {
+        Id = Fx.I<Show>(n),
+        Title = $"Talk {n}",
+        Kind = ShowKind.Presentation,
+        CategoryId = Fx.I<Category>(2),
+        CopyrightPlacement = CopyrightPlacement.None,
+    };
 
     [Fact]
-    public void CCLI_002_public_domain_and_blank_numbers_are_left_out()
+    public void CCLI_011_every_found_Show_of_every_Kind_is_logged_with_a_reportable_flag()
     {
-        var find = Catalog(Song(1), Song(2, publicDomain: true), Song(3, ccli: "  "), Song(4, ccli: null), Song(5) with { Metadata = null });
+        var log = UsageLogRules.Build(Service(Ref(11, 1), Ref(12, 2)), Catalog(Song(1, ccli: "111"), Presentation(2)), Noon);
 
-        Assert.Equal([1], Logged(Service(Ref(11, 1), Ref(12, 2), Ref(13, 3), Ref(14, 4), Ref(15, 5)), find));
+        Assert.Equal([(1, true), (2, false)], log.Entries.Select(e => (Number(e.ShowId), e.Reportable)));
+        Assert.Equal(["111", null], log.Entries.Select(e => e.CcliSongNumber));
     }
 
     [Fact]
-    public void CCLI_011_placeholders_scripture_and_missing_shows_are_left_out_and_a_copy_uses_its_own_metadata()
+    public void CCLI_011_public_domain_and_numberless_Shows_are_logged_not_reportable()
     {
-        var copy = new ShowCopyItem { Id = Fx.I<ServiceItem>(12), LocalShow = Song(2, ccli: "222"), OriginShowId = Fx.I<Show>(1) };
+        var find = Catalog(Song(1), Song(2, publicDomain: true), Song(3, ccli: "  "), Song(4, ccli: null), Song(5) with { Metadata = null });
+
+        var log = UsageLogRules.Build(Service(Ref(11, 1), Ref(12, 2), Ref(13, 3), Ref(14, 4), Ref(15, 5)), find, Noon);
+
+        Assert.Equal([1, 2, 3, 4, 5], log.Entries.Select(e => Number(e.ShowId)));
+        Assert.Equal([true, false, false, false, false], log.Entries.Select(e => e.Reportable));
+        Assert.Equal(["100", "100", null, null, null], log.Entries.Select(e => e.CcliSongNumber));
+    }
+
+    [Fact]
+    public void CCLI_011_placeholders_scripture_and_missing_Shows_are_still_left_out()
+    {
         var service = Service(
             Ref(11, 1),
-            copy,
             new PlaceholderItem { Id = Fx.I<ServiceItem>(13), Placeholder = new PlaceholderSpec { Label = "Song" } },
             new ScriptureItem { Id = Fx.I<ServiceItem>(14), Scripture = new ScriptureSpec { BibleId = "kjv", Reference = "John 3:16" } },
             Ref(15, 9));
 
-        var log = UsageLogRules.Build(service, Catalog(Song(1, ccli: "111")), Noon);
+        Assert.Equal([1], Logged(service, Catalog(Song(1))));
+    }
 
-        Assert.Equal(["111", "222"], log.Entries.Select(e => e.CcliSongNumber));
+    [Fact]
+    public void CCLI_011_a_Show_Copy_is_logged_with_its_own_metadata_and_its_origin_Show_Id()
+    {
+        var forked = new ShowCopyItem { Id = Fx.I<ServiceItem>(12), LocalShow = Song(2, ccli: "222") with { Title = "Forked" }, OriginShowId = Fx.I<Show>(1) };
+        var made = new ShowCopyItem { Id = Fx.I<ServiceItem>(13), LocalShow = Song(3, ccli: "333") };
+
+        var log = UsageLogRules.Build(Service(forked, made), Catalog(Song(1, ccli: "111")), Noon);
+
+        Assert.Equal([1, 3], log.Entries.Select(e => Number(e.ShowId)));
+        Assert.Equal(["222", "333"], log.Entries.Select(e => e.CcliSongNumber));
+        Assert.Equal("Forked", log.Entries[0].Title);
     }
 
     [Fact]
@@ -74,7 +107,7 @@ public class UsageLogRulesTests
         Assert.Equal(Day, log.ServiceDate);
         Assert.Equal(Noon, log.LoggedAt);
         var entry = Assert.Single(log.Entries);
-        Assert.Equal(new UsageLogEntry { ShowId = Fx.I<Show>(1), Title = "Song 1", Authors = "Writer", Copyright = "2020 Music", CcliSongNumber = "7654321" }, entry);
+        Assert.Equal(new UsageLogEntry { ShowId = Fx.I<Show>(1), Title = "Song 1", Authors = "Writer", Copyright = "2020 Music", CcliSongNumber = "7654321", Reportable = true }, entry);
     }
 
     [Fact]

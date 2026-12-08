@@ -176,6 +176,9 @@ public sealed class Composition : IDisposable
     /// <summary>The Output moved to another display or size (LIVE-002, ARCH 7.5).</summary>
     public event Action<OutputPlacement>? PlacementChanged;
 
+    /// <summary>This computer wrote a Service's usage log while Live (C10.4 decision 6), on the UI thread: an open Catalog recounts.</summary>
+    public event Action<ServiceUsageLog>? UsageLogSaved;
+
     /// <summary>The connected displays changed (<see cref="SetDisplays"/>), for the Settings window's list (LIVE-001).</summary>
     public event Action? DisplaysChanged;
 
@@ -234,6 +237,7 @@ public sealed class Composition : IDisposable
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
         lastSessionRecorder = new LastSessionRecorder(session, lastSession, clock, log.Write); // SAFE-005
         usageLog = new UsageLogRecorder(session, Library.UsageLogs, Loaded.FindShow, clock, log.Write); // CCLI-010
+        usageLog.Saved += saved => dispatcher.BeginInvoke(() => UsageLogSaved?.Invoke(saved)); // C10.4 decision 6
         session.StateChanged += OnState;
         session.AudioChanged += OnAudio;
         session.PendingActionsChanged += OnPendingActions;

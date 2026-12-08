@@ -1,11 +1,15 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Ccli;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
+using ChurchSlides.Storage;
 using ChurchSlides.Storage.Search;
 
 namespace ChurchSlides.App.Catalog;
@@ -13,7 +17,9 @@ namespace ChurchSlides.App.Catalog;
 /// <summary>
 /// The Catalog window (C2.4 decisions 2-7; CAT-007): the search and the buttons, each through
 /// <see cref="CatalogOperations"/>. A Show open in an editor is changed there, not here (decision 6). The list follows
-/// every Library change, ours included (decision 16), through <see cref="OnLibraryChanged"/>. Use on the UI thread.
+/// every Library change, ours included (decision 16), through <see cref="OnLibraryChanged"/>. The usage figures (CAT-009)
+/// are read by <see cref="LoadUsageAsync"/> when the window opens and follow this computer's Live logs through
+/// <see cref="OnUsageLogSaved"/> (C10.4 decision 6). Use on the UI thread.
 /// </summary>
 public sealed class CatalogViewModel : ObservableObject
 {
@@ -23,22 +29,35 @@ public sealed class CatalogViewModel : ObservableObject
     private readonly Func<Id<Show>, bool> isOpenInEditor;
     private readonly Action<Id<Show>> openEditor;
     private readonly IRelayCommand[] needSelection;
+    private readonly IUsageLogRepository usageLogs;
+    private readonly IClock clock;
+    private readonly Action<string> log;
+    private readonly Dictionary<Id<Service>, ServiceUsageLog> logsByService = [];
+    private readonly Dictionary<Id<Service>, ServiceUsageLog> savedHere = []; // since the window opened, newer than any file read
+    private bool usageRead;
 
     /// <param name="openEditor">Opens the Show in its editor, or brings that editor forward.</param>
+    /// <param name="log">Writes a line to app.log.</param>
     public CatalogViewModel(
         LoadedLibrary loaded,
         ICatalogSearch search,
         CatalogOperations operations,
         ICatalogPrompts prompts,
         Func<Id<Show>, bool> isOpenInEditor,
-        Action<Id<Show>> openEditor)
+        Action<Id<Show>> openEditor,
+        IUsageLogRepository usageLogs,
+        IClock clock,
+        Action<string> log)
     {
+        this.usageLogs = usageLogs;
+        this.clock = clock;
+        this.log = log;
         this.loaded = loaded;
         this.operations = operations;
         this.prompts = prompts;
         this.isOpenInEditor = isOpenInEditor;
         this.openEditor = openEditor;
-        Search = new ShowSearchViewModel(search, () => loaded.Categories, loaded.FindShow);
+        Search = new ShowSearchViewModel(search, () => loaded.Categories, loaded.FindShow, usageColumns: true);
 
         NewSongCommand = new RelayCommand(() => New(ShowKind.Song, "New Song"));
         NewPresentationCommand = new RelayCommand(() => New(ShowKind.Presentation, "New Presentation"));
@@ -83,6 +102,47 @@ public sealed class CatalogViewModel : ObservableObject
         Search.Refresh();
         Refreshed?.Invoke();
     }
+
+    /// <summary>
+    /// Reads every usage log on a background task (C10.4 decision 6); the columns stay blank until then. A log this
+    /// computer saved meanwhile wins over the file read.
+    /// </summary>
+    public async Task LoadUsageAsync()
+    {
+        UsageLogLoad read;
+        TimeSpan elapsed;
+        try
+        {
+            (read, elapsed) = await Task.Run(() =>
+            {
+                var watch = Stopwatch.StartNew();
+                return (usageLogs.LoadAll(), watch.Elapsed);
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log($"Usage figures: not read ({e.Message})."); // the columns stay blank
+            return;
+        }
+        log(string.Create(CultureInfo.InvariantCulture, $"Usage figures: {read.Logs.Count} logs in {elapsed.TotalMilliseconds:F0} ms"));
+
+        logsByService.Clear();
+        foreach (var file in read.Logs) logsByService[file.ServiceId] = file;
+        foreach (var (id, saved) in savedHere) logsByService[id] = saved;
+        usageRead = true;
+        Recount();
+    }
+
+    /// <summary>This computer wrote a Service's log while Live: it replaces that Service's log in the figures.</summary>
+    public void OnUsageLogSaved(ServiceUsageLog saved)
+    {
+        savedHere[saved.ServiceId] = saved;
+        logsByService[saved.ServiceId] = saved;
+        if (usageRead) Recount();
+    }
+
+    private void Recount() =>
+        Search.SetUsage(UsageStatistics.Figures(logsByService.Values, DateOnly.FromDateTime(clock.Now.DateTime)));
 
     private bool HasSelection() => Search.Selected is not null;
 

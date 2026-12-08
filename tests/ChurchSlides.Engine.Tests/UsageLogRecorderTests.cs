@@ -40,7 +40,8 @@ public sealed class UsageLogRecorderTests : IDisposable
         return (session, new UsageLogRecorder(session, logs ?? Logs, id => shows.GetValueOrDefault(id), clock, log.Add));
     }
 
-    private string[] Numbers() => [.. Logs.Load(I<Service>(1))!.Entries.Select(e => e.CcliSongNumber)];
+    /// <summary>The reportable entries' numbers; the public domain hymn is logged too, not reportable (CCLI-011).</summary>
+    private string[] Numbers() => [.. Logs.Load(I<Service>(1))!.Entries.Where(e => e.Reportable).Select(e => e.CcliSongNumber!)];
 
     [Fact]
     public void MODE_003_rehearsing_writes_nothing()
@@ -157,6 +158,36 @@ public sealed class UsageLogRecorderTests : IDisposable
     }
 
     [Fact]
+    public void CCLI_010_saved_is_raised_after_a_write_and_not_when_unchanged()
+    {
+        var (session, recorder) = Start();
+        using var _ = recorder;
+        var saved = new List<ServiceUsageLog>();
+        recorder.Saved += saved.Add;
+
+        session.StartPresenting(ServiceMode.Live, Operator);
+        session.Next(Operator);
+        session.StopPresenting(Operator);
+        session.StartPresenting(ServiceMode.Live, Operator);
+
+        Assert.True(UsageLogRules.SameContent(Logs.Load(I<Service>(1))!, Assert.Single(saved)));
+        Assert.Equal(3, saved[0].Entries.Length); // the hymn too
+    }
+
+    [Fact]
+    public void CCLI_010_saved_is_not_raised_when_the_save_fails()
+    {
+        var (session, recorder) = Start(new FailingLogs());
+        using var _ = recorder;
+        var saved = 0;
+        recorder.Saved += _ => saved++;
+
+        session.StartPresenting(ServiceMode.Live, Operator);
+
+        Assert.Equal(0, saved);
+    }
+
+    [Fact]
     public void SAFE_006_CCLI_010_a_failed_save_is_logged_and_presenting_goes_on()
     {
         var (session, recorder) = Start(new FailingLogs());
@@ -191,7 +222,7 @@ public sealed class UsageLogRecorderTests : IDisposable
 
         Assert.Empty(LogFiles());
 
-        // At church: start in Rehearse, switch to Live mid-service. One file, the two CCLI songs, not the hymn.
+        // At church: start in Rehearse, switch to Live mid-service. One file; the two CCLI songs reportable, the hymn not.
         var church = Open(1);
         using (new UsageLogRecorder(church, Logs, loaded.FindShow, clock, log.Add))
         {

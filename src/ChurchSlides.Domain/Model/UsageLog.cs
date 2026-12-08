@@ -17,16 +17,23 @@ public sealed record ServiceUsageLog
 
     [JsonRequired] public DateTimeOffset LoggedAt { get; init; }
 
-    /// <summary>One per reportable Show, in Service order (CCLI-011).</summary>
+    /// <summary>One per found Show, of every Kind, in Service order (CCLI-011); <see cref="UsageLogEntry.Reportable"/> marks the ones for the CSV.</summary>
     [JsonRequired] public ImmutableArray<UsageLogEntry> Entries { get; init; } = [];
 }
 
-/// <summary>One reportable Show as it was when logged (CCLI-014).</summary>
+/// <summary>One Show as it was when logged (CCLI-014).</summary>
 public sealed record UsageLogEntry
 {
+    /// <summary>The Catalog Show: for a Show Copy, the Show it was forked from when it has one (C10.4 decision 3).</summary>
     [JsonRequired] public Id<Show> ShowId { get; init; }
+
     [JsonRequired] public string Title { get; init; } = "";
     public string? Authors { get; init; }
     public string? Copyright { get; init; }
-    [JsonRequired] public string CcliSongNumber { get; init; } = "";
+
+    /// <summary>Trimmed; left out when the Show has none. A reportable entry always has one.</summary>
+    public string? CcliSongNumber { get; init; }
+
+    /// <summary>Counts in the CCLI report (CCLI-002, CCLI-020): not public domain and with a CCLI number.</summary>
+    [JsonRequired] public bool Reportable { get; init; }
 }

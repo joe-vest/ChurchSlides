@@ -10,7 +10,7 @@ public class UsageCsvTests
     private static readonly DateOnly To = new(2026, 12, 6);
 
     private static UsageLogEntry Entry(string number, string title, string? authors = "Writer") =>
-        new() { ShowId = Fx.I<Show>(1), Title = title, Authors = authors, CcliSongNumber = number };
+        new() { ShowId = Fx.I<Show>(1), Title = title, Authors = authors, CcliSongNumber = number, Reportable = true };
 
     private static ServiceUsageLog Log(int service, DateOnly date, params UsageLogEntry[] entries) => new()
     {
@@ -87,5 +87,21 @@ public class UsageCsvTests
     {
         Assert.Equal([0xEF, 0xBB, 0xBF], UsageCsv.Encoding.GetPreamble());
         Assert.Equal("CCLI Song Number,Title,Authors,Uses\r\n", UsageCsv.Write([], From, To));
+    }
+
+    [Fact]
+    public void CCLI_020_only_reportable_entries_are_exported()
+    {
+        var logs = new[]
+        {
+            Log(1, To,
+                Entry("111", "Morning Light"),
+                new UsageLogEntry { ShowId = Fx.I<Show>(2), Title = "Welcome" },
+                Entry("222", "Amazing Grace") with { Reportable = false }),
+        };
+
+        var lines = Lines(UsageCsv.Write(logs, From, To));
+
+        Assert.Equal(["CCLI Song Number,Title,Authors,Uses", "111,Morning Light,Writer,1"], lines);
     }
 }

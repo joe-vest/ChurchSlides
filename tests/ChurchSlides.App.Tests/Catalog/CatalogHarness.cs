@@ -1,6 +1,7 @@
 using ChurchSlides.App.Catalog;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -24,7 +25,7 @@ internal sealed class CatalogHarness : IDisposable
         Loaded = LoadedLibrary.Load(Library);
         Search.Load(Loaded.Shows);
         Operations = new CatalogOperations(Library, Loaded, new FileDraftStore(new LocalDataPaths(Path.Combine(root, "Local"))), OpenInEditor.Contains, OnChanged);
-        ViewModel = new CatalogViewModel(Loaded, Search, Operations, Prompts, OpenInEditor.Contains, Opened.Add);
+        ViewModel = new CatalogViewModel(Loaded, Search, Operations, Prompts, OpenInEditor.Contains, Opened.Add, Library.UsageLogs, Clock, Log.Add);
     }
 
     public FolderLibrary Library { get; }
@@ -34,6 +35,10 @@ internal sealed class CatalogHarness : IDisposable
     public CatalogViewModel ViewModel { get; }
     public FakeCatalogPrompts Prompts { get; } = new();
     public HashSet<Id<Show>> OpenInEditor { get; } = [];
+    public HarnessClock Clock { get; } = new();
+
+    /// <summary>The app.log lines.</summary>
+    public List<string> Log { get; } = [];
 
     /// <summary>The Shows the view-model asked to open in (or bring forward in) an editor.</summary>
     public List<Id<Show>> Opened { get; } = [];
@@ -57,6 +62,11 @@ internal sealed class CatalogHarness : IDisposable
         }
         ViewModel.OnLibraryChanged();
     }
+}
+
+internal sealed class HarnessClock : IClock
+{
+    public DateTimeOffset Now { get; set; } = new(2026, 12, 8, 9, 0, 0, TimeSpan.Zero);
 }
 
 /// <summary>Answers the Catalog's questions from queues and records what was asked.</summary>

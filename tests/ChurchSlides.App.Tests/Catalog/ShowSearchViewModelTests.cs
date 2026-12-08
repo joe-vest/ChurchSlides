@@ -1,4 +1,6 @@
+using System.Globalization;
 using ChurchSlides.App.Catalog;
+using ChurchSlides.Domain.Ccli;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
@@ -310,5 +312,167 @@ public sealed class ShowSearchViewModelTests : IDisposable
 
         Assert.Null(Search.Tag.Tag);
         Assert.Equal(SampleLibrary.AmazingGraceId, Search.Selected?.ShowId);
+    }
+
+    // ---- CAT-009: the usage columns and sorting (C10.4 decisions 7, 8) ----
+
+    private void Use(params (string Title, DateOnly LastUsed, int TimesUsed)[] uses) =>
+        Search.SetUsage(uses.ToDictionary(u => h.ShowTitled(u.Title).Id, u => new ShowUseFigures(u.LastUsed, u.TimesUsed)));
+
+    private ShowSearchRow RowOf(string title) => Search.Results.Single(r => r.Title == title);
+
+    private static readonly string[] AllTitles = ["Amazing Grace", "Benediction", "Catechism", "Communion liturgy A", "Communion liturgy B", "Doxology", "Morning Light", "River of Grace", "Sermon outline", "Service countdown", "Welcome"];
+
+    [Fact]
+    public void CAT_009_usage_columns_only_in_the_Catalog()
+    {
+        Assert.True(Search.UsageColumns);
+        Assert.False(new ShowSearchViewModel(h.Search, () => h.Loaded.Categories, h.Loaded.FindShow).UsageColumns);
+    }
+
+    [Fact]
+    public void CAT_009_figures_fill_rows_and_never_used_is_blank()
+    {
+        Use(("Morning Light", new DateOnly(2026, 12, 6), 3), ("Doxology", new DateOnly(2024, 5, 5), 0));
+
+        var light = RowOf("Morning Light");
+        Assert.Equal(new DateOnly(2026, 12, 6), light.LastUsed);
+        Assert.Equal(3, light.TimesUsed);
+        Assert.Equal(new DateOnly(2026, 12, 6).ToString("d MMM yyyy", CultureInfo.CurrentCulture), light.LastUsedText);
+        Assert.Equal("3", light.TimesUsedText);
+        Assert.Equal("0", RowOf("Doxology").TimesUsedText);
+        var never = RowOf("Welcome");
+        Assert.Null(never.LastUsed);
+        Assert.Null(never.TimesUsed);
+        Assert.Equal("", never.LastUsedText);
+        Assert.Equal("", never.TimesUsedText);
+    }
+
+    [Fact]
+    public void CAT_009_sort_by_last_used_both_directions_never_used_last()
+    {
+        Use(("Welcome", new DateOnly(2026, 12, 6), 5), ("Doxology", new DateOnly(2026, 6, 7), 2), ("Morning Light", new DateOnly(2026, 11, 29), 3));
+
+        Search.SortBy(ShowSort.LastUsed);
+        Assert.Equal(ShowSort.LastUsed, Search.Sort);
+        Assert.True(Search.SortDescending);
+        Assert.Equal(["Welcome", "Morning Light", "Doxology", "Amazing Grace", "Benediction"], Titles()[..5]);
+        Assert.Equal("Last used ▼", Search.LastUsedHeader);
+
+        Search.SortBy(ShowSort.LastUsed);
+        Assert.False(Search.SortDescending);
+        Assert.Equal(["Doxology", "Morning Light", "Welcome", "Amazing Grace", "Benediction"], Titles()[..5]);
+        Assert.Equal("Last used ▲", Search.LastUsedHeader);
+    }
+
+    [Fact]
+    public void CAT_009_sort_by_times_used_both_directions_never_used_last()
+    {
+        Use(("Welcome", new DateOnly(2026, 12, 6), 5), ("Doxology", new DateOnly(2026, 6, 7), 2), ("Morning Light", new DateOnly(2026, 11, 29), 3));
+
+        Search.SortBy(ShowSort.TimesUsed);
+        Assert.Equal(["Welcome", "Morning Light", "Doxology", "Amazing Grace"], Titles()[..4]);
+
+        Search.SortBy(ShowSort.TimesUsed);
+        Assert.Equal(["Doxology", "Morning Light", "Welcome", "Amazing Grace"], Titles()[..4]);
+        Assert.Equal("Service countdown", Titles()[^1]); // never-used Shows stay below, by title
+    }
+
+    [Fact]
+    public void CAT_009_used_but_0_in_12_months_sorts_above_never_used()
+    {
+        Use(("Welcome", new DateOnly(2024, 5, 5), 0), ("Doxology", new DateOnly(2026, 6, 7), 2));
+
+        Search.SortBy(ShowSort.TimesUsed);
+        Assert.Equal(["Doxology", "Welcome", "Amazing Grace"], Titles()[..3]);
+
+        Search.SortBy(ShowSort.TimesUsed);
+        Assert.Equal(["Welcome", "Doxology", "Amazing Grace"], Titles()[..3]);
+    }
+
+    [Fact]
+    public void CAT_009_sort_holds_while_typing_and_keeps_the_selection()
+    {
+        Use(("River of Grace", new DateOnly(2026, 12, 6), 1), ("Amazing Grace", new DateOnly(2026, 6, 7), 1));
+        Search.SortBy(ShowSort.LastUsed);
+        Search.Selected = RowOf("Amazing Grace");
+
+        Search.Text = "grace";
+
+        Assert.Equal(["River of Grace", "Amazing Grace"], Titles()[..2]);
+        Assert.Equal("Amazing Grace", Search.Selected?.Title);
+
+        Search.Kind = Search.Kinds[1];
+        Assert.Equal(ShowSort.LastUsed, Search.Sort);
+        Assert.Equal("Amazing Grace", Search.Selected?.Title);
+    }
+
+    [Fact]
+    public void CAT_009_sort_by_title_kind_and_category_both_directions_ties_by_title()
+    {
+        Search.SortBy(ShowSort.Title);
+        Assert.Equal(AllTitles, Titles());
+        Assert.Equal("Title ▲", Search.TitleHeader);
+        Search.SortBy(ShowSort.Title);
+        Assert.Equal(AllTitles.Reverse(), Titles());
+        Assert.Equal("Title ▼", Search.TitleHeader);
+
+        Search.SortBy(ShowSort.Kind);
+        string[] presentations = ["Benediction", "Catechism", "Communion liturgy A", "Communion liturgy B", "Sermon outline", "Service countdown", "Welcome"];
+        string[] songs = ["Amazing Grace", "Doxology", "Morning Light", "River of Grace"];
+        Assert.Equal([.. presentations, .. songs], Titles());
+        Search.SortBy(ShowSort.Kind);
+        Assert.Equal([.. songs, .. presentations], Titles());
+
+        Search.SortBy(ShowSort.Category);
+        var byCategory = Search.Results.Select(r => r.Category).ToArray();
+        Assert.Equal(byCategory.Order(StringComparer.CurrentCultureIgnoreCase), byCategory);
+        Assert.Equal(["Amazing Grace", "Doxology"], Search.Results.Where(r => r.Category == "Hymns").Select(r => r.Title));
+        Search.SortBy(ShowSort.Category);
+        byCategory = [.. Search.Results.Select(r => r.Category)];
+        Assert.Equal(byCategory.OrderDescending(StringComparer.CurrentCultureIgnoreCase), byCategory);
+        Assert.Equal(["Amazing Grace", "Doxology"], Search.Results.Where(r => r.Category == "Hymns").Select(r => r.Title));
+    }
+
+    [Fact]
+    public void CAT_009_a_third_click_returns_to_the_search_order()
+    {
+        Search.Text = "grace";
+        var searchOrder = Titles();
+
+        Search.SortBy(ShowSort.Title);
+        Search.SortBy(ShowSort.Title);
+        Assert.NotEqual(searchOrder, Titles());
+        Search.SortBy(ShowSort.Title);
+
+        Assert.Equal(ShowSort.Search, Search.Sort);
+        Assert.Equal(searchOrder, Titles());
+        Assert.Equal("Title", Search.TitleHeader);
+    }
+
+    [Fact]
+    public void CAT_009_another_column_starts_at_its_first_click()
+    {
+        Search.SortBy(ShowSort.Title);
+        Search.SortBy(ShowSort.Title); // Title Z-A
+
+        Search.SortBy(ShowSort.Kind);
+
+        Assert.Equal(ShowSort.Kind, Search.Sort);
+        Assert.False(Search.SortDescending);
+        Assert.Equal("Title", Search.TitleHeader);
+        Assert.Equal("Kind ▲", Search.KindHeader);
+    }
+
+    [Fact]
+    public void CAT_004_search_order_keeps_title_matches_above_lyric_matches()
+    {
+        Search.Text = "grace";
+        Search.SortBy(ShowSort.Title);
+        Search.SortBy(ShowSort.Title);
+        Search.SortBy(ShowSort.Title);
+
+        Assert.Equal(["Amazing Grace", "River of Grace"], Titles()[..2]);
+        Assert.All(Search.Results.Skip(2), r => Assert.Equal(ShowSearchViewModel.InLyrics, r.MatchNote));
     }
 }

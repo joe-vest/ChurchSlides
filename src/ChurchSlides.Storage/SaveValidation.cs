@@ -140,8 +140,14 @@ public static class SaveValidation
     public static IReadOnlyList<string> Validate(ServiceState state) =>
         state.ServiceId.IsEmpty ? ["Service state: the Service Id is empty."] : [];
 
-    public static IReadOnlyList<string> Validate(ServiceUsageLog log) =>
-        log.ServiceId.IsEmpty ? ["CCLI log: the Service Id is empty."] : [];
+    public static IReadOnlyList<string> Validate(ServiceUsageLog log)
+    {
+        var problems = new List<string>();
+        if (log.ServiceId.IsEmpty) problems.Add("CCLI log: the Service Id is empty.");
+        foreach (var entry in log.Entries.Where(e => e.Reportable && string.IsNullOrWhiteSpace(e.CcliSongNumber)))
+            problems.Add($"CCLI log: \"{entry.Title}\" is reportable but has no CCLI number.");
+        return problems;
+    }
 
     /// <summary>VAR-001, TMR-001: valid characters, and no two names of a kind the same, ignoring case.</summary>
     private static void CheckNameSet(IEnumerable<string> names, string kind, List<string> problems)

@@ -33,7 +33,7 @@ public static class SchemaVersions
     public const int CategoryList = 1;
     public const int LibrarySettings = 2; // C5.1c: Timers moved to the Library
     public const int ServiceState = 2; // C10.1: LogPromptDeclined gone
-    public const int ServiceUsageLog = 1;
+    public const int ServiceUsageLog = 2; // C10.4: every Show logged, with a Reportable flag (CCLI-011)
     public const int Bible = 1;
 
     public static int Current<T>()

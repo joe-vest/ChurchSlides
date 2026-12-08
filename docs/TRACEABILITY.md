@@ -33,7 +33,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5; C3.3b fill mode presets and locks Kind and Category per Placeholder; C5.2e: slide count and marks in the Service editor's search too, ServiceEditorViewModelTests.CAT_006_*) |
 | CAT-007 | MUST | C2.4 | done (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
 | CAT-008 | SHOULD | C10.2 | done (C10.2a: tags tidied, spelled as in use and sorted, ShowTagsTests.CAT_008_*; the Tag filter and tags in use in `CatalogSearch`, CatalogSearchTests.CAT_008_*; sample tags, SampleLibraryTests.CAT_008_*); C10.2b: Details Tags row (chips, Enter or comma adds, suggestions from tags in use), ShowEditorTagsTests.CAT_008_* and ShowEditorWindowTests.CAT_008_*; Tag drop-down, locked to All while a Placeholder is filled, ShowSearchViewModelTests.CAT_008_* and ServiceWindowTests.SVC_031_*; owner checklist C10.2 |
-| CAT-009 | SHOULD | C10.4 | todo (raised from COULD, FRD v0.5) |
+| CAT-009 | SHOULD | C10.4 | done (C10.4: `UsageStatistics`, Catalog Last used and Times used columns, five sortable headers; UsageStatisticsTests.CAT_009_*, ShowSearchViewModelTests.CAT_009_*, CatalogViewModelTests.CAT_009_*) |
 | SHOW-001 | MUST | C2.4 | done (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; C2.4c: editor buttons, Ctrl+Up/Down, drag and drop, empty Shows, ShowEditorShellTests.SHOW_001_*, ShowEditorWindowTests.SHOW_001_*) |
 | SHOW-002 | MUST | C2.4 | done (C2.4a: ShowSlides.SetLabel; C2.4c: label field, never rendered, ShowEditorShellTests.SHOW_002_*; C2.7: FRD wording "Slide title") |
 | SHOW-003 | MUST | C2.4 | done (C2.4c: Details tab, Save refuses an empty title, ShowEditorShellTests.SHOW_003_*) |
@@ -187,14 +187,14 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CCLI-004 | MUST | C1.2, C1.3c, C2.6 | logic done (C1.2a; cued Shows ignore stale skips C1.3c); C2.6b: Copyright format setting and Reset to default, SettingsViewModelTests.CCLI_004_*; C3.1b: the Template copyright box tick, TemplateEditorViewModelTests.CCLI_004_* |
 | CCLI-005 | MUST | C1.2 | logic done (C1.2a); UI in a later chunk |
 | CCLI-010 | MUST | C6.1 | done (amended 2026-12-06: written while Live, no dialog; C6.1: `UsageLogRecorder`, UsageLogRecorderTests.CCLI_010_*, AS_07_*) |
-| CCLI-011 | MUST | C6.1, C10.4 | done for C6.1 (UsageLogRulesTests.CCLI_011_*, DEC_011_*); C10.4: every Show logged with a reportable flag (FRD v0.5), todo |
+| CCLI-011 | MUST | C6.1, C10.4 | done for C6.1 (UsageLogRulesTests.CCLI_011_*, DEC_011_*); C10.4: done, every Show logged with a reportable flag, a Show Copy under its origin Id (UsageLogRulesTests.CCLI_011_*) |
 | CCLI-012 | MUST | C6.1 | done (C6.1: UsageLogRulesTests.CCLI_012_*) |
 | CCLI-013 | MUST | C6.1 | done (C6.1: `logs/ccli/{serviceId}.json`, UsageLogRepositoryTests.CCLI_013_*) |
-| CCLI-014 | MUST | C6.1, C10.4 | done for C6.1 (snapshot entries, UsageLogRulesTests.CCLI_012_CCLI_014_*, UsageLogRepositoryTests.CCLI_014_*); C10.4: the reportable flag (FRD v0.5), todo |
+| CCLI-014 | MUST | C6.1, C10.4 | done for C6.1 (snapshot entries, UsageLogRulesTests.CCLI_012_CCLI_014_*, UsageLogRepositoryTests.CCLI_014_*); C10.4: done, the reportable flag, log schema 2 with migration (UsageLogRepositoryTests.CCLI_014_*) |
 | CCLI-015 | MUST | C6.1 | done (C6.1: UsageLogRepositoryTests.CCLI_015_*) |
 | CCLI-016 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-017 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
-| CCLI-020 | MUST | C6.1 | done (C6.1: `UsageCsv`, Settings ▸ Library ▸ CCLI report, UsageCsvTests.CCLI_020_*, SettingsViewModelTests.CCLI_020_*, UsageLogRecorderTests.AS_07_*); C10.4: reportable entries only (FRD v0.5), todo |
+| CCLI-020 | MUST | C6.1 | done (C6.1: `UsageCsv`, Settings ▸ Library ▸ CCLI report, UsageCsvTests.CCLI_020_*, SettingsViewModelTests.CCLI_020_*, UsageLogRecorderTests.AS_07_*); C10.4: done, reportable entries only (UsageCsvTests.CCLI_020_only_reportable_entries_are_exported) |
 | CCLI-021 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.3 plan: Q-005 resolved, CCLI-020 columns kept) |
 | CCLI-022 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
 | CCLI-023 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |

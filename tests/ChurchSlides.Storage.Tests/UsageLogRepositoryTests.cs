@@ -1,5 +1,6 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Serialization;
 using static ChurchSlides.Storage.Tests.Samples;
 
 namespace ChurchSlides.Storage.Tests;
@@ -15,7 +16,7 @@ public class UsageLogRepositoryTests
         ServiceName = "Sunday",
         ServiceDate = new DateOnly(2026, 12, 6),
         LoggedAt = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.Zero),
-        Entries = [.. numbers.Select((n, i) => new UsageLogEntry { ShowId = I<Show>(i + 1), Title = $"Song {n}", CcliSongNumber = n })],
+        Entries = [.. numbers.Select((n, i) => new UsageLogEntry { ShowId = I<Show>(i + 1), Title = $"Song {n}", CcliSongNumber = n, Reportable = true })],
     };
 
     [Fact]
@@ -66,7 +67,7 @@ public class UsageLogRepositoryTests
         Assert.True(library.Shows.Save(Show(1, "Old title"), null).Succeeded);
         Assert.True(library.UsageLogs.Save(Log(1, "111") with
         {
-            Entries = [new UsageLogEntry { ShowId = I<Show>(1), Title = "Old title", CcliSongNumber = "111" }],
+            Entries = [new UsageLogEntry { ShowId = I<Show>(1), Title = "Old title", CcliSongNumber = "111", Reportable = true }],
         }).Succeeded);
 
         Assert.True(library.Shows.Save(Show(1, "New title"), library.Shows.Load(I<Show>(1))!.Stamp).Succeeded);
@@ -107,6 +108,59 @@ public class UsageLogRepositoryTests
         using var temp = new TempFolder();
 
         Assert.Equal(SaveOutcome.Invalid, new FolderLibrary(temp.Path).UsageLogs.Save(Log() with { ServiceId = default(Id<Service>) }).Outcome);
+        Assert.Empty(temp.Files());
+    }
+
+    [Fact]
+    public void CCLI_014_a_version_1_log_reads_with_every_entry_reportable()
+    {
+        using var temp = new TempFolder();
+        var path = temp.Combine("logs", "ccli", $"{I<Service>(1)}.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, $$"""
+            { "schemaVersion": 1, "data": {
+              "serviceId": "{{I<Service>(1)}}", "serviceName": "Sunday", "serviceDate": "2026-06-07",
+              "loggedAt": "2026-06-07T10:00:00+00:00",
+              "entries": [ { "showId": "{{I<Show>(1)}}", "title": "Morning Light", "ccliSongNumber": "7654321" } ] } }
+            """);
+        var before = File.ReadAllText(path);
+        var library = new FolderLibrary(temp.Path);
+
+        var entry = Assert.Single(Assert.Single(library.UsageLogs.LoadAll().Logs).Entries);
+
+        Assert.True(entry.Reportable);
+        Assert.Equal("7654321", entry.CcliSongNumber);
+        Assert.Equal(before, File.ReadAllText(path)); // loading never rewrites
+    }
+
+    [Fact]
+    public void CCLI_014_reportable_and_ccli_number_round_trip()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        var log = Log(1, "111") with
+        {
+            Entries = [.. Log(1, "111").Entries, new UsageLogEntry { ShowId = I<Show>(2), Title = "Welcome", Reportable = false }],
+        };
+
+        Assert.True(library.UsageLogs.Save(log).Succeeded);
+
+        var back = library.UsageLogs.Load(I<Service>(1))!;
+        Assert.Equal(log.Entries.ToArray(), back.Entries.ToArray());
+        var text = File.ReadAllText(temp.Combine("logs", "ccli", $"{I<Service>(1)}.json"));
+        Assert.Contains($"\"schemaVersion\": {SchemaVersions.ServiceUsageLog}", text, StringComparison.Ordinal);
+        Assert.Single(text.Split("ccliSongNumber")[1..]); // left out for the Show without one
+    }
+
+    [Fact]
+    public void CCLI_014_a_reportable_entry_without_a_number_is_not_saved()
+    {
+        using var temp = new TempFolder();
+        var log = Log(1) with { Entries = [new UsageLogEntry { ShowId = I<Show>(1), Title = "Song", Reportable = true }] };
+
+        var result = new FolderLibrary(temp.Path).UsageLogs.Save(log);
+
+        Assert.Equal(SaveOutcome.Invalid, result.Outcome);
         Assert.Empty(temp.Files());
     }
 }

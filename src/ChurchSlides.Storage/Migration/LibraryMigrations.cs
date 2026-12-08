@@ -33,7 +33,15 @@ public static class LibraryMigrations
             new MigrationStep<Show>(1, _ => { }), // C10.2: slides may now have "labelColor", audio "volume" (SHOW-009, AUD-023)
             new MigrationStep<Service>(4, _ => { }), // C10.2: Show Copies and generated slides are whole Shows
             new MigrationStep<ServiceTemplate>(4, _ => { }),
+            new MigrationStep<ServiceUsageLog>(1, MarkReportable), // C10.4: every Show logged (CCLI-011)
         ]);
+    }
+
+    /// <summary>C10.4 decision 1: a version 1 log held only reportable Shows (CAT-009 counts just those).</summary>
+    private static void MarkReportable(JsonObject data)
+    {
+        if (data["entries"] is not JsonArray entries) return;
+        foreach (var entry in entries.OfType<JsonObject>()) entry["reportable"] = true;
     }
 
     /// <summary>C7.2 decision 1: each Scripture Item gains an empty label and loses its verses-per-slide setting.</summary>

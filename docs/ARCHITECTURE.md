@@ -237,7 +237,9 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 
 `ServiceMode` has no effect except on CCLI logging (MODE-003). It lives in the **Service state file** `service-state/{id}.json` (LIB-013, D-10; its own folder, because the Service repository loads every `.json` file in `services/`), together with check dismissals. The presentation session writes that file directly, so they never collide with an open Service draft or trigger the LIB-006 overwrite prompt. The last write wins. `StartPresenting(service, mode)` writes the Mode (MODE-005), and `SetMode` (Rehearse → Live while presenting, MODE-002) writes the switch.
 
-Logging is best effort (C6.1, DEC-011): no dialogs and no safety nets. `UsageLogRecorder` (Engine, beside `ServiceStateRecorder`) watches the session: while presenting in Live it builds the Service's log (`UsageLogRules`, Domain) on each state change and writes `logs/ccli/{serviceId}.json` atomically only when the content differs from its last write, replacing any prior file for that Service (CCLI-010, CCLI-013). A failed write is logged and never stops presenting. The CSV export (`UsageCsv`, Domain) reads all log files in a date range and groups by CCLI number, counting distinct Services (CCLI-020).
+Logging is best effort (C6.1, DEC-011): no dialogs and no safety nets. `UsageLogRecorder` (Engine, beside `ServiceStateRecorder`) watches the session: while presenting in Live it builds the Service's log (`UsageLogRules`, Domain) on each state change and writes `logs/ccli/{serviceId}.json` atomically only when the content differs from its last write, replacing any prior file for that Service (CCLI-010, CCLI-013). A failed write is logged and never stops presenting. The log holds every found Show of every Kind in Service order (Show References and Show Copies; a copy's entry carries its origin Show's Id, C10.4), each with a `Reportable` flag (not public domain, with a CCLI number; CCLI-002, CCLI-011). The CSV export (`UsageCsv`, Domain) reads all log files in a date range, keeps the reportable entries and groups by CCLI number, counting distinct Services (CCLI-020).
+
+The Catalog's usage figures (CAT-009, C10.4) come from the same logs: `UsageStatistics.Figures` (Domain) gives each Show its Last used (latest Service date) and Times used (distinct Services dated from a year before today, `IClock`), counting every entry. The Catalog reads all logs on a background task each time it opens and writes the count and time to app.log; `UsageLogRecorder.Saved` updates an open Catalog with this computer's own Live logs. Logs synced from another computer show at the next opening. No index or cache file.
 
 ### 6.7 Pre-service check (CHK)
 
@@ -359,6 +361,7 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 - Search-as-you-type is a linear scan over a few thousand short strings. That runs in a millisecond or two, with no need for an inverted index. Title hits rank above lyric hits (CAT-004).
 - One `ICatalogSearch` is used by the Catalog, "add to Service", and "fill Placeholder" (CAT-006), the last with Category/Kind filters pre-applied.
 - Memory: lyrics for 2,000 Songs is only a few MB.
+- The Catalog's list adds Last used and Times used columns from the usage logs (ARCH 6.6), and sorts by Title, Kind, Category, Last used or Times used; a third click on a header goes back to the search ranking (CAT-009, C10.4). The Service Editor's search has neither.
 
 ### 9.3 Scripture (SCR)
 

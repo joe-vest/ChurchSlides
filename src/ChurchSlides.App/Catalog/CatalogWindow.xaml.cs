@@ -14,7 +14,11 @@ public partial class CatalogWindow : Window
         DataContext = vm;
         SearchView.Chosen += () => vm.EditCommand.Execute(null);
         vm.CategoriesRequested += OpenCategories;
-        Loaded += (_, _) => SearchView.FocusBox();
+        Loaded += async (_, _) =>
+        {
+            SearchView.FocusBox();
+            await vm.LoadUsageAsync(); // CAT-009: the usage columns fill in when read
+        };
         Closed += (_, _) => vm.CategoriesRequested -= OpenCategories;
     }
 
