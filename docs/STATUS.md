@@ -56,7 +56,7 @@ Last updated: 2026-12-08 (C10.1 done; C9.2a done; owner review of deferred items
 | C9.4 | Acceptance run | todo |
 | C9.5 | Optional imports | replaced by C10.7 and C10.8 (owner, 2026-12-07) |
 | C10.1 | Small fixes before release (TMR-009 format, Missing show title, display list, drop `LogPromptDeclined`) | plan agreed 2026-12-08 (docs/plans/C10.1.md; question A as proposed). Done: `TimerFormat` writes `0:ss` and `-0:05` (golden `timer-slot` at `0:42`); `ShowReferenceItem.ShowTitle` set by every way a reference is made and refreshed on every save (`ShowTitles.Refresh`; `EditSession.BeforeSave`, `ServiceOperations.SaveNew`, `ScriptureItems.GenerateMissing`, `ServiceCopying.ToTemplate`), shown beside Missing show in the editor, operator list and remote, "3. Missing show: *title*." in the check; the sample's missing Show is "Song from another computer"; Settings display list follows `Composition.DisplaysChanged`; schema steps Service 4, Service Template 4, Service state 2 (`logPromptDeclined` removed); 735 domain, 407 engine, 222 storage, 131 rendering, 679 app tests |
-| C10.2 | Tags and Slide title colors (one Show schema step) | todo |
+| C10.2 | Tags and Slide title colors (one Show schema step), split C10.2a (schema step and headless rules), C10.2b (Tags UI), C10.2c (title colors UI and the remote) | plan agreed 2026-12-08 (docs/plans/C10.2.md; questions A-C as proposed). Next: C10.2a |
 | C10.3 | Audio fade-out and per-song volume | todo |
 | C10.4 | Usage statistics | todo |
 | C10.5 | Text outline | todo |
