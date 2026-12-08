@@ -55,7 +55,7 @@ Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase
 | C9.3 | Packaging, split C9.3a (prep: publish script, ReadyToRun for x86-64-v1, icon, version stamp) and C9.3b (release: installer or zip, first-run guide, update procedure) | todo. C9.3a after C9.2a; C9.3b waits for Phase 10 |
 | C9.4 | Acceptance run | todo |
 | C9.5 | Optional imports | replaced by C10.7 and C10.8 (owner, 2026-12-07) |
-| C10.1 | Small fixes before release (TMR-009 format, Missing show title, display list, drop `LogPromptDeclined`) | todo |
+| C10.1 | Small fixes before release (TMR-009 format, Missing show title, display list, drop `LogPromptDeclined`) | plan agreed 2026-12-08 (docs/plans/C10.1.md; question A as proposed) |
 | C10.2 | Tags and Slide title colors (one Show schema step) | todo |
 | C10.3 | Audio fade-out and per-song volume | todo |
 | C10.4 | Usage statistics | todo |
