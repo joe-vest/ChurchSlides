@@ -2,6 +2,7 @@ using ChurchSlides.Domain;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Editing;
@@ -77,6 +78,38 @@ public sealed class ShowEditorWindowTests : IDisposable
         Click("NumberingButton");
         Assert.Equal((null, 1), (editor.Model.Paragraphs[0].List, editor.Model.Paragraphs[0].Indent));
         Assert.Equal(false, Checked("NumberingButton"));
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
+    public void CAT_008_the_Details_tab_adds_a_tag_on_Enter_and_removes_it_with_its_cross() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(new CatalogShowTarget(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!), composition.Loaded, prompts, tagsInUse: composition.Search.Tags);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        FindAll<TabItem>(window).Single(t => (string)t.Header == "Details").IsSelected = true;
+        var box = (TextBox)window.FindName("TagBox");
+        Dispatching.Until(() => box.IsVisible);
+
+        box.Text = "mor";
+        Dispatching.Until(() => ((ListBox)window.FindName("TagSuggestionList")).IsVisible);
+        void Press(Key key) =>
+            box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(box)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        Press(Key.Down);
+        Press(Key.Enter);
+
+        Assert.Equal(["Communion", "Morning"], vm.Tags);
+        Assert.Equal("", box.Text);
+        Dispatching.Until(() => FindAll<Button>(window).Count(b => b.Tag is "Morning") == 1);
+
+        FindAll<Button>(window).Single(b => b.Tag is "Morning").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Equal(["Communion"], vm.Tags);
 
         prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();

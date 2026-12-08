@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Storage.Search;
 
@@ -8,6 +9,8 @@ namespace ChurchSlides.App.Catalog;
 public sealed record KindFilter(string Label, ShowKind? Kind);
 
 public sealed record CategoryFilter(string Label, Id<Category>? Id);
+
+public sealed record TagFilter(string Label, string? Tag);
 
 /// <summary>
 /// A Show in the results. <see cref="MatchNote"/> says why it matched when that isn't its title (CAT-004).
@@ -68,6 +71,7 @@ public sealed class ShowSearchViewModel : ObservableObject
     public const string CcliNumber = "CCLI number";
 
     private static readonly CategoryFilter AllCategories = new("All", null);
+    private static readonly TagFilter AllTags = new("All", null);
 
     private readonly ICatalogSearch search;
     private readonly Func<IReadOnlyList<Category>> categories;
@@ -76,12 +80,15 @@ public sealed class ShowSearchViewModel : ObservableObject
     private KindFilter kind;
     private CategoryFilter category = AllCategories;
     private IReadOnlyList<CategoryFilter> categoryFilters = [];
+    private TagFilter tag = AllTags;
+    private IReadOnlyList<TagFilter> tagFilters = [];
+    private bool canChangeTag = true;
     private IReadOnlyList<ShowSearchRow> results = [];
     private ShowSearchRow? selected;
     private bool canChangeKind = true;
     private bool canChangeCategory = true;
     private string? fillLine;
-    private (string Text, KindFilter Kind, CategoryFilter Category, bool CanChangeKind, bool CanChangeCategory)? beforeFill;
+    private (string Text, KindFilter Kind, CategoryFilter Category, TagFilter Tag, bool CanChangeKind, bool CanChangeCategory)? beforeFill;
 
     /// <param name="categories">The Library's Categories by name.</param>
     /// <param name="findShow">The loaded Show for a hit, for its slide count and marks (C5.2e).</param>
@@ -130,6 +137,30 @@ public sealed class ShowSearchViewModel : ObservableObject
         }
     }
 
+    /// <summary>"All", then the tags in use (CAT-008, C10.2 decision 11).</summary>
+    public IReadOnlyList<TagFilter> Tags
+    {
+        get => tagFilters;
+        private set => SetProperty(ref tagFilters, value);
+    }
+
+    /// <summary>One tag at a time; "All" while a Placeholder is filled (C10.2 decision 12).</summary>
+    public TagFilter Tag
+    {
+        get => tag;
+        set
+        {
+            if (canChangeTag && value is not null && SetProperty(ref tag, value)) Run();
+        }
+    }
+
+    /// <summary>False while a Placeholder is filled: Placeholders don't filter by tag (C10.2 decision 12).</summary>
+    public bool CanChangeTag
+    {
+        get => canChangeTag;
+        private set => SetProperty(ref canChangeTag, value);
+    }
+
     /// <summary>False after <see cref="Lock"/> (CAT-006).</summary>
     public bool CanChangeFilters => canChangeKind && canChangeCategory;
 
@@ -168,14 +199,17 @@ public sealed class ShowSearchViewModel : ObservableObject
     /// <summary>
     /// Fill mode for a Placeholder (SVC-031, SVC-032, CAT-006): the text is cleared and the filters set to the
     /// Placeholder's and locked; a filter it leaves at "Any" stays changeable. <see cref="ExitFill"/> puts the search
-    /// back as it was. Called again for another Placeholder, it keeps the first "before".
+    /// back as it was. The tag filter goes to "All" and is locked (C10.2 decision 12). Called again for another
+    /// Placeholder, it keeps the first "before".
     /// </summary>
     /// <param name="categoryDeleted">The Placeholder's Category no longer exists: it counts as "Any" and the line says so.</param>
     public void EnterFill(string label, ShowKind? kindFilter, Id<Category>? categoryFilter, bool categoryDeleted)
     {
-        beforeFill ??= (text, kind, category, canChangeKind, canChangeCategory);
+        beforeFill ??= (text, kind, category, tag, canChangeKind, canChangeCategory);
         text = "";
         OnPropertyChanged(nameof(Text));
+        SetTag(AllTags);
+        CanChangeTag = false;
         SetFilters(kindFilter, categoryDeleted ? null : categoryFilter);
         SetLocks(kindFilter is null, categoryFilter is null || categoryDeleted);
         FillLine = $"Fill \"{label}\"" + (categoryDeleted ? " (its Category was deleted)" : "");
@@ -189,6 +223,8 @@ public sealed class ShowSearchViewModel : ObservableObject
         FillLine = null;
         text = before.Text;
         OnPropertyChanged(nameof(Text));
+        CanChangeTag = true;
+        SetTag(Tags.FirstOrDefault(t => SameTag(t, before.Tag)) ?? AllTags);
         SetFilters(before.Kind.Kind, before.Category.Id);
         SetLocks(before.CanChangeKind, before.CanChangeCategory);
     }
@@ -211,7 +247,10 @@ public sealed class ShowSearchViewModel : ObservableObject
         OnPropertyChanged(nameof(CanChangeFilters));
     }
 
-    /// <summary>After a Library change (CAT-005): the Category filters and results again, keeping the selection.</summary>
+    /// <summary>
+    /// After a Library change (CAT-005): the Category and Tag filters and results again, keeping the selection. A picked
+    /// tag no Show has any more falls back to "All", as a deleted Category does.
+    /// </summary>
     public void Refresh()
     {
         Categories = [AllCategories, .. categories().Select(c => new CategoryFilter(c.Name, c.Id))];
@@ -221,8 +260,19 @@ public sealed class ShowSearchViewModel : ObservableObject
             category = same; // a deleted or renamed Category
             OnPropertyChanged(nameof(Category));
         }
+        Tags = [AllTags, .. search.Tags().Select(t => new TagFilter(t, t))];
+        SetTag(Tags.FirstOrDefault(t => SameTag(t, tag)) ?? AllTags);
         Run();
     }
+
+    private void SetTag(TagFilter value)
+    {
+        if (value == tag) return;
+        tag = value;
+        OnPropertyChanged(nameof(Tag));
+    }
+
+    private static bool SameTag(TagFilter a, TagFilter b) => ShowTags.Comparer.Equals(a.Tag, b.Tag);
 
     /// <summary>Selects the Show, first clearing the search and any unlocked filters when they hide it.</summary>
     public void Reveal(Id<Show> id)
@@ -232,7 +282,9 @@ public sealed class ShowSearchViewModel : ObservableObject
             text = "";
             kind = Kinds[0];
             category = AllCategories;
+            tag = AllTags;
             OnPropertyChanged(nameof(Text));
+            OnPropertyChanged(nameof(Tag));
             OnPropertyChanged(nameof(Kind));
             OnPropertyChanged(nameof(Category));
             Run();
@@ -252,7 +304,7 @@ public sealed class ShowSearchViewModel : ObservableObject
     {
         var names = categories().ToDictionary(c => c.Id, c => c.Name);
         var keep = Selected?.ShowId;
-        Results = [.. search.Search(new SearchQuery(text, kind.Kind, category.Id)).Select(hit =>
+        Results = [.. search.Search(new SearchQuery(text, kind.Kind, category.Id, tag.Tag)).Select(hit =>
         {
             var show = findShow(hit.ShowId);
             return new ShowSearchRow(

@@ -293,6 +293,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Text="Title" Style="{StaticResource FieldLabel}" />
@@ -310,24 +311,52 @@
                                        Visibility="{Binding CategoryMissing, Converter={StaticResource Visible}}" />
                         </StackPanel>
 
-                        <TextBlock Grid.Row="3" Text="Authors" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Authors, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+                        <!-- CAT-008, C10.2 decision 10: chips with ×, then a box; Enter or a comma adds, suggestions from the tags in use. -->
+                        <TextBlock Grid.Row="3" Text="Tags" Style="{StaticResource FieldLabel}" VerticalAlignment="Top" Margin="0,8,12,0" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Width="360" HorizontalAlignment="Left" Margin="0,4">
+                            <ItemsControl x:Name="TagChips" ItemsSource="{Binding Tags}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#3C4043" CornerRadius="10" Padding="9,1,2,1" Margin="0,0,6,4">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                                <Button Content="×" Tag="{Binding}" Click="OnRemoveTag" ToolTip="Remove this tag" Focusable="False"
+                                                        Padding="5,0" Margin="2,0,0,0" Background="Transparent" BorderThickness="0" Foreground="#E8EAED" Cursor="Hand" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBox x:Name="TagBox" Text="{Binding TagText, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnTagKey"
+                                     ToolTip="Type a tag and press Enter. A comma also adds it." />
+                            <ListBox x:Name="TagSuggestionList" ItemsSource="{Binding TagSuggestions}" SelectedItem="{Binding SelectedSuggestion}" MaxHeight="130"
+                                     Focusable="False" PreviewMouseLeftButtonUp="OnTagSuggestionClick"
+                                     Visibility="{Binding HasTagSuggestions, Converter={StaticResource Visible}}" />
+                        </StackPanel>
 
-                        <TextBlock Grid.Row="4" Text="Copyright" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Copyright, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+                        <TextBlock Grid.Row="4" Text="Authors" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Authors, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
 
-                        <TextBlock Grid.Row="5" Text="CCLI Song Number" Style="{StaticResource FieldLabel}" />
-                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding CcliNumber, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
+                        <TextBlock Grid.Row="5" Text="Copyright" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Copyright, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
 
-                        <TextBlock Grid.Row="6" Text="Public Domain" Style="{StaticResource FieldLabel}" />
-                        <CheckBox Grid.Row="6" Grid.Column="1" IsChecked="{Binding IsPublicDomain}" Margin="0,6" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="6" Text="CCLI Song Number" Style="{StaticResource FieldLabel}" />
+                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding CcliNumber, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey" Style="{StaticResource Field}" />
 
-                        <TextBlock Grid.Row="7" Text="Copyright placement" Style="{StaticResource FieldLabel}" />
-                        <ComboBox Grid.Row="7" Grid.Column="1" x:Name="PlacementBox" SelectedValuePath="Value" SelectedValue="{Binding CopyrightPlacement}"
+                        <TextBlock Grid.Row="7" Text="Public Domain" Style="{StaticResource FieldLabel}" />
+                        <CheckBox Grid.Row="7" Grid.Column="1" IsChecked="{Binding IsPublicDomain}" Margin="0,6" VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Row="8" Text="Copyright placement" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Row="8" Grid.Column="1" x:Name="PlacementBox" SelectedValuePath="Value" SelectedValue="{Binding CopyrightPlacement}"
                                   Style="{StaticResource Field}" />
 
-                        <TextBlock Grid.Row="8" Text="Default Template" Style="{StaticResource FieldLabel}" />
-                        <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding DefaultTemplateChoices}" SelectedItem="{Binding SelectedDefaultTemplate}"
+                        <TextBlock Grid.Row="9" Text="Default Template" Style="{StaticResource FieldLabel}" />
+                        <ComboBox Grid.Row="9" Grid.Column="1" ItemsSource="{Binding DefaultTemplateChoices}" SelectedItem="{Binding SelectedDefaultTemplate}"
                                   Style="{StaticResource Field}" />
                     </Grid>
                 </ScrollViewer>

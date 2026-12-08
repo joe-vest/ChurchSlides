@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -164,6 +165,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private readonly Func<RenderModel, Task<ImageSource?>>? thumbnails;
     private readonly Func<string, MediaImport>? importImage;
     private readonly ScriptureEditing? scripture;
+    private readonly Func<IReadOnlyList<string>> tagsInUse;
     private readonly UndoHistory<Show, EditorCaret> history = new(UndoSteps, VersionedFile.Serialize);
     private readonly Dictionary<Slide, SlideInfo> infos = new(ReferenceEqualityComparer.Instance);
     private IReadOnlyList<EditorSlideRow> slides = [];
@@ -180,6 +182,9 @@ public sealed class ShowEditorViewModel : ObservableObject
     private Id<Slide>? actionOwner;
     private ActionListViewModel? actions;
     private Id<Slide>? actionsShown;
+    private string tagText = "";
+    private IReadOnlyList<string> tagSuggestions = [];
+    private string? selectedSuggestion;
 
     public ShowEditorViewModel(
         ShowEditSession session,
@@ -196,6 +201,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <param name="importImage">Copies a chosen background image into the Library (LIB-003); null turns Choose image… off.</param>
     /// <param name="audio">The Audio tab's player, file lengths and import (C4.2); null turns playback and Choose file… off.</param>
     /// <param name="scripture">The Library's Bibles for Insert Scripture (C7.3 decision 5); null turns it off.</param>
+    /// <param name="tagsInUse">The Catalog's tags, for suggestions and spelling (CAT-008, C10.2 decision 8); null means none.</param>
     public ShowEditorViewModel(
         IShowEditTarget target,
         LoadedLibrary library,
@@ -204,9 +210,11 @@ public sealed class ShowEditorViewModel : ObservableObject
         int slideIndex = 0,
         Func<string, MediaImport>? importImage = null,
         EditorAudioTools? audio = null,
-        ScriptureEditing? scripture = null)
+        ScriptureEditing? scripture = null,
+        Func<IReadOnlyList<string>>? tagsInUse = null)
     {
         this.scripture = scripture;
+        this.tagsInUse = tagsInUse ?? (() => []);
         this.target = target;
         this.library = library;
         this.prompts = prompts;
@@ -745,6 +753,88 @@ public sealed class ShowEditorViewModel : ObservableObject
         }
     }
 
+    // ---- Tags (CAT-008, C10.2 decision 10) ----
+
+    /// <summary>The Show's tags, sorted.</summary>
+    public IReadOnlyList<string> Tags => Show.Tags;
+
+    /// <summary>The tag box. A comma adds what comes before it (several tags at once), keeping the rest typed.</summary>
+    public string TagText
+    {
+        get => tagText;
+        set
+        {
+            value ??= "";
+            var comma = value.LastIndexOf(',');
+            if (comma >= 0)
+            {
+                AddTypedTags(value[..comma]);
+                value = value[(comma + 1)..];
+            }
+            if (!SetProperty(ref tagText, value)) return;
+            TagSuggestions = Suggest(value);
+        }
+    }
+
+    /// <summary>
+    /// Tags in use that start with, then contain, the typed text (ignoring case and accents) and aren't on the Show;
+    /// empty while nothing is typed.
+    /// </summary>
+    public IReadOnlyList<string> TagSuggestions
+    {
+        get => tagSuggestions;
+        private set
+        {
+            if (!SetProperty(ref tagSuggestions, value)) return;
+            SelectedSuggestion = null;
+            OnPropertyChanged(nameof(HasTagSuggestions));
+        }
+    }
+
+    public bool HasTagSuggestions => tagSuggestions.Count > 0;
+
+    /// <summary>The suggestion Enter adds instead of the typed text; null for the typed text.</summary>
+    public string? SelectedSuggestion
+    {
+        get => selectedSuggestion;
+        set => SetProperty(ref selectedSuggestion, value is not null && tagSuggestions.Contains(value) ? value : null);
+    }
+
+    /// <summary>Up and Down in the tag box: through the suggestions, Up from the first going back to the typed text.</summary>
+    public void MoveSuggestion(int step)
+    {
+        if (tagSuggestions.Count == 0) return;
+        var index = selectedSuggestion is null ? -1 : tagSuggestions.ToList().IndexOf(selectedSuggestion);
+        index = Math.Min(index + step, tagSuggestions.Count - 1);
+        SelectedSuggestion = index < 0 ? null : tagSuggestions[index];
+    }
+
+    /// <summary>
+    /// Enter, or a suggestion clicked: adds that suggestion, else the selected one, else what was typed, as one undo
+    /// step, and empties the box.
+    /// </summary>
+    public void AddTag(string? suggestion = null)
+    {
+        AddTypedTags(suggestion ?? selectedSuggestion ?? tagText);
+        TagText = "";
+    }
+
+    /// <summary>The chip's ×: one undo step.</summary>
+    public void RemoveTag(string tag) => ChangeDetails(ShowTags.Remove(Show, tag));
+
+    private void AddTypedTags(string typed) => ChangeDetails(ShowTags.Add(Show, typed, tagsInUse()));
+
+    private IReadOnlyList<string> Suggest(string typed)
+    {
+        var text = ShowTags.Tidy(typed);
+        if (text.Length == 0) return [];
+        var compare = CultureInfo.InvariantCulture.CompareInfo;
+        const CompareOptions options = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+        return [.. tagsInUse()
+            .Where(t => !Show.Tags.Contains(t, ShowTags.Comparer) && compare.IndexOf(t, text, options) >= 0)
+            .OrderBy(t => compare.IsPrefix(t, text, options) ? 0 : 1)];
+    }
+
     /// <summary>A Details field: one undo step when it changed anything.</summary>
     private void ChangeDetails(Show show)
     {
@@ -1039,7 +1129,7 @@ public sealed class ShowEditorViewModel : ObservableObject
                      nameof(SlideBackgroundIsImage), nameof(CanChooseSlideImage), nameof(SlideBackgroundDescription),
                      nameof(SlideBackgroundColor), nameof(SlideBackgroundFit), nameof(ShowTitle), nameof(Kind), nameof(Authors),
                      nameof(Copyright), nameof(CcliNumber), nameof(IsPublicDomain), nameof(CopyrightPlacement), nameof(SelectedCategory),
-                     nameof(CategoryMissing), nameof(SelectedDefaultTemplate),
+                     nameof(CategoryMissing), nameof(SelectedDefaultTemplate), nameof(Tags),
                  })
         {
             OnPropertyChanged(name);

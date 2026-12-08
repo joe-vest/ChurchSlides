@@ -99,6 +99,7 @@ public sealed class ServiceWindowTests
 
         Assert.Equal("Fill from the Catalog", Find<TextBlock>(window, "SearchHeadingText").Text);
         Assert.False(Find<ComboBox>(window, "CategoryBox").IsEnabled);
+        Assert.False(Find<ComboBox>(window, "TagBox").IsEnabled); // CAT-008
         Assert.Equal(Visibility.Visible, Find<Button>(window, "NewShowFillButton").Visibility); // SVC-036
         Assert.NotNull(window.FindName("NewShowItem"));
 

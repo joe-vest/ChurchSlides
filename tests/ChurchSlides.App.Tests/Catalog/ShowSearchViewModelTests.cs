@@ -221,4 +221,94 @@ public sealed class ShowSearchViewModelTests : IDisposable
         Assert.Equal("", row.SlidesText);
         Assert.Equal("", row.Marks);
     }
+
+    private TagFilter TagNamed(string tag) => Search.Tags.Single(t => t.Tag == tag);
+
+    [Fact]
+    public void CAT_008_the_Tag_list_is_All_then_tags_in_use()
+    {
+        Assert.Equal(["All", "Communion", "Morning"], Search.Tags.Select(t => t.Label));
+        Assert.Null(Search.Tag.Tag);
+        Assert.True(Search.CanChangeTag);
+    }
+
+    [Fact]
+    public void CAT_008_picking_a_tag_filters_the_results()
+    {
+        Search.Tag = TagNamed("Communion");
+        Assert.Equal(["Amazing Grace", "Doxology"], Titles());
+
+        Search.Text = "dox";
+        Assert.Equal(["Doxology"], Titles());
+
+        Search.Tag = Search.Tags[0];
+        Assert.Contains("Doxology", Titles());
+    }
+
+    [Fact]
+    public void CAT_008_a_tag_that_is_gone_falls_back_to_All()
+    {
+        Search.Tag = TagNamed("Morning");
+        Assert.Equal(["Morning Light"], Titles());
+
+        Replace(h.ShowTitled("Morning Light") with { Tags = [] });
+
+        Assert.Null(Search.Tag.Tag);
+        Assert.Equal(["All", "Communion"], Search.Tags.Select(t => t.Label));
+        Assert.Equal(11, Search.Results.Count);
+    }
+
+    [Fact]
+    public void CAT_008_a_new_tag_appears_in_the_list_and_the_pick_stays()
+    {
+        Search.Tag = TagNamed("Communion");
+
+        Replace(h.ShowTitled("Welcome") with { Tags = ["Advent"] });
+
+        Assert.Equal(["All", "Advent", "Communion", "Morning"], Search.Tags.Select(t => t.Label));
+        Assert.Equal("Communion", Search.Tag.Tag);
+        Assert.Equal(["Amazing Grace", "Doxology"], Titles());
+    }
+
+    [Fact]
+    public void CAT_008_filling_a_Placeholder_sets_Tag_to_All_and_locks_it()
+    {
+        Search.Tag = TagNamed("Communion");
+
+        Search.EnterFill("Response song", ShowKind.Song, null, categoryDeleted: false);
+
+        Assert.Null(Search.Tag.Tag);
+        Assert.False(Search.CanChangeTag);
+        Search.Tag = TagNamed("Morning");
+        Assert.Null(Search.Tag.Tag);
+        Assert.Contains("Amazing Grace", Titles());
+        Assert.Contains("River of Grace", Titles());
+
+        Search.ExitFill();
+
+        Assert.Equal("Communion", Search.Tag.Tag);
+        Assert.True(Search.CanChangeTag);
+        Assert.Equal(["Amazing Grace", "Doxology"], Titles());
+    }
+
+    [Fact]
+    public void CAT_008_a_locked_Kind_and_Category_leave_the_Tag_changeable()
+    {
+        Search.Lock(ShowKind.Song, null);
+
+        Assert.True(Search.CanChangeTag);
+        Search.Tag = TagNamed("Morning");
+        Assert.Equal(["Morning Light"], Titles());
+    }
+
+    [Fact]
+    public void CAT_008_Reveal_clears_the_tag_when_it_hides_the_Show()
+    {
+        Search.Tag = TagNamed("Morning");
+
+        Search.Reveal(SampleLibrary.AmazingGraceId);
+
+        Assert.Null(Search.Tag.Tag);
+        Assert.Equal(SampleLibrary.AmazingGraceId, Search.Selected?.ShowId);
+    }
 }

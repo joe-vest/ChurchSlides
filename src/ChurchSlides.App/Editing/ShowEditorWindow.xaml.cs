@@ -606,6 +606,39 @@ public partial class ShowEditorWindow : Window
         BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateSource();
     }
 
+    // ---- Tags (CAT-008) ----
+
+    private void OnTagKey(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter:
+                vm.AddTag();
+                break;
+            case Key.Down:
+                vm.MoveSuggestion(1);
+                break;
+            case Key.Up:
+                vm.MoveSuggestion(-1);
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    private void OnTagSuggestionClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is not string tag) return;
+        vm.AddTag(tag);
+        TagBox.Focus();
+    }
+
+    private void OnRemoveTag(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tag }) vm.RemoveTag(tag);
+    }
+
     // ---- Audio tab (C4.2) ----
 
     private AudioTabViewModel AudioVm => vm.Audio;

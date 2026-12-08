@@ -17,16 +17,21 @@
                 </Style>
             </TextBlock.Style>
         </TextBlock>
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <ComboBox x:Name="CategoryBox" DockPanel.Dock="Right" Width="150" Margin="6,0,0,0" ItemsSource="{Binding Categories}" DisplayMemberPath="Label"
-                      SelectedItem="{Binding Category}" IsEnabled="{Binding CanChangeCategory}" />
-            <TextBlock DockPanel.Dock="Right" Text="Category" Margin="12,0,0,0" VerticalAlignment="Center" />
-            <ComboBox DockPanel.Dock="Right" Width="120" Margin="6,0,0,0" ItemsSource="{Binding Kinds}" DisplayMemberPath="Label"
+        <TextBox x:Name="Box" DockPanel.Dock="Top" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnBoxKey"
+                 VerticalContentAlignment="Center" Padding="2,3" Margin="0,0,0,6" />
+        <!-- The filters on their own line, so three fit in the Service Editor's search column (CAT-008 added Tag). -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBlock Text="Kind" Margin="0,0,6,0" VerticalAlignment="Center" />
+            <ComboBox Width="120" Margin="0,0,12,0" ItemsSource="{Binding Kinds}" DisplayMemberPath="Label"
                       SelectedItem="{Binding Kind}" IsEnabled="{Binding CanChangeKind}" />
-            <TextBlock DockPanel.Dock="Right" Text="Kind" Margin="12,0,0,0" VerticalAlignment="Center" />
-            <TextBox x:Name="Box" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnBoxKey"
-                     VerticalContentAlignment="Center" Padding="2,3" />
-        </DockPanel>
+            <TextBlock Text="Category" Margin="0,0,6,0" VerticalAlignment="Center" />
+            <ComboBox x:Name="CategoryBox" Width="150" Margin="0,0,12,0" ItemsSource="{Binding Categories}" DisplayMemberPath="Label"
+                      SelectedItem="{Binding Category}" IsEnabled="{Binding CanChangeCategory}" />
+            <!-- CAT-008: one tag at a time; locked to All while a Placeholder is filled (C10.2 decision 12). -->
+            <TextBlock Text="Tag" Margin="0,0,6,0" VerticalAlignment="Center" />
+            <ComboBox x:Name="TagBox" Width="130" ItemsSource="{Binding Tags}" DisplayMemberPath="Label"
+                      SelectedItem="{Binding Tag}" IsEnabled="{Binding CanChangeTag}" />
+        </WrapPanel>
         <ListBox x:Name="List" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}"
                  MouseDoubleClick="OnDoubleClick" KeyDown="OnListKey" HorizontalContentAlignment="Stretch"
                  VirtualizingPanel.IsVirtualizing="True">
