@@ -70,9 +70,13 @@ public sealed class AudioTabViewModelTests : IDisposable
             remove => Inner.Ended -= value;
         }
 
-        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until) => Inner.Play(file, from, until);
+        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until, double volume) => Inner.Play(file, from, until, volume);
 
         public void Stop() => Inner.Stop();
+
+        public void FadeOut() => Inner.Stop(); // as EditorAudio's handle (C10.3 decision 9)
+
+        public void SetVolume(double volume) => Inner.SetVolume(volume);
 
         /// <summary>The operator pressed Play: the editor's playback stops first, as the composition does it.</summary>
         public void Block(bool blocked)
@@ -642,5 +646,69 @@ public sealed class AudioTabViewModelTests : IDisposable
 
         Assert.Null(tab.Peaks);
         Assert.Empty(waveforms.Cache);
+    });
+
+    // ---- AUD-023: volume, AUD-022: the editor's player cuts (C10.3 decisions 8, 9) -----------------
+
+    [Fact]
+    public void AUD_023_volume_shows_as_percent_and_is_greyed_without_audio() => Run((vm, tab) =>
+    {
+        Assert.False(tab.HasAudio); // the slider binds IsEnabled to HasAudio
+        Assert.Equal(100, tab.VolumePercent);
+
+        Attach(tab);
+        tab.SetVolume(80);
+
+        Assert.Equal(80, tab.VolumePercent); // the view shows the slider's value as 80%
+    });
+
+    [Fact]
+    public void AUD_023_setting_the_volume_is_one_undo_step() => Run((vm, tab) =>
+    {
+        Attach(tab);
+
+        tab.SetVolume(75);
+        Assert.Equal(0.75, vm.Show.Audio!.Volume);
+
+        vm.Undo();
+        Assert.Equal(1, vm.Show.Audio!.Volume);
+        Assert.Equal(100, tab.VolumePercent);
+    });
+
+    [Fact]
+    public void AUD_023_preview_volume_changes_the_playing_preview_without_an_undo_step() => Run((vm, tab) =>
+    {
+        Attach(tab);
+        tab.Play();
+
+        tab.PreviewVolume(60);
+
+        Assert.Equal("volume 60%", log[^1]);
+        Assert.Equal(1, vm.Show.Audio!.Volume);
+        Assert.Equal(100, tab.VolumePercent);
+    });
+
+    [Fact]
+    public void AUD_023_the_preview_plays_at_the_Show_volume() => Run((vm, tab) =>
+    {
+        Attach(tab);
+        tab.SetVolume(80);
+
+        tab.Play();
+
+        Assert.Equal("play media/audio/amazing-grace.mp3 0-end 80%", log[^1]);
+    });
+
+    [Fact]
+    public void AUD_023_undo_while_previewing_changes_the_preview_volume() => Run((vm, tab) =>
+    {
+        Attach(tab);
+        tab.SetVolume(50);
+        tab.Play();
+
+        vm.Undo();
+
+        Assert.Equal("volume 100%", log[^1]);
+        Assert.True(tab.IsPlaying);
     });
 }

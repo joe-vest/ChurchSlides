@@ -170,6 +170,18 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
         set => Apply(AudioEditing.SetStartAction(Show, value));
     }
 
+    /// <summary>The song's volume, 0-100 (AUD-023); 100 without audio, when the slider is greyed.</summary>
+    public int VolumePercent => (int)Math.Round((Audio?.Volume ?? 1) * 100);
+
+    /// <summary>While the slider's thumb is dragged: the playing preview follows, with no undo step (C10.3 decision 8).</summary>
+    public void PreviewVolume(int percent)
+    {
+        if (IsPlaying) tools!.Player.SetVolume(Math.Clamp(percent, 0, 100) / 100.0);
+    }
+
+    /// <summary>The slider released or moved by a key: one undo step.</summary>
+    public void SetVolume(int percent) => Apply(AudioEditing.SetVolume(Show, percent / 100.0));
+
     public TimeSpan? TrimStart => Audio?.TrimStart;
 
     public TimeSpan? TrimEnd => Audio?.TrimEnd;
@@ -398,7 +410,11 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
             peaks = null;
             LoadPeaks();
         }
-        if (IsPlaying && audio != playingTrack) Follow(audio!, position);
+        if (IsPlaying && audio != playingTrack)
+        {
+            if (audio!.Volume != playingTrack!.Volume) tools!.Player.SetVolume(audio.Volume);
+            Follow(audio, position);
+        }
         if (previewSlide is not { } preview || IndexOf(preview) < 0) previewSlide = AudioEditing.SlideAt(Show, position);
         if (audio is not { Cues.Length: > 0 }) skipNote = null;
         badTrimStart = badTrimEnd = null;
@@ -433,7 +449,7 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
         if (!CanPlay) return;
         var audio = Audio!;
         var until = AudioEditing.PlayRange(audio).Until is { } end && end > from ? end : (TimeSpan?)null;
-        var result = tools!.Player.Play(audio.MediaPath, from, until);
+        var result = tools!.Player.Play(audio.MediaPath, from, until, audio.Volume);
         playNotice = result.FailureNotice;
         if (result.IsStarted)
         {

@@ -74,7 +74,7 @@ public sealed class EditorAudio
 
         public bool IsPlaying => Owns && shared.player.IsPlaying;
 
-        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until)
+        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until, double volume)
         {
             if (shared.IsBlocked) return AudioStartResult.Failed(AudioTabViewModel.BlockedReason);
 
@@ -82,7 +82,7 @@ public sealed class EditorAudio
             if (takenFrom is not null) takenFrom.LastPosition = shared.player.Position;
             Interlocked.Increment(ref shared.playCount);
             shared.owner = this;
-            var result = shared.player.Play(file, from, until);
+            var result = shared.player.Play(file, from, until, volume);
             if (!result.IsStarted) shared.owner = null;
             takenFrom?.RaiseEnded(AudioEndReason.ReachedEnd);
             return result;
@@ -94,6 +94,14 @@ public sealed class EditorAudio
             shared.player.Stop();
             LastPosition = shared.player.Position;
             shared.owner = null;
+        }
+
+        /// <summary>The editors' player cuts at once (C10.3 decision 9): the editor stops to check where it is.</summary>
+        public void FadeOut() => Stop();
+
+        public void SetVolume(double volume)
+        {
+            if (Owns) shared.player.SetVolume(volume);
         }
 
         public void RaiseEnded(AudioEndReason reason) => Ended?.Invoke(reason);

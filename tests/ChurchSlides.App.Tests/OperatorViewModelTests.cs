@@ -669,12 +669,12 @@ public sealed class OperatorViewModelTests : IDisposable
             Assert.Equal("Play", vm.PlayAudioLabel);
 
             vm.PlayAudioCommand.Execute(null);
-            vm.NextItemCommand.Execute(null); // the operator moves on: audio stops (DEC-020)
+            vm.NextItemCommand.Execute(null); // the operator moves on: audio fades out (DEC-020, AUD-022)
             Assert.False(vm.IsAudioPlaying);
             Assert.False(vm.ShowsPlayAudio); // Restart only while playing (owner, 2026-12-02)
             Assert.False(vm.PlayAudioCommand.CanExecute(null));
 
-            Assert.Equal([PlaySong, "stop", PlaySong, "stop", PlaySong, "stop"], log);
+            Assert.Equal([PlaySong, "stop", PlaySong, "fade", "cut fading", PlaySong, "fade"], log); // Restart cuts, Stop and moving on fade (AUD-022)
         }, player);
     }
 

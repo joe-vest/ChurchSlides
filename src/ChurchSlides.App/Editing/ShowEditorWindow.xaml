@@ -408,6 +408,14 @@
                                 </Style>
                             </TextBox.Style>
                         </TextBox>
+                        <!-- AUD-023, C10.3 decision 8: 5% steps; dragging changes the preview, releasing is one undo step. -->
+                        <TextBlock Text="Volume" Style="{StaticResource FieldLabel}" Margin="24,0,12,0" />
+                        <Slider x:Name="VolumeSlider" Width="140" Minimum="0" Maximum="100" SmallChange="5" LargeChange="5" TickFrequency="5"
+                                IsSnapToTickEnabled="True" VerticalAlignment="Center" Value="{Binding VolumePercent, Mode=OneWay}"
+                                ValueChanged="OnVolumeChanged" Thumb.DragStarted="OnVolumeDragStarted" Thumb.DragCompleted="OnVolumeDragCompleted"
+                                ToolTip="Turns this song down, live and in the preview" />
+                        <TextBlock Text="{Binding Value, ElementName=VolumeSlider, StringFormat={}{0:0}%}" Foreground="#E8EAED"
+                                   Width="40" Margin="8,0,0,0" VerticalAlignment="Center" />
                         <!-- ACT-042, decision 9. -->
                         <CheckBox Content="Start the audio when the Show starts" IsChecked="{Binding StartsWithShow}" Foreground="#E8EAED"
                                   Margin="24,0,0,0" VerticalAlignment="Center" Focusable="False" />

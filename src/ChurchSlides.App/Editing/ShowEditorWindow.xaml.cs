@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -729,6 +730,27 @@ public partial class ShowEditorWindow : Window
     }
 
     private void OnClearCue(object sender, RoutedEventArgs e) => Do(AudioVm.ClearCue);
+
+    private bool draggingVolume;
+
+    private void OnVolumeDragStarted(object sender, DragStartedEventArgs e) => draggingVolume = true;
+
+    /// <summary>Releasing the thumb saves the volume as one undo step (AUD-023, C10.3 decision 8).</summary>
+    private void OnVolumeDragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        draggingVolume = false;
+        Do(() => AudioVm.SetVolume((int)VolumeSlider.Value));
+    }
+
+    /// <summary>While dragging the preview follows; a key or a click on the track saves at once. The binding's own updates are ignored.</summary>
+    private void OnVolumeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        var percent = (int)Math.Round(e.NewValue);
+        if (draggingVolume)
+            AudioVm.PreviewVolume(percent);
+        else if (percent != AudioVm.VolumePercent)
+            Do(() => AudioVm.SetVolume(percent));
+    }
 
     /// <summary>Showing the Audio tab loads the waveform (C5.2g decision 3); leaving it stops the editor's playback (decision 5).</summary>
     private void OnTabChanged(object sender, SelectionChangedEventArgs e)

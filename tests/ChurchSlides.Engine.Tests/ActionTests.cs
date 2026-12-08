@@ -91,8 +91,10 @@ public class ActionTests
         public TimeSpan Position => TimeSpan.Zero;
         public bool IsPlaying => false;
         public event Action<AudioEndReason>? Ended { add { } remove { } }
-        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until) => throw new InvalidOperationException("driver");
+        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until, double volume) => throw new InvalidOperationException("driver");
         public void Stop() { }
+        public void FadeOut() { }
+        public void SetVolume(double volume) { }
     }
 
     private sealed class Rig
@@ -322,7 +324,7 @@ public class ActionTests
     }
 
     [Fact]
-    public void ACT_005_show_ended_stop_audio_on_song_a_stops_it_before_song_b_starts()
+    public void ACT_005_AUD_022_show_ended_stop_audio_on_song_a_fades_it_and_song_b_cuts_the_fade()
     {
         var a = WithShow(SongA with { Audio = Track("a.mp3") }, When(new ShowStarted(), new StartAudio()), When(new ShowEnded(), new StopAudio()));
         var b = WithShow(SongB with { Audio = Track("b.mp3") }, When(new ShowStarted(), new StartAudio()));
@@ -333,7 +335,7 @@ public class ActionTests
         rig.Session.NextItem(Automation);
 
         Assert.Equal(
-            ["ItemChanged 2:4", "SlideEnded 1:1", "ShowEnded 1", "stop", "= 2:4", "ShowStarted 2", "play media/audio/b.mp3 0-end", "SlideDisplayed 2:4"],
+            ["ItemChanged 2:4", "SlideEnded 1:1", "ShowEnded 1", "fade", "= 2:4", "ShowStarted 2", "cut fading", "play media/audio/b.mp3 0-end", "SlideDisplayed 2:4"],
             rig.Take());
     }
 
@@ -410,7 +412,7 @@ public class ActionTests
     }
 
     [Fact]
-    public void ACT_024_ACT_025_AUD_021_start_audio_only_at_the_first_slide_and_stop_audio_stops_it()
+    public void ACT_024_ACT_025_AUD_021_AUD_022_start_audio_only_at_the_first_slide_and_a_StopAudio_Action_fades()
     {
         var a = WithShow(SongA with { Audio = Track("a.mp3") }, When(new ShowStarted(), new StartAudio()));
         var b = WithShow(SongB, When(new ShowStarted(), new StopAudio()));
@@ -424,8 +426,8 @@ public class ActionTests
         rig.Session.PreviousItem(Automation); // entered at its first slide: plays
         Assert.Contains("play media/audio/a.mp3 0-end", rig.Take());
 
-        rig.Session.NextItem(Automation); // B's ShowStarted stops A
-        Assert.Contains("stop", rig.Take());
+        rig.Session.NextItem(Automation); // B's ShowStarted fades A out
+        Assert.Contains("fade", rig.Take());
     }
 
     [Fact]
@@ -438,7 +440,7 @@ public class ActionTests
         rig.Live();
 
         Assert.Equal(R(2, 4), rig.Current);
-        Assert.DoesNotContain("stop", rig.Log);
+        Assert.DoesNotContain(rig.Log, l => l is "stop" or "fade");
         Assert.True(rig.Player.IsPlaying);
     }
 

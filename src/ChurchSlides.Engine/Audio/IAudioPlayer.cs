@@ -17,12 +17,23 @@ public interface IAudioPlayer : IPlaybackClock
 {
     bool IsPlaying { get; }
 
-    /// <summary>Stops anything playing, then plays <paramref name="file"/> from <paramref name="from"/> to
-    /// <paramref name="until"/> or the file's end. A file that can't be opened fails with a reason for the operator.</summary>
-    AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until);
+    /// <summary>Stops anything playing or fading (AUD-015), then plays <paramref name="file"/> from <paramref name="from"/>
+    /// to <paramref name="until"/> or the file's end at <paramref name="volume"/> (0..1, AUD-023). A file that can't be
+    /// opened fails with a reason for the operator.</summary>
+    AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until, double volume);
 
-    /// <summary>Stops at once (AUD-002). Never raises <see cref="Ended"/>.</summary>
+    /// <summary>Stops at once, cutting a fade too (AUD-002). Never raises <see cref="Ended"/>.</summary>
     void Stop();
+
+    /// <summary>
+    /// Starts the stop fade (AUD-022); the player knows its length. <see cref="IsPlaying"/> is false and
+    /// <see cref="IPlaybackClock.Position"/> stays where it began at once. Never raises <see cref="Ended"/>. A
+    /// <see cref="Play"/>, <see cref="Stop"/> or dispose during the fade cuts it.
+    /// </summary>
+    void FadeOut();
+
+    /// <summary>Changes the playing track's volume (0..1) from the next samples (AUD-023, the editor's slider).</summary>
+    void SetVolume(double volume);
 
     /// <summary>The track ended by itself or broke off. May be raised on another thread: the App marshals it to
     /// <see cref="PresentationSession.ReportAudioEnded"/>.</summary>

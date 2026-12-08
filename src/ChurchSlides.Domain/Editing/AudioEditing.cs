@@ -92,6 +92,17 @@ public static class AudioEditing
 
     public static Cue? CueOf(Show show, Id<Slide> slideId) => show.Audio?.Cues.FirstOrDefault(c => c.SlideId == slideId);
 
+    /// <summary>
+    /// The song's volume (AUD-023): turned down only, clamped to 0..1 and rounded to a whole percent (C10.3 decision 8).
+    /// A Show without audio is unchanged.
+    /// </summary>
+    public static Show SetVolume(Show show, double volume)
+    {
+        if (show.Audio is not { } audio) return show;
+        var rounded = Math.Round(Math.Clamp(double.IsNaN(volume) ? 1 : volume, 0, 1) * 100) / 100;
+        return rounded == audio.Volume ? show : show with { Audio = audio with { Volume = rounded } };
+    }
+
     /// <summary>Where playing the track starts and stops: Trim Start, and Trim End unless it is at or before the start.</summary>
     public static (TimeSpan From, TimeSpan? Until) PlayRange(AudioTrack audio)
     {

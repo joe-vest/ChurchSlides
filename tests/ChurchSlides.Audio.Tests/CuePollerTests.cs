@@ -117,7 +117,9 @@ public sealed class CuePollerTests
 
         public event Action<AudioEndReason>? Ended { add { } remove { } }
 
-        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until) => throw new NotSupportedException();
+        public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until, double volume) => throw new NotSupportedException();
         public void Stop() => throw new NotSupportedException();
+        public void FadeOut() => throw new NotSupportedException();
+        public void SetVolume(double volume) => throw new NotSupportedException();
     }
 }

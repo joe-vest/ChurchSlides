@@ -237,7 +237,7 @@ public class AudioControllerTests
     // ---- AUD-014 / DEC-013 / DEC-020: navigation and audio -------------------------------------------
 
     [Fact]
-    public void AUD_014_DEC_013_slide_moves_within_the_song_never_touch_audio()
+    public void AUD_014_DEC_013_slide_moves_within_the_song_neither_fade_nor_stop()
     {
         var rig = new Rig();
         rig.Session.RestartAudio(Operator);
@@ -247,12 +247,12 @@ public class AudioControllerTests
         rig.Session.GoToSlide(new SlideTarget(S(4), It(1)), Operator);
         rig.Session.Previous(Automation);
 
-        Assert.DoesNotContain(rig.Take(), l => l.StartsWith("play") || l == "stop");
+        Assert.DoesNotContain(rig.Take(), l => l.StartsWith("play") || l is "stop" or "fade");
         Assert.True(rig.Player.IsPlaying);
     }
 
     [Fact]
-    public void AUD_014_DEC_020_operator_item_change_stops_audio_before_slide_ended()
+    public void AUD_022_DEC_020_an_operator_change_to_another_Show_fades_before_slide_ended()
     {
         var rig = new Rig();
         rig.Session.RestartAudio(Operator);
@@ -260,7 +260,7 @@ public class AudioControllerTests
 
         rig.Session.NextItem(Operator);
 
-        Assert.Equal(["stop", "ItemChanged 2:5", "SlideEnded 1:1", "ShowEnded 1", "= 2:5", "ShowStarted 2", "SlideDisplayed 2:5"], rig.Take());
+        Assert.Equal(["fade", "ItemChanged 2:5", "SlideEnded 1:1", "ShowEnded 1", "= 2:5", "ShowStarted 2", "SlideDisplayed 2:5"], rig.Take());
         Assert.Null(rig.Session.Audio.ItemId);
     }
 
@@ -273,7 +273,7 @@ public class AudioControllerTests
 
         rig.Session.GoToItem(It(3), Automation);
 
-        Assert.DoesNotContain("stop", rig.Take());
+        Assert.DoesNotContain(rig.Take(), l => l is "stop" or "fade");
         Assert.Equal(It(1), rig.Session.Audio.ItemId);
     }
 
@@ -286,7 +286,8 @@ public class AudioControllerTests
 
         rig.PlaySong(2);
 
-        Assert.Equal("stop", rig.Log[0]);
+        Assert.Equal("fade", rig.Log[0]);
+        Assert.Equal("cut fading", rig.Log[^2]); // AUD-015: B's start cuts A's fade
         Assert.Equal("play media/audio/b.mp3 0-end", rig.Log[^1]);
         Assert.Equal(It(2), rig.Session.Audio.ItemId);
     }
@@ -463,7 +464,7 @@ public class AudioControllerTests
     }
 
     [Fact]
-    public void AUD_013_restart_while_playing_plays_from_trim_start()
+    public void AUD_013_AUD_015_restart_while_playing_still_cuts_and_plays_from_trim_start()
     {
         var rig = new Rig();
         rig.Session.StartAudio(Automation);
@@ -510,7 +511,7 @@ public class AudioControllerTests
     }
 
     [Fact]
-    public void AUD_013_stop_from_another_item_stops_the_song()
+    public void AUD_013_AUD_022_stop_audio_fades_and_counts_as_stopped_at_once()
     {
         var rig = new Rig();
         rig.Session.StartAudio(Automation);
@@ -519,10 +520,67 @@ public class AudioControllerTests
 
         rig.Session.StopAudio(Operator);
 
-        Assert.Equal(["stop"], rig.Take());
+        Assert.Equal(["fade"], rig.Take());
         Assert.Null(rig.Session.Audio.ItemId);
         Assert.Null(rig.Session.NextCueAt);
         Assert.Equal(R(3, 7), rig.Current);
+    }
+
+    // ---- AUD-022: fade-out, AUD-015: a start cuts it, AUD-023: volume ------------------------------
+
+    [Fact]
+    public void AUD_022_no_Cue_fires_during_a_fade()
+    {
+        var rig = new Rig();
+        rig.Session.StartAudio(Automation);
+        rig.Session.StopAudio(Operator);
+        rig.Take();
+
+        rig.At(15); // the fading track sounds on past A's Cue at 10 s
+
+        Assert.Empty(rig.Take());
+        Assert.Equal(R(1, 1), rig.Current);
+    }
+
+    [Fact]
+    public void AUD_022_a_late_end_from_the_fading_track_raises_no_AudioEnded()
+    {
+        var rig = new Rig();
+        rig.Session.StartAudio(Automation);
+        rig.Session.StopAudio(Operator);
+
+        rig.Player.RunOut();
+        rig.Session.ReportAudioEnded(AudioEndReason.ReachedEnd);
+
+        Assert.DoesNotContain(rig.Events, e => e.Kind == Kind.AudioEnded);
+        Assert.Null(rig.Session.Audio.Notice);
+    }
+
+    [Fact]
+    public void AUD_015_starting_audio_during_a_fade_cuts_it()
+    {
+        var rig = new Rig();
+        rig.Session.StartAudio(Automation);
+        rig.Session.StopAudio(Operator);
+        rig.Take();
+
+        rig.Session.StartAudio(Automation);
+
+        Assert.Equal(["cut fading", "play media/audio/a.mp3 2-60"], rig.Take());
+        Assert.Equal(It(1), rig.Session.Audio.ItemId);
+    }
+
+    [Fact]
+    public void AUD_023_live_playback_uses_the_Show_volume()
+    {
+        var rig = new Rig();
+        rig.Shows[SongB.Id] = SongB with { Audio = SongB.Audio! with { Volume = 0.8 } };
+        rig.Session.Refresh(Standard());
+        rig.Take();
+
+        rig.PlaySong(2);
+
+        Assert.Equal("play media/audio/b.mp3 0-end 80%", rig.Log[^1]);
     }
 
     // ---- ACT-016: AudioEnded -----------------------------------------------------------------------
@@ -579,7 +637,7 @@ public class AudioControllerTests
     // ---- Presenting, missing files, no player ------------------------------------------------------
 
     [Fact]
-    public void stop_presenting_stops_audio()
+    public void AUD_022_stopping_presenting_fades()
     {
         var rig = new Rig();
         rig.Session.StartAudio(Automation);
@@ -587,7 +645,7 @@ public class AudioControllerTests
 
         rig.Session.StopPresenting(Operator);
 
-        Assert.Equal("stop", rig.Log[0]);
+        Assert.Equal("fade", rig.Log[0]);
         Assert.Null(rig.Session.Audio.ItemId);
     }
 

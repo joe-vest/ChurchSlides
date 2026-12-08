@@ -16,8 +16,8 @@ namespace ChurchSlides.Engine;
 /// ItemChanged (item change only) → SlideEnded → ShowEnded (item change only) → <see cref="StateChanged"/> →
 /// ShowStarted (item change only) → SlideDisplayed. A command issued by a listener is queued and runs after the
 /// current command finishes (ARCH 6.3). A throwing listener goes to <c>onListenerError</c> and the move goes on (SAFE-006).
-/// With an <see cref="IAudioPlayer"/>, the session also owns the audio rules (ARCH 6.5): an operator change of item stops
-/// audio before ItemChanged (DEC-020), and Cues reported by the poller move slides as Automation (AUD-006, AUD-017).
+/// With an <see cref="IAudioPlayer"/>, the session also owns the audio rules (ARCH 6.5): an operator change of item fades
+/// audio out before ItemChanged (DEC-020, AUD-022), and Cues reported by the poller move slides as Automation (AUD-006, AUD-017).
 /// The session also owns the Timers (ARCH 6.4): displaying a slide starts them (TMR-013), and <see cref="TickTimers"/>,
 /// called each whole second, updates their values without a new state (TMR-010).
 /// The session runs Actions too (ARCH 6.3): each step's zero-delay Actions finish inside the step, moves they make wait
@@ -299,7 +299,7 @@ public sealed class PresentationSession : ICommandApi, IActionHost
 
     private void StopAudioNow()
     {
-        _audio?.Stop();
+        _audio?.FadeOut(); // AUD-022
         NotifyAudio();
     }
 

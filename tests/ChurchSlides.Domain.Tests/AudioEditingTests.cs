@@ -223,4 +223,24 @@ public class AudioEditingTests
         Assert.Equal((Sec(5), Sec(100)), AudioEditing.PlayRange(audio));
         Assert.Equal((Sec(5), (TimeSpan?)null), AudioEditing.PlayRange(audio with { TrimEnd = Sec(5) })); // an end at or before the start is ignored
     }
+
+    [Theory]
+    [InlineData(0.804, 0.8)]
+    [InlineData(0.756, 0.76)]
+    [InlineData(1.4, 1)]
+    [InlineData(-0.3, 0)]
+    public void AUD_023_set_volume_clamps_and_rounds_to_whole_percent(double volume, double saved)
+    {
+        Assert.Equal(saved, AudioEditing.SetVolume(WithAudio(Verses(2)), volume).Audio!.Volume);
+    }
+
+    [Fact]
+    public void AUD_023_set_volume_leaves_a_Show_without_audio_or_at_the_same_volume_unchanged()
+    {
+        var none = Verses(2);
+        var full = WithAudio(Verses(2));
+
+        Assert.Same(none, AudioEditing.SetVolume(none, 0.5));
+        Assert.Same(full, AudioEditing.SetVolume(full, 1.001));
+    }
 }

@@ -9,11 +9,18 @@ namespace ChurchSlides.Audio;
 /// <summary>
 /// The app's <see cref="IAudioPlayer"/> (C4.1 decisions 7 and 8): <c>Mp3FileReader</c>, streamed and primed after the
 /// seek, to <c>WasapiPlayer</c> in shared mode at 50 ms on the Windows default device (following it when it changes).
-/// The file and the output are opened per play and disposed on stop. Called on the UI thread; <see cref="Position"/>
-/// and <see cref="IsPlaying"/> may be read from the poller's thread.
+/// The file and the output are opened per play and disposed on stop. A <see cref="FadeOut"/> keeps the fading playback
+/// aside until its output stops by itself (C10.3 decision 7). Called on the UI thread; <see cref="Position"/> and
+/// <see cref="IsPlaying"/> may be read from the poller's thread.
 /// </summary>
 public sealed class NAudioPlayer : IAudioPlayer, IDisposable
 {
+    /// <summary>The stop fade (AUD-022).</summary>
+    public static readonly TimeSpan StopFade = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>The fade before Trim End (AUD-022).</summary>
+    public static readonly TimeSpan TrimEndFade = TimeSpan.FromSeconds(0.5);
+
     private const int LatencyMs = 50;
     private const int DeviceInvalidated = unchecked((int)0x88890004); // AUDCLNT_E_DEVICE_INVALIDATED
 
@@ -22,19 +29,25 @@ public sealed class NAudioPlayer : IAudioPlayer, IDisposable
     private readonly Func<string, WaveStream> open;
     private readonly Func<IWavePlayer> createOutput;
     private readonly Func<WaveStream, PrimedReader> prime;
+    private readonly Action<Action> releaseLater;
     private readonly Lock gate = new();
     private Playback? playback;
+    private Playback? fading;
     private TimeSpan lastPosition;
 
     /// <param name="libraryFolder">Library-relative paths resolve under it.</param>
     /// <param name="log">Why a file didn't play or playback broke off (SAFE-006).</param>
     public NAudioPlayer(string libraryFolder, Action<string> log)
-        : this(libraryFolder, log, path => new Mp3FileReader(path), CreateWasapi, reader => new PrimedReader(reader))
+        : this(libraryFolder, log, path => new Mp3FileReader(path), CreateWasapi, reader => new PrimedReader(reader),
+            release => ThreadPool.QueueUserWorkItem(_ => release()))
     {
     }
 
-    internal NAudioPlayer(string libraryFolder, Action<string> log, Func<string, WaveStream> open, Func<IWavePlayer> createOutput, Func<WaveStream, PrimedReader> prime)
+    /// <param name="releaseLater">Runs a faded playback's release off NAudio's stop callback (the thread pool).</param>
+    internal NAudioPlayer(string libraryFolder, Action<string> log, Func<string, WaveStream> open, Func<IWavePlayer> createOutput,
+        Func<WaveStream, PrimedReader> prime, Action<Action> releaseLater)
     {
+        this.releaseLater = releaseLater;
         this.libraryFolder = libraryFolder;
         this.log = log;
         this.open = open;
@@ -70,7 +83,7 @@ public sealed class NAudioPlayer : IAudioPlayer, IDisposable
         }
     }
 
-    public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until)
+    public AudioStartResult Play(LibraryRelativePath file, TimeSpan from, TimeSpan? until, double volume)
     {
         Stop();
         var path = file.ResolveUnder(libraryFolder);
@@ -90,9 +103,10 @@ public sealed class NAudioPlayer : IAudioPlayer, IDisposable
             var primed = prime(reader);
             primed.Prime();
             output = createOutput();
-            output.Init(new SampleToWaveProvider(new TrimmedProvider(primed.ToSampleProvider(), start, until)));
+            var gain = new GainProvider(new TrimmedProvider(primed.ToSampleProvider(), start, until, TrimEndFade, reader.TotalTime), volume);
+            output.Init(new SampleToWaveProvider(gain));
 
-            var started = new Playback(reader, output, start);
+            var started = new Playback(reader, output, gain, start);
             output.PlaybackStopped += (_, e) => OnStopped(started, e.Exception);
             lock (gate)
             {
@@ -114,22 +128,52 @@ public sealed class NAudioPlayer : IAudioPlayer, IDisposable
 
     public void Stop()
     {
-        Playback? stopping;
+        Playback? faded;
         lock (gate)
         {
-            stopping = playback;
-            if (stopping is { Finished: false })
-                lastPosition = stopping.Position() ?? lastPosition;
-            playback = null;
+            faded = fading;
+            fading = null;
         }
+        faded?.Release();
+        TakePlayback()?.Release();
+    }
 
-        if (stopping is null)
+    public void FadeOut()
+    {
+        if (TakePlayback() is not { } started)
             return;
-        stopping.OnPurpose = true;
-        Release(stopping.Output, stopping.Reader);
+        Playback? cut;
+        lock (gate)
+        {
+            cut = fading;
+            fading = started;
+        }
+        cut?.Release();
+        started.Gain.BeginFade(StopFade);
+    }
+
+    public void SetVolume(double volume)
+    {
+        lock (gate)
+            playback?.Gain.SetVolume(volume);
     }
 
     public void Dispose() => Stop();
+
+    /// <summary>Takes the playing playback, noting where it was and marking its stop event as not an end.</summary>
+    private Playback? TakePlayback()
+    {
+        Playback? taken;
+        lock (gate)
+        {
+            taken = playback;
+            if (taken is { Finished: false })
+                lastPosition = taken.Position() ?? lastPosition;
+            playback = null;
+            taken?.OnPurpose = true;
+        }
+        return taken;
+    }
 
     /// <summary>File time from the output's played bytes (AUD-018): never below where playback started.</summary>
     internal static TimeSpan PositionOf(TimeSpan start, long playedBytes, WaveFormat outputFormat) =>
@@ -143,11 +187,23 @@ public sealed class NAudioPlayer : IAudioPlayer, IDisposable
         Task.Run(() => new WasapiPlayerBuilder().WithSharedMode().WithEventSync().WithLatency(LatencyMs).WithDefaultDeviceStreamRouting().BuildAsync())
             .GetAwaiter().GetResult();
 
-    /// <summary>The output stopped: at the end (ACT-016), on a device change or an error. Not raised for <see cref="Stop"/>.</summary>
+    /// <summary>
+    /// The output stopped: at the end (ACT-016), on a device change or an error. Not raised for <see cref="Stop"/> or a
+    /// fade; a faded output that stopped by itself (or on a device change) is released off this callback.
+    /// </summary>
     private void OnStopped(Playback stopped, Exception? error)
     {
         if (stopped.OnPurpose)
+        {
+            lock (gate)
+            {
+                if (!ReferenceEquals(stopped, fading))
+                    return;
+                fading = null;
+            }
+            releaseLater(stopped.Release);
             return;
+        }
         lock (gate)
         {
             if (!ReferenceEquals(stopped, playback))
@@ -180,16 +236,24 @@ public sealed class NAudioPlayer : IAudioPlayer, IDisposable
         reader?.Dispose();
     }
 
-    private sealed class Playback(WaveStream reader, IWavePlayer output, TimeSpan start)
+    private sealed class Playback(WaveStream reader, IWavePlayer output, GainProvider gain, TimeSpan start)
     {
-        public WaveStream Reader => reader;
-        public IWavePlayer Output => output;
+        private int released;
 
-        /// <summary>Stopped by <see cref="NAudioPlayer.Stop"/>: its stop event is not an end.</summary>
+        public GainProvider Gain => gain;
+
+        /// <summary>Stopped or faded by the player: its stop event is not an end.</summary>
         public volatile bool OnPurpose;
 
         /// <summary>Ended by itself or broke off; under the player's lock.</summary>
         public bool Finished { get; set; }
+
+        /// <summary>Disposes output and reader, once whoever calls first (C10.3 decision 7).</summary>
+        public void Release()
+        {
+            if (Interlocked.Exchange(ref released, 1) == 0)
+                NAudioPlayer.Release(output, reader);
+        }
 
         /// <summary>Null when the output can't answer (the device is gone; its stop event follows).</summary>
         public TimeSpan? Position()

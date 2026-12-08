@@ -636,7 +636,7 @@ public sealed class CompositionTests : IDisposable
         var blockedChanges = 0;
         editor.BlockedChanged += () => blockedChanges++;
         var song = LibraryRelativePath.Create("media/audio/river-of-grace.mp3");
-        Assert.True(editor.Play(song, TimeSpan.FromSeconds(3), null).IsStarted);
+        Assert.True(editor.Play(song, TimeSpan.FromSeconds(3), null, 1).IsStarted);
 
         var session = composition.Session!;
         var item = session.State.Sequence.Items.Single(i => i.Show?.Title == "River of Grace");
@@ -647,12 +647,12 @@ public sealed class CompositionTests : IDisposable
         Assert.True(editor.IsBlocked);
         Assert.False(editor.IsPlaying);
         Assert.Equal(["play media/audio/river-of-grace.mp3 3-end", "stop"], editorLog);
-        Assert.False(editor.Play(song, TimeSpan.Zero, null).IsStarted);
+        Assert.False(editor.Play(song, TimeSpan.Zero, null, 1).IsStarted);
 
         session.StopAudio(CommandOrigin.Operator);
         Assert.False(editor.IsBlocked);
         Assert.Equal(2, blockedChanges);
-        Assert.True(editor.Play(song, TimeSpan.Zero, null).IsStarted);
+        Assert.True(editor.Play(song, TimeSpan.Zero, null, 1).IsStarted);
     });
 
     [Fact]
@@ -670,9 +670,9 @@ public sealed class CompositionTests : IDisposable
         second.Ended += _ => secondEnded++;
         var song = LibraryRelativePath.Create("media/audio/river-of-grace.mp3");
 
-        first.Play(song, TimeSpan.Zero, null);
+        first.Play(song, TimeSpan.Zero, null, 1);
         player.Position = TimeSpan.FromSeconds(12);
-        second.Play(song, TimeSpan.FromSeconds(40), null);
+        second.Play(song, TimeSpan.FromSeconds(40), null, 1);
 
         Assert.Equal(1, firstEnded);
         Assert.False(first.IsPlaying);
@@ -684,5 +684,20 @@ public sealed class CompositionTests : IDisposable
         player.RunOut(); // the end comes on the player's thread: marshalled to the editor that plays
         Dispatching.Until(() => secondEnded == 1);
         Assert.Equal(1, firstEnded);
+    });
+
+    [Fact]
+    public void AUD_022_the_editor_player_stops_at_once() => OnUiThread(() =>
+    {
+        var editorLog = new List<string>();
+        using var composition = new Composition(new LocalDataPaths(LocalFolder), LibraryFolder, new FakeClock(), [OneDisplay],
+            new FileLog(Path.Combine(LocalFolder, "logs", "app.log")), editorAudio: new FakeAudioPlayer(editorLog.Add));
+        var editor = composition.AudioTools()!.Player;
+        editor.Play(LibraryRelativePath.Create("media/audio/river-of-grace.mp3"), TimeSpan.Zero, null, 1);
+
+        editor.FadeOut(); // C10.3 decision 9: the editors' player cuts
+
+        Assert.Equal("stop", editorLog[^1]);
+        Assert.False(editor.IsPlaying);
     });
 }

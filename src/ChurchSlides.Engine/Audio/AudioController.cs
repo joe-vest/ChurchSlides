@@ -46,7 +46,7 @@ internal sealed class AudioController(IAudioPlayer player)
         LastItem = itemId;
 
         var (from, until) = AudioEditing.PlayRange(audio);
-        var result = player.Play(audio.MediaPath, from, until);
+        var result = player.Play(audio.MediaPath, from, until, audio.Volume);
         _notice = result.FailureNotice;
         if (!result.IsStarted) return;
 
@@ -54,11 +54,17 @@ internal sealed class AudioController(IAudioPlayer player)
         PublishNextCue();
     }
 
-    /// <summary>Stops the track and clears the notice (AUD-013, DEC-020).</summary>
-    public void Stop()
+    /// <summary>
+    /// Fades the track out and clears the notice (AUD-022, AUD-013, DEC-020). It counts as stopped at once: no Cue
+    /// fires during the fade and its late end is ignored (ACT-016).
+    /// </summary>
+    public void FadeOut()
     {
-        StopTrack();
         _notice = null;
+        if (_track is null) return;
+        player.FadeOut();
+        _track = null;
+        PublishNextCue();
     }
 
     /// <summary>
