@@ -68,7 +68,7 @@ public static class ServiceCopying
             {
                 Id = existingId ?? Id<ServiceTemplate>.New(),
                 Name = name,
-                Items = [.. kept.Select(item => Remap(item, ids))],
+                Items = ShowTitles.Refresh([.. kept.Select(item => Remap(item, ids))], findShow),
                 Variables = [.. service.Variables.Select(v => v with { Value = "" })],
                 Actions = ids.Map(service.Actions),
             },
@@ -79,12 +79,13 @@ public static class ServiceCopying
     private static ServiceItem? ToTemplateItem(ServiceItem item, Func<Id<Show>, Show?> findShow) => item switch
     {
         ShowItem { FilledFrom: not null } filled => ShowItems.ClearToPlaceholder(filled),
-        ShowCopyItem { OriginShowId: { } origin } copy when findShow(origin) is not null => new ShowReferenceItem
+        ShowCopyItem { OriginShowId: { } origin } copy when findShow(origin) is { } show => new ShowReferenceItem
         {
             Id = copy.Id,
             TemplateOverrideId = copy.TemplateOverrideId,
             Actions = copy.Actions,
             ShowId = origin,
+            ShowTitle = show.Title,
             SkippedSlideIds = copy.SkippedSlideIds,
         },
         ShowCopyItem => null,

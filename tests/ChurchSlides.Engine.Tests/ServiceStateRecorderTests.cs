@@ -25,7 +25,7 @@ public class ServiceStateRecorderTests
         var states = lib.Library.ServiceStates;
         var dismissal = new CheckDismissal { Rule = "empty-variable", Target = "preacher" };
         var other = mode == ServiceMode.Live ? ServiceMode.Rehearse : ServiceMode.Live;
-        states.Save(ServiceState.Defaults(I<Service>(1)) with { Mode = other, Dismissals = [dismissal], LogPromptDeclined = true });
+        states.Save(ServiceState.Defaults(I<Service>(1)) with { Mode = other, Dismissals = [dismissal] });
         var session = Session();
         using var recorder = new ServiceStateRecorder(session, states, _ => { });
 
@@ -34,7 +34,7 @@ public class ServiceStateRecorderTests
         var saved = states.Load(I<Service>(1)).State;
         Assert.Equal(mode, saved.Mode);
         Assert.Equal(dismissal, Assert.Single(saved.Dismissals));
-        Assert.True(saved.LogPromptDeclined);
+
     }
 
     [Fact]

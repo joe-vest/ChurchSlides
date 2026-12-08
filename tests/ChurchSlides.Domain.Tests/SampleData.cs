@@ -231,6 +231,7 @@ internal static class SampleData
             {
                 Id = I<ServiceItem>(100),
                 ShowId = I<Show>(1),
+                ShowTitle = "Amazing Grace — Señor",
                 SkippedSlideIds = [Chorus],
                 TemplateOverrideId = I<Template>(4),
                 FilledFrom = new PlaceholderSpec { Label = "Opening song", CategoryFilter = I<Category>(2), KindFilter = ShowKind.Song },
@@ -288,7 +289,7 @@ internal static class SampleData
                 Id = I<ServiceItem>(200),
                 Placeholder = new PlaceholderSpec { Label = "Opening song", KindFilter = ShowKind.Song },
             },
-            new ShowReferenceItem { Id = I<ServiceItem>(201), ShowId = I<Show>(5) },
+            new ShowReferenceItem { Id = I<ServiceItem>(201), ShowId = I<Show>(5), ShowTitle = "Welcome" },
             new ScriptureItem { Id = I<ServiceItem>(202), Scripture = new ScriptureSpec { Label = "Psalm", BibleId = "esv", Reference = "" } },
         ],
         Variables = [new Variable { Name = "preacher", Value = "TBD" }],
@@ -300,7 +301,6 @@ internal static class SampleData
         ServiceId = I<Service>(7),
         Mode = ServiceMode.Live,
         Dismissals = [new CheckDismissal { Rule = "VariableEmpty", Target = "sermon_title" }, new CheckDismissal { Rule = "NoCcliLicense" }],
-        LogPromptDeclined = true,
     };
 
     public static Bible Bible() => new() { Id = I<Bible>(8), Name = "English Standard Version", Abbreviation = "ESV" };

@@ -102,6 +102,7 @@ public sealed class ServiceOperations(
 
     private ServiceResult SaveNew(Service service)
     {
+        service = service with { Items = ShowTitles.Refresh(service.Items, loaded.FindShow) }; // SVC-026
         var result = library.Services.Save(service, null);
         if (!result.Succeeded) return Failure(result);
         loaded.Put(service);

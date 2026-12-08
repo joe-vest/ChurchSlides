@@ -32,6 +32,9 @@ public static class SampleLibrary
     /// <summary>The Service Template "Sunday Morning" (SVC-030, C3.3 decision 11).</summary>
     public static Id<ServiceTemplate> ServiceTemplateId { get; } = Fixed<ServiceTemplate>(60);
 
+    /// <summary>The title the sample Service kept for a Show that isn't in the Catalog, so Missing show can be seen (SVC-026).</summary>
+    public const string MissingShowTitle = "Song from another computer";
+
     /// <summary>The Presentations "Communion liturgy A" and "Communion liturgy B", in the Category "Communion liturgy".</summary>
     public static Id<Show> CommunionLiturgyAId { get; } = Fixed<Show>(39);
 
@@ -79,8 +82,11 @@ public static class SampleLibrary
         foreach (var template in Templates()) Check(library.Templates.Save(template, null), template.Name);
         var shows = Shows();
         foreach (var show in shows) Check(library.Shows.Save(show, null), show.Title);
-        Check(library.Services.Save(Service(shows), null), "Service");
-        Check(library.ServiceTemplates.Save(ServiceTemplate(), null), "Service Template");
+        Show? FindShow(Id<Show> id) => shows.FirstOrDefault(s => s.Id == id);
+        var service = Service(shows);
+        var serviceTemplate = ServiceTemplate();
+        Check(library.Services.Save(service with { Items = ShowTitles.Refresh(service.Items, FindShow) }, null), "Service"); // SVC-026
+        Check(library.ServiceTemplates.Save(serviceTemplate with { Items = ShowTitles.Refresh(serviceTemplate.Items, FindShow) }, null), "Service Template");
         WriteResource(KjvSample, BibleFiles.XmlPath(library.Layout, BibleId), problems);
         Check(library.Bibles.Save(new Bible { Id = BibleId, Name = "KJV (sample)", Abbreviation = "KJV" }, null), "Bible");
         return problems;
@@ -494,7 +500,7 @@ public static class SampleLibrary
                 Reference(41, 30),
                 Reference(42, 31),
                 new PlaceholderItem { Id = Fixed<ServiceItem>(43), Placeholder = new PlaceholderSpec { Label = "Response song", CategoryFilter = Worship } },
-                new ShowReferenceItem { Id = Fixed<ServiceItem>(44), ShowId = Fixed<Show>(99) }, // not in the Catalog (SVC-026)
+                new ShowReferenceItem { Id = Fixed<ServiceItem>(44), ShowId = Fixed<Show>(99), ShowTitle = MissingShowTitle }, // not in the Catalog (SVC-026)
                 Reference(45, 32),
                 new ShowCopyItem
                 {

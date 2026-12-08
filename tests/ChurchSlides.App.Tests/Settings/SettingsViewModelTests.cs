@@ -269,6 +269,60 @@ public sealed class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public void LIVE_001_the_display_list_follows_a_display_change()
+    {
+        Assert.Equal(3, Vm.DisplayChoices.Count);
+        var changed = new List<string?>();
+        Vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        h.Displays.Add(new DisplayInfo(@"\\.\DISPLAY3", new PixelRect(3200, 0, 1024, 768), IsPrimary: false, RefreshHz: 60));
+        Vm.OnDisplaysChanged();
+
+        Assert.Equal("Display 3 · 1024×768", Vm.DisplayChoices[^1].Name);
+        Assert.Null(Vm.OutputDisplay!.Value); // Automatic stays Automatic
+        Assert.Contains(nameof(SettingsViewModel.DisplayChoices), changed);
+
+        h.Displays.RemoveAt(2);
+        Vm.OnDisplaysChanged();
+        Assert.Equal(3, Vm.DisplayChoices.Count);
+    }
+
+    [Fact]
+    public void LIVE_001_a_picked_display_that_goes_away_stays_picked_as_not_connected()
+    {
+        Vm.OutputDisplay = Vm.DisplayChoices[2]; // the projector, not saved yet
+
+        h.Displays.Remove(SettingsHarness.Projector);
+        Vm.OnDisplaysChanged();
+
+        Assert.Equal("Display 2 (not connected)", Vm.OutputDisplay!.Name);
+        Assert.Same(Vm.DisplayChoices[^1], Vm.OutputDisplay);
+
+        h.Displays.Add(SettingsHarness.Projector);
+        Vm.OnDisplaysChanged();
+        Assert.Equal(["Automatic: the first display that isn't the main one", "Display 1 · 1920×1080 (main)", "Display 2 · 1280×800"], Vm.DisplayChoices.Select(c => c.Name));
+        Assert.Equal("Display 2 · 1280×800", Vm.OutputDisplay!.Name);
+    }
+
+    [Fact]
+    public void LIVE_001_a_display_change_keeps_the_dirty_state()
+    {
+        Vm.OnDisplaysChanged();
+        Assert.False(Vm.IsDirty);
+
+        Vm.OutputDisplay = Vm.DisplayChoices[2];
+        h.Displays.Remove(SettingsHarness.Projector);
+        Vm.OnDisplaysChanged();
+        Assert.True(Vm.IsDirty);
+
+        Assert.True(Vm.Save());
+        h.Displays.Add(SettingsHarness.Projector);
+        Vm.OnDisplaysChanged();
+        Assert.False(Vm.IsDirty);
+        Assert.Equal(SettingsHarness.Projector.DeviceName, Vm.OutputDisplay!.Value);
+    }
+
+    [Fact]
     public void LIVE_001_save_writes_the_output_display_and_moves_the_output()
     {
         Vm.OutputDisplay = Vm.DisplayChoices[1];

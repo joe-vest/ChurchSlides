@@ -31,7 +31,7 @@ public sealed class ServiceOperatorEditingTests : IDisposable
     private ServiceSkipping Skipping(Action<ServiceEditSession>? afterOpen = null) => new(
         id =>
         {
-            var session = ServiceEditSession.Open(h.Library, h.Drafts, id, h.Clock, h.Loaded.Put, out var problem);
+            var session = ServiceEditSession.Open(h.Library, h.Drafts, id, h.Clock, h.Loaded.Put, h.Loaded.FindShow, out var problem);
             if (session is not null) afterOpen?.Invoke(session);
             return (session, problem);
         },

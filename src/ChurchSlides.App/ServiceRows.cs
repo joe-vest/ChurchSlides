@@ -36,8 +36,8 @@ public sealed class ServiceItemRow : ObservableObject
     }
 
     /// <summary>
-    /// An item's title, Kind and status, as the operator window and the Service editor show them (LIVE-006, SVC-026). An
-    /// empty Scripture slot looks like a Placeholder under its label; a filled one shows its passage (C7.2 decision 10).
+    /// An item's title, Kind and status, as the operator window and the Service editor show them (LIVE-006, SVC-026). A
+    /// missing Show shows the title its item kept. An empty Scripture slot looks like a Placeholder under its label; a filled one shows its passage (C7.2 decision 10).
     /// </summary>
     public static (string Title, string Kind, string? Status) Describe(ServiceItem item, SequenceItem sequence) => (item, sequence.Status) switch
     {
@@ -45,9 +45,12 @@ public sealed class ServiceItemRow : ObservableObject
         (ScriptureItem s, SequenceItemStatus.UnfilledPlaceholder) => (s.Scripture.Label is { Length: > 0 } label ? label : "Scripture", "Scripture", "Empty Placeholder"),
         (ScriptureItem s, SequenceItemStatus.NotGenerated) => (s.Scripture.Reference, "Scripture", "Not generated"),
         (ScriptureItem s, _) => (s.Generated?.Title ?? s.Scripture.Reference, "Scripture", null),
-        (_, SequenceItemStatus.MissingShow) => ("Unknown Show", "", "Missing show"),
+        (_, SequenceItemStatus.MissingShow) => (item is ShowReferenceItem { ShowTitle: { Length: > 0 } title } ? title : UnknownShow, "", "Missing show"),
         _ => (sequence.Show!.Title, sequence.Show.Kind.ToString(), null),
     };
+
+    /// <summary>A missing Show's title when its Service Item kept none (written before C10.1).</summary>
+    public const string UnknownShow = "Unknown Show";
 
     /// <summary>A slide's title, or "Slide 3" when it has none (<paramref name="index"/> counts from 0).</summary>
     public static string SlideText(Slide? slide, int index) => slide?.Label is { Length: > 0 } label ? label : $"Slide {index + 1}";

@@ -226,7 +226,7 @@ public sealed class OperatorViewModelTests : IDisposable
         var placeholder = Row(vm, r => r.Status == "Empty Placeholder");
         Assert.Contains("Response song", placeholder.Title);
         Assert.Empty(placeholder.Slides);
-        Assert.Single(vm.Items, r => r.Status == "Missing show");
+        Assert.Equal(SampleLibrary.MissingShowTitle, Assert.Single(vm.Items, r => r.Status == "Missing show").Title); // SVC-026
         Assert.Single(vm.Items, r => r.CopyNote == ServiceItemRow.ModifiedNote); // the Show Copy (SVC-022)
     });
 

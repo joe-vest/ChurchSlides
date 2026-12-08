@@ -235,7 +235,7 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 
 ### 6.6 CCLI and mode
 
-`ServiceMode` has no effect except on CCLI logging (MODE-003). It lives in the **Service state file** `service-state/{id}.json` (LIB-013, D-10; its own folder, because the Service repository loads every `.json` file in `services/`), together with check dismissals. (`ServiceState.LogPromptDeclined`, for the withdrawn CCLI-016, is still in the file shape and unused; C10.1 drops it.) The presentation session writes that file directly, so they never collide with an open Service draft or trigger the LIB-006 overwrite prompt. The last write wins. `StartPresenting(service, mode)` writes the Mode (MODE-005), and `SetMode` (Rehearse → Live while presenting, MODE-002) writes the switch.
+`ServiceMode` has no effect except on CCLI logging (MODE-003). It lives in the **Service state file** `service-state/{id}.json` (LIB-013, D-10; its own folder, because the Service repository loads every `.json` file in `services/`), together with check dismissals. The presentation session writes that file directly, so they never collide with an open Service draft or trigger the LIB-006 overwrite prompt. The last write wins. `StartPresenting(service, mode)` writes the Mode (MODE-005), and `SetMode` (Rehearse → Live while presenting, MODE-002) writes the switch.
 
 Logging is best effort (C6.1, DEC-011): no dialogs and no safety nets. `UsageLogRecorder` (Engine, beside `ServiceStateRecorder`) watches the session: while presenting in Live it builds the Service's log (`UsageLogRules`, Domain) on each state change and writes `logs/ccli/{serviceId}.json` atomically only when the content differs from its last write, replacing any prior file for that Service (CCLI-010, CCLI-013). A failed write is logged and never stops presenting. The CSV export (`UsageCsv`, Domain) reads all log files in a date range and groups by CCLI number, counting distinct Services (CCLI-020).
 
@@ -283,7 +283,7 @@ The same `SlideRenderer` builds this visual for the Output, the editor canvas, t
 
 Timer tokens are laid out as **live text slots** in Layer 2:
 
-- Layout reserves the width of the widest value (`-0:00:00`) and draws each character centered in a **fixed-width cell**, with the value right-aligned in the cells, so the digits keep their places as the TMR-009 format drops leading parts (`m:ss`, `:ss`). Needed for Segoe UI, whose digits differ in width (25 px at 144 px); most other common fonts have tabular figures.
+- Layout reserves the width of the widest value (`-0:00:00`) and draws each character centered in a **fixed-width cell**, with the value right-aligned in the cells, so the digits keep their places as the TMR-009 format drops leading parts (`m:ss`, and `0:ss` below a minute). Needed for Segoe UI, whose digits differ in width (25 px at 144 px); most other common fonts have tabular figures.
 - On each tick only the affected live slot's `DrawingVisual` is redrawn (a few glyphs). Layers 0 and 1 are untouched, and transitions ignore ticks (LIVE-032). On the church PC: redraw 1.8 ms on average, no second skipped or doubled in 12 minutes, each value on screen within 37 ms of its second, and no effect on fades.
 - Warning color applies to the slot when remaining ≤ threshold (TMR-006).
 - A Timer token stands alone in its Text Box (TMR-009, Q-A3), so the static text layer never needs a hole for it.
@@ -291,7 +291,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 ### 7.5 Output display handling
 
 - Enumerate monitors via `EnumDisplayMonitors` (P/Invoke), identify the chosen one (stable device name), and position a borderless, topmost window to the monitor's exact **pixel** bounds. Per-monitor DPI v2 avoids scaling surprises.
-- If it's unavailable: resizable window on the primary display plus a notice (LIVE-002). Display hot-plug (`SystemEvents.DisplaySettingsChanged`) re-evaluates.
+- If it's unavailable: resizable window on the primary display plus a notice (LIVE-002). Display hot-plug (`SystemEvents.DisplaySettingsChanged`) re-evaluates, and an open Settings window's display list follows (`Composition.DisplaysChanged`, LIVE-001).
 - `SetThreadExecutionState` prevents sleep and screen blank while presenting.
 
 ---
@@ -319,7 +319,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 - **Overwrite check:** each loaded object remembers `(lastWriteTime, SHA-256)`. On save, re-check the disk: only a different hash counts as a change (a sync tool re-stamping the file does not), identical content is not rewritten, and a file from a newer schema is never touched. If changed, offer **Reload** or **Save as copy** (LIB-006, AS-08).
 - **Watcher:** `FileSystemWatcher` events are debounced and coalesced per path, since Drive produces bursts and temp files. A file is reloaded only if it's not being edited, our own saves are ignored by hash, and the Catalog and search index are updated incrementally (LIB-007, CAT-005).
 - **Conflict copies:** files named like sync conflicts or with duplicate `Id`s are listed in a "Library problems" panel, not loaded (LIB-009).
-- **Schema:** each file has `SchemaVersion`. Older files migrate in memory via a chain of small migrators over `JsonNode`. Newer files open read-only with a warning (LIB-004).
+- **Schema:** each file has `SchemaVersion`. Older files migrate in memory via a chain of small migrators over `JsonNode`. Newer files open read-only with a warning (LIB-004). Current versions: Show 1, Service 4, Template 1, Service Template 4, Category list 1, `library.json` 2, Service state 2, usage log 1, Bible 1 (C10.1: Show References keep their Show's title, `ShowTitle`, written on every save so a missing Show can be named (SVC-026); the Service state lost `LogPromptDeclined`).
 
 ### 8.4 Rich-text editing (SLD-021/022, TPL-024)
 

@@ -117,12 +117,12 @@ public class TimerTests
 
         rig.Clock.Now = At(10, 2, 59.999);
         rig.Session.TickTimers();
-        Assert.Equal(":01", rig.Text());
+        Assert.Equal("0:01", rig.Text());
         Assert.Empty(rig.Expired);
 
         rig.Clock.Now = At(10, 3, 0);
         rig.Session.TickTimers();
-        Assert.Equal(":00", rig.Text());
+        Assert.Equal("0:00", rig.Text());
         Assert.Equal(["Loop"], rig.Expired);
     }
 
@@ -133,7 +133,7 @@ public class TimerTests
 
         Assert.Equal("2:00", rig.Text("Start"));
         rig.Pass(119);
-        Assert.Equal(":01", rig.Text("Start"));
+        Assert.Equal("0:01", rig.Text("Start"));
         Assert.Equal(TimerState.Running, rig.State("Start"));
         rig.Pass(1);
         Assert.Equal(TimerState.Expired, rig.State("Start"));
@@ -179,8 +179,8 @@ public class TimerTests
     // ---- Expiry ----
 
     [Theory]
-    [InlineData(TimerEndBehavior.HoldAtZero, ":00")]
-    [InlineData(TimerEndBehavior.ContinueNegative, "-:05")]
+    [InlineData(TimerEndBehavior.HoldAtZero, "0:00")]
+    [InlineData(TimerEndBehavior.ContinueNegative, "-0:05")]
     public void TMR_005_TMR_007_expiry_fires_once_per_start_under_either_end_behavior(TimerEndBehavior behavior, string later)
     {
         var rig = Running(Countdown(seconds: 3) with { EndBehavior = behavior });
@@ -208,7 +208,7 @@ public class TimerTests
             seen.Add(rig.Text());
         }
 
-        Assert.Equal([":01", ":00", "-:01", "-:02"], seen);
+        Assert.Equal(["0:01", "0:00", "-0:01", "-0:02"], seen);
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public class TimerTests
     }
 
     [Theory]
-    [InlineData(TimerEndBehavior.HoldAtZero, ":00")]
+    [InlineData(TimerEndBehavior.HoldAtZero, "0:00")]
     [InlineData(TimerEndBehavior.ContinueNegative, "-5:00")]
     public void TMR_008_a_clock_timer_started_late_is_expired_at_once_and_fires_nothing(TimerEndBehavior behavior, string text)
     {
@@ -267,7 +267,7 @@ public class TimerTests
 
         rig.Session.StartTimer("Loop", Operator);
 
-        Assert.Equal((":02", TimerState.Running), (rig.Text(), rig.State()));
+        Assert.Equal(("0:02", TimerState.Running), (rig.Text(), rig.State()));
     }
 
     [Fact]
@@ -357,7 +357,7 @@ public class TimerTests
         rig.Pass(5);
         rig.Session.Previous(Operator);
         rig.Session.Next(Operator);
-        Assert.Equal(":15", rig.Text());
+        Assert.Equal("0:15", rig.Text());
 
         rig.Pass(20);
         rig.Session.Previous(Operator);
@@ -381,7 +381,7 @@ public class TimerTests
     }
 
     [Theory]
-    [InlineData(TimerEndBehavior.HoldAtZero, ":00")]
+    [InlineData(TimerEndBehavior.HoldAtZero, "0:00")]
     [InlineData(TimerEndBehavior.ContinueNegative, "-1:00")]
     public void TMR_014_a_stopped_clock_timer_past_its_target_shows_what_an_expired_one_would(TimerEndBehavior behavior, string text)
     {
@@ -404,7 +404,7 @@ public class TimerTests
         rig.Pass(1);
         Assert.Equal(("1:00", true), (rig.Text(), rig.Timer().IsWarning));
         rig.Pass(65);
-        Assert.Equal(("-:05", true), (rig.Text(), rig.Timer().IsWarning));
+        Assert.Equal(("-0:05", true), (rig.Text(), rig.Timer().IsWarning));
     }
 
     [Fact]
@@ -468,7 +468,7 @@ public class TimerTests
         rig.Pass(10);
 
         Assert.Equal(("5:00", TimerState.Stopped), (rig.Text(), rig.State()));
-        Assert.Equal((":02", TimerState.Stopped), (rig.Text("Other"), rig.State("Other")));
+        Assert.Equal(("0:02", TimerState.Stopped), (rig.Text("Other"), rig.State("Other")));
         Assert.Empty(rig.Log);
     }
 
@@ -546,7 +546,7 @@ public class TimerTests
         Edit(rig, s => TimerListEditing.SetDuration(s, "Loop", TimeSpan.FromMinutes(10)));
         rig.Pass(1);
 
-        Assert.Equal((":00", TimerState.Expired), (rig.Text(), rig.State()));
+        Assert.Equal(("0:00", TimerState.Expired), (rig.Text(), rig.State()));
         Assert.Single(rig.Expired);
     }
 

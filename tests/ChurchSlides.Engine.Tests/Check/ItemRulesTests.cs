@@ -22,12 +22,23 @@ public class ItemRulesTests
     }
 
     [Fact]
-    public void CHK_001_a_missing_Show_is_reported()
+    public void SVC_026_check_without_a_title_says_missing_show()
     {
         var w = Assert.Single(Run(Input(Service(1, Day, Ref(100, 10))), CheckRules.MissingShow));
 
-        Assert.Equal("1. The Show is missing from the Catalog.", w.Message);
+        Assert.Equal("1. Missing show.", w.Message);
         Assert.Equal(I<ServiceItem>(100), w.ItemId);
+    }
+
+    [Fact]
+    public void SVC_026_check_says_missing_show_with_its_title()
+    {
+        var input = Input(Service(1, Day, Ref(100, 10), Ref(101, 11) with { ShowTitle = "Amazing Grace" }), Song(10, 1));
+
+        var w = Assert.Single(Run(input, CheckRules.MissingShow));
+
+        Assert.Equal("2. Missing show: Amazing Grace.", w.Message);
+        Assert.Equal(I<ServiceItem>(101), w.ItemId);
     }
 
     [Fact]

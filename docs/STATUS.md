@@ -1,7 +1,7 @@
 # Status
 
 Product: ChurchSlides. Current milestone: **M2 Author** done, **M3 Reuse** next.
-Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase 10, C10.1-C10.8, FRD v0.5; owner checklists C7.2, C7.3, C7.4, C8.1a, C8.1b, C9.1a and C9.1b open; church visit checklist C9.2 waiting for a visit)
+Last updated: 2026-12-08 (C10.1 done; C9.2a done; owner review of deferred items added Phase 10, C10.1-C10.8, FRD v0.5; owner checklists C7.2, C7.3, C7.4, C8.1a, C8.1b, C9.1a and C9.1b open; church visit checklist C9.2 waiting for a visit)
 
 ## Chunks
 
@@ -55,7 +55,7 @@ Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase
 | C9.3 | Packaging, split C9.3a (prep: publish script, ReadyToRun for x86-64-v1, icon, version stamp) and C9.3b (release: installer or zip, first-run guide, update procedure) | todo. C9.3a after C9.2a; C9.3b waits for Phase 10 |
 | C9.4 | Acceptance run | todo |
 | C9.5 | Optional imports | replaced by C10.7 and C10.8 (owner, 2026-12-07) |
-| C10.1 | Small fixes before release (TMR-009 format, Missing show title, display list, drop `LogPromptDeclined`) | plan agreed 2026-12-08 (docs/plans/C10.1.md; question A as proposed) |
+| C10.1 | Small fixes before release (TMR-009 format, Missing show title, display list, drop `LogPromptDeclined`) | plan agreed 2026-12-08 (docs/plans/C10.1.md; question A as proposed). Done: `TimerFormat` writes `0:ss` and `-0:05` (golden `timer-slot` at `0:42`); `ShowReferenceItem.ShowTitle` set by every way a reference is made and refreshed on every save (`ShowTitles.Refresh`; `EditSession.BeforeSave`, `ServiceOperations.SaveNew`, `ScriptureItems.GenerateMissing`, `ServiceCopying.ToTemplate`), shown beside Missing show in the editor, operator list and remote, "3. Missing show: *title*." in the check; the sample's missing Show is "Song from another computer"; Settings display list follows `Composition.DisplaysChanged`; schema steps Service 4, Service Template 4, Service state 2 (`logPromptDeclined` removed); 735 domain, 407 engine, 222 storage, 131 rendering, 679 app tests |
 | C10.2 | Tags and Slide title colors (one Show schema step) | todo |
 | C10.3 | Audio fade-out and per-song volume | todo |
 | C10.4 | Usage statistics | todo |
@@ -151,7 +151,7 @@ Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase
 
 - **Scripture inside a Show (owner, 2026-12-06, raised during the C8.1 discussion; next, before C8.1).** A Scripture Item exists only as a Service entry (SCR-008), so a sermon outline Show can't hold generated Scripture slides, and moving between the outline and its readings means moving between Shows. The owner had understood otherwise. Decided (owner, 2026-12-06): Insert Scripture in the Show Editor makes ordinary slides in any Show, one-time with no Regenerate, each with the default Scripture Template as its slide override; Scripture Items unchanged (new SCR-022, FRD updated). Chunk C7.3 added to DEVELOPMENT-PLAN and TRACEABILITY; plan and build it before C8.1.
 
-- From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape. Owner, 2026-12-07: drop it before the first release, in C10.1.
+- ~~From the C6.1 plan: `ServiceState.LogPromptDeclined` (for the withdrawn CCLI-016) is unused but still in the saved shape.~~ Dropped in C10.1.
 
 - User documentation (owner, 2026-12-04): an operator and editor guide, written **after all coding is complete**. No chunk plans it yet. It must use the screen names exactly as the window titles and buttons show them (C5.2f puts the list of screen names in FRD section 3, with title-case names such as "Show Editor"), and the UI wording rule from C5.2d (the UI says Show or Placeholder, never "item"). The checklists in `docs/checklists/` are the nearest thing until then and a source for it. Owner, 2026-12-07: the guide should say that Google Drive keeps each Library file's version history (drive.google.com, right-click a file ▸ Manage versions; deleted files stay in Drive's trash for 30 days), since the app keeps none (SAFE-007).
 
@@ -181,7 +181,7 @@ Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase
   - ~~Every Output swap writes one log line.~~ Done in C9.2a: only swaps over 100 ms get a line; every presenting run ends with one "Presenting" summary line.
 - From C2.2c:
   - PLT-005: working set reached about 430 MB after presenting the sample Service with a 4K Output on the development PC (S6 peaked at 304 MB). Check the church PC's figure at G1 (its Output is smaller); if it is high there too, look at the pre-render window and caches in C9.2. C9.2a: 234 MB at 1440×900 on the development PC over 15 minutes; the church figure comes from docs/checklists/C9.2.md, C9.2b acts on it.
-  - ~~The operator list doesn't show a missing Show's title (the Service only holds its Id).~~ Planned in C10.1 (SVC-026, owner 2026-12-07).
+  - ~~The operator list doesn't show a missing Show's title (the Service only holds its Id).~~ Done in C10.1 (SVC-026).
 - From the owner's FreeShow screenshots (2026-11-30, local only in `temp/`):
   - Done in C3.1c: SLD-025 shadow per Template Box (the outline stays in the backlog as SLD-025a). The countdown digits draw the shadow too (C5.1b).
   - C3.2: today the church retypes Library-wide FreeShow Variables every week, and the owner dislikes that way of editing. Our per-Service form (VAR-007) is the replacement; make it quick to fill. Planned in docs/plans/C3.2.md.
@@ -211,7 +211,7 @@ Last updated: 2026-12-07 (C9.2a done; owner review of deferred items added Phase
 - From C2.6b:
   - The Settings window passed the owner checklist (2026-12-01). The restart (closing the main window, then starting a new copy in `OnExit`) still has no automated test.
   - The **Settings** button sits after **Edit Service** (the plan says after Services; Edit Service was added next to Services in C2.5).
-  - The Output display list is built when the window opens; a display plugged in while it's open shows after reopening it. Planned in C10.1 (LIVE-001, owner 2026-12-07).
+  - ~~The Output display list is built when the window opens; a display plugged in while it's open shows after reopening it.~~ Done in C10.1 (LIVE-001).
   - A logo copied at Save stays in `media/images/` when that Save then hits ChangedElsewhere (it's reused on the next Save; LIB-012 clean-up comes later).
 - From C3.1b:
   - The Template editor window was checked by its smoke test and an off-screen render only; nobody has dragged a box on screen yet. The checklist covers it.

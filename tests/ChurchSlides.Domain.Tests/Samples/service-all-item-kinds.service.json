@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "data": {
     "id": "00000000-0000-0000-0000-000000000007",
     "name": "Sunday Morning",
@@ -9,6 +9,7 @@
         "$type": "showReference",
         "id": "00000000-0000-0000-0000-000000000100",
         "showId": "00000000-0000-0000-0000-000000000001",
+        "showTitle": "Amazing Grace — Señor",
         "skippedSlideIds": [
           "00000000-0000-0000-0000-000000000011"
         ],

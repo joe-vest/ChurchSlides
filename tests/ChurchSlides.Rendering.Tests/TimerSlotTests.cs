@@ -29,7 +29,6 @@ public class TimerSlotTests
     [InlineData("0:00")]
     [InlineData("00:00")]
     [InlineData("0:00:00")]
-    [InlineData(":00")]
     public void TMR_010_the_slot_is_as_wide_as_the_reserve_in_digit_cells(string reserve) => Sta.Run(() =>
     {
         var slot = SlotOf(Timer(reserve));
@@ -56,7 +55,7 @@ public class TimerSlotTests
     public void TMR_010_each_digit_keeps_its_place_as_the_value_shortens_and_goes_negative() => Sta.Run(() =>
     {
         var slot = SlotOf(Timer("00:00"));
-        string[] values = ["10:00", "9:59", ":59", "-:01"];
+        string[] values = ["10:00", "9:59", "0:59", "-0:01"];
 
         var layouts = values.Select(v => TimerSlot.Cells(slot, v, CanvasHeight)).ToList();
 
@@ -88,9 +87,9 @@ public class TimerSlotTests
         var colored = SlotOf(Timer("0:00"));
         var plain = SlotOf(Timer("0:00", warning: null));
 
-        Assert.Equal("#FF0000", TimerSlot.ColorOf(colored, new TimerDisplay(":30", true, TimerState.Running)));
+        Assert.Equal("#FF0000", TimerSlot.ColorOf(colored, new TimerDisplay("0:30", true, TimerState.Running)));
         Assert.Equal("#FFFFFF", TimerSlot.ColorOf(colored, new TimerDisplay("1:30", false, TimerState.Running)));
-        Assert.Equal("#FFFFFF", TimerSlot.ColorOf(plain, new TimerDisplay(":30", true, TimerState.Running)));
+        Assert.Equal("#FFFFFF", TimerSlot.ColorOf(plain, new TimerDisplay("0:30", true, TimerState.Running)));
     });
 
     [Fact]
@@ -109,7 +108,7 @@ public class TimerSlotTests
         var slide = SlideRenderer.Render(model, Small, CanvasAspect.Ratio16x10, SlideImages.None);
         var slot = Assert.Single(slide.LiveSlots);
 
-        var drawn = TimerSlot.Draw(slot, new TimerDisplay(":42", true, TimerState.Running), slide.Canvas.Height);
+        var drawn = TimerSlot.Draw(slot, new TimerDisplay("0:42", true, TimerState.Running), slide.Canvas.Height);
 
         Assert.NotNull(drawn);
         Assert.True(drawn.Place.Contains(slot.Bounds.BottomRight));

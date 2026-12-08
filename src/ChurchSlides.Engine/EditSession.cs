@@ -76,6 +76,12 @@ public abstract class EditSession<T> where T : class
     private protected abstract T AsCopy(T value);
 
     /// <summary>
+    /// What is written in place of <paramref name="value"/> on Save and Save as copy: the value itself, or (a Service) with
+    /// its Show titles brought up to date (SVC-026). It becomes the draft without making it dirty or adding an undo step.
+    /// </summary>
+    private protected virtual T BeforeSave(T value) => value;
+
+    /// <summary>
     /// Loads an object to open. Null, with <paramref name="problem"/> set, when it is missing, unreadable or from a newer
     /// version of the app (LIB-004).
     /// </summary>
@@ -150,10 +156,11 @@ public abstract class EditSession<T> where T : class
 
     public EditSaveResult Save()
     {
-        var result = repository.Save(Draft, stamp);
+        var value = BeforeSave(Draft);
+        var result = repository.Save(value, stamp);
         return result.Outcome switch
         {
-            SaveOutcome.Saved or SaveOutcome.Unchanged => Saved(Draft, result.Stamp),
+            SaveOutcome.Saved or SaveOutcome.Unchanged => Saved(Draft = value, result.Stamp),
             SaveOutcome.Conflict => new EditSaveResult.ChangedElsewhere(),
             _ => Failure(result),
         };
@@ -162,7 +169,7 @@ public abstract class EditSession<T> where T : class
     /// <summary>Writes the draft as a new object (new Ids, name + " (copy)") and carries on editing that (LIB-006).</summary>
     public EditSaveResult SaveAsCopy()
     {
-        var copy = AsCopy(Draft);
+        var copy = AsCopy(BeforeSave(Draft));
         var result = repository.Save(copy, null);
         if (!result.Succeeded) return Failure(result);
 

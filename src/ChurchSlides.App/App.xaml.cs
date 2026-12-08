@@ -165,11 +165,13 @@ public partial class App : Application
         var window = new SettingsWindow(model);
         prompts.Owner = window;
         c.LibraryChanged += model.OnLibraryChanged;
+        c.DisplaysChanged += model.OnDisplaysChanged;
         remote!.StatusChanged += model.OnRemoteStatusChanged;
         model.RestartRequested += () => Dispatcher.BeginInvoke(Restart); // after the Save (or the close) that asked has finished
         window.Closed += (_, _) =>
         {
             c.LibraryChanged -= model.OnLibraryChanged;
+            c.DisplaysChanged -= model.OnDisplaysChanged;
             remote.StatusChanged -= model.OnRemoteStatusChanged;
             settings = null;
         };

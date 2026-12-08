@@ -60,6 +60,12 @@ public sealed record ShowReferenceItem : ShowItem
 {
     [JsonRequired] public Id<Show> ShowId { get; init; }
 
+    /// <summary>
+    /// The Show's title when the item was last written, so a missing Show can still be named (SVC-026). Null in files
+    /// written before it existed.
+    /// </summary>
+    public string? ShowTitle { get; init; }
+
     public override ShowItem WithSkippedSlides(ImmutableArray<Id<Slide>> skipped) => this with { SkippedSlideIds = skipped };
 }
 

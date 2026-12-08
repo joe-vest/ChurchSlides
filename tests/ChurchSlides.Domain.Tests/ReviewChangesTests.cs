@@ -29,7 +29,6 @@ public class ReviewChangesTests
         Assert.Equal(json, VersionedFile.Serialize(loaded.Value!));
         Assert.Equal(ServiceMode.Live, loaded.Value!.Mode);
         Assert.Equal(2, loaded.Value.Dismissals.Length);
-        Assert.True(loaded.Value.LogPromptDeclined);
     }
 
     [Fact]
@@ -38,7 +37,6 @@ public class ReviewChangesTests
         var state = ServiceState.Defaults(I<Service>(7));
         Assert.Equal(ServiceMode.Rehearse, state.Mode);
         Assert.Empty(state.Dismissals);
-        Assert.False(state.LogPromptDeclined);
     }
 
     // ---- ACT-033 -------------------------------------------------------------------------

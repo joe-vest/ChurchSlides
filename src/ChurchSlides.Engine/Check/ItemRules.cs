@@ -15,7 +15,7 @@ internal sealed class PlaceholderRule : ICheckRule
                 $"{context.ItemName(x.n)}: Placeholder not filled.", x.item.ItemId));
 }
 
-/// <summary>Show References whose Show isn't in the Catalog (CHK-001, SVC-026).</summary>
+/// <summary>Show References whose Show isn't in the Catalog, named by the title they kept (CHK-001, SVC-026).</summary>
 internal sealed class MissingShowRule : ICheckRule
 {
     public IEnumerable<CheckWarning> Check(CheckContext context) =>
@@ -23,7 +23,11 @@ internal sealed class MissingShowRule : ICheckRule
             .Select((item, n) => (item, n))
             .Where(x => x.item.Status == SequenceItemStatus.MissingShow)
             .Select(x => new CheckWarning(CheckRules.MissingShow, x.item.ItemId.ToString(),
-                $"{x.n + 1}. The Show is missing from the Catalog.", x.item.ItemId));
+                Message(x.n, (context.Service.Items[x.n] as ShowReferenceItem)?.ShowTitle), x.item.ItemId));
+
+    /// <summary>"3. Missing show: Amazing Grace.", or "3. Missing show." with no title kept.</summary>
+    private static string Message(int index, string? title) =>
+        string.IsNullOrWhiteSpace(title) ? $"{index + 1}. Missing show." : $"{index + 1}. Missing show: {title}.";
 }
 
 /// <summary>

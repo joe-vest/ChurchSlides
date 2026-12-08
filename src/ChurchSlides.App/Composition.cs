@@ -176,6 +176,9 @@ public sealed class Composition : IDisposable
     /// <summary>The Output moved to another display or size (LIVE-002, ARCH 7.5).</summary>
     public event Action<OutputPlacement>? PlacementChanged;
 
+    /// <summary>The connected displays changed (<see cref="SetDisplays"/>), for the Settings window's list (LIVE-001).</summary>
+    public event Action? DisplaysChanged;
+
     public FolderLibrary Library { get; }
     public LoadedLibrary Loaded { get; }
 
@@ -253,7 +256,7 @@ public sealed class Composition : IDisposable
     /// (LIVE-040, ARCH 5.2). Null, with <paramref name="problem"/> set, when the Service can't be edited.
     /// </summary>
     public ServiceEditSession? EditService(Id<Service> id, out string? problem) =>
-        ServiceEditSession.Open(Library, Drafts, id, clock, ApplySavedService, out problem);
+        ServiceEditSession.Open(Library, Drafts, id, clock, ApplySavedService, Loaded.FindShow, out problem);
 
     /// <summary>The Services window's operations (C2.5 decisions 4 and 5).</summary>
     public ServiceOperations Services(Func<Id<Service>, bool> isPresenting, Func<Id<Service>, bool> isOpenInEditor) =>
@@ -374,11 +377,15 @@ public sealed class Composition : IDisposable
         };
     }
 
-    /// <summary>Re-chooses the Output display after a display change (ARCH 7.5). Nothing happens when the choice is the same.</summary>
+    /// <summary>
+    /// Re-chooses the Output display after a display change (ARCH 7.5), then raises <see cref="DisplaysChanged"/>. The Output
+    /// stays put when the choice is the same.
+    /// </summary>
     public void SetDisplays(IReadOnlyList<DisplayInfo> displays)
     {
         this.displays = displays;
         Place();
+        DisplaysChanged?.Invoke();
     }
 
     /// <summary>

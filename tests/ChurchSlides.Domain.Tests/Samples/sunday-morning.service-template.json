@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "data": {
     "id": "00000000-0000-0000-0000-000000000008",
     "name": "Sunday Morning",
@@ -17,6 +17,7 @@
         "$type": "showReference",
         "id": "00000000-0000-0000-0000-000000000201",
         "showId": "00000000-0000-0000-0000-000000000005",
+        "showTitle": "Welcome",
         "skippedSlideIds": [],
         "actions": []
       },

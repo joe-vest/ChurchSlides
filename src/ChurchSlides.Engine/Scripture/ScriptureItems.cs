@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Scripture.Index;
@@ -143,7 +144,7 @@ public static class ScriptureItems
             }).ToImmutableArray();
             if (items.SequenceEqual(service.Items)) continue;
 
-            var saved = library.Services.Save(service with { Items = items }, library.Services.Load(service.Id)?.Stamp);
+            var saved = library.Services.Save(service with { Items = ShowTitles.Refresh(items, loaded.FindShow) }, library.Services.Load(service.Id)?.Stamp); // SVC-026
             if (!saved.Succeeded) problems.Add($"{service.Name}: {saved.Error ?? saved.Outcome.ToString()}");
         }
         return problems;

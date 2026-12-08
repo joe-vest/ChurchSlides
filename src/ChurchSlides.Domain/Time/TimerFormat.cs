@@ -9,7 +9,8 @@ public static class TimerFormat
     private const int MaxSeconds = 100 * 3600 - 1; // far past any service; keeps typed values in range
 
     /// <summary>
-    /// Whole seconds with the leading zero parts dropped: <c>1:05:09</c>, <c>12:00</c>, <c>9:59</c>, <c>:59</c>.
+    /// Whole seconds with the leading zero parts dropped: <c>1:05:09</c>, <c>12:00</c>, <c>9:59</c>, <c>0:59</c>.
+    /// Below a minute the minutes read 0 (TMR-009).
     /// A negative value keeps the same form after its minus sign (TMR-005).
     /// </summary>
     public static string Format(int seconds)
@@ -18,7 +19,7 @@ public static class TimerFormat
         var s = Math.Abs((long)seconds);
         var text = s >= 3600 ? string.Create(CultureInfo.InvariantCulture, $"{s / 3600}:{s / 60 % 60:00}:{s % 60:00}")
             : s >= 60 ? string.Create(CultureInfo.InvariantCulture, $"{s / 60}:{s % 60:00}")
-            : string.Create(CultureInfo.InvariantCulture, $":{s:00}");
+            : string.Create(CultureInfo.InvariantCulture, $"0:{s:00}");
         return sign + text;
     }
 

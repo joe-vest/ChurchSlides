@@ -15,15 +15,15 @@ public class TimerFormatTests
     [InlineData(600, "10:00")]
     [InlineData(599, "9:59")]
     [InlineData(60, "1:00")]
-    [InlineData(59, ":59")]
-    [InlineData(5, ":05")]
-    [InlineData(0, ":00")]
+    [InlineData(59, "0:59")]
+    [InlineData(5, "0:05")]
+    [InlineData(0, "0:00")]
     public void TMR_009_leading_zero_parts_drop_away(int seconds, string expected) =>
         Assert.Equal(expected, TimerFormat.Format(seconds));
 
     [Theory]
-    [InlineData(-1, "-:01")]
-    [InlineData(-5, "-:05")]
+    [InlineData(-1, "-0:01")]
+    [InlineData(-5, "-0:05")]
     [InlineData(-60, "-1:00")]
     [InlineData(-83, "-1:23")]
     [InlineData(-3600, "-1:00:00")]
@@ -31,7 +31,7 @@ public class TimerFormatTests
         Assert.Equal(expected, TimerFormat.Format(seconds));
 
     [Theory]
-    [InlineData(30, ":00")]
+    [InlineData(30, "0:00")]
     [InlineData(300, "0:00")]
     [InlineData(720, "00:00")]
     [InlineData(5400, "0:00:00")]

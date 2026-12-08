@@ -66,7 +66,7 @@ public static class SkipRules
 
     /// <summary>"Reset to catalog defaults" (SVC-028).</summary>
     public static ShowReferenceItem ResetToCatalog(ShowReferenceItem item, Show catalogShow) =>
-        item with { SkippedSlideIds = DefaultsFor(catalogShow) };
+        item with { SkippedSlideIds = DefaultsFor(catalogShow), ShowTitle = catalogShow.Title };
 }
 
 /// <summary>Creating Show Reference items.</summary>
@@ -77,6 +77,7 @@ public static class ShowItems
     {
         Id = Id<ServiceItem>.New(),
         ShowId = show.Id,
+        ShowTitle = show.Title,
         SkippedSlideIds = SkipRules.DefaultsFor(show),
     };
 
@@ -90,6 +91,7 @@ public static class ShowItems
         TemplateOverrideId = placeholder.TemplateOverrideId,
         Actions = placeholder.Actions,
         ShowId = show.Id,
+        ShowTitle = show.Title,
         SkippedSlideIds = SkipRules.DefaultsFor(show),
         FilledFrom = placeholder.Placeholder,
     };

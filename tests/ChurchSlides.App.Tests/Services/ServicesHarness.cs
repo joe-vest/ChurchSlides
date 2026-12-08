@@ -59,7 +59,7 @@ internal sealed class ServicesHarness : IDisposable
     /// <summary>A Service editor on the Service, its saves applied as Composition applies them.</summary>
     public ServiceEditorViewModel Edit(Id<Service>? id = null, Func<RenderModel, Task<ImageSource?>>? thumbnails = null, ScriptureEditing? scripture = null)
     {
-        var session = ServiceEditSession.Open(Library, Drafts, id ?? SampleLibrary.ServiceId, Clock, Saved, out var problem)
+        var session = ServiceEditSession.Open(Library, Drafts, id ?? SampleLibrary.ServiceId, Clock, Saved, Loaded.FindShow, out var problem)
                       ?? throw new InvalidOperationException(problem);
         var editor = new ServiceEditorViewModel(session, Loaded, Search, Prompts, thumbnails, Templates, scripture);
         editors.Add(editor);

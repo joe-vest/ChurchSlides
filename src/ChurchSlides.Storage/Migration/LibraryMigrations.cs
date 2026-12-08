@@ -27,6 +27,9 @@ public static class LibraryMigrations
             new MigrationStep<Service>(2, LabelScripture),
             new MigrationStep<ServiceTemplate>(2, LabelScripture),
             new MigrationStep<LibrarySettings>(1, _ => { }), // may now have "timers"; nothing to change
+            new MigrationStep<Service>(3, _ => { }), // C10.1: references may now have "showTitle" (SVC-026)
+            new MigrationStep<ServiceTemplate>(3, _ => { }),
+            new MigrationStep<ServiceState>(1, data => data.Remove("logPromptDeclined")), // C10.1: CCLI-016 withdrawn
         ]);
     }
 

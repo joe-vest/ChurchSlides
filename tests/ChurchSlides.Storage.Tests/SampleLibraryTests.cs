@@ -30,6 +30,21 @@ public class SampleLibraryTests
     }
 
     [Fact]
+    public void SVC_026_sample_Service_has_a_titled_missing_Show()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+        var shows = library.Shows.LoadAll().Select(f => f.Result.Value!).ToDictionary(s => s.Id);
+        var service = library.Services.Load(SampleLibrary.ServiceId)!.Result.Value!;
+        var references = service.Items.OfType<ShowReferenceItem>().ToList();
+
+        var missing = Assert.Single(references, r => !shows.ContainsKey(r.ShowId));
+        Assert.Equal(SampleLibrary.MissingShowTitle, missing.ShowTitle);
+        Assert.All(references.Where(r => r != missing), r => Assert.Equal(shows[r.ShowId].Title, r.ShowTitle));
+    }
+
+    [Fact]
     public void SCR_021_AS_01_the_sample_has_the_KJV_extract_a_Scripture_Template_and_a_Scripture_reading_slot()
     {
         using var temp = new TempFolder();

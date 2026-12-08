@@ -476,13 +476,7 @@ public sealed class SettingsViewModel : ObservableObject
     {
         savedLocal = local;
         libraryFolder = SavedFolder;
-        var connected = displays();
-        var choices = new List<EditorChoice<string?>> { new(null, "Automatic: the first display that isn't the main one") };
-        choices.AddRange(connected.Select(d => new EditorChoice<string?>(d.DeviceName, DisplayName(d))));
-        if (local.OutputDisplay is { } saved && !connected.Any(d => string.Equals(d.DeviceName, saved, StringComparison.OrdinalIgnoreCase)))
-            choices.Add(new(saved, $"{DisplayNumber(saved)} (not connected)"));
-        DisplayChoices = choices;
-        outputDisplay = choices.FirstOrDefault(c => string.Equals(c.Value, local.OutputDisplay, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
+        ListDisplays(local.OutputDisplay);
         remoteEnabled = local.RemoteEnabled;
         remotePort = local.RemotePort;
         newToken = false;
@@ -491,6 +485,34 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(LibraryFolder));
         OnPropertyChanged(nameof(OutputDisplay));
         Changed();
+    }
+
+    /// <summary>
+    /// A display was plugged in or out while the window is open (LIVE-001, C10.1 decision 6): the list follows, keeping
+    /// the pick, saved or not. A picked display that went away stays picked as "(not connected)". Dirty doesn't change.
+    /// </summary>
+    public void OnDisplaysChanged()
+    {
+        ListDisplays(outputDisplay?.Value);
+        OnPropertyChanged(nameof(OutputDisplay));
+    }
+
+    /// <summary>
+    /// Automatic, each connected display, then the saved display and <paramref name="pick"/> when they aren't connected;
+    /// <paramref name="pick"/> is chosen.
+    /// </summary>
+    private void ListDisplays(string? pick)
+    {
+        var connected = displays();
+        var choices = new List<EditorChoice<string?>> { new(null, "Automatic: the first display that isn't the main one") };
+        choices.AddRange(connected.Select(d => new EditorChoice<string?>(d.DeviceName, DisplayName(d))));
+        foreach (var name in new[] { savedLocal.OutputDisplay, pick }.OfType<string>())
+        {
+            if (!choices.Any(c => string.Equals(c.Value, name, StringComparison.OrdinalIgnoreCase)))
+                choices.Add(new(name, $"{DisplayNumber(name)} (not connected)"));
+        }
+        DisplayChoices = choices;
+        outputDisplay = choices.FirstOrDefault(c => string.Equals(c.Value, pick, StringComparison.OrdinalIgnoreCase)) ?? choices[0];
     }
 
     /// <summary>The list again, keeping the choice. A saved Id that isn't in the Library is kept as its own entry (TPL-014).</summary>

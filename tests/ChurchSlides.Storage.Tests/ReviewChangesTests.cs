@@ -15,7 +15,6 @@ public class ReviewChangesTests
         ServiceId = I<Service>(n),
         Mode = ServiceMode.Live,
         Dismissals = [new CheckDismissal { Rule = "VariableEmpty", Target = "preacher" }],
-        LogPromptDeclined = true,
     };
 
     // ---- LIB-013: service state ------------------------------------------------------------
@@ -33,7 +32,6 @@ public class ReviewChangesTests
         Assert.Equal(LoadStatus.Ok, loaded.Status);
         Assert.Equal(ServiceMode.Live, loaded.State.Mode);
         Assert.Equal("preacher", Assert.Single(loaded.State.Dismissals).Target);
-        Assert.True(loaded.State.LogPromptDeclined);
     }
 
     [Fact]
@@ -73,7 +71,7 @@ public class ReviewChangesTests
         using var temp = new TempFolder();
         var lib = new FolderLibrary(temp.Path);
         lib.ServiceStates.Save(LiveState());
-        new FolderLibrary(temp.Path).ServiceStates.Save(LiveState() with { LogPromptDeclined = false }); // the other machine
+        new FolderLibrary(temp.Path).ServiceStates.Save(LiveState() with { Dismissals = [] }); // the other machine
 
         var result = lib.ServiceStates.Save(LiveState() with { Mode = ServiceMode.Rehearse });
 
@@ -105,7 +103,7 @@ public class ReviewChangesTests
         var lib = new FolderLibrary(temp.Path);
         lib.ServiceStates.Save(LiveState());
         var path = StatePath(temp, I<Service>(7));
-        File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": 1", "\"schemaVersion\": 2"));
+        File.WriteAllText(path, File.ReadAllText(path).Replace("\"schemaVersion\": 2", "\"schemaVersion\": 3"));
         var before = File.ReadAllBytes(path);
 
         var result = lib.ServiceStates.Save(LiveState() with { Mode = ServiceMode.Rehearse });

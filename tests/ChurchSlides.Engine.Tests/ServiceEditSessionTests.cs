@@ -1,3 +1,4 @@
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Domain.Time;
@@ -14,6 +15,7 @@ public sealed class ServiceEditSessionTests : IDisposable
     private readonly TestLibrary lib = new TestLibrary().With(Template(), Show(1, 1, 2), Service(1, Sunday, Ref(1, 1)));
     private readonly FakeClock clock = new();
     private readonly List<Service> saved = [];
+    private readonly Dictionary<Id<Show>, Show> catalog = new() { [I<Show>(1)] = Show(1, 1, 2) };
     private readonly FileDraftStore drafts;
     private readonly string localRoot = Path.Combine(Path.GetTempPath(), "ChurchSlidesEngineTests", "local-" + Guid.NewGuid().ToString("N"));
 
@@ -32,7 +34,7 @@ public sealed class ServiceEditSessionTests : IDisposable
     }
 
     private ServiceEditSession Open() =>
-        ServiceEditSession.Open(lib.Library, drafts, I<Service>(1), clock, saved.Add, out var problem) ?? throw new InvalidOperationException(problem);
+        ServiceEditSession.Open(lib.Library, drafts, I<Service>(1), clock, saved.Add, catalog.GetValueOrDefault, out var problem) ?? throw new InvalidOperationException(problem);
 
     private Service OnDisk() => lib.Library.Services.Load(I<Service>(1))!.Result.Value!;
 
@@ -43,7 +45,7 @@ public sealed class ServiceEditSessionTests : IDisposable
     [Fact]
     public void Opening_a_missing_service_gives_a_problem()
     {
-        Assert.Null(ServiceEditSession.Open(lib.Library, drafts, I<Service>(9), clock, null, out var problem));
+        Assert.Null(ServiceEditSession.Open(lib.Library, drafts, I<Service>(9), clock, null, catalog.GetValueOrDefault, out var problem));
         Assert.Contains("Service", problem);
     }
 
@@ -124,5 +126,42 @@ public sealed class ServiceEditSessionTests : IDisposable
         Assert.NotEqual(I<ServiceItem>(1), Assert.Single(copy.Items).Id);
         Assert.Equal("Mine (copy)", lib.Library.Services.Load(copy.Id)!.Result.Value!.Name);
         Assert.Equal("Theirs", OnDisk().Name);
+    }
+
+    // ---- SVC-026: Show titles are written on save (C10.1 decision 3) ----
+
+    private static ShowReferenceItem Reference(Service service) => (ShowReferenceItem)service.Items[0];
+
+    [Fact]
+    public void SVC_026_saving_a_Service_writes_current_titles()
+    {
+        var session = Open();
+        catalog[I<Show>(1)] = catalog[I<Show>(1)] with { Title = "Amazing Grace" };
+
+        session.Change(session.Draft with { Name = "Edited" });
+        Assert.IsType<EditSaveResult.Saved>(session.Save());
+
+        Assert.Equal("Amazing Grace", Reference(OnDisk()).ShowTitle);
+        Assert.Equal("Amazing Grace", Reference(Assert.Single(saved)).ShowTitle);
+
+        catalog.Remove(I<Show>(1)); // a missing Show keeps the title it had
+        session.Change(session.Draft with { Name = "Edited again" });
+        session.Save();
+        Assert.Equal("Amazing Grace", Reference(OnDisk()).ShowTitle);
+    }
+
+    [Fact]
+    public void SVC_026_refreshing_titles_does_not_make_the_editor_dirty()
+    {
+        var session = Open();
+        Assert.Null(Reference(session.Draft).ShowTitle);
+
+        session.Change(session.Draft with { Name = "Edited" });
+        session.Save();
+
+        Assert.Equal("Show 1", Reference(session.Draft).ShowTitle);
+        Assert.False(session.IsDirty);
+        session.Change(session.Draft);
+        Assert.False(session.IsDirty);
     }
 }

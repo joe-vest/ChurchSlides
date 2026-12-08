@@ -252,11 +252,12 @@ public class SchemaAndValidationTests
     {
         // When this fails, a kind has been bumped again: add its migration step and an end-to-end load test.
         Assert.Equal(1, SchemaVersions.Current<Show>());
-        Assert.Equal(3, SchemaVersions.Current<Service>());
+        Assert.Equal(4, SchemaVersions.Current<Service>());
         Assert.Equal(1, SchemaVersions.Current<Template>());
-        Assert.Equal(3, SchemaVersions.Current<ServiceTemplate>());
+        Assert.Equal(4, SchemaVersions.Current<ServiceTemplate>());
         Assert.Equal(1, SchemaVersions.Current<CategoryList>());
         Assert.Equal(2, SchemaVersions.Current<LibrarySettings>());
+        Assert.Equal(2, SchemaVersions.Current<ServiceState>());
     }
 
     // ---- LIB-004, TMR-001: the v1 -> v2 steps (C5.1c decision 2) ----
@@ -309,7 +310,7 @@ public class SchemaAndValidationTests
         Assert.True(lib.Services.Save(loaded.Result.Value! with { Name = "Renamed" }, loaded.Stamp).Succeeded);
 
         var text = File.ReadAllText(path);
-        Assert.Contains("\"schemaVersion\": 3", text);
+        Assert.Contains("\"schemaVersion\": 4", text);
         Assert.DoesNotContain("timers", text);
     }
 
@@ -393,7 +394,7 @@ public class SchemaAndValidationTests
 
         Assert.True(lib.Services.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
         var text = File.ReadAllText(path);
-        Assert.Contains("\"schemaVersion\": 3", text);
+        Assert.Contains("\"schemaVersion\": 4", text);
         Assert.DoesNotContain("versesPerSlide", text);
     }
 
@@ -423,6 +424,95 @@ public class SchemaAndValidationTests
         var item = Assert.IsType<ScriptureItem>(Assert.Single(back.Value!.Items));
         Assert.Equal("Sermon text", item.Scripture.Label);
         Assert.True(item.SlidesEdited);
+    }
+
+    // ---- LIB-004, SVC-026, LIB-013: the C10.1 steps (decision 4) ----
+
+    private static void WriteVersion(string path, string current, int version, Action<JsonObject>? change = null)
+    {
+        var envelope = JsonNode.Parse(current)!.AsObject();
+        envelope["schemaVersion"] = version;
+        change?.Invoke(envelope["data"]!.AsObject());
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, envelope.ToJsonString());
+    }
+
+    private static ShowReferenceItem TitledReference(int id) => new()
+    {
+        Id = new Id<ServiceItem>(new Guid(id, 0, 0, new byte[8])),
+        ShowId = new Id<Show>(new Guid(id + 100, 0, 0, new byte[8])),
+        ShowTitle = "Amazing Grace",
+    };
+
+    private static void DropTitles(JsonObject data)
+    {
+        foreach (var item in data["items"]!.AsArray().OfType<JsonObject>()) item.Remove("showTitle");
+    }
+
+    [Fact]
+    public void LIB_004_a_version_3_Service_loads_with_no_titles()
+    {
+        using var temp = new TempFolder();
+        var service = Samples.Service() with { Items = [TitledReference(1)] };
+        var path = temp.Combine("services", $"{service.Id}.json");
+        WriteVersion(path, VersionedFile.Serialize(service), 3, DropTitles);
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.Services.Load(service.Id)!;
+
+        Assert.Equal((LoadStatus.Ok, 3), (loaded.Result.Status, loaded.Result.FileVersion));
+        var item = Assert.IsType<ShowReferenceItem>(Assert.Single(loaded.Result.Value!.Items));
+        Assert.Null(item.ShowTitle);
+        Assert.True(lib.Services.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
+        Assert.Contains("\"schemaVersion\": 4", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void LIB_004_a_version_3_Service_Template_loads_with_no_titles()
+    {
+        using var temp = new TempFolder();
+        var template = Samples.ServiceTemplate() with { Items = [TitledReference(2)] };
+        WriteVersion(temp.Combine("service-templates", $"{template.Id}.json"), VersionedFile.Serialize(template), 3, DropTitles);
+
+        var loaded = new FolderLibrary(temp.Path).ServiceTemplates.Load(template.Id)!;
+
+        Assert.Equal(LoadStatus.Ok, loaded.Result.Status);
+        Assert.Null(Assert.IsType<ShowReferenceItem>(Assert.Single(loaded.Result.Value!.Items)).ShowTitle);
+    }
+
+    [Fact]
+    public void LIB_004_a_version_4_Service_keeps_its_titles()
+    {
+        var service = Samples.Service() with { Items = [TitledReference(3)] };
+
+        var back = VersionedFile.Deserialize<Service>(VersionedFile.Serialize(service));
+
+        Assert.Equal("Amazing Grace", Assert.IsType<ShowReferenceItem>(Assert.Single(back.Value!.Items)).ShowTitle);
+    }
+
+    [Fact]
+    public void LIB_013_a_version_1_state_file_loads_without_LogPromptDeclined()
+    {
+        using var temp = new TempFolder();
+        var serviceId = Samples.Service().Id;
+        var state = ServiceState.Defaults(serviceId) with
+        {
+            Mode = ServiceMode.Live,
+            Dismissals = [new CheckDismissal { Rule = "VariableEmpty", Target = "preacher" }],
+        };
+        var path = temp.Combine("service-state", $"{serviceId}.json");
+        WriteVersion(path, VersionedFile.Serialize(state), 1, data => data["logPromptDeclined"] = true);
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.ServiceStates.Load(serviceId);
+
+        Assert.Equal(LoadStatus.Ok, loaded.Status);
+        Assert.Equal(state.Mode, loaded.State.Mode);
+        Assert.Equal(state.Dismissals.ToArray(), loaded.State.Dismissals.ToArray());
+        Assert.True(lib.ServiceStates.Save(loaded.State).Succeeded);
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"schemaVersion\": 2", text);
+        Assert.DoesNotContain("logPromptDeclined", text);
     }
 
     [Fact]

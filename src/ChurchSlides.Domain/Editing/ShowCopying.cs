@@ -61,6 +61,7 @@ public static class ShowCopying
             SkippedSlideIds = [.. copy.SkippedSlideIds.Where(existing.Contains)],
             FilledFrom = copy.FilledFrom,
             ShowId = catalogShow.Id,
+            ShowTitle = catalogShow.Title,
         };
     }
 

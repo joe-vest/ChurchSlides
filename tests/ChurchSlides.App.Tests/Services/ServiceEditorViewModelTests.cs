@@ -3,6 +3,7 @@ using ChurchSlides.App.Services;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Engine;
 using ChurchSlides.Storage.Local;
 using ChurchSlides.Storage.Samples;
 
@@ -151,7 +152,7 @@ public sealed class ServiceEditorViewModelTests : IDisposable
     {
         var vm = h.Edit();
         var row = vm.Items[Missing];
-        Assert.Equal("Unknown Show", row.Title);
+        Assert.Equal(SampleLibrary.MissingShowTitle, row.Title);
         Assert.Equal("Missing show", row.Status);
 
         vm.ItemIndex = Missing;
@@ -161,6 +162,42 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.True(vm.Save());
 
         Assert.Equal(11, h.OnDisk(SampleLibrary.ServiceId).Items.Length);
+    }
+
+    [Fact]
+    public void SVC_026_a_missing_Show_row_shows_its_kept_title()
+    {
+        var vm = h.Edit();
+
+        Assert.Equal((SampleLibrary.MissingShowTitle, "", "Missing show"), (vm.Items[Missing].Title, vm.Items[Missing].Kind, vm.Items[Missing].Status));
+        Assert.True(vm.Save());
+        Assert.Equal(SampleLibrary.MissingShowTitle, ((ShowReferenceItem)h.OnDisk(SampleLibrary.ServiceId).Items[Missing]).ShowTitle);
+    }
+
+    [Fact]
+    public void SVC_026_an_old_entry_with_no_title_says_Unknown_Show()
+    {
+        var vm = h.Edit();
+        var untitled = (ShowReferenceItem)vm.Service.Items[Missing] with { ShowTitle = null };
+        h.ChangedElsewhere(h.OnDisk(SampleLibrary.ServiceId) with { Items = h.OnDisk(SampleLibrary.ServiceId).Items.SetItem(Missing, untitled) });
+
+        Assert.Equal((ServiceItemRow.UnknownShow, "Missing show"), (vm.Items[Missing].Title, vm.Items[Missing].Status));
+    }
+
+    [Fact]
+    public void SVC_026_the_entry_becomes_the_Show_when_its_file_arrives()
+    {
+        var vm = h.Edit();
+        var missingId = ((ShowReferenceItem)vm.Service.Items[Missing]).ShowId;
+        var arrived = h.ShowTitled("Amazing Grace") with { Id = missingId, Title = "How Great Thou Art" };
+
+        Assert.True(h.Library.Shows.Save(arrived, null).Succeeded);
+        h.Loaded.Put(arrived);
+        vm.OnLibraryChanged(new LibraryChanges(new HashSet<Id<Service>>(), new HashSet<Id<Show>> { missingId }, false, false, false));
+
+        Assert.Equal(("How Great Thou Art", "Song", null), (vm.Items[Missing].Title, vm.Items[Missing].Kind, vm.Items[Missing].Status));
+        vm.ItemIndex = Missing;
+        Assert.NotEmpty(vm.Slides);
     }
 
     // ---- Skipping (decision 8) ----
