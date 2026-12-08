@@ -15,8 +15,9 @@ public class SchemaAndValidationTests
     private static void MakeNewer(string path, Func<string, string>? alsoChange = null)
     {
         var text = File.ReadAllText(path);
-        Assert.Contains("\"schemaVersion\": 1", text);
-        text = text.Replace("\"schemaVersion\": 1", "\"schemaVersion\": 2");
+        var current = $"\"schemaVersion\": {SchemaVersions.Show}";
+        Assert.Contains(current, text);
+        text = text.Replace(current, $"\"schemaVersion\": {SchemaVersions.Show + 1}");
         File.WriteAllText(path, alsoChange?.Invoke(text) ?? text);
     }
 
@@ -251,10 +252,10 @@ public class SchemaAndValidationTests
     public void LIB_004_the_current_schema_versions()
     {
         // When this fails, a kind has been bumped again: add its migration step and an end-to-end load test.
-        Assert.Equal(1, SchemaVersions.Current<Show>());
-        Assert.Equal(4, SchemaVersions.Current<Service>());
+        Assert.Equal(2, SchemaVersions.Current<Show>());
+        Assert.Equal(5, SchemaVersions.Current<Service>());
         Assert.Equal(1, SchemaVersions.Current<Template>());
-        Assert.Equal(4, SchemaVersions.Current<ServiceTemplate>());
+        Assert.Equal(5, SchemaVersions.Current<ServiceTemplate>());
         Assert.Equal(1, SchemaVersions.Current<CategoryList>());
         Assert.Equal(2, SchemaVersions.Current<LibrarySettings>());
         Assert.Equal(2, SchemaVersions.Current<ServiceState>());
@@ -310,7 +311,7 @@ public class SchemaAndValidationTests
         Assert.True(lib.Services.Save(loaded.Result.Value! with { Name = "Renamed" }, loaded.Stamp).Succeeded);
 
         var text = File.ReadAllText(path);
-        Assert.Contains("\"schemaVersion\": 4", text);
+        Assert.Contains("\"schemaVersion\": 5", text);
         Assert.DoesNotContain("timers", text);
     }
 
@@ -394,7 +395,7 @@ public class SchemaAndValidationTests
 
         Assert.True(lib.Services.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
         var text = File.ReadAllText(path);
-        Assert.Contains("\"schemaVersion\": 4", text);
+        Assert.Contains("\"schemaVersion\": 5", text);
         Assert.DoesNotContain("versesPerSlide", text);
     }
 
@@ -464,7 +465,7 @@ public class SchemaAndValidationTests
         var item = Assert.IsType<ShowReferenceItem>(Assert.Single(loaded.Result.Value!.Items));
         Assert.Null(item.ShowTitle);
         Assert.True(lib.Services.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
-        Assert.Contains("\"schemaVersion\": 4", File.ReadAllText(path));
+        Assert.Contains("\"schemaVersion\": 5", File.ReadAllText(path));
     }
 
     [Fact]
@@ -513,6 +514,102 @@ public class SchemaAndValidationTests
         var text = File.ReadAllText(path);
         Assert.Contains("\"schemaVersion\": 2", text);
         Assert.DoesNotContain("logPromptDeclined", text);
+    }
+
+    // ---- LIB-004, SHOW-009, AUD-023: the C10.2 steps (decision 1) ----
+
+    private static Show ColoredShow(int n, string title) => Samples.Show(n, title) with
+    {
+        Slides = [Samples.Show(n, title).Slides[0] with { LabelColor = "pink" }],
+        Audio = new AudioTrack { MediaPath = LibraryRelativePath.Create("media/audio/a.mp3"), Volume = 0.5 },
+    };
+
+    private static void DropColorsAndVolume(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject o:
+                o.Remove("labelColor");
+                o.Remove("volume");
+                foreach (var (_, child) in o.ToList()) DropColorsAndVolume(child);
+                break;
+            case JsonArray a:
+                foreach (var child in a) DropColorsAndVolume(child);
+                break;
+        }
+    }
+
+    [Fact]
+    public void LIB_004_a_version_1_Show_loads_with_automatic_colors_and_full_volume()
+    {
+        using var temp = new TempFolder();
+        var show = ColoredShow(1, "Amazing Grace");
+        var path = ShowPath(temp, show);
+        WriteVersion(path, VersionedFile.Serialize(show), 1, DropColorsAndVolume);
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.Shows.Load(show.Id)!;
+
+        Assert.Equal((LoadStatus.Ok, 1), (loaded.Result.Status, loaded.Result.FileVersion));
+        Assert.Null(Assert.Single(loaded.Result.Value!.Slides).LabelColor);
+        Assert.Equal(1, loaded.Result.Value.Audio!.Volume);
+        Assert.True(lib.Shows.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
+        var text = File.ReadAllText(path);
+        Assert.Contains("\"schemaVersion\": 2", text);
+        Assert.DoesNotContain("labelColor", text);
+        Assert.DoesNotContain("volume", text);
+    }
+
+    [Fact]
+    public void LIB_004_a_version_4_Service_with_a_Show_Copy_loads()
+    {
+        using var temp = new TempFolder();
+        var service = Samples.Service() with
+        {
+            Items = [new ShowCopyItem { Id = Samples.I<ServiceItem>(1), LocalShow = ColoredShow(9, "Local copy"), OriginShowId = Samples.I<Show>(1) }],
+        };
+        var path = temp.Combine("services", $"{service.Id}.json");
+        WriteVersion(path, VersionedFile.Serialize(service), 4, DropColorsAndVolume);
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.Services.Load(service.Id)!;
+
+        Assert.Equal((LoadStatus.Ok, 4), (loaded.Result.Status, loaded.Result.FileVersion));
+        var copy = Assert.IsType<ShowCopyItem>(Assert.Single(loaded.Result.Value!.Items));
+        Assert.Null(Assert.Single(copy.LocalShow.Slides).LabelColor);
+        Assert.Equal(1, copy.LocalShow.Audio!.Volume);
+        Assert.True(lib.Services.Save(loaded.Result.Value, loaded.Stamp).Succeeded);
+        Assert.Contains("\"schemaVersion\": 5", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void LIB_004_a_version_4_Service_Template_loads()
+    {
+        using var temp = new TempFolder();
+        var template = Samples.ServiceTemplate() with
+        {
+            Items = [new ShowCopyItem { Id = Samples.I<ServiceItem>(1), LocalShow = ColoredShow(9, "Local copy"), OriginShowId = Samples.I<Show>(1) }],
+        };
+        WriteVersion(temp.Combine("service-templates", $"{template.Id}.json"), VersionedFile.Serialize(template), 4, DropColorsAndVolume);
+
+        var loaded = new FolderLibrary(temp.Path).ServiceTemplates.Load(template.Id)!;
+
+        Assert.Equal((LoadStatus.Ok, 4), (loaded.Result.Status, loaded.Result.FileVersion));
+        Assert.IsType<ShowCopyItem>(Assert.Single(loaded.Result.Value!.Items));
+    }
+
+    [Fact]
+    public void LIB_004_a_version_5_Service_keeps_its_copies_colors_and_volume()
+    {
+        var service = Samples.Service() with
+        {
+            Items = [new ShowCopyItem { Id = Samples.I<ServiceItem>(1), LocalShow = ColoredShow(9, "Local copy"), OriginShowId = Samples.I<Show>(1) }],
+        };
+
+        var copy = Assert.IsType<ShowCopyItem>(Assert.Single(VersionedFile.Deserialize<Service>(VersionedFile.Serialize(service)).Value!.Items));
+
+        Assert.Equal("pink", Assert.Single(copy.LocalShow.Slides).LabelColor);
+        Assert.Equal(0.5, copy.LocalShow.Audio!.Volume);
     }
 
     [Fact]

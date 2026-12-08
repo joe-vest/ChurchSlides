@@ -42,6 +42,12 @@ public sealed record Slide
     [JsonRequired] public Id<Slide> Id { get; init; }
     [JsonRequired] public string Label { get; init; } = "";
 
+    /// <summary>
+    /// A chosen title color, a <see cref="Editing.SlideTitleColors"/> palette name; null follows the automatic rule.
+    /// Written only when chosen (SHOW-009, C10.2 decisions 1-2).
+    /// </summary>
+    public string? LabelColor { get; init; }
+
     /// <summary>Catalog default: Services that add the Show start with this slide skipped (SHOW-008, SVC-027).</summary>
     [JsonRequired] public bool SkippedByDefault { get; init; }
     public Id<Template>? TemplateOverrideId { get; init; }
@@ -69,6 +75,17 @@ public sealed record AudioTrack
     public TimeSpan? TrimStart { get; init; }
     public TimeSpan? TrimEnd { get; init; }
     [JsonRequired] public ImmutableArray<Cue> Cues { get; init; } = [];
+
+    /// <summary>Playback volume, 0..1; 1 is the file as it is (AUD-023: turn down only).</summary>
+    [JsonIgnore] public double Volume { get; init; } = 1;
+
+    /// <summary>Written only when turned down, so a Show at full volume saves as before (C10.2 decision 1).</summary>
+    [JsonInclude, JsonPropertyName("volume")]
+    internal double? VolumeInFile
+    {
+        get => Volume < 1 ? Volume : null;
+        init => Volume = value ?? 1;
+    }
 }
 
 /// <summary>When the audio reaches Position, this slide must be displayed (AUD-004, AUD-006).</summary>

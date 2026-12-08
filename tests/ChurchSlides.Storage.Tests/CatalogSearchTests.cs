@@ -187,6 +187,67 @@ public class CatalogSearchTests
         Assert.Empty(Titles(s, ""));
     }
 
+    // ---- CAT-008: tags (C10.2 decisions 9, 11, 13) ----
+
+    private static Show Tagged(int n, string title, params string[] tags) => MakeShow(n, title) with { Tags = [.. tags] };
+
+    [Fact]
+    public void CAT_008_tags_in_use_are_distinct_and_sorted()
+    {
+        var s = Index(Tagged(1, "A", "morning", "Communion"), Tagged(2, "B", "communion", "Easter"), Tagged(3, "C"));
+
+        Assert.Equal(["Communion", "Easter", "morning"], s.Tags());
+    }
+
+    [Fact]
+    public void CAT_008_tag_filter_matches_ignoring_case_and_accents()
+    {
+        var s = Index(Tagged(1, "Silent Night", "Noël"), Tagged(2, "Away", "noel"), Tagged(3, "Doxology", "Communion"));
+
+        Assert.Equal(["Away", "Silent Night"], s.Search(new SearchQuery("", Tag: "NOEL")).Select(h => h.Title));
+        Assert.Empty(s.Search(new SearchQuery("", Tag: "Easter")));
+        Assert.Equal(3, s.Search(new SearchQuery("", Tag: null)).Count);
+    }
+
+    [Fact]
+    public void CAT_008_tag_filter_combines_with_kind_category_and_text()
+    {
+        var s = Index(
+            Tagged(1, "Amazing Grace", "Communion"),
+            MakeShow(2, "Amazing Slides", kind: ShowKind.Presentation, category: 6) with { Tags = ["Communion"] },
+            Tagged(3, "Amazing Love", "Easter"),
+            Tagged(4, "Doxology", "Communion"));
+
+        Assert.Equal(["Amazing Grace", "Amazing Slides"], s.Search(new SearchQuery("amazing", Tag: "communion")).Select(h => h.Title));
+        Assert.Equal(["Amazing Slides"], s.Search(new SearchQuery("amazing", ShowKind.Presentation, Samples.I<Category>(6), "Communion")).Select(h => h.Title));
+        Assert.Empty(s.Search(new SearchQuery("", ShowKind.Song, Samples.I<Category>(6), "Communion")));
+    }
+
+    [Fact]
+    public void CAT_008_search_text_does_not_match_tags()
+    {
+        var s = Index(Tagged(1, "Silent Night", "Christmas"));
+        Assert.Empty(s.Search(new SearchQuery("christmas")));
+    }
+
+    [Fact]
+    public void CAT_008_tags_follow_watcher_updates()
+    {
+        using var temp = new TempFolder();
+        var lib = new FolderLibrary(temp.Path);
+        Assert.True(lib.Shows.Save(Tagged(1, "Silent Night", "Christmas", "Evening"), null).Succeeded);
+        Assert.True(lib.Shows.Save(Tagged(2, "Doxology", "Communion"), null).Succeeded);
+        var s = new CatalogSearch();
+        s.Load(lib);
+        lib.Monitor.Scan();
+
+        var other = new FolderLibrary(temp.Path);
+        Assert.True(other.Shows.Save(Tagged(1, "Silent Night", "Christmas"), other.Shows.Load(Samples.I<Show>(1))!.Stamp).Succeeded);
+        s.Apply(lib.Monitor.Rescan(), lib);
+
+        Assert.Equal(["Christmas", "Communion"], s.Tags());
+    }
+
     [Fact]
     public void CAT_003_two_thousand_shows_search_quickly()
     {

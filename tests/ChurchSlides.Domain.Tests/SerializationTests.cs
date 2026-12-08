@@ -62,6 +62,11 @@ public class SerializationTests
         Assert.Equal(TimeSpan.FromSeconds(2.4), show.Audio!.TrimStart);
         Assert.Equal(TimeSpan.FromSeconds(31.5), show.Audio.Cues[0].Position);
         Assert.Equal(SampleData.Chorus, show.Audio.Cues[0].SlideId);
+
+        // SHOW-009, AUD-023 (C10.2): a chosen title color and a turned-down volume.
+        Assert.Equal("pink", show.Slides[2].LabelColor);
+        Assert.Null(show.Slides[0].LabelColor);
+        Assert.Equal(0.8, show.Audio.Volume);
     }
 
     // ---- 2. Polymorphism -------------------------------------------------------------
@@ -170,13 +175,13 @@ public class SerializationTests
     [Fact]
     public void Newer_file_with_unknown_fields_opens_read_only()
     {
-        var json = WithVersion(VersionedFile.Serialize(SampleData.Song()), 2, data => data["futureField"] = "hello");
+        var json = WithVersion(VersionedFile.Serialize(SampleData.Song()), SchemaVersions.Show + 1, data => data["futureField"] = "hello");
 
         var result = VersionedFile.Deserialize<Show>(json);
 
         Assert.Equal(LoadStatus.ReadOnlyNewer, result.Status);
         Assert.True(result.IsReadOnly);
-        Assert.Equal(2, result.FileVersion);
+        Assert.Equal(SchemaVersions.Show + 1, result.FileVersion);
         Assert.Equal("Amazing Grace — Señor", result.Value!.Title);
     }
 
@@ -285,7 +290,7 @@ public class SerializationTests
 
         Assert.DoesNotContain('\r', json); // same bytes on every machine
         Assert.EndsWith("\n", json);
-        Assert.Contains("\"schemaVersion\": 1", json);
+        Assert.Contains($"\"schemaVersion\": {SchemaVersions.Show}", json);
         Assert.Contains("\"kind\": \"Song\"", json); // enums as strings
         Assert.Contains("— Señor", json); // accents and symbols not escaped
         Assert.Contains("\"00000000-0000-0000-0000-000000000001\"", json); // ids as plain GUID strings

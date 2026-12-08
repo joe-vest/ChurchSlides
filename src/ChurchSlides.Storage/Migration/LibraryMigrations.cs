@@ -30,6 +30,9 @@ public static class LibraryMigrations
             new MigrationStep<Service>(3, _ => { }), // C10.1: references may now have "showTitle" (SVC-026)
             new MigrationStep<ServiceTemplate>(3, _ => { }),
             new MigrationStep<ServiceState>(1, data => data.Remove("logPromptDeclined")), // C10.1: CCLI-016 withdrawn
+            new MigrationStep<Show>(1, _ => { }), // C10.2: slides may now have "labelColor", audio "volume" (SHOW-009, AUD-023)
+            new MigrationStep<Service>(4, _ => { }), // C10.2: Show Copies and generated slides are whole Shows
+            new MigrationStep<ServiceTemplate>(4, _ => { }),
         ]);
     }
 

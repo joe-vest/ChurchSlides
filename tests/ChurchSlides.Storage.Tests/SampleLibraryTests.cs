@@ -5,6 +5,7 @@ using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Storage.Samples;
+using ChurchSlides.Storage.Search;
 
 namespace ChurchSlides.Storage.Tests;
 
@@ -42,6 +43,25 @@ public class SampleLibraryTests
         var missing = Assert.Single(references, r => !shows.ContainsKey(r.ShowId));
         Assert.Equal(SampleLibrary.MissingShowTitle, missing.ShowTitle);
         Assert.All(references.Where(r => r != missing), r => Assert.Equal(shows[r.ShowId].Title, r.ShowTitle));
+    }
+
+    [Fact]
+    public void CAT_008_sample_Library_has_tags_and_a_chosen_title_color()
+    {
+        using var temp = new TempFolder();
+        var library = new FolderLibrary(temp.Path);
+        SampleLibrary.Write(library);
+        var shows = library.Shows.LoadAll().Select(f => f.Result.Value!).ToDictionary(s => s.Title);
+        var search = new CatalogSearch();
+        search.Load(library);
+
+        Assert.Equal(["Communion", "Morning"], search.Tags());
+        Assert.Equal(["Communion"], shows["Doxology"].Tags.ToArray());
+        Assert.Equal(["Communion"], shows["Amazing Grace"].Tags.ToArray());
+        Assert.Equal(["Morning"], shows["Morning Light"].Tags.ToArray());
+        var chorus = Assert.Single(shows["Morning Light"].Slides, s => s.Label == "Chorus");
+        Assert.Equal("pink", chorus.LabelColor); // SHOW-009: a chosen color beside the automatic ones
+        Assert.All(shows.Values.SelectMany(s => s.Slides).Where(s => s != chorus), s => Assert.Null(s.LabelColor));
     }
 
     [Fact]

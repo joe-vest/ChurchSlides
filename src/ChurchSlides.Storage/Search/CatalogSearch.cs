@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Storage.Watching;
@@ -12,7 +13,7 @@ namespace ChurchSlides.Storage.Search;
 /// </summary>
 public sealed class CatalogSearch : ICatalogSearch
 {
-    private sealed record Entry(SearchHit Hit, string Title, string Ccli, string SlideText);
+    private sealed record Entry(SearchHit Hit, string Title, string Ccli, string SlideText, ImmutableArray<string> Tags);
 
     private readonly object _gate = new();
     private volatile ImmutableDictionary<Id<Show>, Entry> _entries = ImmutableDictionary<Id<Show>, Entry>.Empty;
@@ -58,12 +59,21 @@ public sealed class CatalogSearch : ICatalogSearch
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         return [.. _entries.Values
-            .Where(e => (query.Kind is null || e.Hit.Kind == query.Kind) && (query.CategoryId is null || e.Hit.CategoryId == query.CategoryId))
+            .Where(e => (query.Kind is null || e.Hit.Kind == query.Kind)
+                && (query.CategoryId is null || e.Hit.CategoryId == query.CategoryId)
+                && (query.Tag is null || e.Tags.Contains(query.Tag, ShowTags.Comparer)))
             .Select(e => MatchOf(e, text, words) is { } match ? e.Hit with { Match = match } : null)
             .OfType<SearchHit>()
             .OrderBy(h => h.Match)
             .ThenBy(h => h.Title, StringComparer.OrdinalIgnoreCase)];
     }
+
+    /// <summary>When Shows spell a tag differently, the first spelling in ordinal order (capitals first) is listed.</summary>
+    public IReadOnlyList<string> Tags() =>
+        [.. _entries.Values.SelectMany(e => e.Tags)
+            .Order(ShowTags.Comparer)
+            .ThenBy(t => t, StringComparer.Ordinal)
+            .Distinct(ShowTags.Comparer)];
 
     private static SearchMatch? MatchOf(Entry e, string text, string[] words)
     {
@@ -90,5 +100,6 @@ public sealed class CatalogSearch : ICatalogSearch
         SearchText.Normalize(string.Join(' ', show.Slides
             .SelectMany(s => s.TextBoxes)
             .SelectMany(b => b.Content.Paragraphs)
-            .Select(p => string.Concat(p.Inlines.OfType<TextRun>().Select(r => r.Text))))));
+            .Select(p => string.Concat(p.Inlines.OfType<TextRun>().Select(r => r.Text))))),
+        show.Tags);
 }

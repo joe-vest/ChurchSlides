@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "data": {
     "id": "00000000-0000-0000-0000-000000000001",
     "title": "Amazing Grace — Señor",
@@ -121,6 +121,7 @@
       {
         "id": "00000000-0000-0000-0000-000000000012",
         "label": "Verse 2",
+        "labelColor": "pink",
         "skippedByDefault": true,
         "backgroundOverride": {
           "kind": "SolidColor",
@@ -212,7 +213,8 @@
           "slideId": "00000000-0000-0000-0000-000000000012",
           "position": "00:01:00"
         }
-      ]
+      ],
+      "volume": 0.8
     },
     "actions": [
       {

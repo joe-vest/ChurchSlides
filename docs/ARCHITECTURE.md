@@ -319,7 +319,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 - **Overwrite check:** each loaded object remembers `(lastWriteTime, SHA-256)`. On save, re-check the disk: only a different hash counts as a change (a sync tool re-stamping the file does not), identical content is not rewritten, and a file from a newer schema is never touched. If changed, offer **Reload** or **Save as copy** (LIB-006, AS-08).
 - **Watcher:** `FileSystemWatcher` events are debounced and coalesced per path, since Drive produces bursts and temp files. A file is reloaded only if it's not being edited, our own saves are ignored by hash, and the Catalog and search index are updated incrementally (LIB-007, CAT-005).
 - **Conflict copies:** files named like sync conflicts or with duplicate `Id`s are listed in a "Library problems" panel, not loaded (LIB-009).
-- **Schema:** each file has `SchemaVersion`. Older files migrate in memory via a chain of small migrators over `JsonNode`. Newer files open read-only with a warning (LIB-004). Current versions: Show 1, Service 4, Template 1, Service Template 4, Category list 1, `library.json` 2, Service state 2, usage log 1, Bible 1 (C10.1: Show References keep their Show's title, `ShowTitle`, written on every save so a missing Show can be named (SVC-026); the Service state lost `LogPromptDeclined`).
+- **Schema:** each file has `SchemaVersion`. Older files migrate in memory via a chain of small migrators over `JsonNode`. Newer files open read-only with a warning (LIB-004). Current versions: Show 2, Service 5, Template 1, Service Template 5, Category list 1, `library.json` 2, Service state 2, usage log 1, Bible 1 (C10.1: Show References keep their Show's title, `ShowTitle`, written on every save so a missing Show can be named (SVC-026); the Service state lost `LogPromptDeclined`; C10.2: a Slide may hold a chosen title color, `labelColor`, a palette name (SHOW-009), and an Audio Track a `volume` below 1 (AUD-023), each written only when set, so Service and Service Template step too because they hold whole Shows).
 
 ### 8.4 Rich-text editing (SLD-021/022, TPL-024)
 
@@ -355,7 +355,7 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 
 ### 9.2 Search (CAT)
 
-- In-memory index built from all Shows at startup on a background thread, then incrementally corrected by the watcher. No snapshot file until startup is measured to be slow (C1.4 decision 10). Each entry holds a normalised (lowercase, accent-stripped) title, optional CCLI number, and slide text.
+- In-memory index built from all Shows at startup on a background thread, then incrementally corrected by the watcher. No snapshot file until startup is measured to be slow (C1.4 decision 10). Each entry holds a normalised (lowercase, accent-stripped) title, optional CCLI number, slide text and the Show's tags. `SearchQuery.Tag` keeps Shows with that tag (ignoring case and accents); the search text never matches tags, and `Tags()` lists the Catalog's tags in use (CAT-008, C10.2).
 - Search-as-you-type is a linear scan over a few thousand short strings. That runs in a millisecond or two, with no need for an inverted index. Title hits rank above lyric hits (CAT-004).
 - One `ICatalogSearch` is used by the Catalog, "add to Service", and "fill Placeholder" (CAT-006), the last with Category/Kind filters pre-applied.
 - Memory: lyrics for 2,000 Songs is only a few MB.

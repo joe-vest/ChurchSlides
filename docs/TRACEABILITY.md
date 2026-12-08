@@ -16,7 +16,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath; C2.6b: Settings, This computer tab, SettingsViewModelTests.LIB_001_*) |
 | LIB-002 | MUST | C1.3 | done |
 | LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*; C3.1b: a Template background image is copied in at Save, TemplateEditorViewModelTests.LIB_003_*; C7.1b: a Bible's XML is copied in and its record holds no path, BibleFilesTests.LIB_003_*) |
-| LIB-004 | MUST | C1.3, C5.1c | done (C1.3: read-only newer files, migration chain; C5.1ca: the first real steps, Service, Service Template and library.json to version 2, LibraryMigrations, end to end through FolderLibrary, SchemaAndValidationTests.LIB_004_*; dropped Timers logged, CompositionTests.LIB_004_TMR_001_*) |
+| LIB-004 | MUST | C1.3, C5.1c | done (C1.3: read-only newer files, migration chain; C5.1ca: the first real steps, Service, Service Template and library.json to version 2, LibraryMigrations, end to end through FolderLibrary, SchemaAndValidationTests.LIB_004_*; dropped Timers logged, CompositionTests.LIB_004_TMR_001_*; C10.2a: Show 2, Service and Service Template 5, SchemaAndValidationTests.LIB_004_a_version_1_Show_*, LIB_004_a_version_4_*) |
 | LIB-005 | MUST | C1.3 | done |
 | LIB-006 | MUST | C1.3, C1.4, C2.3 | done for Shows (C1.3: save-time hash check; C1.4a: watcher; C2.3c: ShowEditSession Save/Reload/SaveAsCopy, ShowEditSessionTests.LIB_006_*, ShowEditorViewModelTests.LIB_006_*); C2.5a: ServiceEditSession through the shared EditSession, ServiceEditSessionTests.LIB_006_*; C2.6a: library.json through SettingsOperations, SettingsOperationsTests.LIB_006_*; C2.6b: Reload or Cancel in the Settings window, SettingsViewModelTests.LIB_006_*; C3.1a: TemplateEditSession, TemplateEditSessionTests.LIB_006_*, Templates.Rename on a deleted file, TemplateOperationsTests.LIB_006_*; the editor's prompts in C3.1b |
 | LIB-007 | MUST | C1.4 | done (C1.4a, storage level; C2.3c: the Show editor notes a change and keeps the draft, ShowEditorViewModelTests.LIB_007_*; C2.5b: the Service editor reloads when clean, notes it when dirty, ServiceEditorViewModelTests.LIB_007_*; C2.6b: the Settings window does the same, SettingsViewModelTests.LIB_007_*; C7.1b: Bibles, LoadedLibraryTests.LIB_007_another_machines_*) |
@@ -32,7 +32,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | CAT-005 | MUST | C1.4 | done (C1.4b, storage level; C2.4a: Composition keeps the search in step with our own saves and watcher changes, CompositionTests.CAT_005_*; C2.4b: the Catalog list follows Library changes keeping the selection, ShowSearchViewModelTests.CAT_005_*) |
 | CAT-006 | MUST | C2.4 | partial (C2.4b: ShowSearchViewModel/ShowSearchView as one piece with filters that can be preset and locked, ShowSearchViewModelTests.CAT_006_*; used by C2.5; C3.3b fill mode presets and locks Kind and Category per Placeholder; C5.2e: slide count and marks in the Service editor's search too, ServiceEditorViewModelTests.CAT_006_*) |
 | CAT-007 | MUST | C2.4 | done (C2.4a: CatalogOperations create, duplicate, rename, recategorize, delete with the draft; ShowUsage for the delete warning, CatalogEditingTests.CAT_007_*, CatalogOperationsTests.CAT_007_*; C2.4b: Catalog buttons, delete warning lists referring Services, CatalogViewModelTests.CAT_007_*) |
-| CAT-008 | SHOULD | C10.2 | todo (raised from COULD, FRD v0.5) |
+| CAT-008 | SHOULD | C10.2 | partial (C10.2a: tags tidied, spelled as in use and sorted, ShowTagsTests.CAT_008_*; the Tag filter and tags in use in `CatalogSearch`, CatalogSearchTests.CAT_008_*; sample tags, SampleLibraryTests.CAT_008_*); C10.2b: Tags row and Tag drop-down, todo |
 | CAT-009 | SHOULD | C10.4 | todo (raised from COULD, FRD v0.5) |
 | SHOW-001 | MUST | C2.4 | done (C2.4a: ShowSlides add, duplicate, delete, move, ShowSlidesTests.SHOW_001_*; C2.4c: editor buttons, Ctrl+Up/Down, drag and drop, empty Shows, ShowEditorShellTests.SHOW_001_*, ShowEditorWindowTests.SHOW_001_*) |
 | SHOW-002 | MUST | C2.4 | done (C2.4a: ShowSlides.SetLabel; C2.4c: label field, never rendered, ShowEditorShellTests.SHOW_002_*; C2.7: FRD wording "Slide title") |
@@ -296,6 +296,6 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | AUD-021 | MUST | C4.1 | done (C4.1a: AudioController rules on a fake player, AudioControllerTests.AUD_021_*) |
 | TMR-017 | MUST | C5.1 | done (C5.1a: TimerTests.TMR_017_*) |
 | CCLI-018 | WITHDRAWN | none | withdrawn (owner, 2026-12-06, C6.1 plan) |
-| SHOW-009 | SHOULD | C10.2 | todo (new in FRD v0.5: Slide title colors) |
+| SHOW-009 | SHOULD | C10.2 | partial (C10.2a: `Slide.LabelColor`, the palette, the first-word rule and colors per title, SlideTitleColorsTests.SHOW_009_*); C10.2c: chips and the Title color menu, todo |
 | AUD-022 | SHOULD | C10.3 | todo (new in FRD v0.5: fade-out on stop) |
-| AUD-023 | SHOULD | C10.2 (field), C10.3 | todo (new in FRD v0.5: per-song volume) |
+| AUD-023 | SHOULD | C10.2 (field), C10.3 | partial (C10.2a: `AudioTrack.Volume`, written only below 1, SlideTitleColorsTests.AUD_023_*); C10.3: the slider and playback, todo |

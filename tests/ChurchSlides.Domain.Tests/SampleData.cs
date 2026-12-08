@@ -94,6 +94,7 @@ internal static class SampleData
             {
                 Id = Verse2,
                 Label = "Verse 2",
+                LabelColor = "pink", // chosen (SHOW-009)
                 SkippedByDefault = true,
                 BackgroundOverride = new Background { Kind = MediaKind.SolidColor, ColorHex = "#102030" },
                 TextBoxes =
@@ -121,6 +122,7 @@ internal static class SampleData
             MediaPath = LibraryRelativePath.Create("media/audio/amazing-grace.mp3"),
             TrimStart = TimeSpan.FromSeconds(2.4),
             TrimEnd = TimeSpan.FromSeconds(200),
+            Volume = 0.8, // AUD-023
             Cues = [new Cue(Chorus, TimeSpan.FromSeconds(31.5)), new Cue(Verse2, TimeSpan.FromSeconds(60))],
         },
         Actions =

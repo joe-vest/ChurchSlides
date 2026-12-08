@@ -239,18 +239,16 @@ public static class SampleLibrary
             ("Verse 1", false, ["Amazing grace! How sweet the sound", "That saved a wretch like me!", "I once was lost, but now am found;", "Was blind, but now I see."]),
             ("Verse 2", false, ["'Twas grace that taught my heart to fear,", "And grace my fears relieved;", "How precious did that grace appear", "The hour I first believed."]),
             ("Verse 3", true, ["Through many dangers, toils and snares,", "I have already come;", "'Tis grace hath brought me safe thus far,", "And grace will lead me home."]),
-            ("Verse 4", false, ["When we've been there ten thousand years,", "Bright shining as the sun,", "We've no less days to sing God's praise", "Than when we'd first begun."])),
-        Song(31, "Morning Light", Worship, new SongMetadata { Authors = "Sample Writer", Copyright = "2024 Sample Music", CcliSongNumber = "7654321" },
-            ("Verse 1", false, ["(A made-up song for trying the app)", "Morning light is on the hills,", "Every valley wakes and sings"]),
-            ("Chorus", false, ["Rise and shine, the day is new,", "Every hour we walk with You"]),
-            ("Verse 2", false, ["Evening falls and stars appear,", "Still the song is ringing clear"]),
-            ("Tag", true, ["Every hour we walk with You"])),
+            ("Verse 4", false, ["When we've been there ten thousand years,", "Bright shining as the sun,", "We've no less days to sing God's praise", "Than when we'd first begun."]))
+            with { Tags = ["Communion"] }, // CAT-008
+        MorningLight(),
         CuedSong(),
         Presentation(33, "Welcome",
             ("Welcome", ["Welcome!", "We're glad you're here"]),
             ("Today", ["Today's message: {{sermonTitle}}", "with {{preacher}}"])),
         Song(34, "Doxology", Hymns, new SongMetadata { Authors = "Thomas Ken", IsPublicDomain = true },
-            ("Doxology", false, ["Praise God, from whom all blessings flow;", "Praise Him, all creatures here below;", "Praise Him above, ye heavenly host;", "Praise Father, Son, and Holy Ghost."])),
+            ("Doxology", false, ["Praise God, from whom all blessings flow;", "Praise Him, all creatures here below;", "Praise Him above, ye heavenly host;", "Praise Father, Son, and Holy Ghost."]))
+            with { Tags = ["Communion"] },
         Presentation(35, "Benediction",
             ("Blessing", ["Go in peace"]),
             ("Goodbye", ["See you next week"])),
@@ -264,6 +262,17 @@ public static class SampleLibrary
             ("Words", ["Drink of this, all of you;", "this is my blood, shed for you."])),
         ServiceCountdown(),
     ];
+
+    /// <summary>"Morning Light", tagged Morning, with its Chorus in a chosen title color beside the automatic ones (SHOW-009, C10.2 decision 15).</summary>
+    private static Show MorningLight()
+    {
+        var song = Song(31, "Morning Light", Worship, new SongMetadata { Authors = "Sample Writer", Copyright = "2024 Sample Music", CcliSongNumber = "7654321" },
+            ("Verse 1", false, ["(A made-up song for trying the app)", "Morning light is on the hills,", "Every valley wakes and sings"]),
+            ("Chorus", false, ["Rise and shine, the day is new,", "Every hour we walk with You"]),
+            ("Verse 2", false, ["Evening falls and stars appear,", "Still the song is ringing clear"]),
+            ("Tag", true, ["Every hour we walk with You"]));
+        return SlideTitleColors.SetForTitle(song, "Chorus", SlideTitleColors.Pink.Name) with { Tags = ["Morning"] };
+    }
 
     private static Show Liturgy(int n, string title, params (string Label, string[] Lines)[] slides) =>
         Presentation(n, title, slides) with { CategoryId = CommunionLiturgy };
