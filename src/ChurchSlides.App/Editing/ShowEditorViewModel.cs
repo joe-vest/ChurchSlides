@@ -77,6 +77,7 @@ public sealed record EditorBox(Id<SlideTextBox> Id, string? Name, RectRelative G
 public sealed class EditorSlideRow(int number) : ObservableObject
 {
     private string label = "";
+    private string? titleColor;
     private bool hasFlag;
     private bool isSkipped;
     private string? actionMark;
@@ -89,6 +90,13 @@ public sealed class EditorSlideRow(int number) : ObservableObject
     {
         get => label;
         internal set => SetProperty(ref label, value);
+    }
+
+    /// <summary>The title's color as <c>#RRGGBB</c>, chosen or automatic; null keeps the title plain (SHOW-009).</summary>
+    public string? TitleColor
+    {
+        get => titleColor;
+        internal set => SetProperty(ref titleColor, value);
     }
 
     /// <summary>A box on the slide overflows, is not in the Template, or has a Timer that isn't alone (decision 12).</summary>
@@ -902,6 +910,25 @@ public sealed class ShowEditorViewModel : ObservableObject
         if (index >= 0 && index < Show.Slides.Length) ChangeSlideAt(index, ActionEditing.RemoveAutoAdvance(Show.Slides[index]));
     }
 
+    // ---- Slide title colors (C10.2 decisions 5 and 7, SHOW-009) ----
+
+    /// <summary>The disabled Title color menu's tool tip.</summary>
+    public const string NoTitleColorReason = "Give the slide a title first";
+
+    /// <summary>Title color is offered: the slide has a title.</summary>
+    public bool CanSetTitleColor(int index) =>
+        index >= 0 && index < Show.Slides.Length && !string.IsNullOrWhiteSpace(Show.Slides[index].Label);
+
+    /// <summary>The slide's chosen palette name, checked in the menu; null for Automatic.</summary>
+    public string? TitleColorOf(int index) =>
+        index >= 0 && index < Show.Slides.Length ? SlideTitleColors.Find(Show.Slides[index].LabelColor)?.Name : null;
+
+    /// <summary>Right-click ▸ Title color: <paramref name="name"/> (null for Automatic) on every slide with this title. One undo step.</summary>
+    public void SetTitleColor(int index, string? name)
+    {
+        if (CanSetTitleColor(index)) ChangeDetails(SlideTitleColors.SetForTitle(Show, Show.Slides[index].Label, name));
+    }
+
     private void ChangeSlideAt(int index, Slide slide)
     {
         if (!ReferenceEquals(slide, Show.Slides[index])) ChangeDetails(Show with { Slides = Show.Slides.SetItem(index, slide) });
@@ -1097,6 +1124,7 @@ public sealed class ShowEditorViewModel : ObservableObject
             var info = InfoFor(slide);
             var row = Slides[i];
             row.Label = slide.Label;
+            row.TitleColor = SlideTitleColors.Of(slide)?.Hex;
             row.HasFlag = info.Boxes.Any(b => b.HasFlag);
             row.IsSkipped = ShowsSkipMarks && slide.SkippedByDefault;
             row.ActionMark = MarkOf(slide);

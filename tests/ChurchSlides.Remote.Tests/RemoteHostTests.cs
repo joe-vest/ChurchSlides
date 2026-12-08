@@ -309,8 +309,8 @@ public sealed class RemoteHostTests : IAsyncDisposable
     {
         var (host, client) = await Start();
         WithCookie(client);
-        var a = new RemoteOutline([new RemoteEntry("i1", 1, "Amazing Grace", true, [new RemoteCard("s1", 1, "V1", "Amazing grace", false)])]);
-        var b = new RemoteOutline([new RemoteEntry("i1", 1, "Amazing Grace", true, [new RemoteCard("s1", 1, "V1", "How sweet", false)])]);
+        var a = new RemoteOutline([new RemoteEntry("i1", 1, "Amazing Grace", true, [new RemoteCard("s1", 1, "V1", "Amazing grace", false, null)])]);
+        var b = new RemoteOutline([new RemoteEntry("i1", 1, "Amazing Grace", true, [new RemoteCard("s1", 1, "V1", "How sweet", false, null)])]);
         host.Publish(new RemoteState { Open = true }, a);
 
         using var response = await client.GetAsync("/api/events", HttpCompletionOption.ResponseHeadersRead);

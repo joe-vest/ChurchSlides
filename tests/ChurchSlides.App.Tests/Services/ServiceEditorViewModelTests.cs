@@ -200,6 +200,20 @@ public sealed class ServiceEditorViewModelTests : IDisposable
         Assert.NotEmpty(vm.Slides);
     }
 
+    // ---- Slide title colors (C10.2 decision 6, SHOW-009) ----
+
+    [Fact]
+    public void SHOW_009_Service_Editor_rows_show_the_title_color()
+    {
+        var vm = h.Edit();
+        vm.ItemIndex = AmazingGrace + 1; // Morning Light: Verse 1, Chorus (chosen pink), Verse 2, Tag
+
+        Assert.Equal(["Verse 1", "Chorus", "Verse 2", "Tag"], vm.Slides.Select(s => s.Label));
+        Assert.Equal(
+            [SlideTitleColors.Blue.Hex, SlideTitleColors.Pink.Hex, SlideTitleColors.Blue.Hex, SlideTitleColors.Green.Hex],
+            vm.Slides.Select(s => s.TitleColor));
+    }
+
     // ---- Skipping (decision 8) ----
 
     [Fact]

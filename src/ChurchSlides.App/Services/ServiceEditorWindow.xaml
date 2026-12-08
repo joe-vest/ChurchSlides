@@ -1,6 +1,7 @@
 <Window x:Class="ChurchSlides.App.Services.ServiceEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:ChurchSlides.App"
         xmlns:catalog="clr-namespace:ChurchSlides.App.Catalog"
         xmlns:editing="clr-namespace:ChurchSlides.App.Editing"
         xmlns:services="clr-namespace:ChurchSlides.App.Services"
@@ -45,7 +46,7 @@
                     <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Width="22" Foreground="#5F6368" />
                     <TextBlock DockPanel.Dock="Right" Text="Skipped" FontStyle="Italic" Foreground="#5F6368" Margin="4,0,0,0"
                                Visibility="{Binding IsSkipped, Converter={StaticResource Visible}}" />
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    <app:TitleChip Text="{Binding Label}" Color="{Binding TitleColor}" />
                 </DockPanel>
             </StackPanel>
             <DataTemplate.Triggers>

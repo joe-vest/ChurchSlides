@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Resolution;
@@ -38,8 +39,11 @@ public sealed record RemoteOutline(IReadOnlyList<RemoteEntry> Items);
 /// </summary>
 public sealed record RemoteEntry(string Item, int Number, string Title, bool Choosable, IReadOnlyList<RemoteCard> Slides);
 
-/// <summary>A slide card: its number in the Show, title and text (decision 3), and whether it is Skipped (LIVE-017).</summary>
-public sealed record RemoteCard(string Slide, int Number, string Title, string Text, bool Skipped);
+/// <summary>
+/// A slide card: its number in the Show, title and text (decision 3), whether it is Skipped (LIVE-017), and its title
+/// color as <c>#RRGGBB</c>, null when neutral (SHOW-009, C10.2 decision 6).
+/// </summary>
+public sealed record RemoteCard(string Slide, int Number, string Title, string Text, bool Skipped, string? Color);
 
 /// <summary>
 /// Builds what the phone remote shows from the presentation state (C8.1 decision 14). Pure: the caller passes the
@@ -84,7 +88,7 @@ public static class RemoteView
         return new RemoteOutline([.. state.Sequence.Items.Select((item, n) =>
         {
             RemoteCard[] cards = item is { Status: SequenceItemStatus.Show, Show: { } show }
-                ? [.. item.Slides.Select((s, i) => new RemoteCard(s.SlideId.ToString(), i + 1, TitleOf(show, s.SlideId, i + 1), TextOf(modelFor(new SlideRef(item.ItemId, s.SlideId))), s.IsSkipped))]
+                ? [.. item.Slides.Select((s, i) => new RemoteCard(s.SlideId.ToString(), i + 1, TitleOf(show, s.SlideId, i + 1), TextOf(modelFor(new SlideRef(item.ItemId, s.SlideId))), s.IsSkipped, ColorOf(show, s.SlideId)))]
                 : [];
             var title = titleOf(state.Service.Items.First(i => i.Id == item.ItemId), item);
             return new RemoteEntry(item.ItemId.ToString(), n + 1, title, cards.Length > 0, cards);
@@ -135,6 +139,9 @@ public static class RemoteView
         show.Slides.FirstOrDefault(s => s.Id == slide)?.Label is { } label && !string.IsNullOrWhiteSpace(label)
             ? label
             : string.Create(CultureInfo.InvariantCulture, $"Slide {number}");
+
+    private static string? ColorOf(Show show, Id<Slide> slide) =>
+        show.Slides.FirstOrDefault(s => s.Id == slide) is { } found ? SlideTitleColors.Of(found)?.Hex : null;
 
     private static (SequenceItem Item, int Index)? Find(ServiceSequence sequence, SlideRef slide)
     {

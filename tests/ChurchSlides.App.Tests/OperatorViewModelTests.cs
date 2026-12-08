@@ -133,6 +133,16 @@ public sealed class OperatorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SHOW_009_operator_rows_show_the_title_color() => WithViewModel((vm, _) =>
+    {
+        var song = Row(vm, r => r.Title == "Morning Light"); // Verse 1, Chorus (chosen pink), Verse 2, Tag
+        Assert.Equal(
+            [SlideTitleColors.Blue.Hex, SlideTitleColors.Pink.Hex, SlideTitleColors.Blue.Hex, SlideTitleColors.Green.Hex],
+            song.Slides.Select(s => s.TitleColor));
+        Assert.Null(Row(vm, r => r.Title == "Welcome").Slides[0].TitleColor);
+    });
+
+    [Fact]
     public void LIVE_042_edit_raises_the_request_for_the_slide_with_its_place_in_the_show() => WithViewModel((vm, composition) =>
     {
         var grace = Row(vm, r => r.Title == "Amazing Grace");

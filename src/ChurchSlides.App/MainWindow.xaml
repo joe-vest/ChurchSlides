@@ -140,7 +140,7 @@
                             </Border>
                         </Grid>
                     </Border>
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" Margin="2,2,2,0" />
+                    <app:TitleChip Text="{Binding Label}" Color="{Binding TitleColor}" Margin="2,2,2,0" />
                 </StackPanel>
             </Button>
             <DataTemplate.Triggers>

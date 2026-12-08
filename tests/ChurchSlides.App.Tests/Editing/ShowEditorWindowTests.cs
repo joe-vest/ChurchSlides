@@ -1,4 +1,5 @@
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -214,7 +215,13 @@ public sealed class ShowEditorWindowTests : IDisposable
         // Owner, 2026-12-01: Skip, Duplicate and Delete on a right-click; field labels light on the dark background.
         // C5.2 decision 12: Auto-advance… and No auto-advance (shown only on a slide that auto-advances).
         var menu = ((ListBox)window.FindName("SlideList")).ContextMenu!;
-        Assert.Equal(["Skip", "Auto-advance…", "No auto-advance", "Duplicate slide", "Insert Scripture…", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
+        Assert.Equal(["Skip", "Title color", "Auto-advance…", "No auto-advance", "Duplicate slide", "Insert Scripture…", "Delete slide"], menu.Items.OfType<MenuItem>().Select(m => (string)m.Header));
+        // C10.2 decision 7, SHOW-009: Automatic, a separator, then the 8 colors; the titles are chips in their color.
+        var titleColor = menu.Items.OfType<MenuItem>().Single(m => (string)m.Header == "Title color");
+        Assert.Equal(10, titleColor.Items.Count);
+        Assert.IsType<Separator>(titleColor.Items[1]);
+        Assert.Equal([null, "blue", "red", "orange", "purple", "green", "teal", "yellow", "pink"], titleColor.Items.OfType<MenuItem>().Select(m => (string?)m.Tag));
+        Assert.Contains(FindAll<TitleChip>(window), c => c.Text == "Verse 1" && c.Color == SlideTitleColors.Blue.Hex);
         Assert.Empty(FindAll<CheckBox>((DependencyObject)window.FindName("SlideList")));
         var label = FindAll<TextBlock>(window).Single(t => t.Text == "Slide title");
         Assert.NotEqual(Colors.Black, ((SolidColorBrush)label.Foreground).Color);

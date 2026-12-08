@@ -26,13 +26,18 @@ public sealed class ServiceItemRow : ObservableObject
         var slides = sequence.Show?.Slides ?? [];
         var slideIds = slides.Select(x => x.Id).ToList();
         var blocked = sequence.Show is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason : null;
-        Slides = [.. sequence.Slides.Select((s, n) => new SlideRow(
-            new SlideRef(item.Id, s.SlideId),
-            SlideText(slides.FirstOrDefault(x => x.Id == s.SlideId), n),
-            s.IsSkipped,
-            thumbnail,
-            Math.Max(0, slideIds.IndexOf(s.SlideId)),
-            blocked))];
+        Slides = [.. sequence.Slides.Select((s, n) =>
+        {
+            var slide = slides.FirstOrDefault(x => x.Id == s.SlideId);
+            return new SlideRow(
+                new SlideRef(item.Id, s.SlideId),
+                SlideText(slide, n),
+                s.IsSkipped,
+                thumbnail,
+                Math.Max(0, slideIds.IndexOf(s.SlideId)),
+                blocked,
+                slide is null ? null : SlideTitleColors.Of(slide)?.Hex);
+        })];
     }
 
     /// <summary>
@@ -102,7 +107,7 @@ public sealed class ServiceItemRow : ObservableObject
 }
 
 /// <summary>One slide in the operator's list: label, thumbnail (loaded when first shown), Skipped, current, selected.</summary>
-public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<SlideRef, Task<ImageSource?>> load, int index = 0, string? skipBlockedReason = null) : ObservableObject
+public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<SlideRef, Task<ImageSource?>> load, int index = 0, string? skipBlockedReason = null, string? titleColor = null) : ObservableObject
 {
     private bool isCurrent;
     private bool isSelected;
@@ -112,6 +117,9 @@ public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<
     public SlideRef Ref { get; } = slide;
     public Id<Slide> SlideId => Ref.SlideId;
     public string Label { get; } = label;
+
+    /// <summary>The title's color as <c>#RRGGBB</c>; null keeps the title plain (SHOW-009).</summary>
+    public string? TitleColor { get; } = titleColor;
 
     /// <summary>The slide's place in its Show (from 0), for opening the slide editor at it (LIVE-042).</summary>
     public int Index { get; } = index;

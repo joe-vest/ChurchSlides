@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Text;
@@ -49,6 +50,7 @@ public partial class ShowEditorWindow : Window
         this.images = images;
         this.log = log;
         DataContext = vm;
+        BuildTitleColorMenu();
 
         FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         SizeBox.ItemsSource = FontSizeSteps.Sizes;
@@ -579,6 +581,38 @@ public partial class ShowEditorWindow : Window
         SkipItem.IsEnabled = vm.CanSkip; // SVC-025
         SkipItem.ToolTip = vm.SkipToolTip ?? "Services that add this Show start with this slide skipped";
         NoAutoAdvanceItem.Visibility = vm.Slides[menuSlide].HasAutoAdvance ? Visibility.Visible : Visibility.Collapsed;
+        TitleColorItem.IsEnabled = vm.CanSetTitleColor(menuSlide);
+        TitleColorItem.ToolTip = TitleColorItem.IsEnabled ? null : ShowEditorViewModel.NoTitleColorReason;
+        var chosen = vm.TitleColorOf(menuSlide);
+        foreach (var item in TitleColorItem.Items.OfType<MenuItem>())
+            item.IsChecked = (string?)item.Tag == chosen;
+    }
+
+    /// <summary>Title color ▸ Automatic, a separator, then the palette with a swatch each (C10.2 decision 7, SHOW-009).</summary>
+    private void BuildTitleColorMenu()
+    {
+        TitleColorItem.Items.Add(ColorItem("Automatic", null, null));
+        TitleColorItem.Items.Add(new Separator());
+        foreach (var color in SlideTitleColors.Palette)
+            TitleColorItem.Items.Add(ColorItem(color.DisplayName, color.Name, color.Hex));
+    }
+
+    private MenuItem ColorItem(string header, string? name, string? hex)
+    {
+        // The swatch goes in the header, so the check mark has the icon column to itself.
+        object content = header;
+        if (hex is not null)
+        {
+            var swatch = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+            swatch.Freeze();
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new Rectangle { Width = 14, Height = 14, RadiusX = 2, RadiusY = 2, Fill = swatch, Margin = new Thickness(0, 0, 8, 0) });
+            row.Children.Add(new TextBlock { Text = header });
+            content = row;
+        }
+        var item = new MenuItem { Header = content, Tag = name };
+        item.Click += (_, _) => Do(() => vm.SetTitleColor(menuSlide, name));
+        return item;
     }
 
     private void OnAutoAdvance(object sender, RoutedEventArgs e) => Do(() => vm.AutoAdvance(menuSlide));

@@ -24,13 +24,16 @@ public sealed record ServiceEditorItemRow(int Number, Id<ServiceItem> ItemId, st
     public string? SkippedNote => SkippedCount > 0 ? $"{SkippedCount} skipped" : null;
 }
 
-/// <summary>A slide of the selected item: its Slide title, Skipped, and a thumbnail resolved against the Service.</summary>
-public sealed class ServiceEditorSlideRow(int number, string label, bool isSkipped) : ObservableObject
+/// <summary>A slide of the selected item: its Slide title and title color, Skipped, and a thumbnail resolved against the Service.</summary>
+public sealed class ServiceEditorSlideRow(int number, string label, bool isSkipped, string? titleColor = null) : ObservableObject
 {
     private ImageSource? thumbnail;
 
     public int Number { get; } = number;
     public string Label { get; } = label;
+
+    /// <summary>The title's color as <c>#RRGGBB</c>; null keeps the title plain (SHOW-009).</summary>
+    public string? TitleColor { get; } = titleColor;
 
     /// <summary>Skipped in this Service (SVC-021): dimmed with "Skipped".</summary>
     public bool IsSkipped { get; } = isSkipped;
@@ -809,7 +812,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
         for (var n = 0; n < show.Slides.Length; n++)
         {
             var slide = show.Slides[n];
-            var row = new ServiceEditorSlideRow(n + 1, ServiceItemRow.SlideText(slide, n), inSequence[n].IsSkipped);
+            var row = new ServiceEditorSlideRow(n + 1, ServiceItemRow.SlideText(slide, n), inSequence[n].IsSkipped, SlideTitleColors.Of(slide)?.Hex);
             rows.Add(row);
             if (thumbnails is not null) LoadThumbnail(row, ModelOf(slide, show, item));
         }

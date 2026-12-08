@@ -69,6 +69,7 @@ function cardFor(entry, slide) {
   card.type = "button";
   card.className = "card" + (slide.skipped ? " skipped" : "");
   card.dataset.slide = slide.slide;
+  if (slide.color) card.style.borderColor = slide.color; // the Slide title color (SHOW-009)
   const head = document.createElement("div");
   head.className = "head";
   const num = document.createElement("span");

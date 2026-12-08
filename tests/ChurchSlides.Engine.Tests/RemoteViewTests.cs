@@ -200,9 +200,9 @@ public class RemoteViewTests
 
         Assert.Equal(
             [
-                new RemoteCard(I<Slide>(1).ToString(), 1, "S1", "Welcome, Pastor Ana", false),
-                new RemoteCard(I<Slide>(2).ToString(), 2, "Slide 2", "Two", true),
-                new RemoteCard(I<Slide>(3).ToString(), 3, "S3", "Three", false),
+                new RemoteCard(I<Slide>(1).ToString(), 1, "S1", "Welcome, Pastor Ana", false, null),
+                new RemoteCard(I<Slide>(2).ToString(), 2, "Slide 2", "Two", true, null),
+                new RemoteCard(I<Slide>(3).ToString(), 3, "S3", "Three", false, null),
             ],
             slides);
     }
@@ -210,4 +210,44 @@ public class RemoteViewTests
     [Fact]
     public void REM_011_no_session_has_an_empty_outline() =>
         Assert.Empty(RemoteView.Outline(null, _ => null, TitleOf).Items);
+
+    // ---- C10.2c: title colors on the cards (SHOW-009, REM-011) ----
+
+    [Fact]
+    public void REM_011_cards_carry_their_title_color()
+    {
+        using var lib = new TestLibrary().With(
+            Template(),
+            Show(10, 1) with
+            {
+                Slides =
+                [
+                    Slide(1, "One") with { Label = "Verse 1" },
+                    Slide(2, "Two") with { Label = "Chorus", LabelColor = "pink" },
+                    Slide(3, "Three") with { Label = "Welcome" },
+                ],
+            },
+            Service(1, Day, Ref(100, 10)));
+        var (models, session) = Rig(lib);
+
+        var slides = RemoteView.Outline(session.State, slide => models.For(session.State, slide), TitleOf).Items[0].Slides;
+
+        Assert.Equal(["#1A73E8", "#C2185B", null], slides.Select(s => s.Color));
+    }
+
+    [Fact]
+    public void SHOW_009_a_Show_Copy_keeps_its_slides_colors()
+    {
+        var copy = new ShowCopyItem
+        {
+            Id = I<ServiceItem>(100),
+            LocalShow = Show(10, 1) with { Slides = [Slide(1, "One") with { Label = "Bridge" }, Slide(2, "Two") with { Label = "Bridge", LabelColor = "teal" }] },
+        };
+        using var lib = new TestLibrary().With(Template(), Service(1, Day, copy));
+        var (models, session) = Rig(lib);
+
+        var slides = RemoteView.Outline(session.State, slide => models.For(session.State, slide), TitleOf).Items[0].Slides;
+
+        Assert.Equal(["#8430CE", "#3F7F7F"], slides.Select(s => s.Color));
+    }
 }

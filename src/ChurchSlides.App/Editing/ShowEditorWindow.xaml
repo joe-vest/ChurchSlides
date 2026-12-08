@@ -1,6 +1,7 @@
 <Window x:Class="ChurchSlides.App.Editing.ShowEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:ChurchSlides.App"
         xmlns:editing="clr-namespace:ChurchSlides.App.Editing"
         Title="{Binding Title}" Height="820" Width="1280"
         Background="#202124" Foreground="#E8EAED" FontSize="13">
@@ -51,7 +52,7 @@
                     <!-- C5.2 decision 12: "⏵ 8 s" auto-advances, "⚡" other Actions. -->
                     <TextBlock DockPanel.Dock="Right" Text="{Binding ActionMark}" Foreground="#8AB4F8" Margin="4,0,0,0"
                                ToolTip="This slide has Actions (Actions tab)" />
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    <app:TitleChip Text="{Binding Label}" Color="{Binding TitleColor}" />
                 </DockPanel>
             </StackPanel>
             <DataTemplate.Triggers>
@@ -188,6 +189,9 @@
                                         <MenuItem x:Name="SkipItem" Header="Skip" IsCheckable="True" Click="OnSkipItem" ToolTipService.ShowOnDisabled="True"
                                                   ToolTip="Services that add this Show start with this slide skipped" />
                                         <Separator x:Name="SkipSeparator" />
+                                        <!-- C10.2 decision 7, SHOW-009: filled in by the code-behind (Automatic, then the palette). -->
+                                        <MenuItem x:Name="TitleColorItem" Header="Title color" ToolTipService.ShowOnDisabled="True" />
+                                        <Separator />
                                         <!-- C5.2 decision 12, ACT-001. -->
                                         <MenuItem Header="Auto-advance…" Click="OnAutoAdvance" ToolTip="Go to the next slide after some seconds" />
                                         <MenuItem x:Name="NoAutoAdvanceItem" Header="No auto-advance" Click="OnNoAutoAdvance" />

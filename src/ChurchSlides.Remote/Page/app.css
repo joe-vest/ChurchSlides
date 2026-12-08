@@ -45,7 +45,9 @@ footer { padding: 10px 14px 14px; background: #ece5d6; }
   font: inherit; color: inherit; text-align: left; background: #fff; border: 2px solid #d8cfbd; border-radius: 10px;
   padding: 8px 10px; min-height: 84px; touch-action: manipulation;
 }
-.card.current { border-color: #c62828; background: #fdeeee; }
+/* The outline is the title color (set by app.js, neutral keeps #d8cfbd); the current card is pale with a thicker border,
+   so a red Chorus card doesn't look current (C10.2 decision 6). The padding keeps its size. */
+.card.current { border-width: 4px; padding: 6px 8px; background: #fdeeee; }
 .card.skipped { opacity: .5; }
 .card .head { display: flex; gap: 6px; font-weight: 700; font-size: 15px; }
 .card .num { color: #4a5670; }
