@@ -3,7 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ChurchSlides.App.Settings;
+using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Engine;
 using ChurchSlides.Rendering.Tests;
 
 namespace ChurchSlides.App.Tests.Settings;
@@ -46,6 +48,30 @@ public sealed class SettingsWindowTests
         window.Close();
         Assert.False(window.IsVisible);
     });
+
+    [Fact]
+    public void LIB_012_the_clean_up_unused_media_window_opens_scans_and_closes() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var scan = new MediaScan([new(LibraryRelativePath.Create("media/images/old.jpg"), 2048)], [], 3);
+        var vm = new UnusedMediaViewModel(() => scan, @"C:\Library", new NoRecycleBin(), _ => { });
+        var window = new UnusedMediaWindow(vm) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+
+        Dispatching.Until(() => TryFind<ListView>(window, "MediaList") is { Items.Count: 1 });
+        Assert.Equal("Clean up unused media", window.Title);
+        Assert.Equal("images/old.jpg", vm.Rows[0].Name);
+
+        window.Close();
+        Assert.False(window.IsVisible);
+    });
+
+    private sealed class NoRecycleBin : IRecycleBin
+    {
+        public bool IsAvailableFor(string folder) => false;
+
+        public string? Move(string fullPath) => throw new InvalidOperationException("Nothing is moved in this test.");
+    }
 
     private static T Find<T>(DependencyObject root, string name)
         where T : FrameworkElement => TryFind<T>(root, name) ?? throw new InvalidOperationException($"No {typeof(T).Name} {name}");

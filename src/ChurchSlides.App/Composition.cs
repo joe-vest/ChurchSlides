@@ -272,6 +272,9 @@ public sealed class Composition : IDisposable
     /// <summary>The Settings window's Library tab (C2.6). Saves reach the Output as a change from elsewhere does (decision 8).</summary>
     public SettingsOperations Settings() => new(Library, Loaded, ApplyChanges);
 
+    /// <summary>Clean up unused media's scan (LIB-012, C10.6 decision 2): the Library files and this computer's drafts, read fresh.</summary>
+    public MediaScan FindUnusedMedia() => UnusedMedia.Find(Library, Drafts);
+
     /// <summary>
     /// Opens a Template for editing (C3.1). Its saves reach every slide that resolves to it at once (TPL-003, decision
     /// 14). Null, with <paramref name="problem"/> set, when the Template can't be edited.

@@ -533,4 +533,25 @@ public sealed class SettingsViewModelTests : IDisposable
         Assert.Empty(Directory.GetFiles(h.Outside));
         Assert.Empty(h.Prompts.Errors);
     }
+
+    [Fact]
+    public void LIB_012_clean_up_is_greyed_while_the_library_settings_are_unsaved()
+    {
+        var opened = 0;
+        Vm.CleanUpMediaRequested += () => opened++;
+        Assert.True(Vm.CleanUpMediaCommand.CanExecute(null));
+        Assert.Null(Vm.CleanUpMediaTip);
+
+        h.Prompts.Images.Enqueue(h.Picture("cross.png"));
+        Vm.ChooseLogoCommand.Execute(null);
+
+        Assert.False(Vm.CleanUpMediaCommand.CanExecute(null));
+        Assert.Equal("Save the settings first", Vm.CleanUpMediaTip);
+
+        Assert.True(Vm.Save());
+
+        Assert.True(Vm.CleanUpMediaCommand.CanExecute(null));
+        Vm.CleanUpMediaCommand.Execute(null);
+        Assert.Equal(1, opened);
+    }
 }

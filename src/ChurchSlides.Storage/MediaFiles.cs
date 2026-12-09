@@ -8,6 +8,9 @@ public enum MediaFileKind { Image, Audio }
 /// <summary>What <see cref="MediaFiles.Import"/> did: a Library-relative path, or an error and no file.</summary>
 public sealed record MediaImport(LibraryRelativePath? Path, string? Error);
 
+/// <summary>A file under <c>media/</c>: its Library-relative path and size (LIB-012).</summary>
+public sealed record MediaFileInfo(LibraryRelativePath Path, long Bytes);
+
 /// <summary>
 /// Brings a chosen file into the Library so settings and Templates only ever hold relative paths (LIB-003, C2.6
 /// decision 6). Shared by the logo setting, Template backgrounds (C3.1) and audio (C4.x).
@@ -55,6 +58,31 @@ public static class MediaFiles
         {
             return new(null, $"The file can't be copied into the Library: {e.Message}");
         }
+    }
+
+    /// <summary>
+    /// Every file under <c>media/</c>, in any subfolder, sorted by path, for cleaning up unused media (C10.6 decision 4).
+    /// Hidden and system files and folders and names starting with <c>.</c> are left out (sync tools' own files,
+    /// <c>desktop.ini</c>, <c>Thumbs.db</c>). An absent folder gives an empty list.
+    /// </summary>
+    public static IReadOnlyList<MediaFileInfo> List(LibraryLayout layout)
+    {
+        if (!Directory.Exists(layout.MediaFolder)) return [];
+
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
+        };
+        var files = new List<MediaFileInfo>();
+        foreach (var file in new DirectoryInfo(layout.MediaFolder).EnumerateFiles("*", options))
+        {
+            var relative = Path.GetRelativePath(layout.Root, file.FullName).Replace('\\', '/');
+            if (relative.Split('/').Any(segment => segment.StartsWith('.'))) continue;
+            if (LibraryRelativePath.TryCreate(relative, out var path)) files.Add(new(path, file.Length));
+        }
+        return [.. files.OrderBy(f => f.Path.Value, StringComparer.OrdinalIgnoreCase)];
     }
 
     private static MediaImport Relative(string path) =>

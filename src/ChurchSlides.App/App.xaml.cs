@@ -34,6 +34,7 @@ public partial class App : Application
     private ServiceEditors? serviceEditors;
     private TemplateEditors? templateEditors;
     private SettingsWindow? settings;
+    private UnusedMediaWindow? unusedMedia;
     private RemoteControl? remote;
     private PhoneRemoteWindow? phoneRemote;
     private string[] args = [];
@@ -168,6 +169,7 @@ public partial class App : Application
         c.DisplaysChanged += model.OnDisplaysChanged;
         remote!.StatusChanged += model.OnRemoteStatusChanged;
         model.RestartRequested += () => Dispatcher.BeginInvoke(Restart); // after the Save (or the close) that asked has finished
+        model.CleanUpMediaRequested += () => OpenUnusedMedia(window);
         window.Closed += (_, _) =>
         {
             c.LibraryChanged -= model.OnLibraryChanged;
@@ -177,6 +179,21 @@ public partial class App : Application
         };
         settings = window;
         window.Show();
+    }
+
+    /// <summary>Settings ▸ Library ▸ Clean up… (LIB-012, C10.6 decision 5): the one Clean up unused media window, owned by Settings.</summary>
+    private void OpenUnusedMedia(Window owner)
+    {
+        if (unusedMedia is not null)
+        {
+            unusedMedia.Activate();
+            return;
+        }
+        var c = composition!;
+        var model = new UnusedMediaViewModel(c.FindUnusedMedia, c.Library.Layout.Root, new ShellRecycleBin(), line => log?.Write(line));
+        unusedMedia = new UnusedMediaWindow(model) { Owner = owner };
+        unusedMedia.Closed += (_, _) => unusedMedia = null;
+        unusedMedia.Show();
     }
 
     /// <summary>📱 Remote (C8.1 decision 9): opens the one Phone Remote window, or brings it forward.</summary>

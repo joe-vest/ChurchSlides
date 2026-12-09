@@ -135,6 +135,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.ColumnSpan="2" Text="Shared by every computer that uses this Library." Foreground="#5F6368" Margin="0,0,0,8" />
@@ -209,6 +210,11 @@
                         <TextBlock Grid.Row="7" Text="Default Template" Style="{StaticResource Label}" />
                         <ComboBox Grid.Row="7" Grid.Column="1" Width="280" HorizontalAlignment="Left" Margin="0,6"
                                   ItemsSource="{Binding TemplateChoices}" SelectedItem="{Binding DefaultTemplate}" DisplayMemberPath="Name" />
+
+                        <!-- Unused media (LIB-012, C10.6 decisions 5-6): greyed while the Library tab has unsaved changes. -->
+                        <TextBlock Grid.Row="8" Text="Unused media" Style="{StaticResource Label}" />
+                        <Button Grid.Row="8" Grid.Column="1" Content="Clean up…" Command="{Binding CleanUpMediaCommand}" HorizontalAlignment="Left" Margin="0,6"
+                                ToolTip="{Binding CleanUpMediaTip}" ToolTipService.ShowOnDisabled="True" />
                     </Grid>
                 </ScrollViewer>
             </TabItem>

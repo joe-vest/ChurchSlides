@@ -96,4 +96,49 @@ public sealed class MediaFilesTests : IDisposable
         Assert.NotNull(result.Error);
         Assert.Empty(library.Files());
     }
+
+    // ---- Listing media for clean-up (C10.6 decision 4; LIB-012) ----
+
+    private void Write(string relative, string content)
+    {
+        var path = library.Combine(relative.Split('/'));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, content);
+    }
+
+    private (string Path, long Bytes)[] Listed() =>
+        [.. MediaFiles.List(layout).Select(f => (f.Path.Value, f.Bytes))];
+
+    [Fact]
+    public void LIB_012_media_files_are_listed_from_every_subfolder_with_sizes()
+    {
+        Write("media/images/cross.jpg", "abc");
+        Write("media/audio/song.mp3", "12345");
+        Write("media/old/deep/slide.png", "1");
+        Write("media/images/new.png.copying", "xy");
+        Write("media/top.gif", "");
+        Write("shows/x.json", "{}");
+        Write("pictures/outside.png", "no");
+
+        Assert.Equal(
+            [("media/audio/song.mp3", 5L), ("media/images/cross.jpg", 3L), ("media/images/new.png.copying", 2L), ("media/old/deep/slide.png", 1L), ("media/top.gif", 0L)],
+            Listed());
+    }
+
+    [Fact]
+    public void LIB_012_hidden_system_and_dot_files_are_not_listed()
+    {
+        Write("media/images/cross.jpg", "abc");
+        Write("media/images/.sync-meta", "x");
+        Write("media/.dropbox/cache.bin", "x");
+        Write("media/images/Thumbs.db", "x");
+        Write("media/desktop.ini", "x");
+        File.SetAttributes(library.Combine("media", "images", "Thumbs.db"), FileAttributes.Hidden | FileAttributes.System);
+        File.SetAttributes(library.Combine("media", "desktop.ini"), FileAttributes.Hidden);
+
+        Assert.Equal([("media/images/cross.jpg", 3L)], Listed());
+    }
+
+    [Fact]
+    public void LIB_012_no_media_folder_lists_nothing() => Assert.Empty(MediaFiles.List(layout));
 }

@@ -36,7 +36,7 @@ public sealed class SettingsViewModel : ObservableObject
     [
         nameof(IsDirty), nameof(Title), nameof(CanvasWarning), nameof(IsDurationEnabled), nameof(HasLogo), nameof(LogoName),
         nameof(LogoPreviewFile), nameof(VariableNames), nameof(SelectedKind), nameof(SelectedChoices), nameof(HasSelectedVariable),
-        nameof(HasChoices),
+        nameof(HasChoices), nameof(CleanUpMediaTip),
     ];
 
     private readonly SettingsOperations operations;
@@ -109,6 +109,7 @@ public sealed class SettingsViewModel : ObservableObject
         AddVariableCommand = new RelayCommand(AddVariable);
         RemoveVariableCommand = new RelayCommand(RemoveVariable, () => HasSelectedVariable);
         RegenerateTokenCommand = new RelayCommand(RegenerateToken, () => savedLocal.RemoteToken is not null && !newToken);
+        CleanUpMediaCommand = new RelayCommand(() => CleanUpMediaRequested?.Invoke(), () => !IsLibraryDirty);
         Timers = new SettingsTimersViewModel(Library, EditTimers, () => loaded.Shows, prompts);
 
         LoadLibrary(operations.Load());
@@ -117,6 +118,9 @@ public sealed class SettingsViewModel : ObservableObject
 
     /// <summary>A new Library folder was saved and the operator chose Restart now (decision 11).</summary>
     public event Action? RestartRequested;
+
+    /// <summary>Unused media Clean up… (LIB-012, C10.6 decision 5): the window opens the Clean up unused media dialog.</summary>
+    public event Action? CleanUpMediaRequested;
 
     public IRelayCommand SaveCommand { get; }
     public IRelayCommand ChooseLogoCommand { get; }
@@ -128,6 +132,16 @@ public sealed class SettingsViewModel : ObservableObject
 
     /// <summary>A new token at the next Save, so every phone must scan again (REM-003). Asks first.</summary>
     public IRelayCommand RegenerateTokenCommand { get; }
+
+    /// <summary>
+    /// Clean up…: greyed while the Library tab has unsaved changes, since a logo picked but not saved isn't in
+    /// library.json yet (C10.6 decision 6).
+    /// </summary>
+    public IRelayCommand CleanUpMediaCommand { get; }
+
+    public const string SaveFirstText = "Save the settings first";
+
+    public string? CleanUpMediaTip => IsLibraryDirty ? SaveFirstText : null;
 
     public string Title => IsDirty ? "Settings ●" : "Settings";
 
@@ -601,6 +615,7 @@ public sealed class SettingsViewModel : ObservableObject
         RemoveLogoCommand.NotifyCanExecuteChanged();
         RemoveVariableCommand.NotifyCanExecuteChanged();
         RegenerateTokenCommand.NotifyCanExecuteChanged();
+        CleanUpMediaCommand.NotifyCanExecuteChanged();
     }
 
     private void RegenerateToken()

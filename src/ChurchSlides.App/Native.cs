@@ -5,7 +5,7 @@ namespace ChurchSlides.App;
 // Classic DllImport keeps the callback and the fixed-length string structs simple; LibraryImport can't marshal ByValTStr.
 #pragma warning disable SYSLIB1054
 
-/// <summary>The few Win32 calls the app needs: display enumeration, exact window placement and staying awake (ARCH 7.5), and letting the running copy come to the front.</summary>
+/// <summary>The few Win32 calls the app needs: display enumeration, exact window placement and staying awake (ARCH 7.5), letting the running copy come to the front, and the Recycle Bin.</summary>
 internal static class Native
 {
     [StructLayout(LayoutKind.Sequential)]
@@ -80,4 +80,69 @@ internal static class Native
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool AllowSetForegroundWindow(int processId);
+
+    // ---- The Recycle Bin (LIB-012, C10.6 decision 7) ----
+
+    private const uint FO_DELETE = 0x0003;
+    private const ushort FOF_SILENT = 0x0004;
+    private const ushort FOF_NOCONFIRMATION = 0x0010;
+    private const ushort FOF_ALLOWUNDO = 0x0040;
+    private const ushort FOF_NOERRORUI = 0x0400;
+    private const ushort FOF_WANTNUKEWARNING = 0x4000;
+
+    /// <summary>
+    /// Moves one file to the Recycle Bin without questions or error boxes; Windows still asks before it would delete
+    /// outright. 0 when it worked. The shell's struct is packed to 1 byte in a 32-bit process, natural in a 64-bit one.
+    /// </summary>
+    public static int RecycleFile(string fullPath, out bool aborted)
+    {
+        var from = fullPath + "\0\0"; // a list ended by two nulls
+        const ushort flags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT | FOF_WANTNUKEWARNING;
+        int result;
+        if (Environment.Is64BitProcess)
+        {
+            var op = new SHFILEOPSTRUCT64 { wFunc = FO_DELETE, pFrom = from, fFlags = flags };
+            result = SHFileOperation64(ref op);
+            aborted = op.fAnyOperationsAborted;
+        }
+        else
+        {
+            var op = new SHFILEOPSTRUCT32 { wFunc = FO_DELETE, pFrom = from, fFlags = flags };
+            result = SHFileOperation32(ref op);
+            aborted = op.fAnyOperationsAborted;
+        }
+        return result;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct SHFILEOPSTRUCT64
+    {
+        public IntPtr hwnd;
+        public uint wFunc;
+        public string pFrom;
+        public string? pTo;
+        public ushort fFlags;
+        [MarshalAs(UnmanagedType.Bool)] public bool fAnyOperationsAborted;
+        public IntPtr hNameMappings;
+        public string? lpszProgressTitle;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 1)]
+    private struct SHFILEOPSTRUCT32
+    {
+        public IntPtr hwnd;
+        public uint wFunc;
+        public string pFrom;
+        public string? pTo;
+        public ushort fFlags;
+        [MarshalAs(UnmanagedType.Bool)] public bool fAnyOperationsAborted;
+        public IntPtr hNameMappings;
+        public string? lpszProgressTitle;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]
+    private static extern int SHFileOperation64(ref SHFILEOPSTRUCT64 operation);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]
+    private static extern int SHFileOperation32(ref SHFILEOPSTRUCT32 operation);
 }
