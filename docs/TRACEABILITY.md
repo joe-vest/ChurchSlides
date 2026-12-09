@@ -81,7 +81,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | TPL-023 | MUST | C1.2 | done (C1.2a logic; C2.3c: Detach/Reattach, Detached badge, ShowEditorViewModelTests.TPL_023_*) |
 | TPL-024 | MUST | C1.2 | logic done (C1.2a); C2.3a: defaults on the editor document, KeepBoldItalic for paste; C2.3b: paste keeps bold and italic only, EditorClipboardTests.TPL_024_* |
 | TPL-025 | SHOULD | C1.2 | logic done (C1.2a); C2.3b: SlideTextEditor.ClearFormatting, SlideTextEditorTests.TPL_025_*; C3.1La: clears underline, keeps lists and indent, ListAndUnderlineTests.TPL_025_*; C3.1Lb: in the editor, ListEditorTests.TPL_025_* |
-| TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*) |
+| TPL-026 | MUST | C1.2 | done (C1.2a; C2.4a: ShowSlides.AddAfter and ShowFactory, ShowSlidesTests.TPL_026_*; C2.4c: Add slide in the editor, ShowEditorShellTests.TPL_026_*; C10.7: slides from pasted text made the same way, ShowFactoryTests.IMP_003_TPL_026_*) |
 | TPL-027 | MUST | C1.2 | done (C1.2a logic; C2.3c: box flagged in the editor, ShowEditorViewModelTests.TPL_027_*; C3.1a: slides using a box counted for the rename warning, TemplateUsageTests.TPL_027_*; C3.1b: the rename and remove warnings, TemplateEditorViewModelTests.TPL_027_*); Q-001 resolved 2026-12-07, rule kept |
 | VAR-001 | MUST | C1.2, C1.3c, C3.2 | logic done (name rule C1.2a; uniqueness checked on save C1.3c; C3.2a: form rows match ignoring case, VariablesTests.VAR_001_*); C3.2b: Settings Add refuses bad and repeated names, SettingsViewModelTests.VAR_001_VAR_009_*, ShowEditorViewModelTests.SLD_027_VAR_001_* |
 | VAR-002 | MUST | C1.2, C3.2 | logic done (C1.2a); C3.2b: Insert ▸ Variable lists the names, ShowEditorViewModelTests.VAR_002_*; a value change redraws the Service editor's thumbnails, ServiceVariablesTabTests.VAR_002_* |
@@ -270,7 +270,7 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SAFE-007 | MUST NOT | C9.1 | done (no history feature exists; confirmed in the C9.1 plan) |
 | IMP-001 | SHOULD | C10.8 | todo (raised from COULD, FRD v0.5) |
 | IMP-002 | SHOULD | C10.8 | todo (raised from COULD, FRD v0.5) |
-| IMP-003 | SHOULD | C10.7 | todo (raised from COULD, FRD v0.5) |
+| IMP-003 | SHOULD | C10.7 | done (C10.7: `ShowText.Parse`, ShowTextTests.IMP_003_*; `ShowFactory.FromText`, ShowFactoryTests.IMP_003_*; `CatalogOperations.CreateFromText`, CatalogOperationsTests.IMP_003_*; New Show from text dialog, NewShowFromTextViewModelTests.IMP_003_*, CatalogViewModelTests.IMP_003_*; owner checklist docs/checklists/C10.7.md) |
 | IMP-004 | COULD | none | kept off (owner, 2026-12-07): done by hand |
 | FUT-001 | MUST | C1.5, C2.1 | partial (C1.1: types and file format; behavior in later chunks) |
 | FUT-002 | MUST | C1.5, C2.1 | todo |

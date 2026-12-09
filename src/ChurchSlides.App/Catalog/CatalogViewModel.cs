@@ -61,6 +61,7 @@ public sealed class CatalogViewModel : ObservableObject
 
         NewSongCommand = new RelayCommand(() => New(ShowKind.Song, "New Song"));
         NewPresentationCommand = new RelayCommand(() => New(ShowKind.Presentation, "New Presentation"));
+        NewFromTextCommand = new RelayCommand(NewFromText);
         EditCommand = new RelayCommand(() => WithSelected(openEditor), HasSelection);
         DuplicateCommand = new RelayCommand(() => WithSelected(Duplicate), HasSelection);
         RenameCommand = new RelayCommand(() => WithClosed(Rename), HasSelection);
@@ -81,6 +82,9 @@ public sealed class CatalogViewModel : ObservableObject
     public IRelayCommand NewSongCommand { get; }
     public IRelayCommand NewPresentationCommand { get; }
 
+    /// <summary>New Show from text… (IMP-003): raises <see cref="NewFromTextRequested"/>, then opens the Show it made.</summary>
+    public IRelayCommand NewFromTextCommand { get; }
+
     /// <summary>Also double-click and Enter (decision 2).</summary>
     public IRelayCommand EditCommand { get; }
     public IRelayCommand DuplicateCommand { get; }
@@ -89,6 +93,9 @@ public sealed class CatalogViewModel : ObservableObject
     public IRelayCommand DeleteCommand { get; }
     public IRelayCommand CategoriesCommand { get; }
 
+    /// <summary>The window shows the dialog modally and returns when it has closed.</summary>
+    public event Action<NewShowFromTextViewModel>? NewFromTextRequested;
+
     /// <summary>Categories…: the window opens the dialog over a <see cref="NewCategories"/>.</summary>
     public event Action? CategoriesRequested;
 
@@ -96,6 +103,25 @@ public sealed class CatalogViewModel : ObservableObject
     public event Action? Refreshed;
 
     public CategoriesViewModel NewCategories() => new(loaded, operations, prompts);
+
+    /// <summary>
+    /// C10.7 decisions 9-10: the dialog's Category is preset as New Song's; its Create saves the Show and reveals it (a
+    /// failure is reported and the dialog stays open). The Show Editor opens once the dialog has closed, so it ends on top.
+    /// </summary>
+    private void NewFromText()
+    {
+        Id<Show>? created = null;
+        var dialog = new NewShowFromTextViewModel(loaded.Categories, NewPreset(), d =>
+        {
+            var result = operations.CreateFromText(d.Title, d.Kind, d.Category!.Id, d.Parsed);
+            if (Report(result, d.Title.Trim()) is not { ShowId: { } id }) return false;
+            Search.Reveal(id);
+            created = id;
+            return true;
+        });
+        NewFromTextRequested?.Invoke(dialog);
+        if (created is { } show) openEditor(show);
+    }
 
     public void OnLibraryChanged()
     {
@@ -167,14 +193,15 @@ public sealed class CatalogViewModel : ObservableObject
     /// <summary>Decision 4: preset to the Category filter, else the first Category by name; saved at once, then opened.</summary>
     private void New(ShowKind kind, string heading)
     {
-        var preset = Search.Category.Id ?? loaded.Categories[0].Id;
-        if (prompts.AskNewShow(heading, loaded.Categories, preset) is not { } answer) return;
+        if (prompts.AskNewShow(heading, loaded.Categories, NewPreset()) is not { } answer) return;
         if (Report(operations.Create(answer.Title, kind, answer.CategoryId), answer.Title) is { ShowId: { } id })
         {
             Search.Reveal(id);
             openEditor(id);
         }
     }
+
+    private Id<Category> NewPreset() => Search.Category.Id ?? loaded.Categories[0].Id;
 
     private void Duplicate(Id<Show> id)
     {

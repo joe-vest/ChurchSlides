@@ -44,6 +44,7 @@ public sealed class CatalogOperations(
 {
     public const string OpenInEditorReason = "Open in the Show Editor; change it there.";
     public const string EmptyTitleReason = "Type a title for the Show.";
+    public const string NoSlidesReason = "Paste the words first.";
 
     public static string CloseEditorReason(string title) => $"Close the Show Editor for \"{title}\" first.";
 
@@ -53,6 +54,14 @@ public sealed class CatalogOperations(
         if (string.IsNullOrWhiteSpace(title)) return new CatalogResult.Refused(EmptyTitleReason);
         var show = ShowFactory.New(title, kind, categoryId, loaded.TemplateSet);
         return SaveNew(show);
+    }
+
+    /// <summary>IMP-003: a new Show from pasted text, saved at once (C10.7 decision 10). Nothing links it back to the text (DEC-008).</summary>
+    public CatalogResult CreateFromText(string title, ShowKind kind, Id<Category> categoryId, ShowText text)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return new CatalogResult.Refused(EmptyTitleReason);
+        if (text.Slides.IsEmpty) return new CatalogResult.Refused(NoSlidesReason);
+        return SaveNew(ShowFactory.FromText(title, kind, categoryId, text, loaded.TemplateSet));
     }
 
     /// <summary>An independent copy titled "… (copy)" (DEC-005, decision 5). Allowed while the Show is open in an editor.</summary>

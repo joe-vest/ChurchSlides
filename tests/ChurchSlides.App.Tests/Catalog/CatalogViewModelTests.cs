@@ -74,6 +74,67 @@ public sealed class CatalogViewModelTests : IDisposable
         Assert.Equal(11, h.Loaded.Shows.Count);
     }
 
+    private const string Pasted = "Fields of Morning\n\nVerse 1\nThe light comes over hills\n\nChorus\nSing out\n\nCCLI Song # 7654321\nAnn Example";
+
+    /// <summary>Answers New Show from text: types the words, then Create (or closes the dialog when <paramref name="create"/> is false).</summary>
+    private List<NewShowFromTextViewModel> AnswerFromText(string text, bool create = true, Action<NewShowFromTextViewModel>? change = null)
+    {
+        var dialogs = new List<NewShowFromTextViewModel>();
+        Vm.NewFromTextRequested += dialog =>
+        {
+            dialogs.Add(dialog);
+            dialog.Text = text;
+            change?.Invoke(dialog);
+            if (create) dialog.CreateCommand.Execute(null);
+        };
+        return dialogs;
+    }
+
+    [Fact]
+    public void IMP_003_category_is_preset_like_new_song()
+    {
+        var dialogs = AnswerFromText(Pasted, create: false);
+
+        Vm.NewFromTextCommand.Execute(null);
+        Assert.Equal(h.CategoryNamed("Communion liturgy"), Assert.Single(dialogs).Category!.Id);
+
+        var welcome = h.CategoryNamed("Welcome");
+        Vm.Search.Category = Vm.Search.Categories.Single(c => c.Id == welcome);
+        Vm.NewFromTextCommand.Execute(null);
+        Assert.Equal(welcome, dialogs[1].Category!.Id);
+    }
+
+    [Fact]
+    public void IMP_003_create_reveals_and_opens_the_new_show()
+    {
+        var worship = h.CategoryNamed("Worship");
+        AnswerFromText(Pasted, change: d => d.Category = d.Categories.Single(c => c.Id == worship));
+        Vm.Search.Text = "zzz"; // a search that hides the new Show
+
+        Vm.NewFromTextCommand.Execute(null);
+
+        var show = h.ShowTitled("Fields of Morning");
+        Assert.Equal(ShowKind.Song, show.Kind);
+        Assert.Equal(worship, show.CategoryId);
+        Assert.Equal(["Verse 1", "Chorus"], show.Slides.Select(s => s.Label));
+        Assert.Equal("7654321", show.Metadata?.CcliSongNumber);
+        Assert.NotNull(h.Library.Shows.Load(show.Id));
+        Assert.Equal(show.Id, Vm.Search.Selected?.ShowId);
+        Assert.Equal([show.Id], h.Opened);
+        Assert.Empty(h.Prompts.Errors);
+    }
+
+    [Fact]
+    public void IMP_003_cancel_creates_nothing()
+    {
+        AnswerFromText(Pasted, create: false);
+
+        Vm.NewFromTextCommand.Execute(null);
+
+        Assert.Equal(11, h.Loaded.Shows.Count);
+        Assert.Empty(h.Opened);
+    }
+
     [Fact]
     public void CAT_007_edit_opens_the_selected_show()
     {

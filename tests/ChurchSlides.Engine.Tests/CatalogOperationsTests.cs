@@ -78,6 +78,39 @@ public sealed class CatalogOperationsTests : IDisposable
     }
 
     [Fact]
+    public void IMP_003_create_from_text_saves_the_show()
+    {
+        var before = Files();
+        var text = ShowText.Parse("[Verse 1]\nfirst line\n\nChorus\nsing\n\nCCLI Song # 99\nAnn Example");
+
+        var result = Assert.IsType<CatalogResult.Done>(catalog.CreateFromText(" Pasted ", ShowKind.Song, Worship, text));
+
+        var id = result.ShowId!.Value;
+        var show = OnDisk(id)!;
+        Assert.Equal("Pasted", show.Title);
+        Assert.Equal(["Verse 1", "Chorus"], show.Slides.Select(s => s.Label));
+        Assert.Equal("first line", show.Slides[0].TextBoxes.Single(b => b.TemplateBoxName == "Body").Content.ToPlainText());
+        Assert.Equal("99", show.Metadata!.CcliSongNumber);
+        Assert.Equal([id + ".json"], WrittenSince(before));
+        Assert.NotNull(loaded.FindShow(id));
+        Assert.Equal([id], Assert.Single(changes).Shows);
+    }
+
+    [Theory]
+    [InlineData("  ", "words", CatalogOperations.EmptyTitleReason)]
+    [InlineData("Title", " \n ", CatalogOperations.NoSlidesReason)]
+    public void IMP_003_an_empty_title_or_no_slides_is_refused(string title, string text, string reason)
+    {
+        var before = Files();
+
+        var result = Assert.IsType<CatalogResult.Refused>(catalog.CreateFromText(title, ShowKind.Song, Worship, ShowText.Parse(text)));
+
+        Assert.Equal(reason, result.Reason);
+        Assert.Empty(WrittenSince(before));
+        Assert.Empty(changes);
+    }
+
+    [Fact]
     public void Create_with_an_empty_title_is_refused_and_writes_nothing()
     {
         var before = Files();

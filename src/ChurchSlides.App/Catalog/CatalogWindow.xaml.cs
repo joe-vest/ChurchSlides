@@ -14,15 +14,22 @@ public partial class CatalogWindow : Window
         DataContext = vm;
         SearchView.Chosen += () => vm.EditCommand.Execute(null);
         vm.CategoriesRequested += OpenCategories;
+        vm.NewFromTextRequested += OpenNewFromText;
         Loaded += async (_, _) =>
         {
             SearchView.FocusBox();
             await vm.LoadUsageAsync(); // CAT-009: the usage columns fill in when read
         };
-        Closed += (_, _) => vm.CategoriesRequested -= OpenCategories;
+        Closed += (_, _) =>
+        {
+            vm.CategoriesRequested -= OpenCategories;
+            vm.NewFromTextRequested -= OpenNewFromText;
+        };
     }
 
     public CatalogViewModel ViewModel => vm;
+
+    private void OpenNewFromText(NewShowFromTextViewModel dialog) => new NewShowFromTextWindow(dialog) { Owner = this }.ShowDialog();
 
     /// <summary>The Categories dialog, following Library changes while it is open.</summary>
     private void OpenCategories()
