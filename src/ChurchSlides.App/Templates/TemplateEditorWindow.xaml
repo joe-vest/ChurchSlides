@@ -170,6 +170,15 @@
                               ToolTip="A soft dark shadow behind the text, for light text on busy or light backgrounds" />
                     <editing:ColorPicker x:Name="ShadowPicker" IsEnabled="{Binding Shadow}" ToolTip="Shadow color" Margin="8,0,0,0" />
                 </StackPanel>
+                <!-- SLD-025a (C10.5 decision 6): an outline around this box's letters, its color and width in points of a 1080-line screen. -->
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <CheckBox Content="Outline" IsChecked="{Binding Outline}" VerticalAlignment="Center" Foreground="#E8EAED" Focusable="False"
+                              ToolTip="A line around the letters, for text over busy or similar-colored backgrounds" />
+                    <editing:ColorPicker x:Name="OutlinePicker" IsEnabled="{Binding Outline}" ToolTip="Outline color" Margin="8,0,0,0" />
+                    <TextBlock Text="Width" Style="{StaticResource Label}" Margin="8,0,4,0" />
+                    <ComboBox x:Name="OutlineWidthBox" Width="50" SelectedValue="{Binding OutlineWidth}" IsEnabled="{Binding Outline}"
+                              VerticalContentAlignment="Center" ToolTip="Outline width (points of a 1080-line screen)" />
+                </StackPanel>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

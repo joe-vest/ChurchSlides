@@ -54,6 +54,108 @@ public class SlideRendererTests(ITestOutputHelper output)
         Assert.InRange(shadowInk - shadowDark, plainInk * 0.9, plainInk * 1.1); // the text itself is unchanged
     }
 
+    // ---- Outline (SLD-025a, C10.5) ----
+
+    private static readonly Outline RedOutline = new("#FF0000", 0.01);
+    private static readonly RectRelative BigBox = new(0.1, 0.1, 0.8, 0.8);
+
+    private static RenderedSlide RenderI(Outline? outline = null, Shadow? shadow = null, PixelSize? output = null) =>
+        Sta.Run(() => SlideRenderer.Render(Slide(Solid("#1A3A6B"), Box(BigBox, Lines("I", Style(0.5, bold: true)), outline: outline, shadow: shadow)),
+            output ?? Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
+
+    private static bool IsRed(byte[] p, int i) => p[i + 3] > 200 && p[i + 2] > 150 && p[i + 1] < 80 && p[i] < 80;
+
+    private static bool IsWhite(byte[] p, int i) => p[i + 3] == 255 && p[i] > 245 && p[i + 1] > 245 && p[i + 2] > 245;
+
+    private static int Count(System.Windows.Media.Imaging.BitmapSource layer, Func<byte[], int, bool> test)
+    {
+        var pixels = Pixels.Bgra(layer);
+        var n = 0;
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            if (test(pixels, i)) n++;
+        }
+        return n;
+    }
+
+    [Fact]
+    public void SLD_025a_an_outline_adds_its_color_around_the_letters_and_none_when_unset()
+    {
+        var plain = RenderI();
+        var outlined = RenderI(RedOutline);
+
+        Assert.Equal(0, Count(plain.Text, IsRed));
+        var red = Count(outlined.Text, IsRed);
+        var white = Count(plain.Text, IsWhite);
+        Assert.True(red > white / 10, $"outline pixels {red}, letter pixels {white}");
+    }
+
+    [Fact]
+    public void SLD_025a_the_fill_inside_the_letters_is_unchanged_by_an_outline()
+    {
+        var plain = Pixels.Bgra(RenderI().Text);
+        var outlined = Pixels.Bgra(RenderI(RedOutline).Text);
+
+        Assert.Equal(plain.Length, outlined.Length);
+        var whiteInPlain = 0;
+        var whiteInOutlined = 0;
+        for (var i = 0; i < plain.Length; i += 4)
+        {
+            if (!IsWhite(plain, i)) continue;
+            whiteInPlain++;
+            if (IsWhite(outlined, i)) whiteInOutlined++;
+        }
+        Assert.True(whiteInPlain > 1000);
+        Assert.InRange(whiteInOutlined, whiteInPlain * 0.98, whiteInPlain); // only edge pixels may change; the letters don't thin
+    }
+
+    /// <summary>Opaque columns in the middle row of a text layer (the stem of the I).</summary>
+    private static int InkWidth(System.Windows.Media.Imaging.BitmapSource layer)
+    {
+        var pixels = Pixels.Bgra(layer);
+        var row = layer.PixelHeight / 2 * layer.PixelWidth * 4;
+        var n = 0;
+        for (var x = 0; x < layer.PixelWidth; x++)
+        {
+            if (pixels[row + (x * 4) + 3] > 128) n++;
+        }
+        return n;
+    }
+
+    [Fact]
+    public void SLD_025a_width_scales_with_the_canvas()
+    {
+        var large = new PixelSize(1728, 1080);
+        var small = new PixelSize(864, 540);
+
+        var bandLarge = (InkWidth(RenderI(RedOutline, output: large).Text) - InkWidth(RenderI(output: large).Text)) / 2.0;
+        var bandSmall = (InkWidth(RenderI(RedOutline, output: small).Text) - InkWidth(RenderI(output: small).Text)) / 2.0;
+
+        Assert.InRange(bandLarge, (RedOutline.Thickness * 1080) - 1.5, (RedOutline.Thickness * 1080) + 1.5); // the visible width outside the letters
+        Assert.InRange(bandLarge / bandSmall, 1.7, 2.3);
+    }
+
+    [Fact]
+    public void SLD_025a_SLD_025_outline_and_shadow_together()
+    {
+        var slide = RenderI(RedOutline, new Shadow("#FF000000", 0.03, 0.03, 0));
+
+        Assert.True(Count(slide.Text, IsRed) > 100);
+        Assert.True(Count(slide.Text, (p, i) => p[i + 3] > 200 && p[i] < 40 && p[i + 1] < 40 && p[i + 2] < 40) > 100, "the shadow falls from the outlined letters");
+        Assert.True(Count(slide.Text, IsWhite) > 1000);
+    }
+
+    [Fact]
+    public void SLD_025a_list_markers_are_outlined()
+    {
+        RenderedSlide MarkerOnly(Outline? outline) => Sta.Run(() => SlideRenderer.Render(
+            Slide(Solid("#000000"), Box(BigBox, [Item(1, "1.", " ")], HorizontalAlign.Left, markerStyle: Style(0.3), outline: outline)),
+            Output1440, CanvasAspect.Ratio16x10, SlideImages.None));
+
+        Assert.Equal(0, Count(MarkerOnly(null).Text, IsRed));
+        Assert.True(Count(MarkerOnly(RedOutline).Text, IsRed) > 100);
+    }
+
     /// <summary>Opaque pixels in a text layer, and how many of them are dark (shadow, not white text).</summary>
     private static (int Ink, int Dark) Ink(System.Windows.Media.Imaging.BitmapSource layer)
     {

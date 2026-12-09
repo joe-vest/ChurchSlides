@@ -16,7 +16,7 @@ public sealed record SlotCell(char Char, double Left, double Width);
 /// compositor nothing more. Each digit sits centred in a cell as wide as the font's widest digit; the colon and minus
 /// keep their own widths; the value is right-aligned on the slot's right edge, so a longer value grows to the left
 /// (decision 3, TMR-010). The warning color applies at or below the threshold when the Timer has one (TMR-006). The
-/// box's shadow is drawn as on the baked text (SLD-025). Call on the UI thread or another STA thread.
+/// box's shadow and outline are drawn as on the baked text (SLD-025, SLD-025a). Call on the UI thread or another STA thread.
 /// </summary>
 public static class TimerSlot
 {
@@ -55,19 +55,21 @@ public static class TimerSlot
 
         var fontSize = Math.Max(1, style.FontSize * canvasHeight);
         var shadow = slot.Shadow is { } s ? (Math.Abs(s.OffsetX) + Math.Abs(s.OffsetY) + (s.Blur * 2)) * canvasHeight : 0;
-        var pad = (Margin * fontSize) + shadow;
+        var outline = slot.Outline is { } o ? Math.Max(0, o.Thickness) * canvasHeight : 0;
+        var pad = (Margin * fontSize) + shadow + outline;
         var left = Math.Floor(cells[0].Left - pad);
         var top = Math.Floor(slot.Bounds.Top - pad);
         var place = new Rect(left, top, Math.Ceiling(slot.Bounds.Right + pad) - left, Math.Ceiling(slot.Bounds.Bottom + pad) - top);
 
         var visual = new DrawingVisual { Effect = SlideRenderer.ShadowEffect(slot.Shadow, (int)canvasHeight) };
+        var pen = SlideRenderer.OutlinePen(slot.Outline, canvasHeight);
         using (var dc = visual.RenderOpen())
         {
             foreach (var cell in cells)
             {
                 var glyph = TextLayout.NewText(cell.Char.ToString(), style, canvasHeight);
                 var x = cell.Left + ((cell.Width - glyph.WidthIncludingTrailingWhitespace) / 2) - left;
-                dc.DrawText(glyph, new Point(x, slot.Baseline - glyph.Baseline - top));
+                SlideRenderer.DrawText(dc, glyph, new Point(x, slot.Baseline - glyph.Baseline - top), pen);
             }
         }
 

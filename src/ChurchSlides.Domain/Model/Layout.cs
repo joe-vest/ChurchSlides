@@ -23,8 +23,15 @@ public sealed record Background
     [JsonRequired] public BackgroundFit Fit { get; init; } = BackgroundFit.Fill;
 }
 
-/// <summary>Outline thickness is a fraction of canvas height. (SLD-025, COULD.)</summary>
-public sealed record Outline(string ColorHex, double Thickness);
+/// <summary>
+/// An outline around a Template Box's letters (SLD-025a). <see cref="Thickness"/> is the visible width outside the
+/// letters, a fraction of canvas height; <see cref="ColorHex"/> is opaque <c>#RRGGBB</c>.
+/// </summary>
+public sealed record Outline(string ColorHex, double Thickness)
+{
+    /// <summary>The Outline tick's outline: black, 3 px of a 1080-line screen.</summary>
+    public static Outline Default { get; } = new("#000000", Math.Round(3.0 / 1080, 6));
+}
 
 /// <summary>
 /// Offsets and blur are fractions of canvas height; <see cref="ColorHex"/> may carry an alpha (<c>#99000000</c>).

@@ -18,8 +18,8 @@ public class TimerSlotTests
     private static RenderTimerRun Timer(string reserve, string? warning = "#FF0000", RunStyle? style = null) =>
         new() { TimerName = "Countdown", Style = style ?? Style(0.2), Reserve = reserve, WarningThresholdSeconds = 60, WarningColorHex = warning };
 
-    private static LiveSlot SlotOf(RenderTimerRun timer, Shadow? shadow = null) =>
-        Assert.Single(TextLayout.Layout(Box(Area, [Para(timer)], shadow: shadow), Small).LiveSlots);
+    private static LiveSlot SlotOf(RenderTimerRun timer, Shadow? shadow = null, Outline? outline = null) =>
+        Assert.Single(TextLayout.Layout(Box(Area, [Para(timer)], shadow: shadow, outline: outline), Small).LiveSlots);
 
     private static double Width(char c, RunStyle style) => new FormattedText(
         c.ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
@@ -123,5 +123,40 @@ public class TimerSlotTests
         var bitmap = new RenderTargetBitmap(Small.Width, Small.Height, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(visual);
         GoldenImage.Assert("timer-slot", bitmap);
+    });
+
+    [Fact]
+    public void SLD_025a_TMR_010_timer_digits_take_the_boxs_outline() => Sta.Run(() =>
+    {
+        var outline = new Outline("#FF0000", 0.02);
+        var display = new TimerDisplay("0:42", false, TimerState.Running);
+        var plain = TimerSlot.Draw(SlotOf(Timer("0:00")), display, CanvasHeight)!;
+        var outlinedSlot = SlotOf(Timer("0:00"), outline: outline);
+
+        var drawn = TimerSlot.Draw(outlinedSlot, display, CanvasHeight)!;
+
+        Assert.Equal(outline, outlinedSlot.Outline);
+        Assert.True(drawn.Place.Width >= plain.Place.Width + (2 * outline.Thickness * CanvasHeight) - 2, "padded for the outline");
+        var pixels = Pixels.Bgra(drawn.Bitmap);
+        var red = 0;
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] > 200 && pixels[i + 2] > 150 && pixels[i + 1] < 80 && pixels[i] < 80) red++;
+        }
+        Assert.True(red > 50, $"outline pixels {red}");
+        var w = drawn.Bitmap.PixelWidth;
+        var h = drawn.Bitmap.PixelHeight;
+        Assert.False(Pixels.AnyInk(drawn.Bitmap, new Int32Rect(0, 0, w, 1)) || Pixels.AnyInk(drawn.Bitmap, new Int32Rect(0, h - 1, w, 1))
+            || Pixels.AnyInk(drawn.Bitmap, new Int32Rect(0, 0, 1, h)) || Pixels.AnyInk(drawn.Bitmap, new Int32Rect(w - 1, 0, 1, h)), "the outline isn't cut off");
+    });
+
+    [Fact]
+    public void SLD_025a_a_timers_reserve_in_the_text_layer_is_not_outlined() => Sta.Run(() =>
+    {
+        var model = Slide(Solid("#000000"), Box(Area, [Para(Timer("0:00"))], outline: new Outline("#FF0000", 0.02)));
+
+        var slide = SlideRenderer.Render(model, Small, CanvasAspect.Ratio16x10, SlideImages.None);
+
+        Assert.False(Pixels.AnyInk(slide.Text, new Int32Rect(0, 0, slide.Text.PixelWidth, slide.Text.PixelHeight)));
     });
 }

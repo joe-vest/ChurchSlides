@@ -77,6 +77,10 @@ public class GoldenRenderTests
         Check("shadow", Slide(Solid("#1A3A6B"), Box(Main, Lines(Verse, Style(0.07)), shadow: new Shadow("#CC000000", 0.008, 0.008, 0.01))));
 
     [Fact]
+    public void SLD_025a_white_text_with_a_black_outline_on_blue() =>
+        Check("text-outline", Slide(Solid("#1A3A6B"), Box(Main, Lines(Verse, Style(0.08, font: "Georgia")), outline: Outline.Default)), new PixelSize(960, 600));
+
+    [Fact]
     public void SLD_024_sermon_outline_numbered_points_with_bullet_sub_items_left_aligned() =>
         Check("outline", Slide(Solid("#1B2A49"), Box(Main,
         [

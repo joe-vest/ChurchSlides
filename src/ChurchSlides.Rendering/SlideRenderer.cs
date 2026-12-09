@@ -64,12 +64,13 @@ public static class SlideRenderer
         foreach (var box in boxes)
         {
             var boxVisual = new DrawingVisual { Effect = ShadowEffect(box.Box.Shadow, canvas.Height) };
+            var pen = OutlinePen(box.Box.Outline, canvas.Height);
             using (var dc = boxVisual.RenderOpen())
             {
                 foreach (var paragraph in box.Paragraphs)
                 {
-                    if (paragraph.Marker is { } marker) dc.DrawText(marker, paragraph.MarkerOrigin);
-                    dc.DrawText(paragraph.Text, paragraph.Origin);
+                    if (paragraph.Marker is { } marker) DrawText(dc, marker, paragraph.MarkerOrigin, pen);
+                    DrawText(dc, paragraph.Text, paragraph.Origin, paragraph.HasTimer ? null : pen);
                 }
             }
             visual.Children.Add(boxVisual);
@@ -112,6 +113,28 @@ public static class SlideRenderer
             dc.Pop();
         }
         return visual;
+    }
+
+    /// <summary>
+    /// Draws text, outlined when <paramref name="outline"/> is given (SLD-025a, decision 2): the letters' geometry
+    /// stroked first, then the text on top, so the fill covers the inner half of the stroke and the outline sits outside
+    /// the letters. Geometry, not an effect (ARCH 7).
+    /// </summary>
+    internal static void DrawText(DrawingContext dc, FormattedText text, Point origin, Pen? outline)
+    {
+        if (outline is not null)
+            dc.DrawGeometry(null, outline, text.BuildGeometry(origin));
+        dc.DrawText(text, origin);
+    }
+
+    /// <summary>
+    /// The pen for an outline <see cref="Outline.Thickness"/> wide outside the letters: twice that wide, since the fill
+    /// covers its inner half. Round joins, so corners don't spike. Frozen. Null without an outline.
+    /// </summary>
+    internal static Pen? OutlinePen(Outline? outline, double canvasHeight)
+    {
+        if (outline is null || outline.Thickness <= 0) return null;
+        return Paint.Frozen(new Pen(Paint.Brush(outline.ColorHex), 2 * outline.Thickness * canvasHeight) { LineJoin = PenLineJoin.Round });
     }
 
     /// <summary>

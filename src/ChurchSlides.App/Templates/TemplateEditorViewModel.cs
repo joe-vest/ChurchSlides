@@ -46,7 +46,8 @@ public sealed class TemplateEditorViewModel : ObservableObject
         nameof(Template), nameof(TemplateId), nameof(IsDirty), nameof(Title), nameof(Aspect), nameof(SelectedBoxIndex), nameof(SelectedBox),
         nameof(IsPictureSelected), nameof(IsTextBoxSelected), nameof(SelectedName), nameof(PictureFit),
         nameof(X), nameof(Y), nameof(Width), nameof(Height), nameof(FontFamily), nameof(FontSize), nameof(ColorHex), nameof(Bold),
-        nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(Shadow), nameof(ShadowColor), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
+        nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(Shadow), nameof(ShadowColor),
+        nameof(Outline), nameof(OutlineColor), nameof(OutlineWidth), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
         nameof(BackgroundDescription), nameof(BackgroundColor), nameof(BackgroundFit), nameof(PreviewImageFile), nameof(PreviewModel),
         nameof(CanUndo), nameof(CanRedo), nameof(Notices),
     ];
@@ -316,6 +317,43 @@ public sealed class TemplateEditorViewModel : ObservableObject
         {
             var hex = (Defaults.Shadow ?? Domain.Model.Shadow.Default).ColorHex.ToUpperInvariant();
             return hex.Length == 7 ? "#FF" + hex[1..] : hex;
+        }
+    }
+
+    /// <summary>The Outline row's Width choices: whole pixels of a 1080-line screen (SLD-025a, C10.5 decision 6).</summary>
+    public const int MinOutlineWidth = 1;
+
+    public const int MaxOutlineWidth = 8;
+
+    /// <summary>SLD-025a (C10.5 decision 6): the box's text gets <see cref="Domain.Model.Outline.Default"/>, drawn around the letters.</summary>
+    public bool Outline
+    {
+        get => Defaults.Outline is not null;
+        set => SetDefaults(Defaults with { Outline = value ? Defaults.Outline ?? Domain.Model.Outline.Default : null });
+    }
+
+    /// <summary>The outline's color as <c>#RRGGBB</c>; ignored while there is no outline.</summary>
+    public string OutlineColor
+    {
+        get => (Defaults.Outline ?? Domain.Model.Outline.Default).ColorHex.ToUpperInvariant();
+        set
+        {
+            if (Defaults.Outline is { } outline && ColorPicker.Normalize(value) is { } hex)
+                SetDefaults(Defaults with { Outline = outline with { ColorHex = hex } });
+        }
+    }
+
+    /// <summary>
+    /// The outline's width in whole pixels of a 1080-line screen, 1-8, stored as a fraction of canvas height. The getter
+    /// rounds, so a hand-edited width still shows; ignored while there is no outline.
+    /// </summary>
+    public int OutlineWidth
+    {
+        get => Math.Clamp((int)Math.Round((Defaults.Outline ?? Domain.Model.Outline.Default).Thickness * SlideTextEditor.ReferenceLines), MinOutlineWidth, MaxOutlineWidth);
+        set
+        {
+            if (Defaults.Outline is { } outline)
+                SetDefaults(Defaults with { Outline = outline with { Thickness = Math.Round(Math.Clamp(value, MinOutlineWidth, MaxOutlineWidth) / SlideTextEditor.ReferenceLines, 6) } });
         }
     }
 

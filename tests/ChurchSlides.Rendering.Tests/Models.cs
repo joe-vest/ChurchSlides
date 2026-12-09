@@ -33,7 +33,8 @@ internal static class Models
         Id<SlideTextBox>? id = null,
         bool copyright = false,
         Shadow? shadow = null,
-        RunStyle? markerStyle = null) => new()
+        RunStyle? markerStyle = null,
+        Outline? outline = null) => new()
         {
             SourceId = copyright ? null : id ?? Id<SlideTextBox>.New(),
             IsCopyright = copyright,
@@ -42,6 +43,7 @@ internal static class Models
             VAlign = v,
             LineSpacing = lineSpacing,
             Shadow = shadow,
+            Outline = outline,
             MarkerStyle = markerStyle ?? Style(),
             IndentStep = 1.5 * (markerStyle ?? Style()).FontSize,
             Paragraphs = [.. paragraphs],

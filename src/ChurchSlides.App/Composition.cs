@@ -526,12 +526,11 @@ public sealed class Composition : IDisposable
         driver?.RefreshCurrent();
     }
 
-    /// <summary>Logs one line per Output pre-render (on the render thread), so the shadow's cost can be read on the church PC (SLD-025).</summary>
+    /// <summary>Logs one line per Output pre-render (on the render thread), so the shadow's and outline's cost can be read on the church PC (SLD-025, SLD-025a).</summary>
     private PreRenderWindow NewWindow()
     {
         var size = Placement.Size;
-        return new(RenderThread, Images, size, aspect, (model, time) => log.Write(string.Create(CultureInfo.InvariantCulture,
-            $"Pre-render {time.TotalMilliseconds:F0} ms at {size.Width}x{size.Height}{(model.TextBoxes.Any(b => b.Shadow is not null) ? ", with shadow" : "")}")));
+        return new(RenderThread, Images, size, aspect, (model, time) => log.Write(PreRenderLog.Line(model, time, size)));
     }
 
     private void RefreshLogo()

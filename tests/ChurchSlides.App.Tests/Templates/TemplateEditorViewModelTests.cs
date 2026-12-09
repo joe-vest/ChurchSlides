@@ -357,6 +357,92 @@ public sealed class TemplateEditorViewModelTests : IDisposable
         Assert.Null(vm.Template.Boxes[0].Defaults.Shadow);
     });
 
+    // ---- Outline (SLD-025a, C10.5 decision 6) ----
+
+    [Fact]
+    public void SLD_025a_the_outline_tick_gives_the_box_the_default_outline_and_the_preview_draws_it() => Run("Hymns", vm =>
+    {
+        Assert.False(vm.Outline);
+        Assert.Null(vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Outline);
+
+        vm.Outline = true;
+
+        Assert.Equal(Outline.Default, vm.Template.Boxes[0].Defaults.Outline);
+        Assert.Equal(new Outline("#000000", 0.002778), Outline.Default);
+        Assert.Equal(Outline.Default, vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Outline);
+        Assert.Equal("#000000", vm.OutlineColor);
+        Assert.Equal(3, vm.OutlineWidth);
+        Assert.Null(vm.Template.Boxes[1].Defaults.Outline); // per box
+
+        vm.Undo();
+        Assert.Null(vm.Template.Boxes[0].Defaults.Outline);
+    });
+
+    [Fact]
+    public void SLD_025a_unticking_removes_the_outline_and_greys_color_and_width() => Run("Hymns", vm =>
+    {
+        vm.Outline = true;
+        vm.OutlineColor = "#ffd54f";
+
+        vm.Outline = false;
+
+        Assert.False(vm.Outline); // the row's picker and Width bind IsEnabled to this
+        Assert.Null(vm.Template.Boxes[0].Defaults.Outline);
+        Assert.Null(vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Outline);
+        vm.OutlineColor = "#FF0000"; // ignored while unticked
+        vm.OutlineWidth = 6;
+        Assert.Null(vm.Template.Boxes[0].Defaults.Outline);
+    });
+
+    [Fact]
+    public void SLD_025a_outline_color_and_width_change_the_box_one_undo_step_each() => Run("Hymns", vm =>
+    {
+        vm.Outline = true;
+
+        vm.OutlineColor = "#1a3a6b";
+        vm.OutlineWidth = 5;
+
+        Assert.Equal(new Outline("#1A3A6B", Math.Round(5.0 / 1080, 6)), vm.Template.Boxes[0].Defaults.Outline);
+        Assert.Equal(vm.Template.Boxes[0].Defaults.Outline, vm.PreviewModel.TextBoxes.Single(b => !b.IsCopyright).Outline);
+        vm.Undo();
+        Assert.Equal(Outline.Default with { ColorHex = "#1A3A6B" }, vm.Template.Boxes[0].Defaults.Outline);
+        vm.Undo();
+        Assert.Equal(Outline.Default, vm.Template.Boxes[0].Defaults.Outline);
+    });
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 1)]
+    [InlineData(8, 8)]
+    [InlineData(20, 8)]
+    public void SLD_025a_width_is_whole_pixels_from_1_to_8(int chosen, int expected) => Run("Hymns", vm =>
+    {
+        vm.Outline = true;
+
+        vm.OutlineWidth = chosen;
+
+        Assert.Equal(expected, vm.OutlineWidth);
+        Assert.Equal(Math.Round(expected / 1080.0, 6), vm.Template.Boxes[0].Defaults.Outline!.Thickness);
+    });
+
+    [Fact]
+    public void SLD_025a_a_hand_edited_width_shows_rounded()
+    {
+        var template = h.Named("Hymns");
+        var box = template.Boxes[0];
+        var edited = template with { Boxes = [box with { Defaults = box.Defaults with { Outline = new Outline("#FFFFFF", 4.4 / 1080) } }, .. template.Boxes.Skip(1)] };
+        var stamp = h.Library.Templates.Load(template.Id)!.Stamp;
+        Assert.True(h.Library.Templates.Save(edited, stamp).Succeeded);
+        h.Loaded.Put(edited);
+
+        Run("Hymns", vm =>
+        {
+            Assert.True(vm.Outline);
+            Assert.Equal(4, vm.OutlineWidth);
+            Assert.Equal("#FFFFFF", vm.OutlineColor);
+        });
+    }
+
     // ---- Picture Boxes (C3.1Mb, decision 10) ----
 
     private string WideImage() => TestImages.Png(Path.Combine(h.Library.Layout.Root, "..", "Pictures", "logo-wide.png"), 400, 200);

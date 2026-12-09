@@ -11,16 +11,17 @@ namespace ChurchSlides.Rendering;
 /// <summary>
 /// Where a Timer's digits go (TMR-010): the space reserved for its usual longest value. <see cref="Bounds"/> and
 /// <see cref="Baseline"/> are in canvas pixels. Each digit takes a cell <see cref="DigitWidth"/> wide (the font's
-/// widest digit), so digits keep their places as the value changes (C5.1 decision 3). <see cref="Shadow"/> is the
-/// box's, drawn with the digits as with the baked text.
+/// widest digit), so digits keep their places as the value changes (C5.1 decision 3). <see cref="Shadow"/> and
+/// <see cref="Outline"/> are the box's, drawn with the digits as with the baked text (SLD-025, SLD-025a).
 /// </summary>
-public sealed record LiveSlot(RenderTimerRun Timer, Rect Bounds, HorizontalAlign Align, double Baseline, double DigitWidth, Shadow? Shadow);
+public sealed record LiveSlot(RenderTimerRun Timer, Rect Bounds, HorizontalAlign Align, double Baseline, double DigitWidth, Shadow? Shadow, Outline? Outline);
 
 /// <summary>
 /// One laid-out paragraph (SLD-024). <see cref="Origin"/> is the top-left of its text, after the indent; the list
 /// marker, if any, is drawn at <see cref="MarkerOrigin"/>, on the first line's baseline. Canvas pixels.
+/// <see cref="HasTimer"/>: the text holds a Timer's (transparent) reserve, so it isn't outlined; the slot draws the digits.
 /// </summary>
-public sealed record LaidOutParagraph(FormattedText Text, Point Origin, FormattedText? Marker, Point MarkerOrigin);
+public sealed record LaidOutParagraph(FormattedText Text, Point Origin, FormattedText? Marker, Point MarkerOrigin, bool HasTimer);
 
 /// <summary>
 /// A laid-out Text Box: its paragraphs stacked top to bottom. <see cref="Origin"/> is the top-left of the stack,
@@ -96,12 +97,12 @@ public static class TextLayout
                 var gap = MarkerGap * markerStyle.FontSize * height;
                 markerAt = new Point(at.X - gap - marker.WidthIncludingTrailingWhitespace, y + text.Baseline - marker.Baseline);
             }
-            paragraphs.Add(new LaidOutParagraph(text, at, marker, markerAt));
+            paragraphs.Add(new LaidOutParagraph(text, at, marker, markerAt, ranges.Any(r => r.Run is RenderTimerRun)));
             foreach (var (start, length, run) in ranges.Where(r => r.Run is RenderTimerRun))
             {
                 var slot = text.BuildHighlightGeometry(at, start, length)?.Bounds ?? Rect.Empty;
                 var baseline = slot.IsEmpty ? 0 : slot.Top + text.Baseline; // a Timer is alone in its box (TMR-009), so its line is the first
-                slots.Add(new LiveSlot((RenderTimerRun)run, slot, box.HAlign, baseline, WidestDigit(run.Style, height).Width, box.Shadow));
+                slots.Add(new LiveSlot((RenderTimerRun)run, slot, box.HAlign, baseline, WidestDigit(run.Style, height).Width, box.Shadow, box.Outline));
             }
             y += text.Height;
         }

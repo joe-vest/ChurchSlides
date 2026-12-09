@@ -46,6 +46,21 @@ public class LineBreakTests
     private static TokenRun Var(string name, RunFormat? format = null) => new() { Token = new VariableToken { Name = name }, Format = format };
 
     [Fact]
+    public void SLD_025a_SLD_026_an_outline_leaves_line_breaks_and_overflow_unchanged()
+    {
+        var paragraphs = Lines(Verse + " and more words so the lines wrap\nOne more line to overflow\nand another", Style(0.09));
+        var plain = Lay(Box(Area, paragraphs, markerStyle: Style(0.09)));
+        var outlined = Lay(Box(Area, paragraphs, markerStyle: Style(0.09), outline: new Outline("#000000", 0.008)));
+
+        Assert.True(plain.Overflows);
+        Assert.Equal(plain.Overflows, outlined.Overflows);
+        Assert.Equal(plain.Width, outlined.Width, 6);
+        Assert.Equal(plain.Height, outlined.Height, 6);
+        Assert.Equal(plain.Paragraphs.Select(p => p.Origin), outlined.Paragraphs.Select(p => p.Origin));
+        Assert.Equal(plain.Paragraphs.Select(p => p.Text.Height), outlined.Paragraphs.Select(p => p.Text.Height));
+    }
+
+    [Fact]
     public void VAR_010_a_multi_line_value_breaks_lines_within_the_tokens_paragraph_with_its_formatting()
     {
         var oneLine = Lay(Resolved(Area, [Var("answer", new RunFormat { Bold = true })], new Variable { Name = "answer", Value = "That I" }));

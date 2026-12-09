@@ -28,6 +28,34 @@ public class LibraryFilesTests
     }
 
     [Fact]
+    public void SLD_025a_a_Template_with_an_outline_saves_and_loads_unchanged()
+    {
+        using var temp = new TempFolder();
+        var lib = new FolderLibrary(temp.Path);
+        var template = Samples.Template();
+        var outline = new Outline("#1A3A6B", 0.005556);
+        template = template with { Boxes = [template.Boxes[0] with { Defaults = template.Boxes[0].Defaults with { Outline = outline } }] };
+
+        Assert.True(lib.Templates.Save(template, null).Succeeded);
+
+        Assert.Equal(outline, lib.Templates.Load(template.Id)!.Result.Value!.Boxes[0].Defaults.Outline);
+        Assert.Contains("\"outline\"", File.ReadAllText(temp.Combine("templates", $"{template.Id}.json")));
+    }
+
+    [Fact]
+    public void SLD_025a_a_Template_without_one_writes_no_outline_field()
+    {
+        using var temp = new TempFolder();
+        var lib = new FolderLibrary(temp.Path);
+        var template = Samples.Template();
+
+        Assert.True(lib.Templates.Save(template, null).Succeeded);
+
+        Assert.DoesNotContain("outline", File.ReadAllText(temp.Combine("templates", $"{template.Id}.json")), StringComparison.OrdinalIgnoreCase);
+        Assert.Null(lib.Templates.Load(template.Id)!.Result.Value!.Boxes[0].Defaults.Outline);
+    }
+
+    [Fact]
     public void LIB_002_every_kind_lands_in_its_own_place()
     {
         using var temp = new TempFolder();
