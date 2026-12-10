@@ -31,6 +31,7 @@ A Windows desktop app (.NET 10, WPF) for building and running church service sli
 dotnet build -warnaserror        # whole solution
 dotnet test                      # all tests
 ./scripts/check.ps1              # build + test, as run before every commit
+./scripts/publish.ps1            # release: zip and per-user setup file in publish/ (needs Inno Setup 6)
 ```
 
 Run the app: `dotnet run --project src/ChurchSlides.App`. With no Library folder in `%LOCALAPPDATA%\ChurchSlides\settings.json`, it offers **Choose folder** or **Create sample Library** (written into an empty folder you pick). The Output goes full screen on the first non-primary display (or `outputDisplay` in `settings.json`), else in a window. Log: `%LOCALAPPDATA%\ChurchSlides\logs\app.log`.

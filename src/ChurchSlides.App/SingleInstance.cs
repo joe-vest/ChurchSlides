@@ -5,6 +5,7 @@ namespace ChurchSlides.App;
 /// <c>Local\{name}.SingleInstance</c> and waits on the event <c>Local\{name}.Activate</c> on the thread pool; a second
 /// copy lets the first take the foreground, sets the event and exits with no message. The first copy's
 /// <c>onActivate</c> runs on a thread-pool thread: it must reach the UI thread itself. Dispose on the thread that claimed it.
+/// The installer checks the same mutex (<c>AppMutex</c> in installer/ChurchSlides.iss): keep the names in step.
 /// </summary>
 public sealed class SingleInstance : IDisposable
 {

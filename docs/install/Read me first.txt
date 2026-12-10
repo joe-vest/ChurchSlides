@@ -6,9 +6,27 @@ installed and works without the internet. The phone remote needs the church's
 own network (Wi-Fi), and your Library folder is kept in step between computers
 by your own sync program (such as Google Drive), not by ChurchSlides.
 
+There are two ways to install it. Use the setup file unless this computer
+doesn't allow installing programs, or you want to run ChurchSlides from a
+USB stick: then use the zip.
 
-Install (once per computer)
----------------------------
+
+Install with the setup file (once per computer)
+-----------------------------------------------
+
+1. Double-click ChurchSlides-1.1.0-setup.exe (the number is the version).
+2. If Windows says "Windows protected your PC", press "More info", then
+   "Run anyway". It needs no administrator password.
+3. Leave "Create a desktop shortcut" ticked (or untick it) and press Next,
+   then Install.
+4. Press Finish. ChurchSlides starts, and this guide opens.
+
+You'll find ChurchSlides in the Start menu and, if you kept the box ticked,
+as a "ChurchSlides" shortcut on the desktop.
+
+
+Or install from the zip
+-----------------------
 
 1. Right-click the zip file > Properties. If there is an "Unblock" box at the
    bottom, tick it and press OK. (This stops Windows warning about every file.)
@@ -22,6 +40,20 @@ Install (once per computer)
    "Show more options" first. Rename the shortcut "ChurchSlides" if you like.
 5. Start it from the shortcut. If Windows says "Windows protected your PC",
    press "More info", then "Run anyway". It asks only the first time.
+
+
+Moving from the zip to the setup file
+-------------------------------------
+
+If this computer already has ChurchSlides from a zip (such as C:\ChurchSlides):
+
+1. Close ChurchSlides.
+2. Install with the setup file, as above. Its desktop shortcut replaces one
+   you made called "ChurchSlides".
+3. Delete the old C:\ChurchSlides folder (and your old shortcut, if you gave
+   it another name).
+
+Your settings and your Library are kept elsewhere, so nothing is lost.
 
 
 First start
@@ -59,23 +91,25 @@ Updating to a new version
 Your settings and your Library are kept outside the program folder, so an
 update doesn't touch them.
 
-1. Close ChurchSlides.
-2. Delete the old C:\ChurchSlides folder.
-3. Install the new zip as above (steps 1-3), into the same place.
-   The desktop shortcut keeps working.
+- Setup file: close ChurchSlides, then run the newer setup file. (If
+  ChurchSlides is still open, setup asks you to close it first.)
+- Zip: close ChurchSlides, delete the old C:\ChurchSlides folder, and
+  install the new zip as above (steps 1-3), into the same place. The desktop
+  shortcut keeps working.
 
 Settings > This computer > Version shows which version a computer has.
 Update every computer that uses the same Library. A file saved by a newer
 version opens read only in an older one, with a message saying so.
 
-To go back to the previous version, do the same with the older zip. Keep the
-last zip until you're happy with the new one.
+To go back to the previous version, do the same with the older setup file or
+zip. Keep the last one until you're happy with the new one.
 
 
 Where things are
 ----------------
 
-- The program:      C:\ChurchSlides (or wherever you put it)
+- The program:      %LOCALAPPDATA%\Programs\ChurchSlides (setup file), or
+                    C:\ChurchSlides or wherever you put it (zip)
 - Your Library:     the folder you chose (Settings > This computer >
                     Library folder)
 - This computer's settings, caches and log:
@@ -88,6 +122,11 @@ Where things are
 Removing ChurchSlides
 ---------------------
 
-Delete the C:\ChurchSlides folder and the desktop shortcut. To remove this
-computer's settings too, delete %LOCALAPPDATA%\ChurchSlides. Your Library
-folder is never deleted by this.
+- Setup file: Windows Settings > Apps > Installed apps > ChurchSlides >
+  the "..." button > Uninstall. (On Windows 10: Settings > Apps >
+  Apps & features > ChurchSlides > Uninstall.) This removes the program and
+  its shortcuts.
+- Zip: delete the C:\ChurchSlides folder and the desktop shortcut.
+
+Either way this computer's settings stay. To remove them too, delete
+%LOCALAPPDATA%\ChurchSlides. Your Library folder is never deleted.
