@@ -1,6 +1,6 @@
 # User documentation plan
 
-Version: 0.2 (owner answers folded in, 2026-12-10)
+Version: 0.3 (automatic batch runs added, 2026-12-10)
 Audience: the product owner (decisions, review) and Claude Code (writing the docs, building C11.1)
 
 This plan says what the user documentation is: who it serves, how it's organized, the full list of topics, how topics are written, how readers find things (contents, index, cross-references, F1), how it's built and shipped, and the order of writing. It is not the docs themselves. C11.1 (the Help button and the docs build) gets its own plan in `docs/plans/C11.1.md`, written from sections 6, 7 and 9 of this one.
@@ -437,7 +437,7 @@ Each step is reviewed by the owner before the next. Steps W1 onward are writing,
 | Step | What | Done when |
 |---|---|---|
 | **C11.1** | Plan, then build: docs build tool, docs test and checks (9.6), search (6.5), `GUIDE-MAP.md` and `UI-LABELS.md` generation, `publish.ps1`, **Help** and F1, the FRD HLP rows | Help and F1 open the right pages from the installed app; check.ps1 green |
-| **W1** | Skeleton and kit: every topic file from section 4 with front matter and summary only, `contents.yml`, Help home, glossary entries, empty `index-see.yml`; `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-write`, `/docs-review` | Guide builds with every link resolving; owner reads `GUIDE-MAP.md` and agrees the structure |
+| **W1** | Skeleton and kit: every topic file from section 4 with front matter and summary only, `contents.yml`, Help home, glossary entries, empty `index-see.yml`; `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-write`, `/docs-review`, `/docs-next`, `/docs-run` (9.8) | Guide builds with every link resolving; owner reads `GUIDE-MAP.md` and agrees the structure |
 | **W2** | The five model topics (9.2) | Owner agrees them as the models |
 | **W3** | Quick start (3 lessons) and Sunday card | A new volunteer follows lesson 1 on the sample Library without help (section 10) |
 | **W4** | Concepts, Presenting, Troubleshooting (the operator's path) | Reviewed and owner-checked |
@@ -447,6 +447,44 @@ Each step is reviewed by the owner before the next. Steps W1 onward are writing,
 | **W8** | Phone remote, CCLI, Library and computers, Getting started | Reviewed and owner-checked |
 | **W9** | Screen reference and reference tables; screenshots | Every control in `UI-LABELS.md` appears in the screen reference; F1 lands well |
 | **W10** | Final pass: index (*see* entries from the owner's and volunteers' own words), cross-references, a read of `GUIDE-MAP.md` for overlaps and gaps, the phrasebook applied across the guide | Find-it test passes (section 10) |
+
+### 9.8 Running the batches: by hand or automatically
+
+Each batch runs in a fresh context either way. What changes is who starts it.
+
+**By hand (always available).** `/docs-next` reads `PROGRESS.md` and does the next thing due: write the next batch that isn't drafted, or review the next batch that's drafted but not reviewed. A step is then `/clear` followed by `/docs-next`, with nothing else to type.
+
+**Automatically (for long runs).** `/docs-run <from> <to>` (for example `/docs-run W4 W8`) makes the session a driver. For each batch in order it:
+
+1. Starts a **writer** agent, with nothing from the driver's conversation in its context, that follows `/docs-write <batch>` and commits.
+2. Starts a separate **reviewer** agent that follows `/docs-review <batch>` and commits.
+3. Reads only the two agents' short reports and `PROGRESS.md`, then goes on to the next batch.
+
+The driver writes nothing itself, so its own context grows by a few lines per batch and a whole run fits in one session. It doesn't push.
+
+**Stop rules.** The driver stops, reports, and waits for the owner when:
+
+- `check.ps1` (the docs test) fails after a batch and the agent couldn't fix it;
+- an agent adds a question to **Questions for the owner** in `PROGRESS.md`;
+- a batch ends unfinished;
+- a batch is due that needs the owner (below);
+- it reaches `<to>`.
+
+Steps Claude couldn't confirm in the app don't stop the run: they collect in `PROGRESS.md` for the owner to try in one sitting.
+
+**When to use which:**
+
+| Steps | How |
+|---|---|
+| C11.1 (plan and build) | By hand: it needs the owner's answers, and it's code |
+| W1, W2 | By hand: they set the structure and the models that later batches copy |
+| W3 | Writing can run automatically; the run stops after it for the volunteer test |
+| W4 to W8 | `/docs-run`. Suggested: run W4 alone and review it, then run W5 to W8 |
+| W9, W10 | By hand, or partly automatic: screenshots and the find-it test need the owner |
+
+The owner reviews automatically run batches afterwards (marking them *owner-checked* in `PROGRESS.md`), in one or two sittings. Running unattended costs about the same tokens as running by hand; it saves the owner's time, not tokens.
+
+`/docs-next` and `/docs-run` are made in W1 with the rest of the kit, and tried on W2's batch by hand before the first automatic run.
 
 ## 10. Testing with real users
 
