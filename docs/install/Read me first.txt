@@ -1,0 +1,93 @@
+ChurchSlides: read me first
+===========================
+
+ChurchSlides builds and runs church service slideshows. It needs nothing else
+installed and works without the internet. The phone remote needs the church's
+own network (Wi-Fi), and your Library folder is kept in step between computers
+by your own sync program (such as Google Drive), not by ChurchSlides.
+
+
+Install (once per computer)
+---------------------------
+
+1. Right-click the zip file > Properties. If there is an "Unblock" box at the
+   bottom, tick it and press OK. (This stops Windows warning about every file.)
+2. Right-click the zip file > Extract All > Extract. A folder opens with this
+   file and a folder called "ChurchSlides".
+3. Move the "ChurchSlides" folder to C:\ , so it is C:\ChurchSlides.
+   (Anywhere you like is fine. Keep it out of Google Drive and other synced
+   folders: it is the program, not your slides.)
+4. Open C:\ChurchSlides and find "ChurchSlides.App". Right-click it >
+   Send to > Desktop (create shortcut). On Windows 11, choose
+   "Show more options" first. Rename the shortcut "ChurchSlides" if you like.
+5. Start it from the shortcut. If Windows says "Windows protected your PC",
+   press "More info", then "Run anyway". It asks only the first time.
+
+
+First start
+-----------
+
+ChurchSlides asks for the Library folder: the folder that holds your Shows,
+Services and Templates.
+
+- Choose folder...  Pick your church's Library folder (for example the one in
+                    Google Drive). Every computer that uses the same Library
+                    sees the same Shows and Services.
+- Create sample Library...  Makes a small example Library in an empty folder
+                    you pick, to try things out.
+
+The Output (what the congregation sees) goes full screen on the second
+display (the projector). If there is no second display it opens in a window.
+To choose another display: Settings > This computer > Output display.
+
+The phone remote is off until you turn it on: Settings > This computer >
+Phone remote. The first time, Windows may ask whether ChurchSlides may use the
+network: allow it on private networks.
+
+
+Before each service
+-------------------
+
+Start ChurchSlides a minute or two before you need it. The first start after
+the computer is turned on can take 15 to 25 seconds on an older computer;
+later starts take a few seconds.
+
+
+Updating to a new version
+-------------------------
+
+Your settings and your Library are kept outside the program folder, so an
+update doesn't touch them.
+
+1. Close ChurchSlides.
+2. Delete the old C:\ChurchSlides folder.
+3. Install the new zip as above (steps 1-3), into the same place.
+   The desktop shortcut keeps working.
+
+Settings > This computer > Version shows which version a computer has.
+Update every computer that uses the same Library. A file saved by a newer
+version opens read only in an older one, with a message saying so.
+
+To go back to the previous version, do the same with the older zip. Keep the
+last zip until you're happy with the new one.
+
+
+Where things are
+----------------
+
+- The program:      C:\ChurchSlides (or wherever you put it)
+- Your Library:     the folder you chose (Settings > This computer >
+                    Library folder)
+- This computer's settings, caches and log:
+                    %LOCALAPPDATA%\ChurchSlides
+                    (type that into File Explorer's address bar)
+- The log:          %LOCALAPPDATA%\ChurchSlides\logs\app.log
+                    Send this file along when you report a problem.
+
+
+Removing ChurchSlides
+---------------------
+
+Delete the C:\ChurchSlides folder and the desktop shortcut. To remove this
+computer's settings too, delete %LOCALAPPDATA%\ChurchSlides. Your Library
+folder is never deleted by this.

@@ -4,7 +4,7 @@ namespace ChurchSlides.App;
 
 /// <summary>
 /// The version shown in the "Starting" log line and on Settings ▸ This computer (C9.3 decision 6, PLT-001):
-/// "0.9.0 (3e4078d)", from the informational version the SDK stamps ("0.9.0+&lt;commit&gt;").
+/// "1.0.0 (3e4078d)", from the informational version the SDK stamps ("1.0.0+&lt;commit&gt;").
 /// </summary>
 public static class AppVersion
 {

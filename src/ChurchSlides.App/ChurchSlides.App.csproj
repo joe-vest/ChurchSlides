@@ -23,7 +23,7 @@
 
   <!-- Published builds (scripts/publish.ps1, C9.3 decision 3): precompiled for the church PC's CPU (E5400, x86-64-v1;
        S7: it rejects most code built for the default target). Composite with the framework, since the build is
-       self-contained. Crossgen2 10 spells the v1 group "x86-64" (crossgen2 -help); "-Plain" turns this off. -->
+       self-contained. Crossgen2 10 spells the v1 group "x86-64" (crossgen2 -help). C9.3b: kept, ReadyToRun ships. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">
     <PublishReadyToRun>true</PublishReadyToRun>
     <PublishReadyToRunComposite>true</PublishReadyToRunComposite>

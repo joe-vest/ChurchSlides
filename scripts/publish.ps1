@@ -1,11 +1,12 @@
 #requires -Version 7
-# Publishes the app for other PCs (C9.3a decisions 2-4): self-contained win-x64, precompiled for x86-64-v1
+# Publishes the app for other PCs (C9.3a decisions 2-4, C9.3b): self-contained win-x64, precompiled for x86-64-v1
 # (the csproj's Release group), into publish/ChurchSlides-<version>/ and publish/ChurchSlides-<version>.zip.
-#   -Plain   no precompiled code, into ChurchSlides-<version>-plain (for the r2r/plain comparison only).
+# The zip holds "Read me first.txt" (docs/install) and a "ChurchSlides" folder with no version in its name, so an
+# update unpacks into the same place and the desktop shortcut keeps working.
 #   -Check   then starts the published app twice, on this CPU and imitating x86-64-v1 (the church PC's E5400),
 #            prints each run's "Startup" line from app.log and closes it. Uses this PC's settings and Library.
 # Refuses to run with uncommitted changes, so a zip always matches a commit.
-param([switch]$Plain, [switch]$Check)
+param([switch]$Check)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -14,18 +15,19 @@ if (git status --porcelain) { throw 'Uncommitted changes: commit first, so the z
 if ($Check -and (Get-Process 'ChurchSlides.App' -ErrorAction SilentlyContinue)) { throw 'ChurchSlides is running: close it first.' }
 
 $version = ([xml](Get-Content 'Directory.Build.props')).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-$name = "ChurchSlides-$version" + $(if ($Plain) { '-plain' } else { '' })
-$folder = Join-Path $root "publish/$name"
-$zip = "$folder.zip"
-if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+$name = "ChurchSlides-$version"
+$staging = Join-Path $root "publish/$name"
+$folder = Join-Path $staging 'ChurchSlides'
+$zip = "$staging.zip"
+if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 if (Test-Path $zip) { Remove-Item $zip -Force }
 
-$extra = if ($Plain) { @('-p:PublishReadyToRun=false', '-p:PublishReadyToRunComposite=false') } else { @() }
-dotnet publish src/ChurchSlides.App -c Release -r win-x64 --self-contained -warnaserror --nologo -p:DebugType=none -o $folder @extra
+dotnet publish src/ChurchSlides.App -c Release -r win-x64 --self-contained -warnaserror --nologo -p:DebugType=none -o $folder
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Copy-Item (Join-Path $root 'docs/install/Read me first.txt') $staging
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($folder, $zip, 'Optimal', $true)
+[System.IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip, 'Optimal', $false)
 $folderMb = (Get-ChildItem $folder -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
 $zipMb = (Get-Item $zip).Length / 1MB
 '{0}: folder {1:N1} MB, zip {2:N1} MB' -f $name, $folderMb, $zipMb

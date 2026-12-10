@@ -277,7 +277,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     // The This computer tab.
 
-    /// <summary>PLT-001 (C9.3 decision 6): "0.9.0 (3e4078d)", read only.</summary>
+    /// <summary>PLT-001 (C9.3 decision 6): "1.0.0 (3e4078d)", read only.</summary>
     public string Version => AppVersion.Current;
 
     /// <summary>LIB-001: the folder in settings.json, or the open one.</summary>
