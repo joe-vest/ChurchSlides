@@ -344,6 +344,13 @@ These chunks need no UI and no hardware, so they run fully test-first and are th
 
 #### C9.5: Optional imports. Replaced (owner, 2026-12-07): IMP-003 is C10.7 and IMP-001/002 are C10.8.
 
+#### C9.6: Installer. Size S (owner, 2026-12-10)
+- **FRD:** PLT-001, PLT-009. ARCH 2 (Packaging), D-6.
+- **Why:** C9.3b ships a zip unpacked by hand. An installer makes updating one double-click, with no "delete the old folder, unzip, move it" step to get wrong, and gives a Start menu entry and an uninstall entry. Settings (`%LOCALAPPDATA%\ChurchSlides`) and the Library are outside the program folder either way, so they are not its concern.
+- **Do:** an installer built by `scripts/publish.ps1` from the same published folder. Per-user (no admin rights), into `%LOCALAPPDATA%\Programs\ChurchSlides`. Start menu shortcut, optional desktop shortcut. An entry in Windows' installed apps to uninstall. An update installs over the previous version in place. While ChurchSlides is running it asks the user to close it first (matched to the single-instance mutex, C9.1). Uninstall leaves `%LOCALAPPDATA%\ChurchSlides` and the Library alone. `Read me first.txt` rewritten for the installer (install, update, remove, where things are).
+- **Plan decides:** the tool (suggested: Inno Setup, a build-time tool on the development PC only, nothing added to the app; ask the owner, since it is a new tool); keep the zip beside the installer or drop it; the shortcut's name ("ChurchSlides") and whether the exe is renamed from `ChurchSlides.App.exe`; what happens to a hand-unpacked `C:\ChurchSlides` from the 1.0.0 zip (leave it and say so in the guide, or offer to remove it); the installer's version and the app's kept in step from `Directory.Build.props`; SmartScreen on an unsigned installer (no certificate; same as the zip).
+- **Tests:** no unit tests (a script and a build tool). Owner checklist: a fresh install on a PC with no .NET; an update over the previous version, with ChurchSlides closed and while it is running; settings and Library unchanged after an update and after uninstall; the Start menu and desktop shortcuts; uninstall from Windows' installed apps.
+
 **G9 (owner):** full acceptance run at church.
 
 ---
@@ -408,7 +415,7 @@ C0.1 ──► C1.1 ──► C1.2 ──► C1.3 ──► C1.3c ──► C1.4
                                               ▼
                           C3.1 ► C3.2 ► C3.3 ► C3.4 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
                                                                                           │
-                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► C10.1 ► … ► C10.8 ► C9.2b ► C9.3b ► C9.4 ◄──┘
+                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► C10.1 ► … ► C10.8 ► C9.2b ► C9.3b ► C9.4 ► C9.6 ◄──┘
 ```
 
 Notes on ordering:
