@@ -152,6 +152,8 @@ Last updated: 2026-12-10 (owner: assume the church PC is fine and finish the app
 
 ## Follow-ups (found, out of scope of the chunk that found them)
 
+- **Missing font warning (owner, 2026-12-10, after the 1.0.0 release).** Template fonts are named in the Library but installed per PC; a font missing on one PC falls back silently (TextLayout, the WPF way), so text can look different or overflow there, and Scripture split to fit on one PC may not fit on another (SCR-017 already relies on the pre-service check catching the overflow). Candidate small chunk: the pre-service check (CHK-001) warns when a font used by the Service's slides (Template Boxes and inline runs) isn't installed on this PC, and the Template Editor marks such a font. Owner also raised sharing font lists between PCs through the Library; not decided (see the discussion of 2026-12-10: per-PC lists or fonts carried in the Library are the options).
+
 - From C9.3a:
   - Crossgen2 crashed once with an access violation during the r2r publish (NETSDK1096), then the same command succeeded four times. With the `dotnet format` crash (C3.2a) it points at this PC (memory, or a tool's native code). Rerun `scripts/publish.ps1` if it happens; if it keeps happening, run Windows Memory Diagnostic.
   - (After release, owner 2026-12-10: if the church PC's Startup line shows thousands of methods compiled, look here.) `-Check`'s imitation adds only 147 methods to the plain build, while S7 on the E5400 saw the default build compile about as many as plain. So the imitation may not catch everything the old CPU rejects; the church's four startup lines decide r2r or plain (C9.2b).
