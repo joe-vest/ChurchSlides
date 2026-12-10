@@ -3,9 +3,9 @@
 Version: 0.4
 Date: 2026-12-10
 Input: `docs/FRD.md` (FRD v0.5)
-Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17. v0.4 brings the document in line with the code as built through C9.6 and C10.9 (release 1.1.0): names, schema versions, local files, startup, and decisions taken in the chunk plans; it adds the as-built areas the earlier versions didn't cover (§12) and a testing section (§13), and moves the spike plan, build order and question discussion to an appendix (§A).
+Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/archive/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17. v0.4 brings the document in line with the code as built through C9.6 and C10.9 (release 1.1.0): names, schema versions, local files, startup, and decisions taken in the chunk plans; it adds the as-built areas the earlier versions didn't cover (§12) and a testing section (§13), and moves the spike plan, build order and question discussion to `docs/archive/ARCHITECTURE-history.md`.
 
-Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved). Chunk IDs (for example C10.4) refer to `docs/DEVELOPMENT-PLAN.md` and `docs/plans/`; the chunk plans hold the detail this document leaves out.
+Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved). Chunk IDs (for example C10.4) name a chunk plan: up to C10.9 in `docs/archive/plans/`, from C11.1 in `docs/plans/` (`docs/DEVELOPMENT-PLAN.md`). The plans hold the detail this document leaves out.
 
 **Wording.** This document describes code, so it says *item* for a `ServiceItem` (FRD glossary: Service Item). The UI never says "item": it says Show (or Placeholder), and the item-level buttons are ◀◀ and ▶▶ (FRD section 3, "UI wording"; C5.2d).
 
@@ -340,14 +340,14 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 ### 8.4 Rich-text editing (SLD-021/022, TPL-024)
 
 - The slide editor shows a WPF `RichTextBox` per Text Box (inside the same WYSIWYG canvas the renderer draws). When a box is selected for typing, the control is overlaid on the box. Otherwise the renderer's output is shown, so what you see always matches the Output.
-- Converters `RichText ⇄ FlowDocument` are written once and unit-tested round-trip. Tokens appear as non-editable "chips": **tagged, shaded runs** that the editor keeps atomic (caret steps over, Backspace and Delete remove whole, a repair step after each change). Chosen at G0: inline UI containers change line heights, so the editor stops matching the Output, and they fail typing after a token. The C0.3 quirk list in `docs/STATUS.md` is C2.3's input.
+- Converters `RichText ⇄ FlowDocument` are written once and unit-tested round-trip. Tokens appear as non-editable "chips": **tagged, shaded runs** that the editor keeps atomic (caret steps over, Backspace and Delete remove whole, a repair step after each change). Chosen at G0: inline UI containers change line heights, so the editor stops matching the Output, and they fail typing after a token. The C0.3 quirk list is in `docs/archive/STATUS-1.1.0.md`.
 - Line width (D-4, settled in C2.3b): the spike's "5 px narrower" was the control's own side padding on a new document (5 px each side), not a text difference. With the document's `PagePadding` sides set to 0, a `RichTextBox` exactly as wide as the box breaks lines where the renderer does: every sample and 100 random hymn-line documents agreed at three font sizes and three canvas scales. No widening and no second renderer.
 - Typing goes through the control. Toolbar formatting, paste and token insertion go through the model (`RichTextEdit.Format`/`Splice`) and reload the document, so the control's formatting quirks can't reach what is stored.
 - Range formatting is stored as run properties. Template defaults apply only where a run leaves a property unset (TPL-024). "Clear formatting" removes run properties (TPL-025).
 - Overflow detection uses `FormattedText` measurement against the box geometry (SLD-028).
 - The canvas (C2.3c) is the renderer's picture of the slide, resolved with no Service (Variables as markup, VAR-003), with the edited box's text left out and the editor laid over that box. It is re-rendered on each typing pause, not each keystroke. The editor's undo history snapshots the whole Show plus the slide, box and caret offsets.
 
-**This is the highest-risk UI area** (WPF `RichTextBox` has quirks around fonts, paste, and caret behavior). It was the first thing the spike validated (§A.1, S3).
+**This is the highest-risk UI area** (WPF `RichTextBox` has quirks around fonts, paste, and caret behavior). It was the first thing the spike validated (S3, `docs/archive/SPIKE-RESULTS.md`).
 
 ---
 
@@ -397,7 +397,7 @@ There is no search index file: the index is rebuilt in memory at every start (§
 ## 10. Phone remote (REM)
 
 - `Remote` assembly, started only when enabled in local settings. Kestrel on a configurable port serves one embedded static page (plain HTML/CSS/JS, no framework) and a few endpoints.
-- **Transport:** `POST /api/next`, `/api/previous`, `/api/screen/{normal|black|clear|logo}` (`SetScreen`) and `/api/goto` (`GoToSlide`, the Slides screen, REM-011) map to `ICommandApi` with `Origin = Operator`. `GET /api/events` is a **Server-Sent Events** stream pushing a `state` event (Show title, slide n of m, slide title and text, next title and text, mode, screen state) within the 300 ms goal (REM-007), and an `outline` event (every Show's slides as text, each card with its Slide title color as `color`, `#RRGGBB` or left out when neutral, drawn as the card's outline; C10.2, SHOW-009) when it changes. Engine `RemoteView` builds both from the snapshot. Details: docs/plans/C8.1.md. SSE is simpler than WebSockets for one-way push and reconnects automatically.
+- **Transport:** `POST /api/next`, `/api/previous`, `/api/screen/{normal|black|clear|logo}` (`SetScreen`) and `/api/goto` (`GoToSlide`, the Slides screen, REM-011) map to `ICommandApi` with `Origin = Operator`. `GET /api/events` is a **Server-Sent Events** stream pushing a `state` event (Show title, slide n of m, slide title and text, next title and text, mode, screen state) within the 300 ms goal (REM-007), and an `outline` event (every Show's slides as text, each card with its Slide title color as `color`, `#RRGGBB` or left out when neutral, drawn as the card's outline; C10.2, SHOW-009) when it changes. Engine `RemoteView` builds both from the snapshot. Details: docs/archive/plans/C8.1.md. SSE is simpler than WebSockets for one-way push and reconnects automatically.
 - **Security:** random token in the URL, exchanged for a cookie. Middleware rejects non-private source IPs (REM-004). There are no endpoints for content, mode, or Services (REM-009, DEC-019).
 - Commands are posted to the UI thread via the dispatcher (`RemoteControl`, §4.1), and state is read from the immutable snapshot. Kestrel never touches editable objects. A command that throws answers 500 and is logged (C9.1b).
 - `RemoteControl` (App) loads ASP.NET only while the remote is on, and starts or stops the host when Settings ▸ This computer changes.
@@ -511,7 +511,7 @@ All recommendations in the table below were accepted.
 
 ## 15. Gaps and questions found in the FRD
 
-**Resolutions (2026-11-23).** The original questions are kept in §A.3 for the record.
+**Resolutions (2026-11-23).** The original questions are in `docs/archive/ARCHITECTURE-history.md` (A.3).
 
 | ID | Resolution |
 |---|---|
@@ -529,7 +529,7 @@ Open questions in the FRD (v0.5): none. Q-001 and Q-007 were resolved on their d
 
 ## 16. Top risks
 
-Status as of release 1.1.0 (2026-12-10). The owner decided to release before the church visit and treat church findings as post-release fixes (STATUS, 2026-12-10), so the church checklists (`docs/checklists/C9.2.md`, `G9.md`) are where the open items get checked.
+Status as of release 1.1.0 (2026-12-10). The owner decided to release before the church visit and treat church findings as post-release fixes (STATUS, 2026-12-10), so `docs/checklists/RELEASE.md` part 3 is where the open items get checked.
 
 | Risk | Impact | Mitigation | Status |
 |---|---|---|---|
@@ -549,80 +549,4 @@ Status as of release 1.1.0 (2026-12-10). The owner decided to release before the
 
 ## 17. Next steps
 
-Every chunk is done (release 1.1.0). What's left is outside the code: the owner checklists, G9 at the church, and the user guide. `docs/STATUS.md` is the list. Revise this document when a post-release fix changes the design.
-
----
-
-## Appendix A. History
-
-Kept for the record; not current design.
-
-### A.1 Spike plan (PLT-008, formerly §12)
-
-The spike is a throwaway WPF app, run on the **actual church machine** *before* feature work. Each item has a pass/fail criterion and we record working set and CPU.
-
-| # | Question | Pass criterion |
-|---|---|---|
-| S1 | Borderless full-screen Output on the second display at 1440×900, correct pixel size under DPI scaling | Exact bounds, no taskbar, no flicker on show |
-| S2 | Crossfade between two image-backed slides rendered to bitmaps | Smooth at 300 ms, CPU stays low, no dropped frames visible. Else Cut-only |
-| S3 | Rich-text editing: mixed fonts, sizes, colors, bold/italic, paste, and `RichText ⇄ FlowDocument` round trip. Draw the same content in the `FormattedText` renderer | Editor and renderer agree visually. No corruption on round trip |
-| S4 | MP3 trim and seek accuracy, position readout, cue accuracy: compare `Mp3FileReader` vs `MediaFoundationReader`, WaveOut vs WASAPI. Also: Cue latency while the UI thread pre-renders slides, and what happens when the default audio device changes mid-song (plug the projector's HDMI in and out) | Cue fires within 50 ms of audible position, with pre-rendering running. Seek to trim start is accurate on a VBR file. Device change doesn't crash |
-| S5 | One-second timer with fixed-cell digits over a background, running for 10+ minutes | No flicker, no neighbour shift, no drift vs wall clock |
-| S6 | Memory: 3 Songs, 5 Presentations, backgrounds, the §7.2 pre-render window. Time to pre-render one slide on the UI thread | Working set ≤ 300 MB (PLT-005). Record idle and presenting. Record pre-render time (decides the render thread, §4.1) |
-| S7 | Startup time and self-contained ReadyToRun size, with and without Kestrel loaded | Acceptable startup. Record numbers |
-| S8 | .NET 10 on the church's Windows 10 build. Record the exact Windows version and whether it still gets updates | Runs, and WPF uses sane rendering tier. The build is on Microsoft's .NET 10 supported-OS list |
-
-The spikes are built as **one program** with a tab per area and an on-screen checklist that records the figures to a file, so G0 needs one visit to the church. Results go into `docs/SPIKE-RESULTS.md`, and the architecture is revised where reality disagrees (especially S2, S3, S4).
-
-**Run on 2026-11-29 (G0): go.** S1, S3, S4 (with `Mp3FileReader`), S5 and S8 pass. S2's frame count misses its criterion, but the owner judged the fade smooth, so crossfade stays. S6 is 4 MB over PLT-005 at its peak. S7 is fine warm (2-3 s) but slow cold (15-25 s), and ReadyToRun is mostly rejected by the CPU. Details and open items in `docs/SPIKE-RESULTS.md`.
-
-### A.2 Original build order (formerly §13)
-
-The order proposed before the work started. The build followed `docs/DEVELOPMENT-PLAN.md` instead (milestones M0 to M10, Templates before audio, then Phase 10 for the owner's additions); `docs/TRACEABILITY.md` maps each requirement and acceptance scenario to its chunk and tests. Kept for the record.
-
-| Phase | Deliverable | Main modules | FRD |
-|---|---|---|---|
-| 0 | Spike (§A.1) | throwaway | PLT-008 |
-| 1 | Library I/O, Shows/Slides with rich text, Output, continuous navigation, hotkeys | Domain, Storage, Rendering, Engine, App | LIB, SHOW, SLD, LIVE |
-| 2 | Catalog, search, Services, references, skips, fork | Storage, Engine, App | CAT, SVC-001..026 |
-| 3 | Templates, binding, Variables | Domain, Rendering | TPL, VAR |
-| 4 | Service Templates, Placeholders | Engine, App | SVC-030..035 |
-| 5 | Audio and cue editor | Audio, Engine, App | AUD |
-| 6 | Timers and Actions | Engine, Rendering | TMR, ACT |
-| 7 | Mode, CCLI, pre-service check | Engine | MODE, CCLI, CHK |
-| 8 | Scripture | Scripture | SCR |
-| 9 | Phone remote | Remote | REM |
-| 10 | Safety polish, transition tuning, optional imports | all | SAFE, IMP |
-
-Acceptance scenarios AS-01..AS-09 become automated integration tests wherever the Engine can run headless (AS-02, 03, 04, 06, 07 are largely Engine-only with a fake clock and fake audio). AS-01, 05, 08, 09 need the real file system or hardware.
-
-### A.3 Questions raised on the FRD (formerly in §15)
-
-Resolutions are in §15.
-
-**Q-A1: Where do loop and jump Actions live? (ACT-002, ACT-022/023, AS-04).**
-`GoToItem(itemId)` and `GoToSlide(itemId, slideId)` name a **Service Item ID**, which only exists inside one Service. But AS-04's loop (announcement slides auto-advance, then `GoToItem` back to the first announcement) puts Actions on Slides of a catalog Show. A catalog Show can't know a Service Item's ID. Options:
-1. **Item-level Actions.** Allow Actions on a Service Item (a ServiceItem-scoped overlay), so the Service or Service Template owns the "loop back" Action.
-2. **Relative targets.** Add `GoToSlide` within the current Show, and `GoToItem` by *relative* or *named* target (for example "first slide of this item", "item labelled Welcome").
-3. **Show Copy only.** Loop Actions are only valid on Service-local copies.
-
-I recommend (1) plus the simple "within this Show" form from (2). Actions on catalog Shows then stay valid in any Service. Service Template instantiation also needs the `IdRemapper` for Item IDs (§5).
-
-**Q-A7: Leaving a song with audio playing (refines FRD Q-003, DEC-013).**
-DEC-013 says manual navigation never stops audio, which is clearly right for slide moves within the song. When the operator jumps to a *different item* (Next item, clicking another item, an Action's `GoToItem`), options are:
-1. Audio keeps playing, cues stop driving slides (FRD default, AUD-017). The operator stops it manually.
-2. Item jumps stop audio, slide moves don't.
-3. Item jumps stop audio only when initiated by the operator, not by Actions or Cues.
-4. Ask the operator (a prompt mid-service is probably bad).
-
-I lean towards (2) or (3) with the stop being explicit in the UI ("Audio stopped"), but this is your call. Related: should the operator UI keep a persistent audio indicator showing which song is playing plus Stop, since the current item may no longer be that song?
-
-**Q-A2: Cross-show Action references on copy.** If the Q-A1 answer is (2) or (3), forking and duplicating must remap slide and item IDs. I've assumed preserving Slide IDs on fork and minting plus remapping on duplicate (§5).
-
-**Q-A3: Timer tokens inside running text (TMR-009/010).** Confirm that a timer token is a **standalone** element in a Text Box, or that mid-sentence use with a fixed-width digit cell is acceptable. The first is simpler and bulletproof.
-
-**Q-A4: Text overflow and Scripture.** With no auto-fit in release 1 (SLD-029), do we want Scripture generation to *estimate* fit and warn, or just rely on the check (CHK-001)?
-
-**Q-A5: Clickers when another application has focus.** LIVE-021 covers our own windows. Do you want an optional global keyboard hook so clickers work while the app isn't focused? It's a small addition, but with some security-software and reliability tradeoffs, so I've left it out.
-
-**Q-A6: FRD housekeeping.** §0 point 6 says open questions are in "Section 18", but they are in Section 23. Not blocking.
+Every chunk to C10.9 is done (release 1.1.0). What's left is outside the code: the church check (`docs/checklists/RELEASE.md` part 3) and the user guide. `docs/STATUS.md` is the list. Revise this document when a post-release fix changes the design.

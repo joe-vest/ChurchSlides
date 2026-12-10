@@ -13,4 +13,4 @@ History of the build up to release 1.1.0 (2026-12-10). Nothing here is current. 
 | `ARCHITECTURE-history.md` | The spike plan and its G0 outcome, the original build order, and the full discussion of questions Q-A1 to Q-A7. |
 | `SPIKE-RESULTS.md` | The G0 spike measurements from the church PC (2026-11-29). ARCHITECTURE.md keeps the outcomes that still matter. |
 
-Don't edit these files, except to fix a link. New plans go in `docs/plans/`.
+Don't edit these files, except to fix a link. New plans go in `docs/plans/` and move here after each release (DEVELOPMENT-PLAN section 4).

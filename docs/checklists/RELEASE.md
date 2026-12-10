@@ -1,0 +1,90 @@
+# Release checklist
+
+Manual checks for a release. They cover what the automated tests can't: what things look like, how they feel, the installer, real displays and sound, and two PCs sharing a Library through Google Drive. Tick each line or note what was wrong.
+
+- **Every release:** parts 1 and 2 (about an hour), on the development PC.
+- **First use at church, and after any release that changes rendering, audio, startup or packaging:** part 3 too, on the church PC with the projector.
+- **A change to one area:** that area's line in part 2, plus the detailed checklist for the chunk that built it in `docs/archive/checklists/Cx.y.md` if you want more depth. A new chunk adds its own lines here.
+
+Logs are in `%LOCALAPPDATA%\ChurchSlides\logs\app.log`. The lines that matter start with **Startup**, **Presenting**, **Pre-render**, **Output swap** (only swaps over 100 ms) and **Timer redraw** (only over 10 ms).
+
+Version: ____ Date: ____ PC: ____
+
+## 1. Build and install
+
+- [ ] `./scripts/check.ps1` passes. `./scripts/publish.ps1` prints the folder, zip and setup sizes. The version in `Directory.Build.props` is the new one.
+- [ ] **Fresh install** with the setup file on a PC with no .NET and the network off: no admin prompt; Start menu entry; the app starts. Settings ▸ This computer and the log's first line show the new version.
+- [ ] **Update** over the previous version: setup asks you to close a running ChurchSlides and doesn't close it itself; afterwards settings, the Library and drafts are all still there.
+- [ ] **Zip route:** follow `Read me first.txt` (Unblock, Extract All, the folder, a shortcut); the app starts.
+- [ ] **Uninstall:** the program folder and Start menu entry are gone; `%LOCALAPPDATA%\ChurchSlides` and the Library stay.
+- [ ] A second start brings the running copy to the front, with no second window.
+
+## 2. Regression pass on the sample Library
+
+Start with **Create sample Library** into an empty folder (rename `settings.json` first to get the offer, and put it back afterwards).
+
+**Present (LIVE, AS-02)**
+- [ ] The Output opens full screen on the second display (or in a window with a notice), black until **Go Live** or **Rehearse**. Clicking a slide before then only selects it.
+- [ ] Next, Previous, ◀◀ ▶▶, a slide click and an item header click all work, cross Show boundaries, pass over Skipped slides and the empty Placeholder, and stop at the ends. Keyboard and clicker work from Home and from the Output.
+- [ ] Black, Clear and Logo toggle and stay on while you navigate. Crossfades look smooth; Cut (Settings ▸ Library) appears at once.
+- [ ] Right-click a slide ▸ **Edit…** opens it in the Show Editor; **Skip** / **Include** greys the row at once (LIVE-042, LIVE-043).
+- [ ] Edit a Show used by the presented Service and save: the Output updates and the position is kept (LIVE-040).
+- [ ] The first click on the lit Go Live shows "Click again to end Live"; a second click ends it. Closing while Live asks first (MODE-006, MODE-007).
+
+**Edit Shows (SLD, SHOW)**
+- [ ] Show Editor: type, bold, italic, underline, font, size (A▲ A▼), color, lists and indent, Shift+Enter, Insert ▸ Variable and Timer chips, paste from Word (only bold and italic kept). The canvas matches the Output.
+- [ ] Undo and redo across typing and slide moves. Close with changes asks Save / Discard / Cancel.
+- [ ] Add picture…, move, resize, Fit, Delete box (SLD-030). Slide background override. Right-click ▸ Title color applies to every slide with that title (SHOW-009).
+- [ ] Details: Tags (add, suggestions, remove), CCLI number, copyright (CAT-008).
+- [ ] Audio tab: attach an MP3, waveform and ruler appear, tap Cues with Space while playing, drag a Cue and a trim marker, Volume slider (AUD-008..012, AUD-023).
+- [ ] 📖 Insert Scripture makes slides in the Show (SCR-022).
+
+**Catalog (CAT, IMP)**
+- [ ] Search by title and by lyric (title hits first), Kind, Category and Tag filters. Sort by each column header (Last used and Times used fill in after a moment; never-used Shows always below) (CAT-009).
+- [ ] New, rename, duplicate, delete a Show; Categories window.
+- [ ] **New Show from text…** with a SongSelect copy: titles, slides and the CCLI footer come out right (IMP-003).
+- [ ] **Import from FreeShow…** on a FreeShow folder: flags, filter, Tick all, a small batch imports with title colors and Tags; running it again skips them (IMP-001).
+
+**Services (SVC, VAR, SCR)**
+- [ ] New Service from **Sunday Morning**: Placeholders fill through the locked search, **New Show for this Service** fills one with a blank Show, Clear to Placeholder works (SVC-030..036).
+- [ ] Variables tab: fill preacher and sermon title, a Long text value with line breaks; the slides show them (VAR-007..010).
+- [ ] Edit slides… on a song makes it "For this Service only"; the Catalog's Show is unchanged (AS-06).
+- [ ] Scripture: fill "Scripture reading" with `Rom 8:28-39`: slides split to fit, labelled with their verses; change the reference: it warns before replacing hand edits (SCR-017..021).
+- [ ] Save as Service Template, then a new Service from it.
+
+**Templates and Settings (TPL, LIB)**
+- [ ] Template Editor: change a box's position, font, shadow and outline (SLD-025, SLD-025a); every slide using it changes on its next display; a box moved on a slide keeps its place (AS-05). A font not installed shows "⚠ Not installed on this computer".
+- [ ] Settings ▸ Library: canvas aspect, logo, copyright format, Standard fonts (font menus list them first), CCLI report CSV. Settings ▸ Variables, Timers, Bibles (Import…). Settings ▸ This computer: Output display, phone remote.
+- [ ] Settings ▸ Library ▸ Unused media **Clean up…**: lists only unused files; moving one puts it in the Recycle Bin (LIB-012).
+
+**Timers, Actions, audio (TMR, ACT, AUD)**
+- [ ] Present the sample's **Service countdown** (AS-04): slides advance every 8 s and loop, the countdown counts without flicker and turns to its warning color, the pending line counts down beside ♪, and the Service moves on when the Timer expires.
+- [ ] A song with audio: Play at its first slide, Cues move slides, Next mid-song doesn't stop the music (AS-03); moving to another Show by hand fades it out (DEC-020, AUD-022); Stop fades.
+
+**Check, CCLI, remote, recovery (CHK, CCLI, REM, SAFE)**
+- [ ] **Check** on Home lists the sample's planted problems (Missing show "Song from another computer", and so on); a row click opens the place; × dismisses; Show again brings it back (CHK-001..004).
+- [ ] Rehearse writes no CCLI log; Go Live writes one (`logs/ccli/` in the Library); the CSV lists only reportable songs (AS-07, CCLI-010, CCLI-020).
+- [ ] Phone remote: the QR code opens the page on a phone on the same Wi-Fi; Next, Previous, Black, Clear, Logo work; the Slides tab lists the Shows, and tapping a card goes there (REM).
+- [ ] End the app with Task Manager while presenting, then start it: the Service reopens with the slide selected and nothing on the Output. Leave a Show Editor with unsaved changes and kill it: Home says drafts are waiting and the editor offers the draft (SAFE-004, SAFE-005).
+- [ ] Copy a Show's file in the Library folder (a duplicate Id): **Library problems (1)** appears, with Show in folder (LIB-009).
+- [ ] Two PCs, one Drive Library: save the same Show on both; the second refuses and offers Reload or Save as copy (AS-08). (Only when storage or editing changed.)
+
+## 3. At church, with the projector
+
+Install the release the way the church PC will use it. Write figures next to the items.
+
+- [ ] Restart the PC. Start ChurchSlides (cold), close it, start it again (warm): ____ / ____ s. Copy both **Startup** lines: ____ (several thousand methods compiled means the precompiled code wasn't used on this CPU: report it).
+- [ ] The Output is full screen on the projector, the right size, black until presenting. Clicker: Next, Previous and its black key.
+- [ ] Open this week's Service after Drive has synced: everything is there and **Check** shows nothing missing (AS-01). Any fonts it reports as missing? ____
+- [ ] Present it as on a Sunday for 20 minutes (songs with audio, the reading, the sermon slides). Crossfades smooth? ____ Working set in the status bar: ____ MB (under 300, PLT-005). Stop and copy the **Presenting** line: ____
+- [ ] With **Cut** for a few slides: each appears at once; the Presenting line's p95 and max under 100 ms: ____ Set Crossfade back.
+- [ ] The countdown over crossfades for two minutes: no flicker, jumps or moving text. Any **Timer redraw** lines? ____
+- [ ] Shadow and outline look right on the projector. "Pre-render … ms" with them vs without: ____ / ____. Do they lag? ____
+- [ ] Fit, Fill and Stretch on a background of another shape than the projector look as named. Thumbnail size about right? ____
+- [ ] Song audio: Cues land on time by ear (the output runs about 87 ms early at the church, accepted). If the PC has a second sound output, change the default device mid-song: the sound follows, or stops with "Audio stopped: output device changed", and presenting carries on: ____
+- [ ] After a restart, do the first slides or thumbnails take noticeably long the first time? ____
+- [ ] Working set after starting: ____ MB; after an hour of editing (open and close Shows and the Service Editor): ____ MB. Still climbing? ____
+- [ ] Phone remote on the church Wi-Fi (the first-time firewall prompt: allow on private networks).
+- [ ] Rehearse, then Go Live part way: one CCLI log; stop and Go Live again: still one (AS-07).
+
+Notes: ____
