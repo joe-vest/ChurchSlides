@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 
@@ -109,6 +110,7 @@ public static class SaveValidation
     /// <summary>
     /// LIVE-030: the form can't produce a bad crossfade, so that only guards hand-edited files (C2.6 decision 13).
     /// VAR-009: Library Variable names follow VAR-001 and are unique ignoring case; only Text has choices.
+    /// SLD-021d: standard font names are not blank and unique ignoring case.
     /// </summary>
     public static IReadOnlyList<string> Validate(LibrarySettings settings)
     {
@@ -119,6 +121,12 @@ public static class SaveValidation
         CheckNameSet(settings.Timers.Select(t => t.Name), "Timer", problems); // TMR-001
         foreach (var definition in settings.Variables.Where(d => d.Kind != VariableKind.Text && !d.Choices.IsDefaultOrEmpty))
             problems.Add($"Variable \"{definition.Name}\": only Text Variables can have choices.");
+        var fonts = new HashSet<string>(FontNames.Comparer);
+        foreach (var font in settings.StandardFonts)
+        {
+            if (string.IsNullOrWhiteSpace(font)) problems.Add("Standard fonts: a font has no name.");
+            else if (!fonts.Add(font)) problems.Add($"Standard font \"{font}\": it is listed more than once.");
+        }
         return problems;
     }
 

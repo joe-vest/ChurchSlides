@@ -136,6 +136,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.ColumnSpan="2" Text="Shared by every computer that uses this Library." Foreground="#5F6368" Margin="0,0,0,8" />
@@ -211,9 +212,35 @@
                         <ComboBox Grid.Row="7" Grid.Column="1" Width="280" HorizontalAlignment="Left" Margin="0,6"
                                   ItemsSource="{Binding TemplateChoices}" SelectedItem="{Binding DefaultTemplate}" DisplayMemberPath="Name" />
 
+                        <!-- Standard fonts (SLD-021d, C10.9 decision 4): each in its own font; only installed fonts can be added. -->
+                        <TextBlock Grid.Row="8" Text="Standard fonts" Style="{StaticResource Label}" />
+                        <StackPanel Grid.Row="8" Grid.Column="1" Margin="0,6" DataContext="{Binding Fonts}">
+                            <StackPanel Orientation="Horizontal">
+                                <ListBox x:Name="FontList" Width="280" Height="120" ItemsSource="{Binding Rows}"
+                                         SelectedValuePath="Name" SelectedValue="{Binding SelectedFont}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Display}" FontFamily="{Binding Name}" FontSize="14" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Margin="8,0,0,0">
+                                    <Button Content="Move up" Command="{Binding MoveUpCommand}" Margin="0,0,0,4" />
+                                    <Button Content="Move down" Command="{Binding MoveDownCommand}" Margin="0,0,0,4" />
+                                    <Button Content="Remove" Command="{Binding RemoveCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <ComboBox Width="280" ItemsSource="{Binding Choices}" SelectedItem="{Binding ChoiceToAdd}" />
+                                <Button Content="Add" Command="{Binding AddCommand}" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Foreground="#5F6368" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Listed first in the font menus. Each computer marks the ones it doesn&apos;t have." />
+                        </StackPanel>
+
                         <!-- Unused media (LIB-012, C10.6 decisions 5-6): greyed while the Library tab has unsaved changes. -->
-                        <TextBlock Grid.Row="8" Text="Unused media" Style="{StaticResource Label}" />
-                        <Button Grid.Row="8" Grid.Column="1" Content="Clean up…" Command="{Binding CleanUpMediaCommand}" HorizontalAlignment="Left" Margin="0,6"
+                        <TextBlock Grid.Row="9" Text="Unused media" Style="{StaticResource Label}" />
+                        <Button Grid.Row="9" Grid.Column="1" Content="Clean up…" Command="{Binding CleanUpMediaCommand}" HorizontalAlignment="Left" Margin="0,6"
                                 ToolTip="{Binding CleanUpMediaTip}" ToolTipService.ShowOnDisabled="True" />
                     </Grid>
                 </ScrollViewer>

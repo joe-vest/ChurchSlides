@@ -49,6 +49,7 @@ public sealed class Composition : IDisposable
     private readonly CuePoller? poller;
     private readonly SecondTicker ticker;
     private readonly ActionWaker waker;
+    private readonly Lazy<InstalledFonts> installedFonts = new(InstalledFonts.FromSystem);
     private OutputDriver? driver;
     private ServiceStateRecorder? recorder;
     private readonly LastSessionStore lastSession;
@@ -360,13 +361,17 @@ public sealed class Composition : IDisposable
         }
     }
 
+    /// <summary>The fonts this computer has (C10.9 decision 3), read the first time they're needed and kept.</summary>
+    public InstalledFonts InstalledFonts => installedFonts.Value;
+
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
     public RenderModel? ModelFor(SlideRef slide) => Session is { } session ? models.For(session.State, slide) : null;
 
     /// <summary>
     /// What the pre-service check reads for the open Service (C6.2 decision 1): overflow measured by
     /// <see cref="TextLayout"/> at 1080 lines (SLD-028), media looked up in the Library folder (LIB-011), the monitor's
-    /// problems (LIB-009) and whether the Output is full screen on a second display (LIVE-002). Null with no Service open.
+    /// problems (LIB-009), whether the Output is full screen on a second display (LIVE-002) and whether a font is installed
+    /// here (SLD-021d). Null with no Service open.
     /// Measuring runs on this thread.
     /// </summary>
     public CheckInput? PreServiceCheckInput()
@@ -380,6 +385,7 @@ public sealed class Composition : IDisposable
             MediaExists = path => File.Exists(path.ResolveUnder(root)),
             LibraryProblems = Library.Monitor.Problems,
             OutputFullScreen = Placement.FullScreen,
+            FontInstalled = InstalledFonts.Contains,
         };
     }
 

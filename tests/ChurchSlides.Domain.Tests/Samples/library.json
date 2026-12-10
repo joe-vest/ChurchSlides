@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "data": {
     "canvas": "Ratio16x9",
     "ccliLicenseNumber": "1234567",
@@ -28,6 +28,10 @@
         "warningThresholdSeconds": 0,
         "autoStartOnDisplay": false
       }
+    ],
+    "standardFonts": [
+      "Georgia",
+      "Segoe UI"
     ]
   }
 }

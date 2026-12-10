@@ -34,6 +34,7 @@ public static class LibraryMigrations
             new MigrationStep<Service>(4, _ => { }), // C10.2: Show Copies and generated slides are whole Shows
             new MigrationStep<ServiceTemplate>(4, _ => { }),
             new MigrationStep<ServiceUsageLog>(1, MarkReportable), // C10.4: every Show logged (CCLI-011)
+            new MigrationStep<LibrarySettings>(2, _ => { }), // C10.9: may now have "standardFonts" (SLD-021d)
         ]);
     }
 

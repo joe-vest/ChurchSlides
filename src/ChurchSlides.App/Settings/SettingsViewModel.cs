@@ -67,6 +67,7 @@ public sealed class SettingsViewModel : ObservableObject
     private string? elsewhereNotice;
     private ImmutableArray<VariableDefinition> variables = [];
     private ImmutableArray<CountdownTimer> timers = [];
+    private ImmutableArray<string> standardFonts = [];
     private string? selectedVariable;
     private bool remoteEnabled;
     private int remotePort;
@@ -86,7 +87,8 @@ public sealed class SettingsViewModel : ObservableObject
         ISettingsPrompts prompts,
         CcliReportViewModel ccliReport,
         SettingsBiblesViewModel bibles,
-        IRemoteSwitch remote)
+        IRemoteSwitch remote,
+        InstalledFonts installedFonts)
     {
         this.operations = operations;
         this.loaded = loaded;
@@ -111,6 +113,7 @@ public sealed class SettingsViewModel : ObservableObject
         RegenerateTokenCommand = new RelayCommand(RegenerateToken, () => savedLocal.RemoteToken is not null && !newToken);
         CleanUpMediaCommand = new RelayCommand(() => CleanUpMediaRequested?.Invoke(), () => !IsLibraryDirty);
         Timers = new SettingsTimersViewModel(Library, EditTimers, () => loaded.Shows, prompts);
+        Fonts = new SettingsFontsViewModel(Library, EditFonts, installedFonts);
 
         LoadLibrary(operations.Load());
         LoadLocal(localStore.Load());
@@ -267,6 +270,9 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>The Timers tab (C5.1c decision 3): the Library's Timers.</summary>
     public SettingsTimersViewModel Timers { get; }
 
+    /// <summary>The Library tab's Standard fonts (SLD-021d, C10.9 decision 4).</summary>
+    public SettingsFontsViewModel Fonts { get; }
+
     /// <summary>The Library tab's CCLI report (CCLI-020).</summary>
     public CcliReportViewModel CcliReport { get; }
 
@@ -305,9 +311,15 @@ public sealed class SettingsViewModel : ObservableObject
 
     private bool IsLibraryDirty =>
         pendingLogo is not null
-        || Edited(logoPath) with { Variables = snapshot.Settings.Variables, Timers = snapshot.Settings.Timers } != snapshot.Settings
+        || Edited(logoPath) with
+        {
+            Variables = snapshot.Settings.Variables,
+            Timers = snapshot.Settings.Timers,
+            StandardFonts = snapshot.Settings.StandardFonts,
+        } != snapshot.Settings
         || !SameVariables(variables, snapshot.Settings.Variables)
-        || !timers.SequenceEqual(snapshot.Settings.Timers);
+        || !timers.SequenceEqual(snapshot.Settings.Timers)
+        || !standardFonts.SequenceEqual(snapshot.Settings.StandardFonts);
 
     /// <summary>The phone remote runs on this computer (REM-002). Saving starts or stops it.</summary>
     public bool RemoteEnabled
@@ -456,10 +468,14 @@ public sealed class SettingsViewModel : ObservableObject
         DefaultTemplateId = defaultTemplate?.Value,
         Variables = variables,
         Timers = timers,
+        StandardFonts = standardFonts,
     };
 
-    /// <summary>The settings with only the Variable and Timer lists edited, for <see cref="VariableListEditing"/> and <see cref="TimerListEditing"/>.</summary>
-    private LibrarySettings Library() => snapshot.Settings with { Variables = variables, Timers = timers };
+    /// <summary>
+    /// The settings with only the Variable, Timer and font lists edited, for <see cref="VariableListEditing"/>,
+    /// <see cref="TimerListEditing"/> and <see cref="FontListEditing"/>.
+    /// </summary>
+    private LibrarySettings Library() => snapshot.Settings with { Variables = variables, Timers = timers, StandardFonts = standardFonts };
 
     private void LoadLibrary(SettingsSnapshot loadedSnapshot)
     {
@@ -475,7 +491,9 @@ public sealed class SettingsViewModel : ObservableObject
         defaultTemplate = null; // take the snapshot's
         variables = s.Variables;
         timers = s.Timers;
+        standardFonts = s.StandardFonts;
         Timers.Refresh();
+        Fonts.Refresh();
         if (selectedVariable is null || ServiceVariables.Find(s, selectedVariable) is null)
             selectedVariable = VariableNames.FirstOrDefault();
         RefreshTemplateChoices();
@@ -594,6 +612,13 @@ public sealed class SettingsViewModel : ObservableObject
     {
         timers = edited.Timers;
         Timers.Refresh();
+        Changed();
+    }
+
+    private void EditFonts(LibrarySettings edited)
+    {
+        standardFonts = edited.StandardFonts;
+        Fonts.Refresh();
         Changed();
     }
 

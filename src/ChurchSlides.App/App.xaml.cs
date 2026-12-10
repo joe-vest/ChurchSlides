@@ -160,7 +160,7 @@ public partial class App : Application
             c.Settings(), c.Loaded, c.Library.Layout, new LocalSettingsStore(paths), c.Library.Layout.Root, () => c.Displays,
             c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts,
             new CcliReportViewModel(c.Library.UsageLogs, c.Clock, prompts, line => log?.Write(line)),
-            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges), remote!);
+            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges), remote!, c.InstalledFonts);
         var window = new SettingsWindow(model);
         prompts.Owner = window;
         c.LibraryChanged += model.OnLibraryChanged;

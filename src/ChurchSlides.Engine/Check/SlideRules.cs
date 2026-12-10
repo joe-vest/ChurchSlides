@@ -1,4 +1,5 @@
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 
@@ -30,6 +31,50 @@ internal sealed class VariableRule : ICheckRule
             return new CheckWarning(CheckRules.Variable, x.Key.ToLowerInvariant(), $"Variable {x.Key} {what} (used on {where}).",
                 x.Value.First.Ref.ItemId, x.Value.First.Ref.SlideId);
         });
+    }
+}
+
+/// <summary>
+/// Fonts drawn on the displayable slides that aren't installed on this computer (SLD-021d, C10.9 decision 8): text and Timer
+/// runs, the copyright box and list markers, as resolved. One warning per font, ignoring case, pointing at the first slide;
+/// the target is the name in lower case. Runs just before <see cref="OverflowRule"/>, so the cause reads before the overflow.
+/// </summary>
+internal sealed class MissingFontRule : ICheckRule
+{
+    public IEnumerable<CheckWarning> Check(CheckContext context)
+    {
+        var found = new Dictionary<string, (string Name, CheckedSlide First, int Slides)>(FontNames.Comparer);
+        foreach (var slide in context.Slides)
+        {
+            var missing = DrawnFonts(slide.Model)
+                .Distinct(FontNames.Comparer)
+                .Where(font => !context.Input.FontInstalled(font));
+            foreach (var font in missing)
+                found[font] = found.TryGetValue(font, out var seen) ? seen with { Slides = seen.Slides + 1 } : (font, slide, 1);
+        }
+
+        return found.Values.Select(x =>
+        {
+            var where = x.Slides == 1 ? context.SlideName(x.First) : $"{x.Slides} slides, first {context.SlideName(x.First)}";
+            return new CheckWarning(CheckRules.MissingFont, x.Name.ToLowerInvariant(),
+                $"Font {x.Name} isn't installed on this computer, so its text will look different here and may not fit (used on {where}).",
+                x.First.Ref.ItemId, x.First.Ref.SlideId);
+        });
+    }
+
+    /// <summary>Only what is drawn: an empty run or box draws nothing, and a marker only on a list paragraph.</summary>
+    private static IEnumerable<string> DrawnFonts(RenderModel model)
+    {
+        foreach (var box in model.TextBoxes)
+        {
+            foreach (var paragraph in box.Paragraphs)
+            {
+                if (paragraph.Marker is not null && (box.MarkerStyle ?? paragraph.Runs.FirstOrDefault()?.Style) is { } marker)
+                    yield return marker.FontFamily;
+                foreach (var run in paragraph.Runs.Where(r => r is RenderTimerRun or RenderTextRun { Text.Length: > 0 }))
+                    yield return run.Style.FontFamily;
+            }
+        }
     }
 }
 

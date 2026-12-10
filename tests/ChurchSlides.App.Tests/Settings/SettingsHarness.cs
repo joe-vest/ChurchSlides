@@ -42,6 +42,9 @@ internal sealed class SettingsHarness : IDisposable
     public List<DisplayInfo> Displays { get; } = [Main, Projector];
     public bool Presenting { get; set; }
 
+    /// <summary>The fonts installed on this computer (C10.9 decision 3).</summary>
+    public List<string> InstalledFontNames { get; } = ["Segoe UI", "Georgia", "Arial"];
+
     /// <summary>The phone remote: records what Save asked it to run (C8.1).</summary>
     public FakeRemoteSwitch Remote { get; } = new();
 
@@ -105,7 +108,8 @@ internal sealed class SettingsHarness : IDisposable
         });
         created = new SettingsViewModel(
             operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts,
-            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add), bibles, Remote);
+            new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add), bibles, Remote,
+            new InstalledFonts(InstalledFontNames));
         created.RestartRequested += () => Restarts++;
         return created;
     }

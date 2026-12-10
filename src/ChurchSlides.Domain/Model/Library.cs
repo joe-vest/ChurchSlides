@@ -61,6 +61,20 @@ public sealed record LibrarySettings
         get => Timers.IsDefaultOrEmpty ? null : Timers;
         init => Timers = value ?? [];
     }
+
+    /// <summary>
+    /// The Standard fonts (SLD-021d, C10.9 decision 1): family names, in the order the font menus list them first. Fonts are
+    /// installed per computer, so each one marks the names it doesn't have.
+    /// </summary>
+    [JsonIgnore] public ImmutableArray<string> StandardFonts { get; init; } = [];
+
+    /// <summary>Written only when there are some, like <see cref="Variables"/>.</summary>
+    [JsonInclude, JsonPropertyName("standardFonts")]
+    internal ImmutableArray<string>? StandardFontsInFile
+    {
+        get => StandardFonts.IsDefaultOrEmpty ? null : StandardFonts;
+        init => StandardFonts = value ?? [];
+    }
 }
 
 /// <summary>How a Variable's value is filled in a Service (VAR-009, VAR-010).</summary>

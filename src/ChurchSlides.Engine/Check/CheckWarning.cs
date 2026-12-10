@@ -25,6 +25,7 @@ public static class CheckRules
     public const string MissingMedia = "missing-media";
     public const string SongDetails = "song-details";
     public const string SongCcli = "song-ccli";
+    public const string MissingFont = "missing-font";
     public const string Overflow = "overflow";
     public const string Template = "template";
     public const string ActionTarget = "action-target";
@@ -45,8 +46,8 @@ public interface ICheckRule
 /// What the check reads. Everything WPF or OS-bound comes in as plain values from the App (C6.2 decision 1):
 /// <see cref="Overflowing"/> gives the Text Boxes of a model whose text doesn't fit (null for the copyright box,
 /// SLD-028), <see cref="MediaExists"/> whether a Library media file is there, <see cref="LibraryProblems"/> the
-/// monitor's list (LIB-009) and <see cref="OutputFullScreen"/> whether the Output goes full screen on a second display
-/// (LIVE-002).
+/// monitor's list (LIB-009), <see cref="OutputFullScreen"/> whether the Output goes full screen on a second display
+/// (LIVE-002) and <see cref="FontInstalled"/> whether a font family is installed on this computer (SLD-021d).
 /// </summary>
 public sealed record CheckInput
 {
@@ -61,6 +62,9 @@ public sealed record CheckInput
     public Func<string, bool> BibleExists { get; init; } = _ => true;
     public IReadOnlyList<LibraryProblem> LibraryProblems { get; init; } = [];
     public bool OutputFullScreen { get; init; } = true;
+
+    /// <summary>Whether WPF can draw this font family here, matched ignoring case (C10.9 decisions 3 and 9).</summary>
+    public Func<string, bool> FontInstalled { get; init; } = _ => true;
 
     /// <summary>The Service with the Library's Shows, Templates and settings; the App adds the rest.</summary>
     public static CheckInput For(Service service, LoadedLibrary library) => new()

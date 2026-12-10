@@ -13,7 +13,7 @@ public static class ServiceCheck
     private static readonly ImmutableArray<ICheckRule> Rules =
     [
         new PlaceholderRule(), new MissingShowRule(), new ScriptureRule(), new VariableRule(), new MissingMediaRule(), new SongDetailsRule(),
-        new SongCcliRule(), new OverflowRule(), new TemplateRule(), new ActionTargetRule(), new CueSlideRule(),
+        new SongCcliRule(), new MissingFontRule(), new OverflowRule(), new TemplateRule(), new ActionTargetRule(), new CueSlideRule(),
         new TimerTokenRule(), new ActionCycleRule(), new LibraryRule(), new OutputDisplayRule(),
     ];
 

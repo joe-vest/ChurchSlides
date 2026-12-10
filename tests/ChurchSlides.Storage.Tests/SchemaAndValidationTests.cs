@@ -257,7 +257,7 @@ public class SchemaAndValidationTests
         Assert.Equal(1, SchemaVersions.Current<Template>());
         Assert.Equal(5, SchemaVersions.Current<ServiceTemplate>());
         Assert.Equal(1, SchemaVersions.Current<CategoryList>());
-        Assert.Equal(2, SchemaVersions.Current<LibrarySettings>());
+        Assert.Equal(3, SchemaVersions.Current<LibrarySettings>());
         Assert.Equal(2, SchemaVersions.Current<ServiceState>());
     }
 
@@ -626,6 +626,39 @@ public class SchemaAndValidationTests
         Assert.Equal("preacher", Assert.Single(loaded.Result.Value.Variables).Name);
         Assert.Empty(loaded.Result.Value.Timers);
     }
+
+    [Fact]
+    public void LIB_004_SLD_021d_a_schema_2_library_file_reads_with_no_standard_fonts()
+    {
+        using var temp = new TempFolder();
+        var envelope = JsonNode.Parse(VersionedFile.Serialize(new LibrarySettings { CcliLicenseNumber = "42" }))!.AsObject();
+        envelope["schemaVersion"] = 2;
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("library.json"), envelope.ToJsonString());
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.Settings.Load();
+
+        Assert.Equal(LoadStatus.Ok, loaded.Result.Status);
+        Assert.Equal(2, loaded.Result.FileVersion);
+        Assert.Equal("42", loaded.Result.Value!.CcliLicenseNumber);
+        Assert.Empty(loaded.Result.Value.StandardFonts);
+
+        // Saved again, it is a schema 3 file with the list.
+        Assert.True(lib.Settings.Save(loaded.Result.Value with { StandardFonts = ["Georgia"] }, loaded.Stamp).Succeeded);
+        Assert.Contains("\"schemaVersion\": 3", File.ReadAllText(temp.Combine("library.json")));
+        Assert.Equal(["Georgia"], lib.Settings.Load().Result.Value!.StandardFonts.ToArray());
+    }
+
+    [Theory]
+    [InlineData("Georgia", " ")]
+    [InlineData("Georgia", "GEORGIA")]
+    public void SLD_021d_validation_refuses_blank_and_duplicate_font_names(string first, string second) =>
+        Assert.Single(SaveValidation.Validate(new LibrarySettings { StandardFonts = [first, second] }));
+
+    [Fact]
+    public void SLD_021d_a_good_standard_font_list_passes() =>
+        Assert.Empty(SaveValidation.Validate(new LibrarySettings { StandardFonts = ["Georgia", "Segoe UI"] }));
 
     [Theory]
     [InlineData(50)]

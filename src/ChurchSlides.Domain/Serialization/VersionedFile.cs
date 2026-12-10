@@ -31,7 +31,7 @@ public static class SchemaVersions
     public const int Template = 1;
     public const int ServiceTemplate = 5; // C10.1, C10.2: as Service
     public const int CategoryList = 1;
-    public const int LibrarySettings = 2; // C5.1c: Timers moved to the Library
+    public const int LibrarySettings = 3; // C5.1c: Timers moved to the Library; C10.9: Standard fonts (SLD-021d)
     public const int ServiceState = 2; // C10.1: LogPromptDeclined gone
     public const int ServiceUsageLog = 2; // C10.4: every Show logged, with a Reportable flag (CCLI-011)
     public const int Bible = 1;
