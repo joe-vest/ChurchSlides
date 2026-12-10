@@ -95,7 +95,7 @@
 
         <!-- C2.4 decision 11: Slides, Details, Audio, Actions. -->
         <TabControl x:Name="Tabs" Background="#202124" BorderThickness="0" Padding="0" SelectionChanged="OnTabChanged" PreviewKeyDown="OnTabsKey">
-            <TabItem Header="Slides">
+            <TabItem Header="Slides" app:HelpTopics.Anchor="slides">
                 <DockPanel Background="#202124" TextElement.Foreground="#E8EAED">
                     <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
                     <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4" IsEnabled="{Binding HasSlides}">
@@ -280,7 +280,7 @@
             </TabItem>
 
             <!-- Details (C2.4 decision 14, SHOW-003..005). Text fields commit on Enter or on leaving them. -->
-            <TabItem Header="Details">
+            <TabItem Header="Details" app:HelpTopics.Anchor="details">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#202124" TextElement.Foreground="#E8EAED">
                     <Grid Margin="24" HorizontalAlignment="Left">
                         <Grid.ColumnDefinitions>
@@ -367,7 +367,7 @@
             </TabItem>
 
             <!-- Audio (C4.2 decision 1, SHOW-006): the file, trim and start check box; the timeline; transport; Cues and preview. -->
-            <TabItem x:Name="AudioTab" Header="Audio">
+            <TabItem x:Name="AudioTab" Header="Audio" app:HelpTopics.Anchor="audio">
                 <DockPanel DataContext="{Binding Audio}" Background="#202124" TextElement.Foreground="#E8EAED">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,10,12,0">
                         <TextBlock Text="Audio file" Style="{StaticResource FieldLabel}" />
@@ -495,7 +495,7 @@
                 </DockPanel>
             </TabItem>
             <!-- C5.2 decision 10: the Show, then each slide; the selected one's Actions. -->
-            <TabItem x:Name="ActionsTab" Header="Actions">
+            <TabItem x:Name="ActionsTab" Header="Actions" app:HelpTopics.Anchor="actions">
                 <editing:ActionListView x:Name="ActionsView" Background="#202124" Foreground="#E8EAED" Margin="8" />
             </TabItem>
         </TabControl>

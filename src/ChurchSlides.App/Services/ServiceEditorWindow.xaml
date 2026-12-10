@@ -138,7 +138,7 @@
         </Border>
 
         <TabControl x:Name="Tabs" Margin="8" Padding="8" SelectionChanged="OnTabChanged">
-            <TabItem Header="Shows">
+            <TabItem Header="Shows" app:HelpTopics.Anchor="shows">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="260" />
@@ -278,7 +278,7 @@
                 </Grid>
             </TabItem>
             <!-- VAR-007, C3.2 decisions 4-9 (sketch in docs/plans/C3.2.md): one row per Variable the slides use; Tab between values. -->
-            <TabItem x:Name="VariablesTab" Header="{Binding VariablesHeader}">
+            <TabItem x:Name="VariablesTab" Header="{Binding VariablesHeader}" app:HelpTopics.Anchor="variables">
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="4,0,4,6">
                         <Grid.ColumnDefinitions>
@@ -313,7 +313,7 @@
                 </DockPanel>
             </TabItem>
             <!-- C5.2 decisions 10, 11: the Service, then each item; the selected one's Actions. -->
-            <TabItem x:Name="ActionsTab" Header="Actions">
+            <TabItem x:Name="ActionsTab" Header="Actions" app:HelpTopics.Anchor="actions">
                 <editing:ActionListView x:Name="ActionsView" />
             </TabItem>
         </TabControl>

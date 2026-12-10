@@ -1,6 +1,7 @@
 <Window x:Class="ChurchSlides.App.Settings.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:ChurchSlides.App"
         xmlns:model="clr-namespace:ChurchSlides.Domain.Model;assembly=ChurchSlides.Domain"
         xmlns:settings="clr-namespace:ChurchSlides.App.Settings"
         Title="{Binding Title}" Height="640" Width="760" MinWidth="620" MinHeight="460" FontSize="13">
@@ -119,7 +120,7 @@
             <TextBlock Text="{Binding ElsewhereNotice}" Foreground="#B06000" TextWrapping="Wrap" />
         </Border>
         <TabControl x:Name="Tabs" Padding="12">
-            <TabItem Header="Library">
+            <TabItem Header="Library" app:HelpTopics.Anchor="library">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -246,7 +247,7 @@
                 </ScrollViewer>
             </TabItem>
             <!-- The Library Variable list (VAR-009, C3.2 decision 3): names, kinds and choices. Values are per Service. -->
-            <TabItem x:Name="VariablesTab" Header="Variables">
+            <TabItem x:Name="VariablesTab" Header="Variables" app:HelpTopics.Anchor="variables">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Foreground="#5F6368" Margin="0,0,0,8" TextWrapping="Wrap"
                                Text="Names, kinds and choices for every Service. Values are filled in each Service. A name not on this list is Text." />
@@ -284,7 +285,7 @@
                 </DockPanel>
             </TabItem>
             <!-- The Library's Timers (TMR-001, C5.1c decision 3). Their state is per presentation (TMR-017). -->
-            <TabItem x:Name="TimersTab" Header="Timers">
+            <TabItem x:Name="TimersTab" Header="Timers" app:HelpTopics.Anchor="timers">
                 <DockPanel DataContext="{Binding Timers}">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <Button Content="Add Timer…" Click="OnAddTimer" />
@@ -311,7 +312,7 @@
                 </DockPanel>
             </TabItem>
             <!-- C7.2b, SCR-001, SCR-004: the Library's Bibles. Import and Edit save at once. -->
-            <TabItem x:Name="BiblesTab" Header="Bibles">
+            <TabItem x:Name="BiblesTab" Header="Bibles" app:HelpTopics.Anchor="bibles">
                 <DockPanel DataContext="{Binding Bibles}">
                     <TextBlock DockPanel.Dock="Top" Foreground="#5F6368" Margin="0,0,0,8" TextWrapping="Wrap"
                                Text="Bibles for Scripture readings, shared by every computer that uses this Library. Import and Edit save at once." />
@@ -343,7 +344,7 @@
                     </Grid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="This computer">
+            <TabItem Header="This computer" app:HelpTopics.Anchor="this-computer">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />

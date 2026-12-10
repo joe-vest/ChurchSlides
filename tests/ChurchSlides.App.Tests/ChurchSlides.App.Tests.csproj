@@ -28,6 +28,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ChurchSlides.App\ChurchSlides.App.csproj" />
+    <!-- HLP-002: the F1 targets are checked against the guide as HelpBuilder builds it. -->
+    <ProjectReference Include="..\..\tools\ChurchSlides.HelpBuild\ChurchSlides.HelpBuild.csproj" />
   </ItemGroup>
 
 </Project>

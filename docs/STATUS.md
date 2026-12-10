@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-10 (docs simplified; history archived)
+Last updated: 2026-12-10 (C11.1a: Help and F1)
 
 ## In progress
 
@@ -10,7 +10,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 
 | Work | Plan | Status |
 |---|---|---|
-| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | Plan agreed 2026-12-10; C11.1 plan agreed 2026-12-10 (`docs/plans/C11.1.md`, split C11.1a/b); next: execute C11.1a in a fresh session |
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1a done 2026-12-10 (docs build, Help, F1, shipped in `help/`; stub guide in `docs/user`); next: execute C11.1b (search, kit files, writing checks) in a fresh session |
 
 ## Owner checks
 
@@ -22,6 +22,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date. (Earlier decisions: `docs/archive/STATUS-1.1.0.md`, "Decisions log", and FRD section 2.)
 
 - 2026-12-10: documentation simplified. Live docs are FRD, ARCHITECTURE, DEVELOPMENT-PLAN (the routine), STATUS, TRACEABILITY and `checklists/RELEASE.md`; the rest is in `docs/archive/`.
+- 2026-12-10: HLP-001..003 added in FRD 15.7 (FRD 0.6): the user guide is built from `docs/user` by `tools/ChurchSlides.HelpBuild` into `help/` beside the exe, opened by **Help** and F1 (C11.1a).
 - 2026-12-10: user documentation planned (`docs/USER-DOCS-PLAN.md`): Markdown in `docs/user/`, built to HTML and shipped with the app, opened by **Help** and F1 (C11.1), offline search box, US Letter, US spelling. DEVELOPMENT-PLAN steps now include updating the user guide.
 
 ## Follow-ups

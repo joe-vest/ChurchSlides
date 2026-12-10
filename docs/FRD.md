@@ -1,7 +1,7 @@
 # Functional Requirements: ChurchSlides
 
-Version: 0.5 (draft)
-Date: 2026-12-07
+Version: 0.6 (draft)
+Date: 2026-12-10
 Changes: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -677,6 +677,14 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | LIVE-042 | SHOULD | Right-clicking a slide on the Home screen's Service list offers **Edit…**, which opens the Service Editor at that item and the slide editor at that slide in one step. The SVC-022 rules apply (a Presentation is forked into a Show Copy; a Song asks catalog or copy). |
 | LIVE-043 | SHOULD | Right-clicking a slide on the Home screen's Service list offers **Skip** or **Include** for this Service (SVC-021), disabled with the reason for a Show with audio cues (SVC-025). |
 
+### 15.7 Help (HLP)
+
+| ID | Priority | Requirement |
+|---|---|---|
+| HLP-001 | SHOULD | The app ships its user guide as HTML files in its program folder and works fully offline (PLT-009). **Help** on the Home toolbar opens the guide's home page in the computer's default browser. No browser engine is embedded (PLT-004). |
+| HLP-002 | SHOULD | F1 in any screen (FRD section 3, Screens) opens the guide's page for that screen, at the part for the tab in use where the screen has tabs. |
+| HLP-003 | SHOULD | If the guide's files are missing, Help and F1 show a short message naming the folder and the online copy, and nothing else happens. |
+
 ---
 
 ## 16. Phone remote (REM)
@@ -858,3 +866,4 @@ Add an entry when a requirement is added, reworded, raised, withdrawn or kept of
 - **0.3 (2026-11-23):** document review: presenting starts with Go Live or Rehearse (DEC-021), skipping rules, event order, Service state file, Scripture Category.
 - **0.4 (2026-12-01 to 12-07):** Picture Boxes, lists and underline, shadow, Slide title, Library Variable list, Library-wide Timers, UI wording and screen names, best-effort CCLI, split-to-fit Scripture, Scripture in a Show, phone remote screens, recovery.
 - **0.5 (2026-12-07 to 12-10):** the owner's review of deferred items (Phase 10: Tags, title colors, fade and volume, usage figures, outline, unused media, imports), Q-001 and Q-007 resolved, standard fonts (SLD-021d/e, C10.9). Released as 1.1.0.
+- **0.6 (2026-12-10):** HLP-001..003 added (section 15.7): the user guide shipped as offline HTML, opened by **Help** and F1 (C11.1).

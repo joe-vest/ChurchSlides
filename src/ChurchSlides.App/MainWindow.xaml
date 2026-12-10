@@ -265,6 +265,8 @@
                     <Button Content="📱 Remote" Command="{Binding PhoneRemoteCommand}" Style="{StaticResource ToolButton}"
                             Visibility="{Binding IsRemoteOn, Converter={StaticResource Visible}}"
                             ToolTip="Phone Remote: the QR code for phones" />
+                    <Button Content="Help" Command="{Binding HelpCommand}" Style="{StaticResource ToolButton}"
+                            ToolTip="Open the ChurchSlides guide (F1 opens the page for the window you're in)" />
                 </StackPanel>
             </DockPanel>
         </Border>

@@ -1,0 +1,17 @@
+# The guide's order (USER-DOCS-PLAN 6.2): parts, then their topics as folder/id.
+# The sidebar, the Contents page, Previous / Next and the breadcrumb all come from this list.
+Getting started:
+  - start/first-start
+
+Screen reference:
+  - screens/home
+  - screens/output
+  - screens/catalog
+  - screens/categories
+  - screens/services
+  - screens/templates
+  - screens/settings
+  - screens/show-editor
+  - screens/service-editor
+  - screens/template-editor
+  - screens/dialogs

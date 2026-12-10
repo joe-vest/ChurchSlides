@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} - ChurchSlides Help</title>
+<link rel="stylesheet" href="{{root}}help.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand">ChurchSlides Help <span class="version">{{version}}</span></span>
+  <nav class="links">
+    <a href="{{root}}index.html">Help home</a>
+    <a href="{{root}}contents.html">Contents</a>
+    <a href="{{root}}index-a-z.html">Index</a>
+  </nav>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Contents">
+{{sidebar}}
+</nav>
+<main>
+<p class="breadcrumb">{{breadcrumb}}</p>
+<h1>{{title}}</h1>
+<p class="summary">{{summary}}</p>
+{{body}}
+<aside class="see-also">
+{{see-also}}
+</aside>
+<nav class="prev-next">{{prev-next}}</nav>
+</main>
+</div>
+</body>
+</html>

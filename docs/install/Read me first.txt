@@ -77,6 +77,14 @@ Phone remote. The first time, Windows may ask whether ChurchSlides may use the
 network: allow it on private networks.
 
 
+Help
+----
+
+Once ChurchSlides is installed, press Help on its Home screen for the full
+guide (it opens in your web browser and needs no internet). In any window,
+F1 opens the guide's page for that window.
+
+
 Before each service
 -------------------
 

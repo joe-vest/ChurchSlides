@@ -4,7 +4,7 @@ Every FRD requirement with its status at the current release. Tests carry the ID
 
 Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused). When a change adds or alters a requirement, add or update its row in the same commit.
 
-At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn.
+At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -305,6 +305,9 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn.
 | SHOW-009 | SHOULD | done |  |
 | AUD-022 | SHOULD | done |  |
 | AUD-023 | SHOULD | done |  |
+| HLP-001 | SHOULD | done | C11.1a: the build, Help and shipping. Search box: C11.1b. |
+| HLP-002 | SHOULD | done | Anchors reaching the browser: RELEASE part 2 (church PC's browser). |
+| HLP-003 | SHOULD | done |  |
 
 ## Acceptance scenarios (FRD section 25)
 

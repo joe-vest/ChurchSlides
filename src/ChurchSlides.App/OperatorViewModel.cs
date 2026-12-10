@@ -96,6 +96,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         ServicesCommand = new RelayCommand(() => ServicesRequested?.Invoke());
         SettingsCommand = new RelayCommand(() => SettingsRequested?.Invoke());
         PhoneRemoteCommand = new RelayCommand(() => PhoneRemoteRequested?.Invoke());
+        HelpCommand = new RelayCommand(() => HelpRequested?.Invoke());
         EditServiceCommand = new RelayCommand(() => EditServiceRequested?.Invoke(selectedService!.Id), () => selectedService is not null);
         Check = new CheckPanelViewModel(composition.PreServiceCheckInput, composition.CheckDismissals, e => log.Error("Pre-service check failed", e));
         Check.OpenRequested += OpenWarning;
@@ -217,6 +218,11 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     public IRelayCommand PhoneRemoteCommand { get; }
 
     public event Action? PhoneRemoteRequested;
+
+    /// <summary>Help (HLP-001, C11.1): the app opens Help home in the default browser.</summary>
+    public IRelayCommand HelpCommand { get; }
+
+    public event Action? HelpRequested;
 
     /// <summary>The 📱 Remote button shows only while the phone remote runs (C8.1 decision 9).</summary>
     public bool IsRemoteOn => remote?.Status.State == RemoteRunState.Running;

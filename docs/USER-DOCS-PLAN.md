@@ -200,7 +200,7 @@ One page per screen, with a heading (and anchor) per tab or panel, so F1 can lan
 | `show-editor` | Show Editor | slides, details, audio, actions |
 | `service-editor` | Service Editor | shows, variables, actions |
 | `template-editor` | Template Editor | — |
-| `dialogs` | Other windows | new-show-from-text, freeshow-import, insert-scripture, unused-media, phone-remote |
+| `dialogs` | Other windows | new-show-from-text, import-from-freeshow, insert-scripture, clean-up-unused-media, phone-remote (headings use the window titles; C11.1a) |
 
 ### 4.14 Reference tables (`reference/`)
 | id | Title |

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Input;
 using Microsoft.Win32;
 using ChurchSlides.Audio;
 using ChurchSlides.App.Editing;
@@ -60,6 +61,14 @@ public partial class App : Application
         };
         AppDomain.CurrentDomain.UnhandledException += (_, a) => log.Write($"Fatal exception: {a.ExceptionObject}");
         log.Write($"Starting ChurchSlides {AppVersion.Current}"); // PLT-001 (C9.3 decision 6)
+        var help = new HelpOpener(Path.Combine(AppContext.BaseDirectory, "help"), Path.Combine(paths.Root, "cache"), ShellOpen,
+            message => MessageBox.Show(message, "ChurchSlides Help", MessageBoxButton.OK, MessageBoxImage.Information), log.Write);
+        // F1 in any window, the Library prompt included (HLP-002, C11.1 decision 8): WPF binds F1 to ApplicationCommands.Help.
+        CommandManager.RegisterClassCommandBinding(typeof(Window), new CommandBinding(ApplicationCommands.Help, (sender, a) =>
+        {
+            help.Open(sender is Window w ? HelpTopics.TargetFor(w) ?? HelpTopics.Home : HelpTopics.Home);
+            a.Handled = true;
+        }));
 
         DateTime started;
         using (var process = Process.GetCurrentProcess())
@@ -97,6 +106,7 @@ public partial class App : Application
         vm.TemplatesRequested += templates.OpenTemplates;
         vm.SettingsRequested += () => OpenSettings(paths);
         vm.PhoneRemoteRequested += OpenPhoneRemote;
+        vm.HelpRequested += () => help.Open(HelpTopics.Home);
         shows.EditorClosed += vm.RefreshDrafts; // the drafts notice follows (SAFE-004)
         services.EditorClosed += vm.RefreshDrafts;
         templates.EditorClosed += vm.RefreshDrafts;
@@ -217,6 +227,19 @@ public partial class App : Application
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             log?.Error("Show in folder failed", e);
+        }
+    }
+
+    /// <summary>Opens a Help page in the default browser (HLP-001, PLT-004). The browser opens on its own; the app doesn't wait.</summary>
+    private void ShellOpen(string path)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            log?.Error("Opening Help failed", e);
         }
     }
 

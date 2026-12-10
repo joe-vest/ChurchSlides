@@ -69,6 +69,11 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] Copy a Show's file in the Library folder (a duplicate Id): **Library problems (1)** appears, with Show in folder (LIB-009).
 - [ ] Two PCs, one Drive Library: save the same Show on both; the second refuses and offers Reload or Save as copy (AS-08). (Only when storage or editing changed.)
 
+**Help (HLP)**
+- [ ] **Help** on Home opens Help home in the default browser; the header shows this version; sidebar, Contents, Index and Previous / Next work (HLP-001).
+- [ ] F1 on each screen opens its page: Home, Output, Catalog, Categories, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, New Show from text, Import from FreeShow, Insert Scripture, Clean up unused media, Phone Remote, and the Library prompt at first start. On a tab (Settings ▸ Bibles, Show Editor ▸ Audio), the browser scrolls to that tab's heading (HLP-002). Do this once on the church PC's browser too.
+- [ ] Rename the program's `help` folder: Help and F1 show the message naming the folder and the online copy, and nothing else happens. Rename it back (HLP-003).
+
 ## 3. At church, with the projector
 
 Install the release the way the church PC will use it. Write figures next to the items.

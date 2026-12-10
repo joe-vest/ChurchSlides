@@ -54,4 +54,31 @@
     <ProjectReference Include="..\ChurchSlides.Remote\ChurchSlides.Remote.csproj" />
   </ItemGroup>
 
+  <!-- The user guide (HLP-001, C11.1 decision 7): docs/user is built into help/ beside the exe after every build and
+       every publish, so dotnet run, the tests, the zip and the installer all carry it. The tool builds first and ships nothing. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\ChurchSlides.HelpBuild\ChurchSlides.HelpBuild.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+    <HelpSource Include="..\..\docs\user\**" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <HelpSourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\docs\user'))</HelpSourceDir>
+    <HelpDotnet>$(DOTNET_HOST_PATH)</HelpDotnet>
+    <HelpDotnet Condition="'$(HelpDotnet)' == ''">dotnet</HelpDotnet>
+  </PropertyGroup>
+
+  <Target Name="FindHelpBuild">
+    <MSBuild Projects="..\..\tools\ChurchSlides.HelpBuild\ChurchSlides.HelpBuild.csproj" Targets="GetTargetPath" RemoveProperties="RuntimeIdentifier;SelfContained">
+      <Output TaskParameter="TargetOutputs" PropertyName="HelpBuildDll" />
+    </MSBuild>
+  </Target>
+
+  <Target Name="BuildHelp" AfterTargets="Build" DependsOnTargets="FindHelpBuild" Inputs="@(HelpSource);$(HelpBuildDll)" Outputs="$(OutDir)help\index.html">
+    <Exec Command="&quot;$(HelpDotnet)&quot; &quot;$(HelpBuildDll)&quot; &quot;$(HelpSourceDir)&quot; &quot;$(OutDir)help&quot; --version $(Version)" />
+  </Target>
+
+  <Target Name="PublishHelp" AfterTargets="Publish" DependsOnTargets="FindHelpBuild">
+    <Exec Command="&quot;$(HelpDotnet)&quot; &quot;$(HelpBuildDll)&quot; &quot;$(HelpSourceDir)&quot; &quot;$(PublishDir)help&quot; --version $(Version)" />
+  </Target>
+
 </Project>

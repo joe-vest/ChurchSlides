@@ -16,9 +16,13 @@
     <Project Path="tests/ChurchSlides.Architecture.Tests/ChurchSlides.Architecture.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Domain.Tests/ChurchSlides.Domain.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Engine.Tests/ChurchSlides.Engine.Tests.csproj" />
+    <Project Path="tests/ChurchSlides.HelpBuild.Tests/ChurchSlides.HelpBuild.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Remote.Tests/ChurchSlides.Remote.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Rendering.Tests/ChurchSlides.Rendering.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Scripture.Tests/ChurchSlides.Scripture.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Storage.Tests/ChurchSlides.Storage.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ChurchSlides.HelpBuild/ChurchSlides.HelpBuild.csproj" />
   </Folder>
 </Solution>

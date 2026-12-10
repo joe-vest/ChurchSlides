@@ -68,7 +68,9 @@ public class DependencyRuleTests
     [MemberData(nameof(Projects))]
     public void Project_references_only_allowed_projects(string project)
     {
+        // A build-order reference (ReferenceOutputAssembly="false", such as the App's docs build tool, C11.1 decision 7) is no code dependency.
         var refs = Load(project).Descendants("ProjectReference")
+            .Where(e => (string?)e.Attribute("ReferenceOutputAssembly") != "false")
             .Select(e => ((string)e.Attribute("Include")!).Replace('\\', '/').Split('/').Last())
             .Select(file => Path.GetFileNameWithoutExtension(file).Replace("ChurchSlides.", ""))
             .Order().ToArray();
