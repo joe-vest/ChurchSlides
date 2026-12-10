@@ -299,3 +299,17 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 | SHOW-009 | SHOULD | C10.2 | done (C10.2a: `Slide.LabelColor`, the palette, the first-word rule and colors per title, SlideTitleColorsTests.SHOW_009_*); C10.2c: title chips in the Show Editor, Service Editor and operator lists and right-click ▸ Title color, ShowEditorTitleColorTests.SHOW_009_*, ServiceEditorViewModelTests.SHOW_009_*, OperatorViewModelTests.SHOW_009_*, ShowEditorWindowTests (menu and chips); remote cards, RemoteViewTests; owner checklist C10.2 |
 | AUD-022 | SHOULD | C10.3 | done (C10.3: 1.5 s fade on Stop, StopAudio, an operator change of item and Stop presenting, 0.5 s before Trim End, (fraction left)² ramp; AudioControllerTests.AUD_022_*, ActionTests.*AUD_022*, GainProviderTests.AUD_022_*, TrimmedProviderTests.AUD_022_*, NAudioPlayerTests.AUD_022_*, CompositionTests.AUD_022_the_editor_player_stops_at_once; by ear: docs/checklists/C10.3.md) |
 | AUD-023 | SHOULD | C10.2 (field), C10.3 | done (C10.2a: `AudioTrack.Volume`, written only below 1, SlideTitleColorsTests.AUD_023_*; C10.3: Volume slider on the Audio tab, live and preview playback at the volume, AudioEditingTests.AUD_023_*, AudioTabViewModelTests.AUD_023_*, AudioControllerTests.AUD_023_*, GainProviderTests.AUD_023_*, NAudioPlayerTests.AUD_023_*) |
+
+## Acceptance scenarios (FRD section 21, C9.4)
+
+| ID | Automated tests | Owner (docs/checklists/G9.md) |
+|---|---|---|
+| AS-01 | SundayBuildTests.AS_01_* (the Service from Sunday Morning, Placeholders through the search, Variables, saved and reloaded; the Sermon slot), AS01_ScriptureSlotTests.AS_01_* (Rom 8:28-39 split to fit), SampleLibraryTests.AS_01_*, SundayServiceTests.AS_01_* (C9.4: opened complete from a synced copy of the Library) | home and church PCs with Drive |
+| AS-02 | PresentationSessionTests.AS_02_*, SundayServiceTests.AS_02_* (C9.4: Next across the sample Sunday Service) | keyboard, clicker and phone |
+| AS-03 | AudioControllerTests.AS_03_*, CompositionTests.AS_03_* | by ear |
+| AS-04 | ActionTests.AS_04_*, SampleLibraryTests.AS_04_*, ServiceCopyingTests.AS_04_*, OperatorViewModelTests.AS_04_* | flicker and the jump, by eye |
+| AS-05 | TemplateChangeTests.AS_05_*, SlideResolverTests.AS_05_* | on the projector |
+| AS-06 | ShowCopyingTests.AS_06_*, ServiceSlideEditingTests.AS_06_*, CompositionTests.AS_06_* | in the Service Editor |
+| AS-07 | UsageLogRecorderTests.AS_07_* | with the church's songs |
+| AS-08 | WatchingTests.AS_08_* (two Libraries on one folder) | two PCs with Drive |
+| AS-09 | BaselineRun (opt-in, development PC: 234 MB peak, p95 0 ms) | the church PC after release (owner, 2026-12-10) |
