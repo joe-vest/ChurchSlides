@@ -47,6 +47,11 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"
 ; The app keeps nothing in its folder, so an update starts from an empty one: no file of an older version lingers.
 Type: filesandordirs; Name: "{app}\*"
 
+[Dirs]
+; That delete takes the previous uninstall log with it, so the new log wouldn't count {app} as created by setup and
+; uninstall would leave it behind, empty.
+Name: "{app}"; Flags: uninsalwaysuninstall
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SourceDir}\..\Read me first.txt"; DestDir: "{app}"; Flags: ignoreversion
