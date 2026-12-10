@@ -18,7 +18,7 @@ Look for opportunities to simplify:
 2. **Redundant qualification**: fully qualified names where a `using` already exists.
 3. **Nesting**: flatten with early returns or guard clauses.
 4. **Duplication**: extract repeated patterns only when it clearly helps (don't over-abstract).
-5. **Over-engineering**: speculative parameters, abstractions with a single use, features nothing calls yet and no plan names. Check `docs/plans/` before removing something a coming chunk needs.
+5. **Over-engineering**: speculative parameters, abstractions with a single use, features nothing calls yet and no plan names. Check `docs/plans/` (open plans) before removing something a coming chunk needs.
 6. **Naming**: glossary names only (FRD section 3 and CLAUDE.md rule 2).
 
 Do NOT:

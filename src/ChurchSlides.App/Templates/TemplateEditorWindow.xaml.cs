@@ -17,7 +17,7 @@ using ChurchSlides.Rendering;
 namespace ChurchSlides.App.Templates;
 
 /// <summary>
-/// The Template editor window (C3.1b, sketch in docs/plans/C3.1.md). Thin: behavior is in
+/// The Template editor window (C3.1b, sketch in docs/archive/plans/C3.1.md). Thin: behavior is in
 /// <see cref="TemplateEditorViewModel"/>. Draws the preview with the real renderer, outlines every box with handles on
 /// the selected one, autosaves on a timer and on losing focus, and asks before closing with changes (SAFE-001).
 /// </summary>

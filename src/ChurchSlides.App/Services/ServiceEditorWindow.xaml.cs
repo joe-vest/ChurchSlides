@@ -12,7 +12,7 @@ using ChurchSlides.Domain.Model;
 namespace ChurchSlides.App.Services;
 
 /// <summary>
-/// The Service editor window (C2.5 decisions 6-9, sketch in docs/plans/C2.5.md). Thin: behavior is in
+/// The Service editor window (C2.5 decisions 6-9, sketch in docs/archive/plans/C2.5.md). Thin: behavior is in
 /// <see cref="ServiceEditorViewModel"/>. Right-click menus, Delete and Ctrl+Up/Down in the item list, drag and drop
 /// with an insertion line, autosave on a timer and on losing focus, and the close prompt (SAFE-001).
 /// </summary>

@@ -18,7 +18,7 @@ using ChurchSlides.Rendering;
 namespace ChurchSlides.App.Editing;
 
 /// <summary>
-/// The Show editor window (C2.3c, sketch in docs/plans/C2.3.md). Thin: behavior is in <see cref="ShowEditorViewModel"/>
+/// The Show editor window (C2.3c, sketch in docs/archive/plans/C2.3.md). Thin: behavior is in <see cref="ShowEditorViewModel"/>
 /// and <see cref="SlideTextEditor"/>. Shows the rendered slide (SLD-026), lays the editor over the selected Text Box,
 /// draws box outlines, flags and the drag handles of a detached box, autosaves on a timer and on losing focus.
 /// Every toolbar action first takes the editor's pending typing pause, so it lands as its own undo step.

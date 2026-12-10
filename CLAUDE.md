@@ -4,11 +4,12 @@ A Windows desktop app (.NET 10, WPF) for building and running church service sli
 
 ## Read first
 
-- `docs/STATUS.md`: current milestone, chunk checklist, known issues. Read this at the start of every session.
-- `docs/DEVELOPMENT-PLAN.md`: the chunk list and the plan/execute/verify routine.
-- `docs/plans/Cx.y.md`: the plan for the chunk you're working on. Stay inside it.
+- `docs/STATUS.md`: current version, work in progress, open follow-ups, known issues. Read this at the start of every session.
+- `docs/DEVELOPMENT-PLAN.md`: how work is done: chunks and small fixes, the plan/execute/verify routine.
+- `docs/plans/Cx.y.md`: the plan for the chunk you're working on, if it has one. Stay inside it.
 - `docs/ARCHITECTURE.md`: design. Read only the sections the plan names.
-- `docs/FRD.md`: requirements. Look up only the requirement IDs the plan names (`docs/TRACEABILITY.md` maps IDs to chunks).
+- `docs/FRD.md`: requirements. Look up only the requirement IDs the plan names (`docs/TRACEABILITY.md` gives each ID's status).
+- `docs/archive/`: history to release 1.1.0. Don't read it by default. A code comment like "C2.2 decision 11" points to `docs/archive/plans/C2.2.md`.
 
 ## Rules
 
@@ -40,7 +41,7 @@ Project slash commands live in `.claude/commands/` and are .NET versions of the 
 
 ## Chunk routine (summary)
 
-Plan (fresh session, write `docs/plans/Cx.y.md`) → Execute (fresh session, test-first) → Verify (`/dotnet-verify`, `/dotnet-simplify`, update `docs/TRACEABILITY.md` and `docs/STATUS.md`) → Commit with the chunk ID and requirement IDs in the message.
+Plan (fresh session, write `docs/plans/Cx.y.md`) → Execute (fresh session, test-first) → Verify (`/dotnet-verify`, `/dotnet-simplify`, update `docs/TRACEABILITY.md` and `docs/STATUS.md`) → Commit with the chunk ID and requirement IDs in the message. New chunks are numbered from C11.1. A small fix skips the plan: test-first, verify, commit citing the requirement ID, one line in STATUS (DEVELOPMENT-PLAN section 3). Before a release, run `docs/checklists/RELEASE.md`.
 
 ## Local data
 
