@@ -399,6 +399,14 @@ The owner's review of everything deferred or out of scope (FRD v0.5) added these
 - **Do:** inspect the `.show` files first: the church's current data is `C:\calvary615\Freeshow\Shows` (765 shows on 2026-12-07; `Documents\FreeShow` is outdated, don't use it). A reader without WPF; an import window (choose the folder, a list with tick boxes, Kind and Category for the batch, titles already in the Catalog flagged); arrangements expanded into duplicated slides; group names as Slide titles; group colors as Slide title colors where they differ from the automatic ones; formatting stripped, with an option to keep bold and italic.
 - **Tests:** the reader on small made-up `.show` files (no church lyrics in the repository); arrangement expansion; metadata; duplicates flagged; a dry run over the real folder with its counts recorded in the plan.
 
+#### C10.9: Fonts: standard fonts and the missing-font warning. Size S-M (owner, 2026-12-10)
+- **FRD:** new requirements, written into the FRD by the plan step for the owner to review (standard fonts in the Library; the picker; the check rule); SLD-021, SLD-028, SCR-017, CHK-001, LIB-004.
+- **Why:** fonts are named in the Library but installed per PC; a font missing on one PC falls back silently, so text can look different or overflow there (STATUS Follow-ups, 2026-12-10). A shared list of the church's standard fonts makes them quick to pick and tells each PC which fonts it is expected to have, without per-PC font lists in the Library.
+- **Do:** a **Standard fonts** list (ordered font family names) in `library.json`, one optional field (schema step and migration: older files read as an empty list). Settings ▸ Library: add from the installed fonts, remove, move up and down; a standard font not installed on this PC is marked "not installed on this computer". The font dropdowns in the Template Editor and the Show Editor's text toolbar list the standard fonts first, a divider, then every installed font as now; a standard font missing here is marked there too. A pre-service check rule: a font used by the Service's displayable slides (Template Boxes and inline runs) that isn't installed on this PC, once per font, naming the first slide that uses it. The installed-font list comes into the check from the App as a plain value (C6.2 decision 1), so the rule stays in Engine.
+- **Not:** themes (colors, sizes) beyond fonts, since Templates do that; restricting the picker to the standard fonts; recently used fonts; per-PC font lists in the Library; fonts carried in the Library (reconsider only if missing fonts keep happening).
+- **Plan decides:** the Settings tab and wording; whether the Template Editor also flags a missing font on the box itself; font name matching (ignoring case); how the check reads fonts inside rich text runs and Timer slots.
+- **Tests:** schema and migration; the list editing view-model; picker order and the not-installed mark (view-model, with a fake installed-font list); the check rule (a missing Template font, a missing inline font, one warning per font, Skipped slides ignored, nothing when all are installed).
+
 ---
 
 ## 4. Order and dependencies
@@ -415,7 +423,7 @@ C0.1 ──► C1.1 ──► C1.2 ──► C1.3 ──► C1.3c ──► C1.4
                                               ▼
                           C3.1 ► C3.2 ► C3.3 ► C3.4 ► C4.1 ► C4.2 ► C5.1 ► C5.2 ► C6.1 ► C6.2 ► C6.3
                                                                                           │
-                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► C10.1 ► … ► C10.8 ► C9.2b ► C9.3b ► C9.4 ► C9.6 ◄──┘
+                                         C7.1 ► C7.2 ► C7.3 ► C7.4 ► C8.1 ► C9.1 ► C9.2a ► C9.3a ► C10.1 ► … ► C10.8 ► C9.2b ► C9.3b ► C9.4 ► C9.6 ► C10.9 ◄──┘
 ```
 
 Notes on ordering:
