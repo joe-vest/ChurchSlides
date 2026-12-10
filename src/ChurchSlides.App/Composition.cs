@@ -58,13 +58,12 @@ public sealed class Composition : IDisposable
     private string? outputDisplay;
     private IReadOnlyList<DisplayInfo> displays;
 
-    /// <param name="residentNext">Keep the next slide unseen in the Output (decision 9); off with <c>--no-resident-next</c>.</param>
     /// <param name="audio">
     /// Plays Show audio for every session (C4.1); owned and disposed here. Null means no audio (AUD-020): tests pass a
     /// fake or nothing, never a real sound device.
     /// </param>
     /// <param name="editorAudio">The Show editors' own player (C4.2 decision 5), owned and disposed here; null turns their playback off.</param>
-    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log, bool residentNext = true,
+    public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log,
         IAudioPlayer? audio = null, IAudioPlayer? editorAudio = null)
     {
         this.log = log;
@@ -108,7 +107,7 @@ public sealed class Composition : IDisposable
         Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
 
         var window = NewWindow();
-        OutputStage = new OutputStage(window, residentNext, Frames);
+        OutputStage = new OutputStage(window, residentNext: true, Frames); // C9.2b: the resident next slide stays
         CurrentPreview = new OutputStage(window);
         NextPreview = new OutputStage(window);
         OutputStage.RenderFailed += e => log.Error("Output render failed", e);

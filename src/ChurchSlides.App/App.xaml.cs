@@ -14,7 +14,6 @@ namespace ChurchSlides.App;
 /// <summary>
 /// Startup and shutdown (ARCH 4.3): one instance (a second start brings this one to the front), the log and exception guards (SAFE-006), the Library folder
 /// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window, with hotkeys on both.
-/// Start switch: <c>--no-resident-next</c> turns off the resident next slide for the G1 comparison (decision 9).
 /// A new Library folder saved in Settings restarts the app (C2.6 decision 11): the new copy starts once the
 /// single-instance lock is released.
 /// </summary>
@@ -75,8 +74,7 @@ public partial class App : Application
         startup.Mark(StartupPhase.Settings);
         SweepCaches(paths, log);
 
-        var residentNext = !e.Args.Contains("--no-resident-next", StringComparer.OrdinalIgnoreCase);
-        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, residentNext, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
+        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
         startup.Mark(StartupPhase.Library);
 
         remote = new RemoteControl(composition, log);
