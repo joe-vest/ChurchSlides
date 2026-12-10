@@ -119,10 +119,10 @@ Size: **S** = small (under about 600 lines), **M** = medium, **L** = large (cons
 - **FRD v0.2 amendments:** Actions on Service Items and "within this Show" targets (Q-A1, ACT-002/022/023); `NextItem`/`PreviousItem` commands; audio stops on operator-initiated item change (Q-A7, replaces Q-003); timer tokens standalone (Q-A3); §0 point 6 reference fix.
 - **Done when:** `dotnet build` and `dotnet test` pass on an empty solution; dependency-rule test passes.
 
-C0.2 to C0.4 are separate chunks so each fits one session, but they build **one spike program** in `spike/`, with a tab per area and an on-screen checklist that writes the figures to a file. The owner then needs only one visit to the church for G0 (ARCH §12). Start them now: they are on the critical path, and only C1.3c to C1.5 remain of the headless work.
+C0.2 to C0.4 are separate chunks so each fits one session, but they build **one spike program** in `spike/`, with a tab per area and an on-screen checklist that writes the figures to a file. The owner then needs only one visit to the church for G0 (ARCH §A.1). Start them now: they are on the critical path, and only C1.3c to C1.5 remain of the headless work.
 
 #### C0.2: Spike A, output and crossfade. Size M (throwaway, in `spike/`)
-- Covers S1, S2, S6, S7, S8 from ARCH §12: borderless output on a chosen monitor at exact pixels; two-bitmap crossfade; memory and CPU readouts shown on screen; .NET 10 on the church Windows 10 build; ReadyToRun size and startup time.
+- Covers S1, S2, S6, S7, S8 from ARCH §A.1: borderless output on a chosen monitor at exact pixels; two-bitmap crossfade; memory and CPU readouts shown on screen; .NET 10 on the church Windows 10 build; ReadyToRun size and startup time.
 
 #### C0.3: Spike B, rich text. Size M
 - S3: `RichTextBox` with mixed formatting and a `RichText ⇄ FlowDocument` round trip, and a `FormattedText` renderer drawing the same content. Side-by-side comparison screen. Includes pasting from Word, and a token "chip".

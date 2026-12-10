@@ -1,11 +1,13 @@
-# Architecture: Church Presentation App
+# Architecture: ChurchSlides
 
-Version: 0.3
-Date: 2026-11-29
-Input: `docs/FRD.md` (FRD v0.3)
-Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17.
+Version: 0.4
+Date: 2026-12-10
+Input: `docs/FRD.md` (FRD v0.5)
+Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17. v0.4 brings the document in line with the code as built through C9.6 and C10.9 (release 1.1.0): names, schema versions, local files, startup, and decisions taken in the chunk plans; it adds the as-built areas the earlier versions didn't cover (§12) and moves the spike plan, build order and question discussion to an appendix (§A).
 
-Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved).
+Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved). Chunk IDs (for example C10.4) refer to `docs/DEVELOPMENT-PLAN.md` and `docs/plans/`; the chunk plans hold the detail this document leaves out.
+
+**Wording.** This document describes code, so it says *item* for a `ServiceItem` (FRD glossary: Service Item). The UI never says "item": it says Show (or Placeholder), and the item-level buttons are ◀◀ and ▶▶ (FRD section 3, "UI wording"; C5.2d).
 
 ---
 
@@ -34,9 +36,9 @@ Ranked by how much they shape the design:
 | Phone remote | ASP.NET Core **Kestrel** minimal API + Server-Sent Events | Only started if enabled (REM-002). Isolated in its own assembly so it costs nothing when off. |
 | QR code | `QRCoder` | Small, pure managed. |
 | Tests | xUnit | Core/Engine are UI-free so they test without WPF. |
-| Packaging | Self-contained, x64, **ReadyToRun** (not trimmed, since WPF doesn't support trimming) | Avoids installing a runtime on the church PC. Faster startup on slow CPUs. Larger download is acceptable. Framework-dependent is a fallback if the runtime is already installed. **G0:** the church PC's CPU is x86-64-v1 and rejects most of the default ReadyToRun code (about as many methods compiled at startup as a plain build). C9.3 compiles it for x86-64-v1 (composite, with the framework) or drops ReadyToRun. **C9.6:** shipped two ways from the one published folder: a per-user Inno Setup installer (`installer/ChurchSlides.iss`, no admin, `%LOCALAPPDATA%\Programs\ChurchSlides`, updates in place, Start menu and uninstall entries) and the zip beside it. |
+| Packaging | Self-contained, x64, **ReadyToRun composite for x86-64-v1** (not trimmed, since WPF doesn't support trimming) | Avoids installing a runtime on the church PC. Faster startup on slow CPUs. G0 found the church CPU (x86-64-v1) rejects most default ReadyToRun code, so C9.3a compiles composite with the framework for `--instruction-set:x86-64`. Shipped as a per-user installer and a zip (§12.11). |
 
-Runtime settings to apply and measure in the spike: workstation (non-server) GC, `System.GC.ConserveMemory`, `TieredPGO` off, and `TieredCompilation` on (quick startup). Per-monitor DPI awareness (v2) in the app manifest.
+Runtime settings (App project, as built): workstation (non-server) GC, `System.GC.ConserveMemory` = 5, `TieredPGO` off, `TieredCompilation` on. Per-monitor DPI awareness (v2) in `app.manifest`.
 
 **What we deliberately don't use:** Electron/CEF/WebView2 (PLT-004), Entity Framework or any database (LIB-002), Lucene or other search engines (a Library of a few thousand Shows fits a simple in-memory index), WinForms (we'll P/Invoke `EnumDisplayMonitors` instead of pulling in `Screen`), Newtonsoft.Json.
 
@@ -44,7 +46,7 @@ Runtime settings to apply and measure in the spike: workstation (non-server) GC,
 
 ## 3. Solution structure
 
-A modular monolith. One process, a handful of assemblies with strict dependency direction. Only the last two reference WPF.
+A modular monolith. One process, a handful of assemblies with strict dependency direction, enforced by `tests/ChurchSlides.Architecture.Tests`. `Domain`, `Storage`, `Scripture` and `Engine` target plain `net10.0` and are free of WPF, Windows-only APIs and ASP.NET. Of the rest, `Rendering` and `App` use WPF, `Audio` targets `net10.0-windows` for NAudio, and `Remote` alone references the ASP.NET Core framework.
 
 ```
                 ┌──────────────────────────┐
@@ -73,16 +75,16 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 
 | Assembly | Contains | FRD areas |
 |---|---|---|
-| `Domain` | Entities (Show, Slide, TextBox, Template, Service, ServiceItem, …), rich-text model, token parser, **template resolver**, **Service flattening** (item/slide sequence with skips), validation rules | §3, §4, TPL, VAR, SVC |
-| `Storage` | `ILibrary` and repositories, atomic writer, content-hash conflict detection, schema migration, `FileSystemWatcher` pipeline, search index, draft store, usage-log files | LIB, CAT, SAFE, CCLI-013 |
-| `Scripture` | Zefania importer, per-Bible index, reference parser, slide generator | SCR |
-| `Engine` | `PresentationSession`, `CommandApi`, `ActionProcessor`, `TimerService`, `CueController`, `CcliService`, `CheckService`, `ServiceEditor` operations (fork, fill placeholder, skip) | LIVE, ACT, TMR, AUD (logic), MODE/CCLI, CHK, SVC |
-| `Audio` | `NAudioPlayer : IAudioPlayer` and its `IPlaybackClock` | AUD |
-| `Rendering` | `SlideRenderer`, image cache, text layout, transitions, thumbnails, `OutputWindow` host control | SLD, PLT-006/007, LIVE-030..033 |
-| `Remote` | Kestrel host, embedded web page, SSE broadcaster, token and IP filter | REM |
-| `App` | Views and view-models, editors, cue editor, settings, `OutputWindow`, hotkeys, crash handling | UI, SAFE-006 |
+| `Domain` | Entities (Show, Slide, `SlideTextBox`, Template, Service, `ServiceItem`, …), rich-text model, token parser, resolver (`Resolution/`), `ServiceSequence` (`Navigation/`), editing rules (`Editing/`: copying, skips, Variables, Timers, tags, title colors, `IdRemapper`, `ShowText`), CCLI log rules and usage figures (`Ccli/`), FreeShow conversion (`Import/`), `MediaReferences`, serialization with schema versions | §3, §4, SHOW, SLD, TPL, VAR, SVC, CCLI, IMP |
+| `Storage` | `ILibrary` / `FolderLibrary` and repositories, atomic writer, content-hash conflict detection, schema migration, `FolderWatcher` / `LibraryMonitor`, `CatalogSearch`, local data (`settings.json`, drafts, `last-session.json`, cache sweep), usage-log files, Bible files, media listing, FreeShow folder reader, sample Library | LIB, CAT, SAFE, CCLI-013, IMP |
+| `Scripture` | Zefania reader, per-Bible index and cache, book names, reference parser, slide text clean-up | SCR |
+| `Engine` | `PresentationSession` (implements `ICommandApi`; holds `ActionProcessor`, `TimerService`, `AudioController`), `OutputDriver` / `IOutputSurface`, `SlideModels`, edit sessions (`EditSession<T>`), Catalog / Service / Service Template / Template / Settings operations, `ServiceCheck`, `UsageLogRecorder`, `ServiceStateRecorder`, `LastSessionRecorder`, `RemoteView`, Scripture generation and import, `UnusedMedia` | LIVE, ACT, TMR, AUD (logic), MODE/CCLI, CHK, SVC, SCR, REM (view) |
+| `Audio` | `NAudioPlayer : IAudioPlayer`, `CuePoller`, gain and trim providers, audio file length, waveform peaks and cache | AUD |
+| `Rendering` | `SlideRenderer`, `TextLayout`, `ImageCache`, `RenderThread`, `PreRenderWindow`, `Thumbnails`, `OutputStage` (slide groups, transitions, live Timer slots, screen overlay), golden-image harness | SLD, PLT-006/007, LIVE-030..033 |
+| `Remote` | `RemoteHost` (Kestrel), embedded page, SSE mailbox, token and private-address filter, `IRemoteCommands` | REM |
+| `App` | `Composition` (root), views and view-models for every screen, `OutputWindow` and placement, hotkeys (`KeyRouter`), `ErrorGuard`, `FileLog`, single instance, remote wiring (`RemoteControl`) | UI, SAFE-006 |
 
-`ILibrary` lives in `Storage` (the dependency rule has Engine reference Storage), so Engine tests fake it from there. `Engine` talks to the rest of the outside world only through interfaces it owns: `IAudioPlayer`, `IClock` (defined in `Domain`, shared with `Storage`), `IOutputSurface`, `IRemoteHost`. That makes it testable with fakes (fake clock for timers, fake audio for cues) and keeps the FRD's FUT-004 "single command API" honest.
+`ILibrary` lives in `Storage` (the dependency rule has Engine reference Storage), so Engine tests fake it from there. `Engine` talks to the rest of the outside world only through interfaces it owns: `IAudioPlayer` / `IPlaybackClock`, `IOutputSurface`, and `IClock` (defined in `Domain`, shared with `Storage`). WPF- or OS-bound facts (text measurement, installed fonts, file existence, display placement) come in as plain functions or values from App (`CheckInput`, the Scripture generator's fit function). `Remote` doesn't reach into Engine's session: it calls its own `IRemoteCommands`, which App implements over `ICommandApi` (`RemoteControl`). That makes the Engine testable with fakes (fake clock for Timers, fake audio for Cues) and keeps the FRD's FUT-004 "single command API" honest.
 
 ---
 
@@ -95,7 +97,8 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 - **Background work** runs on the thread pool and posts results back: image decoding and downscaling, search index rebuild, Bible index build, file hashing, autosave.
 - **Rendering to bitmaps is not thread-pool work.** WPF can only build visuals and run `RenderTargetBitmap` on a thread with a dispatcher (STA). Pre-rendering a 1440×900 slide can take tens of milliseconds, and on the UI thread that delays hotkeys and Cue posts (AUD-018 allows 50 ms). A single **render thread** (STA, own dispatcher) builds frozen bitmaps from `RenderModel`s and hands them to the UI thread. **Required (G0):** on the church PC a slide takes 45 ms on average to pre-render and up to 200 ms, and with pre-render on the UI thread Cues were 185-202 ms late at p95. With the render thread, 53 ms (an upper bound).
 - **High-priority audio poller:** one dedicated thread polls audio position every ~10 ms for cue accuracy (AUD-018), then posts the cue to the UI thread at Normal priority. The default Windows timer resolution is enough: `timeBeginPeriod(1)` made no difference to Cue lateness on the church PC.
-- **Kestrel** uses its own threads. It never touches Engine state directly. It enqueues commands (§6) and reads an immutable state snapshot.
+- **Kestrel** uses its own threads. It never touches Engine state directly. Each command is posted to the UI thread with `Dispatcher.BeginInvoke` (`RemoteControl`), where it calls `ICommandApi` like any operator input (§6, §10); what the phone sees is built on the UI thread from immutable snapshots and handed to Kestrel as finished JSON.
+- **Other background threads:** the Library watcher's debounce timer (posts `Updated` to the UI thread), the startup cache sweep, the Catalog's usage-log read (C10.4), waveform reads (below normal priority, never while presenting, C5.2g), the unused-media scan (C10.6) and the FreeShow import's saves (C10.8). Each posts its result back; none touches the session.
 
 ### 4.2 Fault isolation (SAFE-006)
 
@@ -107,12 +110,16 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 
 ### 4.3 Startup and shutdown
 
-1. Single-instance mutex. A second start signals the running copy, which comes to the front, and exits (C9.1).
-2. Load local settings from `%LOCALAPPDATA%\ChurchSlides\settings.json` (LIB-008): Library path, output display, remote settings.
-3. Open the Library (LIB-010: if missing, prompt for a folder, don't crash).
-4. Load `library.json`, categories, Templates. Build or load the search index lazily in the background, so the Catalog window is usable immediately.
-5. Check for unsaved drafts and a crashed presentation (SAFE-004/005).
-6. (Withdrawn in C6.1: no CCLI close flow on exit; the log is written while Live, CCLI-010.)
+As built (`App.OnStartup`, `Composition`):
+
+1. Single-instance mutex. A second start signals the running copy, which comes to the front, and exits silently (`SingleInstance`, C9.1a). Exception handlers and `FileLog` are set up, and the version is logged.
+2. Load local settings from `%LOCALAPPDATA%\ChurchSlides\settings.json` (LIB-008). With no usable Library folder, `LibraryPrompt` offers **Choose folder** or **Create sample Library** (LIB-010: never a crash). Cancelling exits.
+3. Start the disk cache sweep on a background task (`CacheSweep`: images 300 MB, waveforms 50 MB; C9.2a).
+4. Build `Composition`: load and migrate the whole Library into `LoadedLibrary` (Shows, Services, Templates, categories, `library.json`, Bibles), fill `CatalogSearch` from the loaded Shows (synchronously; a linear index over a few thousand Shows), take the watcher's starting picture (`Monitor.Scan()`), then start `FolderWatcher`. Check `last-session.json`: if its `running` flag is still set, the last Service is reopened with its last slide **selected, not presenting** (SAFE-005, C9.1a); then the flag is set for this run.
+5. Show the Home window (`MainWindow`), then the Output window, which is black until Go Live or Rehearse (LIVE-018). Attach hotkeys to both (§11). Home shows a notice when drafts are left that differ from their Library object (SAFE-004) and a **Library problems (N)** button when files couldn't be loaded (LIB-009).
+6. Start the phone remote if it's on for this computer (REM-002). The `StartupTimes` line records the time to each phase and the methods compiled at startup (PLT-002).
+
+On a clean exit the editors ask to save, Live asks first (MODE-007), and `Composition.Dispose` clears the `running` flag. There is no CCLI close flow: the log is written while Live (CCLI-010, C6.1).
 
 ---
 
@@ -120,8 +127,9 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 
 The FRD's §4 sketch is the starting point, with these structural choices:
 
-- **Immutable `record`s** for persisted entities. Editing happens on a draft copy (§9). A `ServiceItem` is a sealed class hierarchy (`ShowReferenceItem`, `ShowCopyItem`, `PlaceholderItem`, `ScriptureItem`) with a JSON type discriminator, rather than one record with many nullable fields. Compile-time exhaustive `switch`es then catch missing cases.
-- **`RichText`** is our own small model: `Paragraph[]` of `Run`s, where a run is text plus optional `font / size / color / bold / italic`, or a `TokenRun` (Variable, Timer, or Show metadata). It is serialised to JSON directly. We **do not** store WPF XAML. The WPF `FlowDocument` is only the editing surface, with converters to and from `RichText` (§9.3). This protects files from framework changes and lets the Output renderer skip `FlowDocument` entirely.
+- **Immutable `record`s** for persisted entities. Editing happens on a draft copy (§8.1). A `ServiceItem` is an abstract record with sealed subtypes (`ShowReferenceItem` and `ShowCopyItem` under `ShowItem`, `PlaceholderItem`, `ScriptureItem`) and a JSON type discriminator, rather than one record with many nullable fields. Exhaustive `switch`es then catch missing cases.
+- **`RichText`** is our own small model: paragraphs of inlines, where a text run is text plus optional `font / size / color / bold / italic / underline`, or a token (`VariableToken`, `TimerToken`, `ShowMetadataToken`, `ChurchLicenseToken`). Text may hold `\n` line breaks within a paragraph (Shift+Enter, Long text Variables; SLD-021b, VAR-010), and a paragraph may carry a list kind and indent level (SLD-024, C3.1L; numbering by `ListNumbering`). It is serialised to JSON directly. We **do not** store WPF XAML. The WPF `FlowDocument` is only the editing surface, with converters to and from `RichText` (§8.4). This protects files from framework changes and lets the Output renderer skip `FlowDocument` entirely.
+- **Slides hold two kinds of box:** Text Boxes (`SlideTextBox`) and Picture Boxes (SLD-030..033, C3.1M). Picture Boxes are always drawn below every Text Box (no z-order). Templates may hold both.
 - **Sizes are fractions** of canvas height, geometry is fractions of the canvas (SLD-001, SLD-005).
 - **Stable IDs everywhere** (GUIDs). Two rules fall out of this:
   - *Forking a Show Reference into a Show Copy preserves all Slide IDs*, so skips, Actions, and Cues keep working.
@@ -137,8 +145,8 @@ Slide + Show + Template chain + Service context  ──►  RenderModel (immutab
 
 1. **Resolve Template**: Slide override → Show default → Category default → Library default (TPL-010).
 2. **Bind boxes**: bound boxes take geometry and defaults from the Template Box, detached keep their own, mismatches go to the first non-copyright box and are flagged (TPL-021..027).
-3. **Inject copyright box** on the first or last slide per Copyright Placement, unless public domain (CCLI-004/005).
-4. **Resolve tokens**: Variables from the current Service, Show metadata, church license. Timer tokens become `LiveTextRun`s (§8.4), not static text.
+3. **Fill the copyright box**: the Template's copyright box (a Template Box marked as such) is never filled from slide content. On the first or last *displayed* slide of the item, per the Show's Copyright Placement, the resolver adds it with the Library's copyright format (token markup) as its text, at the box's geometry and defaults. It is left out when the placement is None, the Show is public domain, the format is empty, or the Template has no copyright box (CCLI-004/005, Q-001).
+4. **Resolve tokens**: Variables from the current Service, Show metadata, church licence. Timer tokens become `RenderTimerRun`s (§7.4), not static text.
 5. Output a `RenderModel`: background spec, positioned text boxes with fully resolved run formatting (inline formatting wins over Template defaults, TPL-024), and live-text slots.
 
 Resolution never fails (TPL-014). Anything wrong is worked around and listed in `RenderModel.Problems` (missing Template, unknown Template Box, empty or undefined Variable, undefined Timer, ...), which the pre-service check reads. If no Template resolves, a built-in plain Template is used. Timer tokens resolve to `RenderTimerRun`s that carry the Timer's warning settings, and the renderer fills in the live value. The resolver lives in `ChurchSlides.Domain.Resolution`: `TemplateResolver`, `SlideResolver`, `TokenMarkup`, `TextBoxBinding`.
@@ -155,7 +163,7 @@ Resolved models are cached. The key must hold everything the result depends on, 
 | Service version | Variables and skip lists. |
 | Canvas size | Output vs Preview vs thumbnail. |
 
-Invalidation is by version counters. This satisfies TPL-003/013 (changing a Template affects the next display) without touching slide files. A simpler alternative is acceptable: clear the whole cache on any Library change, since resolution is cheap. Bitmaps are the expensive part.
+**As built (C2.2 decision 11): the simpler option.** `SlideModels` (Engine) caches resolved models by `(serviceId, SlideRef)` and clears the whole cache on any Library change, our own saves included (`Composition.ApplyChanges`), since resolution is cheap and bitmaps are the expensive part. Canvas size isn't in the key because a `RenderModel` is size-independent (fractions); the size is chosen when it is rendered. The table above is why a finer cache would need version counters for every part; it stays as the rule to follow if the cache is ever made finer. Either way TPL-003/013 hold: changing a Template affects the next display without touching slide files.
 
 ### 5.2 Service navigation (items and slides are two levels, always)
 
@@ -183,25 +191,29 @@ The list is rebuilt whenever the Service or a referenced Show changes, and the c
 ### 6.1 Single command API (FUT-004)
 
 ```
-ICommandApi                                    // every call also takes an Origin: Operator or Automation
+ICommandApi (Engine, Commands.cs)              // every call also takes a CommandOrigin: Operator or Automation
   Next() Previous()                            // slide level, crosses items (LIVE-005)
-  NextItem() PreviousItem()                    // item level (LIVE-016)
-  GoToSlide(item?, slide) GoToItem(item)       // item omitted = within the current Show (ACT-022)
+  NextItem() PreviousItem()                    // item level (LIVE-016); UI: ◀◀ ▶▶, "Next Show"
+  GoToSlide(SlideTarget) GoToItem(itemId)      // target with no item = within the current Show (ACT-022)
   ToggleScreen(Black|Clear|Logo)               // operator controls: toggles, mutually exclusive (LIVE-013)
-  SetScreen(Normal|Black|Clear|Logo)           // Action commands: set, not toggle (ACT-026..028, ACT-033)
-  StartAudio() StopAudio() RestartAudio()      // joins in C4.1
-  StartTimer(name) StopTimer(name)             // joins in C5.1
-  Select(item, slide?)                         // not presenting: selection only (DEC-021); no slide = item header
+  SetScreen(Normal|Black|Clear|Logo)           // Action commands and the remote: set, not toggle (ACT-026..028, ACT-033)
+  StartAudio() StopAudio() RestartAudio()      // AUD-013..021
+  StartTimer(name) StopTimer(name)             // TMR
+  Select(itemId, slideId?)                     // not presenting: selection only (DEC-021); no slide = item header
   StartPresenting(mode) StopPresenting()       // Go Live / Rehearse (MODE-005)
 ```
 
-There is one `PresentationSession` per open Service: `new PresentationSession(service, findShow, onListenerError)`, then `StartPresenting(mode)`. Opening another Service means a new session. Members join the interface with the chunk that implements them (audio C4.1, Timers C5.1, mode switching C6.1). The session raises `StateChanged(PresentationState)` and `EventRaised(PresentationEvent)` synchronously on the caller's thread, queues commands issued from inside a listener, and sends listener exceptions to `onListenerError` (SAFE-006).
+`PresentationSession` has a few members outside `ICommandApi`, called only by the App: `SetMode` (Rehearse → Live while presenting, MODE-002), `Refresh(service)` (the Service or a Show changed, LIVE-040), `TickTimers()` (from the App's second ticker), `RunDueActions()` with `NextActionDue` (§6.3), and `ReportAudioPosition()` / `ReportAudioEnded(reason)` (§6.5). Actions can't reach them.
+
+There is one `PresentationSession` per open Service. Opening another Service means a new session. The session raises `StateChanged(PresentationState)` and `EventRaised(PresentationEvent)` synchronously on the caller's thread, queues commands issued from inside a listener, and sends listener exceptions to `onListenerError` (SAFE-006).
 
 Operator buttons, hotkeys, the phone remote, and the Action processor all call this one interface. There is one implementation (`PresentationSession`) and one place for logic like "navigating while Black is active keeps the screen state" (LIVE-014). Going to the slide that is already current changes nothing and fires no events (ACT-013).
 
 ### 6.2 `PresentationSession` state
 
-An immutable **`PresentationState`** snapshot (current item *and* slide, with the item's position in the Service, e.g. "item 4 of 9", and slide position within it, e.g. "slide 2 of 6"; next slide and next item; `ScreenState` of Normal/Black/Clear/Logo, mode, audio status, pending-action info). Every change produces a new snapshot and raises `StateChanged`. The Output, Preview, operator list highlight, and remote all render from snapshots. Because they are immutable, handing them to the Kestrel threads is safe.
+An immutable **`PresentationState`** snapshot: the Service and its `ServiceSequence`, `IsPresenting` and `Mode`, `Selected` and `Current` (`SlideRef`s), `CurrentRemoved` (LIVE-041), `NextSlide` and `NextItemId`, `Screen` (Normal/Black/Clear/Logo), `ActionsPausedItemId` (ACT-040), and derived positions `ItemNumber`/`ItemCount` and `SlideNumber`/`SlideCount` (shown as "Show 4 of 9", "slide 2 of 6"). Every change produces a new snapshot and raises `StateChanged`. The Output, Previews, operator list highlight, and remote all render from snapshots.
+
+Things that change more often than slides, or that outlive an item, are kept **outside** the snapshot, each with its own change event, so they never cause a re-render: audio status including "playing from item X" (§6.5), the pending delayed Actions (§6.3), and Timer values (§6.4).
 
 ### 6.3 Action processor (ACT)
 
@@ -216,22 +228,23 @@ An immutable **`PresentationState`** snapshot (current item *and* slide, with th
 
 ### 6.4 Timers (TMR)
 
-- `TimerService` owns one `TimerRuntime` per Timer in the current Service.
-- **Time source:** a single tick loop aligned to wall-clock second boundaries (compute the delay to the next whole second, then re-align each tick), not an accumulating `DispatcherTimer` interval (TMR-011). The tick takes its value from the second it was due for, not from the time it woke: `DispatcherTimer` wakes up to 15 ms early (65 of 721 ticks on the church PC), so a tick that wakes early waits again, or a value shows twice. Countdown-to-clock timers compute `target − IClock.Now` (local time). Duration timers store `endsAtUtc` at start, so they never drift. Stopped timers display the full duration or live remaining time (TMR-014).
+- **Timers are Library-wide** (C5.1c): defined once in `library.json` (`LibrarySettings.Timers`, edited in Settings ▸ Timers), used by name from any Show. `TimerService` (internal to the session) is built from the Library's Timers and reconciled when they change; it keeps which Timers are started and when they end, and computes `TimerValues` on each tick.
+- **Time source:** a single tick loop aligned to wall-clock second boundaries (compute the delay to the next whole second, then re-align each tick), not an accumulating `DispatcherTimer` interval (TMR-011). The tick takes its value from the second it was due for, not from the time it woke: `DispatcherTimer` wakes up to 15 ms early (65 of 721 ticks on the church PC), so a tick that wakes early waits again, or a value shows twice. As built: `SecondAlignment` (Engine) computes the delay, the App's `SecondTicker` owns the one `DispatcherTimer` and calls `PresentationSession.TickTimers()`, then raises `Composition.SecondTicked`, which the operator's pending-Action countdown and the End-Live confirmation also use. Countdown-to-clock timers compute `target − IClock.Now` (local time). Duration timers store `endsAtUtc` at start, so they never drift. Stopped timers display the full duration or live remaining time (TMR-014).
 - **Expiry:** state machine Stopped → Running → Expired, with `TimerExpired` fired exactly once per start. Late-start for clock timers goes straight to Expired with no trigger (TMR-007/008). Starting an Expired Timer restarts it (TMR-012).
 - **Not saved** (TMR-017): runtimes live only in the presentation session. `StopPresenting` resets all to Stopped.
-- **Ticks produce an event of `(timerName, displayText, isWarning)`.** They don't produce a new `PresentationState` and they don't re-render slides (TMR-010).
+- **Ticks raise `TimersChanged(TimerValues)`** (each Timer's text and warning flag), passed to the Output through `IOutputSurface.ShowTimers`. They don't produce a new `PresentationState` and they don't re-render slides (TMR-010).
 - All time access goes through `IClock`, so tests can run a whole Service morning in milliseconds.
 
 ### 6.5 Audio and cues (AUD)
 
-- `IAudioPlayer` (play from trim start at the song's volume, stop at once, fade out, set the volume while playing, position, ended event) and `IPlaybackClock` (position as `TimeSpan`) are Engine-owned interfaces. NAudio implements them in `Audio`. A future video player implements the same clock (FUT-002, AUD-020).
-- `CueController` listens to the clock at ~10 ms. When position crosses the next Cue, it calls `GoToSlide` for the cue's specific slide (self-correcting, AUD-006). Cues are stored as absolute file time (AUD-005). Cues only drive slides while the audio's Show is the current item (AUD-017).
+- `IAudioPlayer` (`Play(file, from, until, volume)`, `Stop` at once, `FadeOut`, `SetVolume`, `IsPlaying`, `Ended(AudioEndReason)`) and `IPlaybackClock` (`Position`) are Engine-owned interfaces. NAudio implements them in `Audio` (`NAudioPlayer`). A future video player implements the same clock (FUT-002, AUD-020). The App makes two players: one for the service, one shared by the editors' Audio tabs (`EditorAudio`), which is blocked while the service's audio plays (C4.2).
+- **Cues:** `CuePoller` (Audio) runs a dedicated thread that reads the position every ~10 ms and posts to the UI thread only when a Cue is due (and once a second for the indicator), where `PresentationSession.ReportAudioPosition()` lets `AudioController` find crossed Cues (`CueCrossing`) and go to the cue's specific slide (self-correcting, AUD-006). Cues are stored as absolute file time (AUD-005). Cues only drive slides while the audio's Show is the current item (AUD-017). A poller failure is logged and the poller pauses 1 s (SAFE-006, C9.1b).
 - Starting audio stops any other playing audio, and a start while the same Show's track is already playing is a no-op (AUD-015/016). `StartAudio` does nothing unless the current slide is the first displayable slide of the owning Show (AUD-021). Because ACT-005 displays the new slide before `ShowStarted` runs, a song entered at its first slide starts, and one entered at its last slide (Previous) or a middle slide (click) doesn't. `RestartAudio` from another item first goes back to the first slide of the song's item, then plays (AUD-013).
-- **Default device changes.** Plugging in the projector over HDMI often makes it the Windows default audio device. The player must survive a device change mid-song (NAudio raises a playback-stopped error), log it, and show "Audio stopped: output device changed". Whether to resume automatically on the new default device is measured in spike S4 and decided at G4.
-- **Leaving an item with audio playing** is the case where the item level matters. Slide navigation inside the song never touches audio (DEC-013). Moving to a different *item* is a distinct gesture, and the engine emits an `ItemChanged(from, to, initiatedBy)` event so the policy lives in one place. The policy is decided (Q-A7, option 3): **an operator-initiated change to a different item stops the audio** (a 1.5 s fade-out since FRD v0.5, AUD-022; Engine decides whether to fade, `NAudioPlayer` holds the lengths: 1.5 s on stop, 0.5 s before Trim End; a new start cuts a fade, and the track counts as stopped as soon as it begins), and the UI shows a brief "Audio stopped" notice. "Operator-initiated" means anything entering via the command API from the operator UI, hotkeys, clicker, or phone remote: Next/Previous crossing an item boundary, Next/Previous item, clicking another item or a slide in another item. Changes caused by **Actions or Cues** (including `GoToItem` and timer-expiry jumps) do **not** stop audio, so authors keep full control (`ShowEnded → StopAudio` remains available as an explicit Action). Slide moves within the same item never touch audio (DEC-013). Each command carries an `Origin` (Operator or Automation) for this purpose. The FRD records this as DEC-020. AUD-017 still applies when automation moves away from a playing song: audio continues, cues stop driving slides. The state also exposes "audio playing from item X" so the operator UI can show it on the originating item's header even after the operator has moved on.
-- **Accuracy (G0):** the Cue clock is the output's `GetPosition` minus a latency offset, never the reader's `CurrentTime` (which jitters up to 28 ms with the buffers). After the offset, the output position tracks the heard sound within 3.3 ms. **The offset depends on the PC:** +87 ms on the church PC, +1 ms on the development PC, so it can't be a constant. C4.1 chooses between measuring it automatically (loopback capture, as the spike did) and a machine-local setting calibrated by ear. Outputs: WaveOut 100 ms or `WasapiPlayer` shared 50 ms, both clean on the church PC (C4.1 picks). `WasapiPlayer` at 100 ms broke down once there.
-- **Reader (G0):** `Mp3FileReader`, which seeks exactly (0.0 ms) on the church's VBR files. `MediaFoundationReader` is off by up to 960 ms on them and isn't used. The readers place the same sound 11 ms apart and Cues are stored as file time, so the reader is fixed for good (AUD-005). After some seeks `Mp3FileReader` returns 50-70 ms of silence before the right audio, so the player primes the reader after a seek. Audio is streamed, never decoded wholesale into RAM.
+- **Default device changes.** Plugging in the projector over HDMI often makes it the Windows default audio device. As built (C4.1b): the player uses `WasapiPlayer` with default-device stream routing, so playback should follow the new default device. If the device is invalidated instead, playback ends with `AudioEndReason.DeviceChanged`, which is logged and shown as "Audio stopped: output device changed"; nothing restarts by itself. Not yet checked on real hardware (STATUS Follow-ups, church checklist).
+- **Leaving an item with audio playing** is the case where the item level matters. Slide navigation inside the song never touches audio (DEC-013). Moving to a different *item* is a distinct gesture: the first step of such a move is an `ItemChanged` event (with the new item and slide and the command's origin, ACT-005), so the policy lives in one place. The policy is decided (Q-A7, option 3): **an operator-initiated change to a different item stops the audio** (with the 1.5 s fade-out below, AUD-022), and the UI shows a brief "Audio stopped" notice. "Operator-initiated" means anything entering via the command API from the operator UI, hotkeys, clicker, or phone remote: Next/Previous crossing an item boundary, Next/Previous item, clicking another item or a slide in another item. Changes caused by **Actions or Cues** (including `GoToItem` and timer-expiry jumps) do **not** stop audio, so authors keep full control (`ShowEnded → StopAudio` remains available as an explicit Action). Slide moves within the same item never touch audio (DEC-013). Each command carries an `Origin` (Operator or Automation) for this purpose. The FRD records this as DEC-020. AUD-017 still applies when automation moves away from a playing song: audio continues, cues stop driving slides. The state also exposes "audio playing from item X" so the operator UI can show it on the originating item's header even after the operator has moved on.
+- **Accuracy:** the Cue clock is the output's reported position (`GetPosition`), never the reader's `CurrentTime` (which jitters up to 28 ms with the buffers). G0 measured the output position running ahead of the heard sound by a per-PC amount: +87 ms on the church PC, +1 ms on the development PC. **Decided (owner, C4.1): no latency offset.** 87 ms is under the ~125 ms people notice and fine for lyrics, so there is no measurement and no setting (AUD-018 note). Output: `WasapiPlayer`, shared mode, 50 ms (clean on the church PC; 100 ms broke down once there).
+- **Fade and volume (C10.3):** stop, the `StopAudio` Action, an operator change of item and Stop presenting all fade out over 1.5 s (AUD-022); a track playing to Trim End fades over its last 0.5 s. Engine decides whether to fade (`AudioController.FadeOut`), and the track counts as stopped as soon as the fade begins (no Cues, a late end ignored); a new start cuts a fade. `NAudioPlayer` holds the lengths, with `GainProvider` (volume × fade ramp) and `TrimmedProvider` (Trim End and its fade). Each song has a volume, 0-100%, turn down only (AUD-023), stored in its Audio Track.
+- **Reader (G0):** `Mp3FileReader`, which seeks exactly (0.0 ms) on the church's VBR files. `MediaFoundationReader` is off by up to 960 ms on them and isn't used. The readers place the same sound 11 ms apart and Cues are stored as file time, so the reader is fixed for good (AUD-005). After some seeks `Mp3FileReader` returns 50-70 ms of silence before the right audio, so the player primes the reader after a seek (`PrimedReader`). Audio is streamed, never decoded wholesale into RAM.
 
 ### 6.6 CCLI and mode
 
@@ -260,15 +273,17 @@ OutputWindow
      └─ Layer 3: Screen state  (Black / Logo overlay)
 ```
 
+As built (`OutputStage`), layers 0-2 belong to a **slide group**, one per displayed slide: there are two groups for Cut and crossfade, and on the Output a third that holds the next slide unseen at opacity 0, so a fade needn't upload it first (C2.2 decision 9, kept in C9.2b). A crossfade fades one whole group over the other, so a Timer fades with its slide. Layer 3 is one overlay shared by all groups. The Previews use the same `OutputStage`, without the resident group, scaled down in a `Viewbox`.
+
 Picture Boxes (SLD-030, SLD-033) are drawn into layer 1 below every Text Box, each decoded at its box's size, so Clear hides them with the text (C3.1M decision 2). Clear (LIVE-011) hides layers 1 and 2 and keeps layer 0, so the background must be available on its own (see §7.2). Logo with no logo set is the Black overlay (LIVE-012). When not presenting, the Output shows the Black overlay (LIVE-018).
 
 The same `SlideRenderer` builds this visual for the Output, the editor canvas, the operator Preview, and thumbnails, each at its own scale. This is the "one renderer" rule (SLD-026).
 
 ### 7.2 Why it's fast on weak hardware
 
-- **Pre-render, don't lay out on the hot path.** For the current, next, and previous slides, the renderer produces frozen bitmaps at output resolution: layer 0 (background) and layer 1 (text) as **two separate bitmaps**, so Clear can show the background alone. Backgrounds are shared by many slides and de-duplicate in the image cache. Showing a slide is then a bitmap swap, which is the <100 ms path (PLT-006). Memory: 1440×900×4 B ≈ 5 MB per bitmap. The window is 3 slides × 2 layers, plus the outgoing frames during a crossfade, so about 40 MB worst case, less when backgrounds are shared. Targets of Action jumps (`GoToItem`) aren't predicted (LIVE-008) and render on demand.
-- **Crossfade = opacity animation between two slide groups.** Each group holds that slide's background, text, and live text (layer 2), so a Timer fades with its slide. This is composited by WPF's render thread and is cheap on integrated graphics. No pixel-shader effects. **G0:** on the church PC a 300 ms fade shows about 15 of 18 frames (6 dropped per fade, longest gap about 33 ms), and the owner judged it smooth on the monitor and the projector, so crossfade stays. C2.2 tries keeping the next slide's layers resident (at opacity 0) to cut the drops. Cut remains (LIVE-031).
-- **Thumbnails** for the operator list (LIVE-004) are small (about 160×100, 64 KB each) and kept in a byte-capped cache. A 200-slide Service is about 13 MB.
+- **Pre-render, don't lay out on the hot path.** For the current, next, and previous slides, the renderer produces frozen bitmaps at output resolution: layer 0 (background) and layer 1 (text) as **two separate bitmaps**, so Clear can show the background alone. Backgrounds are shared by many slides and de-duplicate in the image cache. Showing a slide is then a bitmap swap, which is the <100 ms path (PLT-006). Memory: 1440×900×4 B ≈ 5 MB per bitmap. The window (`PreRenderWindow`) is 3 slides × 2 layers, shared by the Output and the Previews; the outgoing frames during a crossfade and an unpredicted jump add a few more, so about 40 MB worst case, less when backgrounds are shared. Targets of Action jumps (`GoToItem`) aren't predicted (LIVE-008) and render on demand. C9.2a measured a 234 MB working-set peak over 15 minutes at 1440×900 on the development PC.
+- **Crossfade = opacity animation between two slide groups.** Each group holds that slide's background, text, and live text (layer 2), so a Timer fades with its slide. This is composited by WPF's render thread and is cheap on integrated graphics. No pixel-shader effects. **G0:** on the church PC a 300 ms fade shows about 15 of 18 frames (6 dropped per fade, longest gap about 33 ms), and the owner judged it smooth on the monitor and the projector, so crossfade stays. The resident next slide (§7.1) cut the drops to 0.2 per fade on average on the development PC (C9.2a) and is kept (C9.2b). Cut remains (LIVE-031).
+- **Thumbnails** for the operator and editor lists (LIVE-004) fit 160×100 (about 64 KB each), rendered on the render thread and kept in a byte-capped cache (16 MB). A 200-slide Service is about 13 MB.
 - **No `DropShadowEffect` or `BlurEffect` on anything the compositor redraws.** They can fall back to software. The text outline (SLD-025a, C10.5) is geometry: each paragraph's `BuildGeometry` stroked outside the letters, then the text drawn on top. The shadow (SLD-025, C3.1c) is a `DropShadowEffect` used only at pre-render, baked into the text bitmap by `RenderTargetBitmap`, so a fade or a cut costs nothing more. Both are measured on the church PC (C9.2).
 - **Text via `FormattedText` or `GlyphRun`** into a `DrawingVisual`, not via a `FlowDocument` tree. Lighter, and deterministic.
 - Set `RenderOptions.BitmapScalingMode` and `TextOptions` appropriately for projector output (grayscale antialiasing reads better on projectors than ClearType).
@@ -276,8 +291,8 @@ The same `SlideRenderer` builds this visual for the Output, the editor canvas, t
 ### 7.3 Image pipeline (SLD-007)
 
 - On import, the original is **copied into the Library** (LIB-003).
-- A background step produces a **downscaled copy at output resolution** cached in `%LOCALAPPDATA%\ChurchSlides\cache\images\`, keyed by `(content hash, width, height)`. It is regenerated if the output resolution changes.
-- At present time, only cached downscaled images are loaded (`BitmapCacheOption.OnLoad`, `DecodePixelHeight`, frozen). A small LRU, capped by bytes, keeps recently used backgrounds. Many slides share one Template background, so the cache de-duplicates naturally.
+- The first time an image is needed at a size, `ImageCache` decodes the original straight to that size (turned upright per EXIF) and writes the **downscaled copy** to `%LOCALAPPDATA%\ChurchSlides\cache\images\`, named by `(content hash, width, height)`. It is made lazily, when first rendered, not at import. A new output size makes new copies. Content hashes are kept per run, keyed by file length and write time, so each image is hashed once per start (STATUS Follow-up: persist them if the first pass is slow). The startup sweep keeps the folder under 300 MB (`CacheSweep`, C9.2a).
+- Later requests decode only the small copy (frozen). An LRU capped at 48 MB keeps recently used images. Many slides share one Template background, so the cache de-duplicates naturally.
 - Full-resolution originals are never held in memory during presentation.
 - Missing files resolve to a solid dark fallback and a flag for the check (LIB-011).
 
@@ -313,15 +328,14 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 
 - Structural edits (slide add/move/delete, box move, metadata) use a **snapshot (memento) stack**. A Show serialises to a few KB, so 50+ snapshots are trivial, and it's far simpler than per-operation inverse commands.
 - Typing is coalesced into one undo step per pause.
-- **Decision D-2:** WPF `RichTextBox` has its own undo stack, which would conflict with the app-level stack. Recommendation: disable the control's undo, intercept Ctrl+Z / Ctrl+Y, and use the app stack with snapshots taken on text-change pauses.
-
+- **Decision D-2, as built:** WPF `RichTextBox` has its own undo stack, which would conflict with the app-level stack. `SlideTextEditor` turns it off (`IsUndoEnabled = false`), Ctrl+Z / Ctrl+Y go to the editor's `UndoHistory` (Domain), and snapshots are taken on typing pauses, holding the whole Show plus the slide, box and caret offsets (§8.4). The Show Editor, Service Editor and Template Editor use the same snapshot stack; each user action is one undo step.
 ### 8.3 Conflict protection (LIB-005..007, DEC-014)
 
 - **Atomic save:** write `{id}.json.saving` then replace via `File.Replace`/move, retrying on `IOException` (Drive may briefly hold a file open). `.saving` files are ignored when loading.
 - **Overwrite check:** each loaded object remembers `(lastWriteTime, SHA-256)`. On save, re-check the disk: only a different hash counts as a change (a sync tool re-stamping the file does not), identical content is not rewritten, and a file from a newer schema is never touched. If changed, offer **Reload** or **Save as copy** (LIB-006, AS-08).
 - **Watcher:** `FileSystemWatcher` events are debounced and coalesced per path, since Drive produces bursts and temp files. A file is reloaded only if it's not being edited, our own saves are ignored by hash, and the Catalog and search index are updated incrementally (LIB-007, CAT-005).
 - **Conflict copies:** files named like sync conflicts or with duplicate `Id`s are listed in a "Library problems" panel, not loaded (LIB-009).
-- **Schema:** each file has `SchemaVersion`. Older files migrate in memory via a chain of small migrators over `JsonNode`. Newer files open read-only with a warning (LIB-004). Current versions: Show 2, Service 5, Template 1, Service Template 5, Category list 1, `library.json` 2, Service state 2, usage log 1, Bible 1 (C10.1: Show References keep their Show's title, `ShowTitle`, written on every save so a missing Show can be named (SVC-026); the Service state lost `LogPromptDeclined`; C10.2: a Slide may hold a chosen title color, `labelColor`, a palette name (SHOW-009), and an Audio Track a `volume` below 1 (AUD-023), each written only when set, so Service and Service Template step too because they hold whole Shows).
+- **Schema:** each file has `SchemaVersion`. Older files migrate in memory via a chain of small migrators over `JsonNode`. Newer files open read-only with a warning (LIB-004). Current versions (`SchemaVersions`, Domain): Show 2, Service 5, Template 1, Service Template 5, Category list 1, `library.json` 3, Service state 2, usage log 2, Bible 1. Steps since version 1: C5.1c moved Timers into `library.json` (Service, Service Template, `library.json` to 2); C7.2 added the Scripture Item label and dropped verses per slide (Service, Service Template to 3); C10.1 kept a Show Reference's `ShowTitle`, written on every save so a missing Show can be named (SVC-026), and removed `LogPromptDeclined` from the Service state; C10.2 added a Slide's chosen title color (`labelColor`, SHOW-009) and an Audio Track's `volume` below 1 (AUD-023), each written only when set (Service and Service Template step too because they hold whole Shows); C10.4 logs every Show with a `Reportable` flag (usage log 2); C10.9 added `standardFonts` (`library.json` 3). A version-1.0.0 PC therefore opens a 1.1.0 `library.json` read-only.
 
 ### 8.4 Rich-text editing (SLD-021/022, TPL-024)
 
@@ -333,7 +347,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 - Overflow detection uses `FormattedText` measurement against the box geometry (SLD-028).
 - The canvas (C2.3c) is the renderer's picture of the slide, resolved with no Service (Variables as markup, VAR-003), with the edited box's text left out and the editor laid over that box. It is re-rendered on each typing pause, not each keystroke. The editor's undo history snapshots the whole Show plus the slide, box and caret offsets.
 
-**This is the highest-risk UI area** (WPF `RichTextBox` has quirks around fonts, paste, and caret behavior). It's the first thing the spike validates (§12).
+**This is the highest-risk UI area** (WPF `RichTextBox` has quirks around fonts, paste, and caret behavior). It was the first thing the spike validated (§A.1, S3).
 
 ---
 
@@ -346,18 +360,20 @@ As in the FRD §5. One additional rule: IDs are in the file contents and the fil
 Machine-local, never synced (LIB-008), under `%LOCALAPPDATA%\ChurchSlides\`:
 
 ```
-settings.json        library path, output display (C2.6); remote on/off, port, token come with C8.1
-cache\images\        downscaled backgrounds and thumbnails
+settings.json        library path, output display (C2.6); remote on/off, port, token (C8.1); last chosen Bible (C7.2)
+cache\images\        downscaled copies of Library images, per size (§7.3); swept to 300 MB at startup
 cache\bibles\        parsed Bible indexes: {id}.verses (one verse per line), {id}.index.json (C7.1)
-cache\search.idx     search index snapshot
+cache\waveforms\     one 2,000-byte peak file per song (C5.2g); swept to 50 MB at startup
 drafts\              autosaved drafts
 logs\app.log         diagnostics (SAFE-006)
-last-session.json    last service + slide, for crash recovery (SAFE-005)
+last-session.json    last Service + slide, and the "running" flag cleared on a clean exit (SAFE-005, C9.1a)
 ```
+
+There is no search index file: the index is rebuilt in memory at every start (§9.2).
 
 ### 9.2 Search (CAT)
 
-- In-memory index built from all Shows at startup on a background thread, then incrementally corrected by the watcher. No snapshot file until startup is measured to be slow (C1.4 decision 10). Each entry holds a normalised (lowercase, accent-stripped) title, optional CCLI number, slide text and the Show's tags. `SearchQuery.Tag` keeps Shows with that tag (ignoring case and accents); the search text never matches tags, and `Tags()` lists the Catalog's tags in use (CAT-008, C10.2).
+- In-memory index (`CatalogSearch`, Storage) filled from the loaded Shows during startup, on the UI thread (§4.3), then incrementally corrected on every Library change (our own saves and the watcher's). No snapshot file until startup is measured to be slow (C1.4 decision 10). Each entry holds a normalised (lowercase, accent-stripped) title, optional CCLI number, slide text and the Show's tags. `SearchQuery.Tag` keeps Shows with that tag (ignoring case and accents); the search text never matches tags, and `Tags()` lists the Catalog's tags in use (CAT-008, C10.2).
 - Search-as-you-type is a linear scan over a few thousand short strings. That runs in a millisecond or two, with no need for an inverted index. Title hits rank above lyric hits (CAT-004).
 - One `ICatalogSearch` is used by the Catalog, "add to Service", and "fill Placeholder" (CAT-006), the last with Category/Kind filters pre-applied.
 - Memory: lyrics for 2,000 Songs is only a few MB.
@@ -372,7 +388,7 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 - A Scripture Item generates ordinary Service-local slides (SCR-008) through the normal Template pipeline, with `reference` as a named Template Box. "Regenerate" rebuilds them after a warning.
 - Generation **splits to fit** (SCR-017..020, owner 2026-12-06): whole verses fill each slide's text box at the Template's font and size; a verse too long alone breaks at a sentence, clause or word; slides are balanced; each semicolon segment starts a slide. The Engine stays free of WPF, so the App passes in the renderer's text measurement as a function, as it already does for the pre-service check's overflow rule (`CheckInput.Overflowing`).
 - C7.2a: `ScriptureGenerator` (Engine) packs units (whole verses, or pieces of a verse too long alone, cut after the longest fitting prefix ending at `. ! ?`, else `; : ,`, else a word) greedily to get the slide count, then picks the split into that many fitting slides whose longest slide in characters is shortest. Fit is asked of the verse box alone. Verse numbers are runs at 0.6 × the verse box's size before each verse (no superscript). Slide text goes through `ScriptureText.ForSlide` (Scripture): a single-bracket span loses its brackets unless it is two or more capital letters (the NKJV's supplied words go, the ESV's notes stay), and a space is added after `. ! ? : ;` when a letter follows. Each slide is labelled with its own reference (`ReferenceText`), which with ` (ESV)` is also its reference line.
-- A Scripture Item has an optional label and shows as a Placeholder while its reference is empty (SCR-021). Adding the label to `ScriptureSpec` (and dropping `VersesPerSlide`) changes the Service and Service Template file shape, so it takes a schema version step (C7.2).
+- A Scripture Item has an optional label and shows as a Placeholder while its reference is empty (SCR-021). The label in `ScriptureSpec` (with `VersesPerSlide` dropped) was the C7.2 schema step (§8.3).
 - C7.3 (SCR-022): **Insert Scripture** in the Show Editor uses the same generator against the host Show. `ScriptureGenerator.Slides(…, host, slideTemplate)` fits each slide resolved inside the host with `slideTemplate` as its override, and every slide carries it; `Generate` (Scripture Items) is its Show plus `Slides(…, show, null)`. `ScriptureInsertion` (Engine) takes the override from the Scripture Category's default Template, only while that Template exists; otherwise none, and the slides fit what a blank slide resolves to in the host. The lookup chain (Bible, cache, parse) and its error texts are shared with `ScriptureItems.Regenerate`. Inserted slides are ordinary slides: no link back to the reference, no Regenerate.
 - The generated Show is in the built-in **Scripture Category** (CAT-010, D-11), whose ID is a fixed constant in `Domain` so both machines agree. Its default Template is the default Scripture Template, so Template resolution has no special case. `categories.json` gains the Scripture Category on first load if it's missing. Deleting it is refused.
 
@@ -383,7 +399,8 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 - `Remote` assembly, started only when enabled in local settings. Kestrel on a configurable port serves one embedded static page (plain HTML/CSS/JS, no framework) and a few endpoints.
 - **Transport:** `POST /api/next`, `/api/previous`, `/api/screen/{normal|black|clear|logo}` (`SetScreen`) and `/api/goto` (`GoToSlide`, the Slides screen, REM-011) map to `ICommandApi` with `Origin = Operator`. `GET /api/events` is a **Server-Sent Events** stream pushing a `state` event (Show title, slide n of m, slide title and text, next title and text, mode, screen state) within the 300 ms goal (REM-007), and an `outline` event (every Show's slides as text, each card with its Slide title color as `color`, `#RRGGBB` or left out when neutral, drawn as the card's outline; C10.2, SHOW-009) when it changes. Engine `RemoteView` builds both from the snapshot. Details: docs/plans/C8.1.md. SSE is simpler than WebSockets for one-way push and reconnects automatically.
 - **Security:** random token in the URL, exchanged for a cookie. Middleware rejects non-private source IPs (REM-004). There are no endpoints for content, mode, or Services (REM-009, DEC-019).
-- Commands are posted to the UI thread via the dispatcher, and state is read from the immutable snapshot. Kestrel never touches editable objects.
+- Commands are posted to the UI thread via the dispatcher (`RemoteControl`, §4.1), and state is read from the immutable snapshot. Kestrel never touches editable objects. A command that throws answers 500 and is logged (C9.1b).
+- `RemoteControl` (App) loads ASP.NET only while the remote is on, and starts or stops the host when Settings ▸ This computer changes.
 - The operator UI shows the URL and a QR code. A first-run note covers the Windows firewall prompt (REM-010).
 - Cost note: loading the ASP.NET Core shared framework adds tens of MB once started. Since REM is off by default and SHOULD priority, that cost is only paid when used, and PLT-005 is measured both with and without the remote on.
 
@@ -392,53 +409,16 @@ last-session.json    last service + slide, for crash recovery (SAFE-005)
 ## 11. Cross-cutting concerns
 
 - **Mode and Rehearse/Live** affect only CCLI logging (DEC-010). There are no mode checks anywhere else in the code, which makes this easy to enforce by review.
-- **Hotkeys** (LIVE-020..022) are handled with a `PreviewKeyDown` class handler on both the Home screen (`MainWindow`) and the Output window, suppressed when a text input has focus. Both route to `ICommandApi`. A clicker sending PageUp/PageDown/`.`/`B` needs no setup. (Clickers only work while one of our windows has focus. See Q-A5.)
-- **Logging:** a small rolling file logger in `%LOCALAPPDATA%`. No telemetry, since the app works fully offline (PLT-009).
-- **Configuration:** three tiers. *Library settings* (synced: canvas aspect, CCLI license, logo, transition, copyright format, default Templates), *machine settings* (local), *per-Service state* (in the Service file).
+- **Hotkeys** (LIVE-020..022) are handled by one `KeyRouter` attached as a `PreviewKeyDown` handler to both the Home window (`MainWindow`) and the Output window, skipped while a text field or an open drop-down has focus. Keys map through `HotkeyMap` to the operator view-model, which calls `ICommandApi`. A clicker sending PageUp/PageDown/`.`/`B` needs no setup. (Clickers only work while one of our windows has focus. See Q-A5.)
+- **Logging:** a small file logger (`FileLog`: one file, renamed to `.1` past its cap, so at most two) at `%LOCALAPPDATA%\ChurchSlides\logs\app.log`. No telemetry, since the app works fully offline (PLT-009). Summary lines rather than per-event lines: one "Startup" line, one "Presenting" line per run, swaps over 100 ms, renders with shadow or outline, usage-figure reads (C9.2a).
+- **Configuration:** three tiers. *Library settings* (`library.json`, synced: canvas aspect, CCLI licence, logo, transition, copyright format, default Templates, the Variable list, the Timers, the standard fonts), *machine settings* (`settings.json`, local: Library path, Output display, remote, last Bible), *per-Service state* (`service-state/{id}.json` in the Library: Mode and check dismissals, D-10, §6.6). Category default Templates live in `categories.json`.
 - **Accessibility/simplicity:** few dialogs, no "modes" beyond the FRD's, and sensible defaults for every setting (FRD §0.9).
 
 ---
 
-## 12. Spike plan (PLT-008)
+## 12. Spike plan and build order
 
-The spike is a throwaway WPF app, run on the **actual church machine** *before* feature work. Each item has a pass/fail criterion and we record working set and CPU.
-
-| # | Question | Pass criterion |
-|---|---|---|
-| S1 | Borderless full-screen Output on the second display at 1440×900, correct pixel size under DPI scaling | Exact bounds, no taskbar, no flicker on show |
-| S2 | Crossfade between two image-backed slides rendered to bitmaps | Smooth at 300 ms, CPU stays low, no dropped frames visible. Else Cut-only |
-| S3 | Rich-text editing: mixed fonts, sizes, colors, bold/italic, paste, and `RichText ⇄ FlowDocument` round trip. Draw the same content in the `FormattedText` renderer | Editor and renderer agree visually. No corruption on round trip |
-| S4 | MP3 trim and seek accuracy, position readout, cue accuracy: compare `Mp3FileReader` vs `MediaFoundationReader`, WaveOut vs WASAPI. Also: Cue latency while the UI thread pre-renders slides, and what happens when the default audio device changes mid-song (plug the projector's HDMI in and out) | Cue fires within 50 ms of audible position, with pre-rendering running. Seek to trim start is accurate on a VBR file. Device change doesn't crash |
-| S5 | One-second timer with fixed-cell digits over a background, running for 10+ minutes | No flicker, no neighbour shift, no drift vs wall clock |
-| S6 | Memory: 3 Songs, 5 Presentations, backgrounds, the §7.2 prerender window. Time to pre-render one slide on the UI thread | Working set ≤ 300 MB (PLT-005). Record idle and presenting. Record pre-render time (decides the render thread, §4.1) |
-| S7 | Startup time and self-contained ReadyToRun size, with and without Kestrel loaded | Acceptable startup. Record numbers |
-| S8 | .NET 10 on the church's Windows 10 build. Record the exact Windows version and whether it still gets updates | Runs, and WPF uses sane rendering tier. The build is on Microsoft's .NET 10 supported-OS list |
-
-The spikes are built as **one program** with a tab per area and an on-screen checklist that records the figures to a file, so G0 needs one visit to the church. Results go into `docs/SPIKE-RESULTS.md`, and the architecture is revised where reality disagrees (especially S2, S3, S4).
-
-**Run on 2026-11-29 (G0): go.** S1, S3, S4 (with `Mp3FileReader`), S5 and S8 pass. S2's frame count misses its criterion, but the owner judged the fade smooth, so crossfade stays. S6 is 4 MB over PLT-005 at its peak. S7 is fine warm (2-3 s) but slow cold (15-25 s), and ReadyToRun is mostly rejected by the CPU. Details and open items in `docs/SPIKE-RESULTS.md`.
-
----
-
-## 13. Build order and traceability
-
-Follows FRD §24, with the Engine written test-first in each phase because it has no UI dependency.
-
-| Phase | Deliverable | Main modules | FRD |
-|---|---|---|---|
-| 0 | Spike (§12) | throwaway | PLT-008 |
-| 1 | Library I/O, Shows/Slides with rich text, Output, continuous navigation, hotkeys | Domain, Storage, Rendering, Engine, App | LIB, SHOW, SLD, LIVE |
-| 2 | Catalog, search, Services, references, skips, fork | Storage, Engine, App | CAT, SVC-001..026 |
-| 3 | Templates, binding, Variables | Domain, Rendering | TPL, VAR |
-| 4 | Service Templates, Placeholders | Engine, App | SVC-030..035 |
-| 5 | Audio and cue editor | Audio, Engine, App | AUD |
-| 6 | Timers and Actions | Engine, Rendering | TMR, ACT |
-| 7 | Mode, CCLI, pre-service check | Engine | MODE, CCLI, CHK |
-| 8 | Scripture | Scripture | SCR |
-| 9 | Phone remote | Remote | REM |
-| 10 | Safety polish, transition tuning, optional imports | all | SAFE, IMP |
-
-Acceptance scenarios AS-01..AS-09 become automated integration tests wherever the Engine can run headless (AS-02, 03, 04, 06, 07 are largely Engine-only with a fake clock and fake audio). AS-01, 05, 08, 09 need the real file system or hardware.
+Moved to the appendix: the G0 spike plan and its outcome (§A.1) and the original build order (§A.2). The build followed `docs/DEVELOPMENT-PLAN.md`; `docs/TRACEABILITY.md` maps requirements to chunks and tests.
 
 ---
 
@@ -453,11 +433,11 @@ All recommendations in the table below were accepted.
 | D-3 | Store rich text as our own JSON model, not XAML | Yes | Store `FlowDocument` XAML (less code, locks files to WPF, bigger files) |
 | D-4 | Text rendering | `FormattedText` into `DrawingVisual`, with `FlowDocument` for the editor only | `FlowDocument` for Output too (simpler, heavier, less predictable) |
 | D-5 | Search | Plain in-memory scan | Embedded search engine (overkill at this size) |
-| D-6 | Packaging | Self-contained x64 + ReadyToRun | Framework-dependent (small download, needs runtime installed) |
+| D-6 | Packaging | Self-contained x64 + ReadyToRun (as built: composite for x86-64-v1, C9.3a; installer and zip, C9.6) | Framework-dependent (small download, needs runtime installed) |
 | D-7 | Kestrel for the remote | Yes, lazy-loaded | `HttpListener` (lighter, but URL-ACL and firewall issues without admin rights) |
 | D-8 | `ServiceItem` as a sealed class hierarchy with a JSON discriminator | Yes | Single record with nullable fields (as in the FRD sketch) |
 | D-9 | .NET 10 LTS rather than 8 | Yes (see §2) | .NET 8 (end of support Nov 2026) |
-| D-10 | Mode, check dismissals, and the CCLI-016 answer in a separate Service state file (LIB-013) | Yes | Keep them in the Service file (conflicts with open drafts and with the other machine's edits) |
+| D-10 | Mode, check dismissals, and the CCLI-016 answer in a separate Service state file (LIB-013) | Yes. CCLI-016 was withdrawn in C6.1 and its field removed in C10.1, so the file holds the Mode and check dismissals | Keep them in the Service file (conflicts with open drafts and with the other machine's edits) |
 | D-11 | Built-in Scripture Category with a fixed ID replaces the "default Scripture Template" Library setting (CAT-010) | Yes | Scripture Shows without a Category, plus a special case in Template resolution |
 | D-12 | Fixed event order on slide and item changes (ACT-005/006), owned by `PresentationSession` | Yes | Unordered events (audio and Action ordering bugs) |
 | D-13 | Operator screen controls toggle, Action screen commands set, plus `Normal` (ACT-026..028, ACT-033) | Yes | Actions toggle like the operator controls |
@@ -466,7 +446,7 @@ All recommendations in the table below were accepted.
 
 ## 15. Gaps and questions found in the FRD
 
-**Resolutions (2026-11-23).** The questions are kept below for the record.
+**Resolutions (2026-11-23).** The original questions are kept in §A.3 for the record.
 
 | ID | Resolution |
 |---|---|
@@ -475,8 +455,85 @@ All recommendations in the table below were accepted.
 | Q-A3 | A timer token is a **standalone** element in its Text Box (not mid-sentence). Simplest and flicker-proof. |
 | Q-A4 | Reversed (owner, 2026-12-06): Scripture generation splits to fit, measuring text with the renderer (SCR-017, §9.3). The pre-service check still flags overflow on the presenting machine. Was: no fit estimation, rely on the check. |
 | Q-A5 | No global keyboard hook. Clickers work while one of our windows has focus. |
-| Q-A6 | FRD §0 point 6 should say Section 23. Cosmetic. |
+| Q-A6 | FRD §0 point 6 should say Section 23. Done (FRD v0.2). |
 | Q-A7 | **Option 3.** Operator-initiated change to a different item stops audio. Actions and Cues don't. See §6.5. A persistent audio indicator with a Stop button is always visible in the operator UI. |
+
+Open questions in the FRD (v0.5): none. Q-001 and Q-007 were resolved on their defaults (owner, 2026-12-07); Q-002 to Q-006 and Q-008 to Q-012 earlier.
+
+---
+
+## 16. Top risks
+
+Status as of release 1.1.0 (2026-12-10). The owner decided to release before the church visit and treat church findings as post-release fixes (STATUS, 2026-12-10), so the church checklists (`docs/checklists/C9.2.md`, `G9.md`) are where the open items get checked.
+
+| Risk | Impact | Mitigation | Status |
+|---|---|---|---|
+| WPF `RichTextBox` quirks, or editor and renderer visual mismatch | Editing feels wrong, WYSIWYG breaks (SLD-026) | Own text model; tagged-run chips; model-side formatting and paste (§8.4) | Mitigated: line breaks agree with zero side padding (C2.3b). Typing feel on the church PC not yet checked (S3-4) |
+| Crossfade stutters on integrated graphics | LIVE-030 unmet | Bitmap-opacity groups, resident next slide (§7.1, §7.2); Cut-only fallback | 0.2 dropped frames per fade on the development PC (C9.2a); church check at first use |
+| Cue accuracy (output latency, VBR MP3 seeking) | AS-03 fails | `Mp3FileReader` (exact seeks), output position (§6.5) | Accepted: no latency offset (owner, C4.1); about 87 ms early at the church |
+| Memory over 300 MB | PLT-005 fails | Bounded bitmap and image caches, on-disk downscaled images, small pre-render window | 234 MB peak at 1440×900 on the development PC (C9.2a); church figure at first use |
+| Slow cold start from the church PC's hard disk | 15-25 s to the first window after a restart | ReadyToRun composite for x86-64-v1 (C9.3a) | Accepted (S7-1, C9.3b): `Read me first.txt` says to start a minute or two early. The church's Startup line confirms r2r (STATUS Follow-ups) |
+| Drive sync bursts, partial files, or locks | Spurious reloads, failed saves | Debounced watcher, hash comparison, retrying atomic writes, ignore `.saving`, Library problems panel (§8.3, C9.1b) | Built; a file held open by a sync tool reads as a problem until its next event (Follow-up) |
+| Slide pre-rendering stalls the UI thread | Late Cues (AUD-018), sluggish hotkeys | Dedicated STA render thread (§4.1) | Built (C2.1b) |
+| Default audio device switches to the projector's HDMI | Song stops or plays through the projector | Default-device stream routing; device-change end reason and notice (§6.5) | Not yet checked on hardware (church checklist) |
+| Church PC runs Windows 10, which no longer gets security updates | Unpatched PC opens a LAN port for the remote | S8 passed; remote off by default | Accepted (C8.1 plan); the remote's first-time note warns |
+| Golden-image render tests differ across machines | Flaky tests | Render with a fixed font set, compare with a small tolerance | No golden flakiness recorded; the known flaky tests are keyboard-focus and clipboard tests (STATUS Known issues) |
+| Scope creep from comparable apps | Complexity | FRD §2 and §22 are treated as fences | Ongoing; Phase 10 was the owner's reviewed additions (FRD v0.5) |
+
+---
+
+## 17. Next steps
+
+Every chunk is done (release 1.1.0). What's left is outside the code: the owner checklists, G9 at the church, and the user guide. `docs/STATUS.md` is the list. Revise this document when a post-release fix changes the design.
+
+---
+
+## Appendix A. History
+
+Kept for the record; not current design.
+
+### A.1 Spike plan (PLT-008, formerly §12)
+
+The spike is a throwaway WPF app, run on the **actual church machine** *before* feature work. Each item has a pass/fail criterion and we record working set and CPU.
+
+| # | Question | Pass criterion |
+|---|---|---|
+| S1 | Borderless full-screen Output on the second display at 1440×900, correct pixel size under DPI scaling | Exact bounds, no taskbar, no flicker on show |
+| S2 | Crossfade between two image-backed slides rendered to bitmaps | Smooth at 300 ms, CPU stays low, no dropped frames visible. Else Cut-only |
+| S3 | Rich-text editing: mixed fonts, sizes, colors, bold/italic, paste, and `RichText ⇄ FlowDocument` round trip. Draw the same content in the `FormattedText` renderer | Editor and renderer agree visually. No corruption on round trip |
+| S4 | MP3 trim and seek accuracy, position readout, cue accuracy: compare `Mp3FileReader` vs `MediaFoundationReader`, WaveOut vs WASAPI. Also: Cue latency while the UI thread pre-renders slides, and what happens when the default audio device changes mid-song (plug the projector's HDMI in and out) | Cue fires within 50 ms of audible position, with pre-rendering running. Seek to trim start is accurate on a VBR file. Device change doesn't crash |
+| S5 | One-second timer with fixed-cell digits over a background, running for 10+ minutes | No flicker, no neighbour shift, no drift vs wall clock |
+| S6 | Memory: 3 Songs, 5 Presentations, backgrounds, the §7.2 pre-render window. Time to pre-render one slide on the UI thread | Working set ≤ 300 MB (PLT-005). Record idle and presenting. Record pre-render time (decides the render thread, §4.1) |
+| S7 | Startup time and self-contained ReadyToRun size, with and without Kestrel loaded | Acceptable startup. Record numbers |
+| S8 | .NET 10 on the church's Windows 10 build. Record the exact Windows version and whether it still gets updates | Runs, and WPF uses sane rendering tier. The build is on Microsoft's .NET 10 supported-OS list |
+
+The spikes are built as **one program** with a tab per area and an on-screen checklist that records the figures to a file, so G0 needs one visit to the church. Results go into `docs/SPIKE-RESULTS.md`, and the architecture is revised where reality disagrees (especially S2, S3, S4).
+
+**Run on 2026-11-29 (G0): go.** S1, S3, S4 (with `Mp3FileReader`), S5 and S8 pass. S2's frame count misses its criterion, but the owner judged the fade smooth, so crossfade stays. S6 is 4 MB over PLT-005 at its peak. S7 is fine warm (2-3 s) but slow cold (15-25 s), and ReadyToRun is mostly rejected by the CPU. Details and open items in `docs/SPIKE-RESULTS.md`.
+
+### A.2 Original build order (formerly §13)
+
+The order proposed before the work started. The build followed `docs/DEVELOPMENT-PLAN.md` instead (milestones M0 to M10, Templates before audio, then Phase 10 for the owner's additions); `docs/TRACEABILITY.md` maps each requirement and acceptance scenario to its chunk and tests. Kept for the record.
+
+| Phase | Deliverable | Main modules | FRD |
+|---|---|---|---|
+| 0 | Spike (§A.1) | throwaway | PLT-008 |
+| 1 | Library I/O, Shows/Slides with rich text, Output, continuous navigation, hotkeys | Domain, Storage, Rendering, Engine, App | LIB, SHOW, SLD, LIVE |
+| 2 | Catalog, search, Services, references, skips, fork | Storage, Engine, App | CAT, SVC-001..026 |
+| 3 | Templates, binding, Variables | Domain, Rendering | TPL, VAR |
+| 4 | Service Templates, Placeholders | Engine, App | SVC-030..035 |
+| 5 | Audio and cue editor | Audio, Engine, App | AUD |
+| 6 | Timers and Actions | Engine, Rendering | TMR, ACT |
+| 7 | Mode, CCLI, pre-service check | Engine | MODE, CCLI, CHK |
+| 8 | Scripture | Scripture | SCR |
+| 9 | Phone remote | Remote | REM |
+| 10 | Safety polish, transition tuning, optional imports | all | SAFE, IMP |
+
+Acceptance scenarios AS-01..AS-09 become automated integration tests wherever the Engine can run headless (AS-02, 03, 04, 06, 07 are largely Engine-only with a fake clock and fake audio). AS-01, 05, 08, 09 need the real file system or hardware.
+
+### A.3 Questions raised on the FRD (formerly in §15)
+
+Resolutions are in §15.
 
 **Q-A1: Where do loop and jump Actions live? (ACT-002, ACT-022/023, AS-04).**
 `GoToItem(itemId)` and `GoToSlide(itemId, slideId)` name a **Service Item ID**, which only exists inside one Service. But AS-04's loop (announcement slides auto-advance, then `GoToItem` back to the first announcement) puts Actions on Slides of a catalog Show. A catalog Show can't know a Service Item's ID. Options:
@@ -504,32 +561,3 @@ I lean towards (2) or (3) with the stop being explicit in the UI ("Audio stopped
 **Q-A5: Clickers when another application has focus.** LIVE-021 covers our own windows. Do you want an optional global keyboard hook so clickers work while the app isn't focused? It's a small addition, but with some security-software and reliability tradeoffs, so I've left it out.
 
 **Q-A6: FRD housekeeping.** §0 point 6 says open questions are in "Section 18", but they are in Section 23. Not blocking.
-
-Still open in the FRD (v0.3): none needing a chunk; Q-011 was resolved in the C8.1 plan and Q-012 in C2.6. Q-001 and Q-007 run on their defaults. Q-002, Q-003, Q-004, Q-005, Q-006 (2026-12-06: per-slide reference range), Q-008, Q-009 and Q-010 are resolved.
-
----
-
-## 16. Top risks
-
-| Risk | Impact | Mitigation |
-|---|---|---|
-| WPF `RichTextBox` quirks, or editor and renderer visual mismatch | Editing feels wrong, WYSIWYG breaks (SLD-026) | Spike S3 first. Keep our own text model so the control is replaceable. |
-| Crossfade stutters on integrated graphics | LIVE-030 unmet | Bitmap-opacity design. G0: drops about 6 of 18 frames per fade but looks smooth. C2.2 tries a resident next slide. Fall back to Cut-only, which the FRD already allows. |
-| Cue accuracy (output latency, VBR MP3 seeking) | AS-03 fails | G0: `Mp3FileReader` seeks exactly. The output latency differs per PC (+87 ms at the church), so C4.1 measures or calibrates it per machine. |
-| Memory over 300 MB | PLT-005 fails | Bounded bitmap and image caches, on-disk downscaled images. G0: 304 MB peak in S6, nearly all WPF bitmap memory. Keep the pre-render window small, measure again at AS-09. |
-| Slow cold start from the church PC's hard disk | 15-25 s to the first window after a restart | C9.3: ReadyToRun for x86-64-v1 (G0 found the default rejected). Meanwhile, open the app before the service. |
-| Drive sync bursts, partial files, or locks | Spurious reloads, failed saves | Debounced watcher, hash comparison, retrying atomic writes, ignore `.saving`. |
-| Slide pre-rendering stalls the UI thread | Late Cues (AUD-018), sluggish hotkeys | G0 confirmed it (Cues up to 202 ms late at p95). Dedicated STA render thread (§4.1), required. |
-| Default audio device switches to the projector's HDMI | Song stops or plays through the projector | Handle device-change errors (§6.5), test in S4 and at G4. |
-| Church PC runs Windows 10, which no longer gets security updates, and .NET 10 may not support its build | App won't run, or an unpatched PC opens a LAN port for the remote | S8 checks the build against the .NET 10 supported-OS list. Raise a Windows 11 upgrade with the owner if it fails. |
-| Golden-image render tests differ across machines | Flaky tests | Render with software rendering and a fixed font set, compare with a small tolerance. |
-| Scope creep from comparable apps | Complexity | FRD §2 and §22 are treated as fences. |
-
----
-
-## 17. Suggested next steps
-
-1. ~~You review this document and answer §14 and §15.~~ Done.
-2. ~~I create the solution skeleton.~~ Done (C0.1). Headless Phase 1 is under way (C1.1 to C1.3 done).
-3. ~~Build the combined spike program (C0.2 to C0.4). You run it on the church machine and send me the numbers (G0).~~ Done 2026-11-29.
-4. ~~We revise this document with the results~~ (v0.3), then start Phase 2 (C2.1).
