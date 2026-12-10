@@ -3,7 +3,7 @@
 Version: 0.4
 Date: 2026-12-10
 Input: `docs/FRD.md` (FRD v0.5)
-Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17. v0.4 brings the document in line with the code as built through C9.6 and C10.9 (release 1.1.0): names, schema versions, local files, startup, and decisions taken in the chunk plans; it adds the as-built areas the earlier versions didn't cover (§12) and moves the spike plan, build order and question discussion to an appendix (§A).
+Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17. v0.4 brings the document in line with the code as built through C9.6 and C10.9 (release 1.1.0): names, schema versions, local files, startup, and decisions taken in the chunk plans; it adds the as-built areas the earlier versions didn't cover (§12) and a testing section (§13), and moves the spike plan, build order and question discussion to an appendix (§A).
 
 Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved). Chunk IDs (for example C10.4) refer to `docs/DEVELOPMENT-PLAN.md` and `docs/plans/`; the chunk plans hold the detail this document leaves out.
 
@@ -36,7 +36,7 @@ Ranked by how much they shape the design:
 | Phone remote | ASP.NET Core **Kestrel** minimal API + Server-Sent Events | Only started if enabled (REM-002). Isolated in its own assembly so it costs nothing when off. |
 | QR code | `QRCoder` | Small, pure managed. |
 | Tests | xUnit | Core/Engine are UI-free so they test without WPF. |
-| Packaging | Self-contained, x64, **ReadyToRun composite for x86-64-v1** (not trimmed, since WPF doesn't support trimming) | Avoids installing a runtime on the church PC. Faster startup on slow CPUs. G0 found the church CPU (x86-64-v1) rejects most default ReadyToRun code, so C9.3a compiles composite with the framework for `--instruction-set:x86-64`. Shipped as a per-user installer and a zip (§12.11). |
+| Packaging | Self-contained, x64, **ReadyToRun composite for x86-64-v1** (not trimmed, since WPF doesn't support trimming) | Avoids installing a runtime on the church PC. Faster startup on slow CPUs. G0 found the church CPU (x86-64-v1) rejects most default ReadyToRun code, so C9.3a compiles composite with the framework for `--instruction-set:x86-64`. Shipped as a per-user installer and a zip (§12.10). |
 
 Runtime settings (App project, as built): workstation (non-server) GC, `System.GC.ConserveMemory` = 5, `TieredPGO` off, `TieredCompilation` on. Per-monitor DPI awareness (v2) in `app.manifest`.
 
@@ -416,9 +416,74 @@ There is no search index file: the index is rebuilt in memory at every start (§
 
 ---
 
-## 12. Spike plan and build order
+## 12. As-built areas
 
-Moved to the appendix: the G0 spike plan and its outcome (§A.1) and the original build order (§A.2). The build followed `docs/DEVELOPMENT-PLAN.md`; `docs/TRACEABILITY.md` maps requirements to chunks and tests.
+Areas built after v0.3 that the sections above don't cover. Each follows the same rules: logic in Domain, Storage or Engine, tested headless; the App passes in anything WPF- or OS-bound; long work runs off the UI thread and posts back. The chunk plans hold the detail.
+
+### 12.1 Composition and the app shell
+
+- `App.OnStartup` (§4.3) builds one `Composition` (C2.2), the hand-written root that owns the long-lived objects: `FolderLibrary` and `LoadedLibrary`, `CatalogSearch`, the watcher, `SlideModels`, `RenderThread`, `ImageCache`, `Thumbnails`, `PreRenderWindow`, `OutputStage` and Previews, the presentation session and `OutputDriver`, the recorders (`ServiceStateRecorder`, `UsageLogRecorder`, `LastSessionRecorder`), `SecondTicker`, `ActionWaker`, editor audio and waveforms. A smoke test builds it.
+- Every Library change, our own saves and the watcher's alike, goes through `Composition.ApplyChanges`: update the search, clear the model cache, apply settings, refresh the session (LIVE-040), raise `LibraryChanged` for open windows. Editor saves call it themselves because the watcher ignores our own writes (`ApplySavedShow` and the like).
+- Screens are thin views over tested view-models: `OperatorViewModel` (Home), `CatalogViewModel`, `ServicesViewModel`, `TemplatesViewModel`, `SettingsViewModel`, and the three editor view-models. `ShowEditors`, `ServiceEditors` and `TemplateEditors` open the windows, keep one per object, and ask to save on close. Prompts go through small interfaces (`IEditorPrompts`, `IOperatorPrompts`, …) so view-models test without dialogs.
+- `OutputWindow` is placed by `OutputPlacement` from `Displays` (§7.5); `PresentingPower` holds `SetThreadExecutionState` while presenting.
+- One copy runs at a time (`SingleInstance`: a named mutex, and an event the second copy sets to bring the first to the front). The installer uses the same mutex (§12.10).
+
+### 12.2 Recovery and safety (SAFE-004..006, LIB-009; C9.1)
+
+- **Last session:** `LastSessionRecorder` (Engine) writes `last-session.json` (`LastSessionStore`, Storage) when presenting starts and stops, and on slide changes at most every 2 s. A failed write is logged and never stops presenting. A `running` flag set at start and cleared by `Composition.Dispose` tells a crash from a clean exit; after a crash the Service reopens with its slide selected and nothing presented (§4.3).
+- **Drafts:** `LeftoverDrafts` (Engine) lists drafts that differ from their Library object (deleted objects left out); Home shows a notice and re-checks when an editor closes. Each editor still offers its own draft when opened (§8.1).
+- **Exceptions:** `ErrorGuard` (App) is the UI thread's last guard: logs, marks handled, and shows a Home notice for 60 s. Background parts have their own: the watcher's `Failed` (it looks again next tick), `CuePoller`'s failure callback with a 1 s pause, the render thread's dispatcher guard (a failed render keeps the last frame), the remote's 500 answer.
+- **Library problems:** files that couldn't be loaded (unreadable, newer schema, duplicate Ids, sync conflict copies) are listed read-only in the **Library problems (N)** panel with Show in folder. No delete or merge in the app.
+
+### 12.3 Variables (VAR; C3.2)
+
+The Library holds the Variable list once in `library.json` (name, kind Text or Long text, optional choices; VAR-009), edited in Settings ▸ Variables (`VariableListEditing`). Values belong to a Service (`ServiceVariables`), filled on the Service Editor's Variables tab, which lists only Variables the Service's slides use. Long text values keep line breaks (VAR-010). Resolution substitutes values (§5.1 step 4); the Show Editor's canvas shows `{{name}}` because it resolves with no Service (VAR-003). An empty or undefined Variable is a `RenderProblem` the check reports.
+
+### 12.4 Service Templates and Placeholders (SVC-030..035; C3.3, C7.4)
+
+- **Save as Service Template** (`ServiceCopying.ToTemplate`) copies a Service, clears Variable values, and replaces a Service Template of the same name; **New Service** can start from one (`ServiceOperations.CreateFromTemplate`). Both mint new Ids and remap internal references (`IdRemapper`, §5). There is no Service Template editor (owner decision).
+- A **Placeholder** (`PlaceholderItem`, `PlaceholderSpec`) has a label and optional Kind and Category filters; the Service Editor's search enters *fill mode* with those filters locked (`ShowSearchViewModel.EnterFill`/`ExitFill`). Filling makes a Show Reference; **Clear to Placeholder** goes back. **New Show for this Service** (`ShowItems.FillWithNewShow`) fills it with a blank Show Copy that exists only in this Service. A Scripture Item with no reference also reads as a Placeholder (SCR-021).
+
+### 12.5 Tags and Slide title colors (CAT-008, SHOW-009; C10.2)
+
+- **Tags** are a Show's free words (`ShowTags`: tidied, spelling kept as first used, sorted). The search has a Tag filter that matches tags only, ignoring case and accents, and lists the tags in use (§9.2).
+- **Slide title colors:** a palette of 8 (`SlideTitleColors`), contrast-checked for white text. A slide with no chosen color gets one from its title's first word (Verse, Chorus, Bridge, …); a chosen color is stored as a palette name in `labelColor` and applies to every slide with the same title in that Show. The lists draw titles as colored chips (`TitleChip`), and the remote's cards carry the color (§10). FreeShow group colors map to the nearest palette color (§12.8).
+
+### 12.6 Audio editing and waveforms (AUD-008..012; C4.2, C5.2g)
+
+The Show Editor's Audio tab (`AudioTabViewModel`) edits the track, trim, volume and Cues through `AudioEditing` (Domain) and plays through the editors' own player (§6.5), blocked while the service's audio plays. Space taps a Cue while playing; adding the first Cue clears Skipped marks (SVC-025). `CueTimeline` is one drawn element with a time ruler and the waveform. Peaks (`WaveformPeaks`, Audio: 2,000 slices, streamed, cancellable) are read on a below-normal thread only while the tab is shown and nothing is presenting, and kept in `cache\waveforms\` (`WaveformCache`, keyed by a hash of path, size and write time).
+
+### 12.7 Fonts (SLD-021d/e, CHK-001; C10.9)
+
+Fonts are named in the Library but installed per PC. `library.json` holds a **Standard fonts** list (`LibrarySettings.StandardFonts`, edited on Settings ▸ Library through `FontListEditing`). The font menus (`FontMenu`) list the standard fonts first, marking any not installed here, then every installed font A–Z. `InstalledFonts` (App) reads `Fonts.SystemFontFamilies` once. The pre-service check's `MissingFontRule` gets an installed-font function through `CheckInput.FontInstalled` and warns once per missing font used by drawn text, Timer runs, the copyright box or list markers; the Template Editor marks a missing font under its font box. A missing font still falls back silently in rendering (WPF), which is why the check exists.
+
+### 12.8 Imports (IMP-001..003; C10.7, C10.8)
+
+- **New Show from text** (`ShowText.Parse`, Domain): blank lines split slides; a `[…]` line or a section word (Verse 1, Chorus, …) is a slide title; SongSelect's title line and `CCLI Song #` footer fill the Show's Details. `ShowFactory.FromText` builds the Show, `CatalogOperations.CreateFromText` saves it, and the Catalog's dialog previews it.
+- **FreeShow import:** `FreeShowFolder.Read` (Storage) reads a FreeShow data folder (shows, global groups, categories; unreadable files listed); `FreeShowShow.Parse` (Domain) converts one show (active layout order, group names as titles, group colors as title colors, text lines as paragraphs, optional bold and italic, metadata, the FreeShow category as a Tag); `CatalogOperations.Import` (Engine) saves the batch off the UI thread with progress, skipping titles already in the Catalog, and reports. The import window stays open and can't close mid-import.
+- Imports write ordinary Shows through the normal save path, so they must never produce a bad color or a file the editors couldn't (STATUS, C2.1a note).
+
+### 12.9 Unused media (LIB-012; C10.6)
+
+`MediaReferences` (Domain) lists every media path an object uses (backgrounds, Picture Boxes, audio, the logo, the Shows inside Show Copies and Scripture Items). `MediaFiles.List` (Storage) lists the files under `media/`. `UnusedMedia.Find` (Engine) reads every Library object file fresh, conflict copies, `library.json` and every draft on this computer included; if any file can't be read, it finds nothing rather than risk a wrong list. Settings ▸ Library ▸ **Clean up…** scans off the UI thread, shows a tick list, and moves the ticked files to the Recycle Bin (`ShellRecycleBin`, `SHFileOperation` with undo), scanning again before and after.
+
+### 12.10 Packaging and release (PLT-001, PLT-009; C9.3, C9.6)
+
+- `scripts/publish.ps1` publishes the App self-contained for win-x64 with ReadyToRun composite for x86-64-v1 (§2), then makes a zip (`Read me first.txt` plus a `ChurchSlides` folder) and, when Inno Setup 6 is installed, a setup file beside it. `-Check` imitates the old CPU (`DOTNET_EnableSSE42=0`) to count methods compiled at startup.
+- `installer/ChurchSlides.iss`: per-user (no admin) into `%LOCALAPPDATA%\Programs\ChurchSlides`, a fixed AppId so a new version updates in place (the folder is emptied first), Start menu and optional desktop shortcut, the single-instance mutex as `AppMutex`, so setup asks for a running copy to be closed first (it never closes it itself). Uninstall keeps `%LOCALAPPDATA%\ChurchSlides` and the Library.
+- One version for every assembly (`<Version>` in `Directory.Build.props`, plus the commit hash), logged at start and shown in Settings ▸ This computer (`AppVersion`). The app icon is drawn from XAML (`scripts/make-icon.ps1`).
+
+---
+
+## 13. Testing
+
+- **Headless first.** Domain, Storage, Scripture and Engine are tested test-first with xUnit, fake `IClock` and fake audio, so a whole Service morning runs in milliseconds. Test names carry the requirement ID (CLAUDE.md rule 3). One test project per assembly.
+- **Architecture tests** (`DependencyRuleTests`) enforce the dependency rule and keep WPF, Windows-only APIs and ASP.NET out of the headless assemblies.
+- **Rendering:** golden PNGs in `tests/ChurchSlides.Rendering.Tests/Golden/`, drawn headlessly by `RenderHarness` (`RenderTargetBitmap` always renders in software, so no graphics card dependence) and compared with small per-pixel and share-of-pixels tolerances. `CHURCHSLIDES_UPDATE_GOLDEN=1` rewrites them for a by-eye check; a failure writes `name.actual.png`.
+- **App:** view-models are unit tested with fake prompts; windows get smoke tests (open, render off-screen, close) and leak tests (C9.2a). Some tests use real keyboard focus or the clipboard and are occasionally flaky (STATUS Known issues).
+- **Acceptance:** `ChurchSlides.Acceptance.Tests` runs AS scenarios headless on the sample Library (AS-01, AS-02, AS-05); AS-07 runs in the Engine tests; `docs/TRACEABILITY.md` maps every AS to its tests. Hardware-bound checks are owner checklists in `docs/checklists/`.
+- **Opt-in runs**, skipped unless an environment variable is set: `BaselineRun` (`CHURCHSLIDES_BASELINE`, presents the sample for N minutes and logs figures) and `FreeShowDryRun` (`CHURCHSLIDES_FREESHOW`, converts a real FreeShow folder without saving).
+- `scripts/check.ps1` (build with warnings as errors, then every test) runs before each commit.
 
 ---
 
