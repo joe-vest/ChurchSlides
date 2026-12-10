@@ -15,6 +15,7 @@ public partial class CatalogWindow : Window
         SearchView.Chosen += () => vm.EditCommand.Execute(null);
         vm.CategoriesRequested += OpenCategories;
         vm.NewFromTextRequested += OpenNewFromText;
+        vm.ImportFreeShowRequested += OpenImportFreeShow;
         Loaded += async (_, _) =>
         {
             SearchView.FocusBox();
@@ -24,12 +25,15 @@ public partial class CatalogWindow : Window
         {
             vm.CategoriesRequested -= OpenCategories;
             vm.NewFromTextRequested -= OpenNewFromText;
+            vm.ImportFreeShowRequested -= OpenImportFreeShow;
         };
     }
 
     public CatalogViewModel ViewModel => vm;
 
     private void OpenNewFromText(NewShowFromTextViewModel dialog) => new NewShowFromTextWindow(dialog) { Owner = this }.ShowDialog();
+
+    private void OpenImportFreeShow(FreeShowImportViewModel dialog) => new FreeShowImportWindow(dialog) { Owner = this }.ShowDialog();
 
     /// <summary>The Categories dialog, following Library changes while it is open.</summary>
     private void OpenCategories()

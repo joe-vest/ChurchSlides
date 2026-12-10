@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Win32;
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
@@ -29,6 +30,12 @@ public sealed class CatalogPrompts : ICatalogPrompts
 
     public bool Confirm(string message, string action) =>
         PromptDialog.Show(Owner, message, [action, "Cancel"], withText: false).Index == 0;
+
+    public string? ChooseFolder(string title)
+    {
+        var dialog = new OpenFolderDialog { Title = title };
+        return dialog.ShowDialog(Owner) == true ? dialog.FolderName : null;
+    }
 
     public void ShowError(string message)
     {

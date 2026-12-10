@@ -62,6 +62,7 @@ public sealed class CatalogViewModel : ObservableObject
         NewSongCommand = new RelayCommand(() => New(ShowKind.Song, "New Song"));
         NewPresentationCommand = new RelayCommand(() => New(ShowKind.Presentation, "New Presentation"));
         NewFromTextCommand = new RelayCommand(NewFromText);
+        ImportFreeShowCommand = new RelayCommand(ImportFreeShow);
         EditCommand = new RelayCommand(() => WithSelected(openEditor), HasSelection);
         DuplicateCommand = new RelayCommand(() => WithSelected(Duplicate), HasSelection);
         RenameCommand = new RelayCommand(() => WithClosed(Rename), HasSelection);
@@ -85,6 +86,9 @@ public sealed class CatalogViewModel : ObservableObject
     /// <summary>New Show from text… (IMP-003): raises <see cref="NewFromTextRequested"/>, then opens the Show it made.</summary>
     public IRelayCommand NewFromTextCommand { get; }
 
+    /// <summary>Import from FreeShow… (IMP-001): raises <see cref="ImportFreeShowRequested"/>.</summary>
+    public IRelayCommand ImportFreeShowCommand { get; }
+
     /// <summary>Also double-click and Enter (decision 2).</summary>
     public IRelayCommand EditCommand { get; }
     public IRelayCommand DuplicateCommand { get; }
@@ -95,6 +99,9 @@ public sealed class CatalogViewModel : ObservableObject
 
     /// <summary>The window shows the dialog modally and returns when it has closed.</summary>
     public event Action<NewShowFromTextViewModel>? NewFromTextRequested;
+
+    /// <summary>The window shows the Import from FreeShow window modally.</summary>
+    public event Action<FreeShowImportViewModel>? ImportFreeShowRequested;
 
     /// <summary>Categories…: the window opens the dialog over a <see cref="NewCategories"/>.</summary>
     public event Action? CategoriesRequested;
@@ -122,6 +129,16 @@ public sealed class CatalogViewModel : ObservableObject
         NewFromTextRequested?.Invoke(dialog);
         if (created is { } show) openEditor(show);
     }
+
+    /// <summary>C10.8 decision 11: Category preset as New Song's; the imported Shows reach the list as our own change.</summary>
+    private void ImportFreeShow() => ImportFreeShowRequested?.Invoke(new FreeShowImportViewModel(
+        loaded.Categories,
+        NewPreset(),
+        () => prompts.ChooseFolder("Choose FreeShow's data folder"),
+        FreeShowFolder.Read,
+        operations.TitleInCatalog,
+        (shows, kind, category, progress) => operations.Import(shows, kind, category, progress),
+        log));
 
     public void OnLibraryChanged()
     {

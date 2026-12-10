@@ -52,6 +52,24 @@ public sealed class CatalogWindowTests
         window.Close();
     });
 
+    [Fact]
+    public void IMP_001_the_import_from_freeshow_window_opens_and_closes() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        using var h = new CatalogHarness();
+        FreeShowImportViewModel? dialog = null;
+        h.ViewModel.ImportFreeShowRequested += d => dialog = d;
+        h.ViewModel.ImportFreeShowCommand.Execute(null);
+        var window = new FreeShowImportWindow(dialog!) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        Assert.Empty(Find<ListView>(window).Items);
+        Assert.Equal([FreeShowImportViewModel.AllCategories], Find<ComboBox>(window).Items.Cast<string>()); // the FreeShow category filter
+
+        window.Close();
+    });
+
     private static T Find<T>(DependencyObject root)
         where T : DependencyObject => TryFind<T>(root) ?? throw new InvalidOperationException($"No {typeof(T).Name}");
 

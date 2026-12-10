@@ -108,5 +108,13 @@ internal sealed class FakeCatalogPrompts : ICatalogPrompts
         return Confirms.Dequeue();
     }
 
+    public Queue<string?> Folders { get; } = new();
+
+    public string? ChooseFolder(string title)
+    {
+        Asked.Add(title);
+        return Folders.Dequeue();
+    }
+
     public void ShowError(string message) => Errors.Add(message);
 }

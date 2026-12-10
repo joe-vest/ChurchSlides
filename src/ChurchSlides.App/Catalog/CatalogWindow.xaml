@@ -16,6 +16,7 @@
             <Button Content="New Song" Command="{Binding NewSongCommand}" />
             <Button Content="New Presentation" Command="{Binding NewPresentationCommand}" />
             <Button Content="New Show from text…" Command="{Binding NewFromTextCommand}" />
+            <Button Content="Import from FreeShow…" Command="{Binding ImportFreeShowCommand}" />
             <Button Content="Edit" Command="{Binding EditCommand}" />
             <Button Content="Duplicate" Command="{Binding DuplicateCommand}" />
             <Button Content="Rename" Command="{Binding RenameCommand}" />

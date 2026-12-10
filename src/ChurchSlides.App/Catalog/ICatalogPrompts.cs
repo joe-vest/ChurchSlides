@@ -17,5 +17,8 @@ public interface ICatalogPrompts
 
     bool Confirm(string message, string action);
 
+    /// <summary>A folder picker titled <paramref name="title"/>; null when cancelled.</summary>
+    string? ChooseFolder(string title);
+
     void ShowError(string message);
 }

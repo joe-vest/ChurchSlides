@@ -136,6 +136,51 @@ public sealed class CatalogViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task IMP_001_import_from_freeshow_puts_the_ticked_shows_in_the_catalog()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "churchslides-freeshow-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(folder, "Shows"));
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "Shows", "Fields.show"), FreeShowJson("Fields of Morning"));
+            File.WriteAllText(Path.Combine(folder, "Shows", "Doxology.show"), FreeShowJson("Doxology")); // in the sample Library
+            h.Prompts.Folders.Enqueue(folder);
+            FreeShowImportViewModel? dialog = null;
+            Vm.ImportFreeShowRequested += d => dialog = d;
+            Vm.Search.Category = Vm.Search.Categories.Single(c => c.Id == h.CategoryNamed("Welcome"));
+
+            Vm.ImportFreeShowCommand.Execute(null);
+            Assert.NotNull(dialog);
+            Assert.Equal(h.CategoryNamed("Welcome"), dialog.Category!.Id); // preset as New Song
+            await dialog.ChooseFolderAsync();
+            Assert.Equal([FreeShowImportRow.AlreadyInCatalog, null], dialog.Rows.Select(r => r.Note)); // by file name
+            dialog.TickAllCommand.Execute(null);
+            await dialog.ImportAsync();
+
+            var show = h.ShowTitled("Fields of Morning");
+            Assert.Equal(h.CategoryNamed("Welcome"), show.CategoryId);
+            Assert.Equal(["Verse"], show.Slides.Select(s => s.Label));
+            Assert.NotNull(h.Library.Shows.Load(show.Id));
+            Assert.Contains(Vm.Search.Results, r => r.ShowId == show.Id); // the list followed
+            Assert.Equal("1 imported", dialog.Status);
+            Assert.All(dialog.Rows, r => Assert.Equal(FreeShowImportRow.AlreadyInCatalog, r.Note));
+            Assert.Contains("FreeShow import: 1 imported, 0 skipped, 0 failed", h.Log);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    private static string FreeShowJson(string name) => $$"""
+        ["id", {
+          "name": "{{name}}", "settings": { "activeLayout": "L" }, "meta": {},
+          "layouts": { "L": { "slides": [ { "id": "a" } ] } },
+          "slides": { "a": { "group": "", "globalGroup": "verse", "items": [ { "lines": [ { "text": [ { "style": "", "value": "words" } ] } ] } ] } }
+        }]
+        """;
+
+    [Fact]
     public void CAT_007_edit_opens_the_selected_show()
     {
         Select("Doxology");
