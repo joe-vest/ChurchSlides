@@ -10,6 +10,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 
 | Work | Plan | Status |
 |---|---|---|
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md` | Plan agreed 2026-12-10; next: plan C11.1 in a fresh session |
 
 ## Owner checks
 
@@ -21,13 +22,16 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date. (Earlier decisions: `docs/archive/STATUS-1.1.0.md`, "Decisions log", and FRD section 2.)
 
 - 2026-12-10: documentation simplified. Live docs are FRD, ARCHITECTURE, DEVELOPMENT-PLAN (the routine), STATUS, TRACEABILITY and `checklists/RELEASE.md`; the rest is in `docs/archive/`.
+- 2026-12-10: user documentation planned (`docs/USER-DOCS-PLAN.md`): Markdown in `docs/user/`, built to HTML and shipped with the app, opened by **Help** and F1 (C11.1), offline search box, US Letter, US spelling. DEVELOPMENT-PLAN steps now include updating the user guide.
 
 ## Follow-ups
 
 Found during earlier work, out of scope there, still open. Each says what would trigger doing it.
 
 **To do when convenient**
-- **User guide** (owner, 2026-12-04): an operator and editor guide, now that coding is complete. Use the screen names exactly as the window titles and buttons show them (FRD section 3) and the UI wording rule (the UI says Show or Placeholder, never "item"). Say that Google Drive keeps each Library file's version history (right-click a file ▸ Manage versions; deleted files stay in Drive's trash for 30 days), since the app keeps none (SAFE-007). `RELEASE.md` and the archived checklists are its sources.
+- **US spelling in the app** (owner, 2026-12-10): standardize the app's own text on US spelling and wording (for example "Church CCLI licence" and "CCLI licence" become "license"; "Tick all" / "Tick none" in Unused media become "Select all" / "Select none"). Do it as a small fix with a sweep of every XAML label and message; the user guide's bold labels follow automatically through `UI-LABELS.md` (USER-DOCS-PLAN 9.6).
+- **Projector controls** (owner, 2026-12-10): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.
+- **User guide** (owner, 2026-12-04; now planned in `docs/USER-DOCS-PLAN.md`, see In progress): an operator and editor guide, now that coding is complete. Use the screen names exactly as the window titles and buttons show them (FRD section 3) and the UI wording rule (the UI says Show or Placeholder, never "item"). Say that Google Drive keeps each Library file's version history (right-click a file ▸ Manage versions; deleted files stay in Drive's trash for 30 days), since the app keeps none (SAFE-007). `RELEASE.md` and the archived checklists are its sources.
 - `LocalDataPaths.SearchIndexFile` (`cache\search.idx`) is defined but never used (there is no search snapshot). Remove it in the next code change that touches Storage.
 - `LibrarySettings.CcliReportingPeriodStart` / `End` are still in the `library.json` shape though CCLI-022 was withdrawn, and nothing reads them. Dropping them is a schema step: bundle it with the next `library.json` change.
 

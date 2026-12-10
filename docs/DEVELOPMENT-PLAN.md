@@ -38,6 +38,7 @@ A **chunk** is anything that adds a feature, changes a file shape (a schema step
 - `./scripts/check.ps1` green (build with warnings as errors, all tests). Run `/dotnet-verify` and `/dotnet-simplify` before committing, and a code review on larger chunks.
 - Update in the same commit: `docs/TRACEABILITY.md` (status and notes of the requirements touched), `docs/STATUS.md` (remove the In progress row; add follow-ups), `docs/FRD.md` if requirements changed (and its version line), `docs/ARCHITECTURE.md` if the design changed.
 - For UI changes, add lines to `docs/checklists/RELEASE.md` part 2 for what only a person can judge, and list them for the owner to try.
+- If users would see the change (a label, a step, a rule), update the user guide topics in `docs/user/` whose `covers` names the requirement IDs touched (search for the ID), and retake screenshots of changed screens (`docs/USER-DOCS-PLAN.md` section 8).
 - Commit with the chunk ID and requirement IDs in the message.
 
 When a chunk is done its plan stays in `docs/plans/` until the next release, then moves to `docs/archive/plans/` (section 4).
@@ -49,6 +50,7 @@ A **small fix** corrects behavior that doesn't match the FRD or ARCHITECTURE, or
 1. Write a failing test that shows the problem (named with the requirement ID), then fix it. For a purely visual fix, say how it was checked.
 2. `./scripts/check.ps1`, `/dotnet-verify`, `/dotnet-simplify`.
 3. Commit with the requirement ID in the message (`Fix: … (LIVE-040)`). Update TRACEABILITY only if a status or note changes.
+   If users would see the change, update the user guide topics that cover the requirement ID in the same commit.
 4. If it came from STATUS Follow-ups or Known issues, remove that line.
 
 If a fix turns out to need a design choice, a new requirement or more than one area, stop and make it a chunk.
@@ -81,5 +83,7 @@ Claude can build and run tests but can't casually look at a WPF window. Three to
 | `docs/DEVELOPMENT-PLAN.md` | This routine | When the routine changes |
 | `docs/plans/Cx.y.md` | Plans for chunks since the last release | Per chunk |
 | `docs/checklists/RELEASE.md` | Manual checks before a release and at church | When a UI change adds something to check |
+| `docs/USER-DOCS-PLAN.md` | What the user guide is, how it is written and kept current | When the guide's structure or writing routine changes |
+| `docs/user/` | The user guide (Markdown; built into HTML and shipped with the app) | With every change users would see |
 | `docs/install/Read me first.txt` | Install and update steps, shipped in the zip | When installing changes |
 | `docs/archive/` | History to 1.1.0; read only when a code comment or question points there | Not edited |
