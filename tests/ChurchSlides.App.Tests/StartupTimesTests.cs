@@ -1,6 +1,6 @@
 namespace ChurchSlides.App.Tests;
 
-/// <summary>The startup line (C9.2 decision 2), from process start.</summary>
+/// <summary>The startup line (C9.2 decision 2, C9.3 decision 1), from process start.</summary>
 public sealed class StartupTimesTests
 {
     [Fact]
@@ -8,7 +8,7 @@ public sealed class StartupTimesTests
     {
         var now = TimeSpan.Zero;
         var lines = new List<string>();
-        var times = new StartupTimes(() => now, lines.Add);
+        var times = new StartupTimes(() => now, () => 1592, lines.Add);
 
         now = TimeSpan.FromSeconds(0.12);
         times.Mark(StartupPhase.Settings);
@@ -22,6 +22,22 @@ public sealed class StartupTimesTests
         now = TimeSpan.FromSeconds(9);
         times.Mark(StartupPhase.MainWindow); // a second render is not startup
 
-        Assert.Equal(["Startup 2.4 s: settings 0.1 s, Library 0.6 s, Home 2.4 s, Output 2.4 s."], lines);
+        Assert.Equal(["Startup 2.4 s, 1,592 methods compiled: settings 0.1 s, Library 0.6 s, Home 2.4 s, Output 2.4 s."], lines);
+    }
+
+    [Fact]
+    public void PLT_002_method_count_is_read_when_the_line_is_written()
+    {
+        var count = 10;
+        var lines = new List<string>();
+        var times = new StartupTimes(() => TimeSpan.FromSeconds(1), () => count, lines.Add);
+
+        times.Mark(StartupPhase.Settings);
+        times.Mark(StartupPhase.Library);
+        times.Mark(StartupPhase.MainWindow);
+        count = 840;
+        times.Mark(StartupPhase.Output);
+
+        Assert.Contains("840 methods compiled", Assert.Single(lines), StringComparison.Ordinal);
     }
 }

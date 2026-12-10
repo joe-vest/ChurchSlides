@@ -60,12 +60,12 @@ public partial class App : Application
             a.SetObserved();
         };
         AppDomain.CurrentDomain.UnhandledException += (_, a) => log.Write($"Fatal exception: {a.ExceptionObject}");
-        log.Write("Starting");
+        log.Write($"Starting ChurchSlides {AppVersion.Current}"); // PLT-001 (C9.3 decision 6)
 
         DateTime started;
         using (var process = Process.GetCurrentProcess())
             started = process.StartTime;
-        var startup = new StartupTimes(() => DateTime.Now - started, log.Write); // PLT-002 (C9.2 decision 2)
+        var startup = new StartupTimes(() => DateTime.Now - started, () => System.Runtime.JitInfo.GetCompiledMethodCount(), log.Write); // PLT-002 (C9.2 decision 2, C9.3 decision 1)
         var folder = LibraryPrompt.Resolve(new LocalSettingsStore(paths), log, paths.BibleCacheFolder);
         if (folder is null)
         {

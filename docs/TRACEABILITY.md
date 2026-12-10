@@ -4,15 +4,15 @@ Generated from docs/FRD.md in C0.1. Update the Status column (todo / done / part
 
 | ID | Priority | Chunk | Status |
 |---|---|---|---|
-| PLT-001 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church's Windows 10 22H2; the product is checked again at C9.4) |
-| PLT-002 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church PC, which has an old GeForce 8400 GS, not integrated graphics; the product is checked again at C9.2; C9.2a: the startup line, StartupTimesTests.PLT_002_*; figures from the church visit in C9.2b) |
+| PLT-001 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church's Windows 10 22H2; the product is checked again at C9.4; C9.3a: version stamp 0.9.0 in the log and Settings ▸ This computer, AppVersionTests.PLT_001_*, SettingsViewModelTests.PLT_001_*; self-contained win-x64 publish, scripts/publish.ps1) |
+| PLT-002 | MUST | C0.2-C0.4 | partial (G0: the spike runs on the church PC, which has an old GeForce 8400 GS, not integrated graphics; the product is checked again at C9.2; C9.2a: the startup line, StartupTimesTests.PLT_002_*; figures from the church visit in C9.2b; C9.3a: methods compiled in the startup line, StartupTimesTests.PLT_002_*, ReadyToRun composite for x86-64-v1, publish.ps1 -Check imitates the old CPU) |
 | PLT-003 | MUST | C0.2-C0.4 | done (G0: .NET 10 and WPF confirmed on the target machine, docs/SPIKE-RESULTS.md) |
 | PLT-004 | MUST NOT | C0.2-C0.4 | todo |
 | PLT-005 | SHOULD | C9.2 | partial (C2.1b: byte-capped image and thumbnail caches, ImageCacheTests.PLT_005_*; C2.2b: Output groups release their bitmaps, so only the pre-render window holds slides; measured with a real Service in C9.2; C9.2a: disk cache sweep (CacheSweepTests.PLT_005_*), leak tests (LeakTests.PLT_005_*), working-set peak in the presenting summary (PresentingFiguresTests.PLT_005_*), development-PC baseline (BaselineRun); church figures in C9.2b) |
 | PLT-006 | SHOULD | C9.2 | partial (C2.1b: PreRenderWindow holds current, next and previous renders, made on the render thread; C2.2b: OutputStage swaps held bitmaps, newest Show wins, resident next slide, OutputStageTests.PLT_006_*, swap time logged; measured on the Output in C9.2; C9.2a: swap p50/p95/max in the presenting summary, only swaps over 100 ms logged one by one, PresentingFiguresTests.PLT_006_*, CompositionTests.PLT_006_*; church figures in C9.2b) |
 | PLT-007 | MUST | C9.2 | partial (C5.1b: Timer slots redrawn alone; C9.2a: the slowest Timer redraw in the presenting summary, PresentingFiguresTests.PLT_007_*; by eye at church, docs/checklists/C9.2.md, C9.2b) |
 | PLT-008 | MUST | C0.2-C0.4 | done (G0, 2026-11-29: docs/SPIKE-RESULTS.md) |
-| PLT-009 | MUST | C0.2-C0.4 | todo |
+| PLT-009 | MUST | C0.2-C0.4 | partial (C9.3a: self-contained win-x64 zip from scripts/publish.ps1, nothing to download to install or run it; started offline on a PC with no .NET by the owner, docs/checklists/C9.3a.md; release in C9.3b) |
 | LIB-001 | MUST | C1.3 | done (C1.3b: LocalSettings.LibraryPath; C2.6b: Settings, This computer tab, SettingsViewModelTests.LIB_001_*) |
 | LIB-002 | MUST | C1.3 | done |
 | LIB-003 | MUST | C1.3 | partial (types, file format, no absolute paths in saved files; C2.6a: MediaFiles.Import copies into media/, MediaFilesTests.LIB_003_*; C2.6b: the logo is copied in at Save, SettingsViewModelTests.LIB_003_*; C3.1b: a Template background image is copied in at Save, TemplateEditorViewModelTests.LIB_003_*; C7.1b: a Bible's XML is copied in and its record holds no path, BibleFilesTests.LIB_003_*; C10.6: the clean-up reads and deletes only Library-relative paths under media/) |

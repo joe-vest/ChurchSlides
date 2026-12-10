@@ -5,13 +5,29 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- C9.3 decision 7: made by scripts/make-icon.ps1 from ChurchSlides.ico.xaml (which is not a page of the app). -->
+    <ApplicationIcon>ChurchSlides.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Page Remove="ChurchSlides.ico.xaml" />
+    <None Include="ChurchSlides.ico.xaml" />
+  </ItemGroup>
 
   <!-- Runtime settings for old hardware (ARCH 2): workstation GC that gives memory back, quick startup. -->
   <PropertyGroup>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <TieredCompilation>true</TieredCompilation>
     <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <!-- Published builds (scripts/publish.ps1, C9.3 decision 3): precompiled for the church PC's CPU (E5400, x86-64-v1;
+       S7: it rejects most code built for the default target). Composite with the framework, since the build is
+       self-contained. Crossgen2 10 spells the v1 group "x86-64" (crossgen2 -help); "-Plain" turns this off. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishReadyToRunComposite>true</PublishReadyToRunComposite>
+    <PublishReadyToRunCrossgen2ExtraArgs>--instruction-set:x86-64</PublishReadyToRunCrossgen2ExtraArgs>
   </PropertyGroup>
 
   <ItemGroup>

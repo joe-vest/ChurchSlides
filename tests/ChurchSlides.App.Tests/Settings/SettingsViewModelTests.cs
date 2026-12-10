@@ -17,6 +17,9 @@ public sealed class SettingsViewModelTests : IDisposable
     public void Dispose() => h.Dispose();
 
     [Fact]
+    public void PLT_001_settings_this_computer_shows_the_version() => Assert.Equal(AppVersion.Current, Vm.Version);
+
+    [Fact]
     public void CCLI_001_LIB_001_the_form_opens_with_the_current_values_and_save_is_off_until_something_changes()
     {
         Assert.Equal(CanvasAspect.Ratio16x10, Vm.Canvas);

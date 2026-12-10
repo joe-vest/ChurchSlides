@@ -1,0 +1,22 @@
+<!-- The app icon's source (C9.3 decision 7): a cream slide with a navy edge and three lines of text, the church slide
+     colours. 256 x 256 units on a 16-unit grid, so every edge and line is a whole pixel at 16 px.
+     scripts/make-icon.ps1 renders it to ChurchSlides.ico at 16, 24, 32, 48 and 256 px. -->
+<DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <DrawingImage.Drawing>
+        <DrawingGroup>
+            <!-- Fixes the drawing's bounds to the whole 256 x 256 square. -->
+            <GeometryDrawing Brush="Transparent" Geometry="M0,0 H256 V256 H0 Z" />
+            <GeometryDrawing Brush="#0B2545">
+                <GeometryDrawing.Geometry>
+                    <RectangleGeometry Rect="0,48,256,176" RadiusX="20" RadiusY="20" />
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#F4ECD8">
+                <GeometryDrawing.Geometry>
+                    <RectangleGeometry Rect="16,64,224,144" RadiusX="6" RadiusY="6" />
+                </GeometryDrawing.Geometry>
+            </GeometryDrawing>
+            <GeometryDrawing Brush="#0B2545" Geometry="M48,96 H208 V112 H48 Z M64,128 H192 V144 H64 Z M48,160 H208 V176 H48 Z" />
+        </DrawingGroup>
+    </DrawingImage.Drawing>
+</DrawingImage>

@@ -327,6 +327,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.ColumnSpan="2" Text="Only for this computer." Foreground="#5F6368" Margin="0,0,0,8" />
@@ -355,6 +356,10 @@
                         </StackPanel>
                         <TextBlock Text="{Binding RemoteStatusText}" Foreground="#5F6368" TextWrapping="Wrap" />
                     </StackPanel>
+
+                    <!-- Version (PLT-001, C9.3 decision 6): read only. -->
+                    <TextBlock Grid.Row="4" Text="Version" Style="{StaticResource Label}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Version, Mode=OneTime}" Margin="0,6" VerticalAlignment="Center" />
                 </Grid>
             </TabItem>
         </TabControl>
