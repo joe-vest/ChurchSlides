@@ -10,7 +10,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 
 | Work | Plan | Status |
 |---|---|---|
-| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md` | Plan agreed 2026-12-10; next: plan C11.1 in a fresh session |
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | Plan agreed 2026-12-10; C11.1 plan agreed 2026-12-10 (`docs/plans/C11.1.md`, split C11.1a/b); next: execute C11.1a in a fresh session |
 
 ## Owner checks
 
