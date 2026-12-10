@@ -88,7 +88,7 @@ public sealed class ShowEditors : IDisposable
     {
         var prompts = new WindowPrompts(owner);
         var vm = new ShowEditorViewModel(target, composition.Loaded, prompts, composition.ThumbnailAsync, slideIndex, composition.ImportImage, composition.AudioTools(), composition.ScriptureEditing(), composition.Search.Tags);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu);
         prompts.Owner = window;
         window.Show();
         return window;

@@ -68,8 +68,8 @@ public sealed class TemplateEditors : IDisposable
         }
 
         var prompts = new TemplatePrompts(owner);
-        var vm = new TemplateEditorViewModel(session, composition.Templates(IsOpen), composition.Loaded, prompts);
-        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log);
+        var vm = new TemplateEditorViewModel(session, composition.Templates(IsOpen), composition.Loaded, prompts, composition.InstalledFonts);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu);
         prompts.Owner = window;
         window.Closed += (_, _) =>
         {

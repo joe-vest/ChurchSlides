@@ -37,6 +37,9 @@ internal sealed class TemplatesHarness : IDisposable
     public TemplatesViewModel ViewModel { get; }
     public FakeCatalogPrompts Prompts { get; } = new();
     public FakeTemplatePrompts EditorPrompts { get; } = new();
+
+    /// <summary>This computer's fonts: every font the sample Templates use, and Georgia.</summary>
+    public InstalledFonts Installed => new([.. Loaded.Templates.SelectMany(t => t.Boxes).Select(b => b.Defaults.FontFamily), "Georgia"]);
     public FakeClock Clock { get; } = new();
     public HashSet<Id<Template>> OpenInEditor { get; } = [];
     public List<Id<Template>> Opened { get; } = [];
@@ -52,7 +55,7 @@ internal sealed class TemplatesHarness : IDisposable
     {
         var session = TemplateEditSession.Open(Library, Loaded, Drafts, Named(name).Id, Clock, OnSaved, out var problem)
             ?? throw new InvalidOperationException(problem);
-        return new TemplateEditorViewModel(session, Operations, Loaded, EditorPrompts);
+        return new TemplateEditorViewModel(session, Operations, Loaded, EditorPrompts, Installed);
     }
 
     /// <summary>A small PNG outside the Library folder, for Choose image.</summary>

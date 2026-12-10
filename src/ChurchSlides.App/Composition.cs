@@ -364,6 +364,9 @@ public sealed class Composition : IDisposable
     /// <summary>The fonts this computer has (C10.9 decision 3), read the first time they're needed and kept.</summary>
     public InstalledFonts InstalledFonts => installedFonts.Value;
 
+    /// <summary>The editors' font menu as it stands now (SLD-021e): the Library's standard fonts, then this computer's.</summary>
+    public IReadOnlyList<FontMenuItem> FontMenu() => Editing.FontMenu.Build(Loaded.Settings.StandardFonts, InstalledFonts);
+
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
     public RenderModel? ModelFor(SlideRef slide) => Session is { } session ? models.For(session.State, slide) : null;
 

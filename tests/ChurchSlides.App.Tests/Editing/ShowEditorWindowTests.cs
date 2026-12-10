@@ -57,7 +57,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var prompts = new FakePrompts();
         var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
         window.Show();
         var editor = Assert.Single(FindAll<SlideTextEditor>(window));
         Dispatching.Until(() => editor.IsVisible);
@@ -92,7 +92,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var prompts = new FakePrompts();
         var vm = new ShowEditorViewModel(new CatalogShowTarget(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!), composition.Loaded, prompts, tagsInUse: composition.Search.Tags);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
         window.Show();
         FindAll<TabItem>(window).Single(t => (string)t.Header == "Details").IsSelected = true;
         var box = (TextBox)window.FindName("TagBox");
@@ -124,7 +124,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var prompts = new FakePrompts();
         var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log)
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu)
         {
             Left = -20000,
             Top = -20000,
@@ -166,7 +166,7 @@ public sealed class ShowEditorWindowTests : IDisposable
             ItemIndex = 1, // Welcome
         };
         var target = Assert.IsType<SlideEditOpening.ServiceCopy>(services.EditSlides()).Target;
-        var window = new ShowEditorWindow(new ShowEditorViewModel(target, composition.Loaded, new FakePrompts()), composition.RenderThread, composition.Images, log)
+        var window = new ShowEditorWindow(new ShowEditorViewModel(target, composition.Loaded, new FakePrompts()), composition.RenderThread, composition.Images, log, composition.FontMenu)
         {
             Left = -20000,
             Top = -20000,
@@ -199,7 +199,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var prompts = new FakePrompts();
         var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log)
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu)
         {
             Left = -20000,
             Top = -20000,
@@ -245,7 +245,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var prompts = new FakePrompts();
         var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.ServiceCountdownId, out _)!, composition.Loaded, prompts);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
         Assert.Equal(["⏵ 8 s", "⏵ 8 s", "⚡"], vm.Slides.Select(r => r.ActionMark)); // the slide list's marks (decision 12)
@@ -286,7 +286,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var prompts = new FakePrompts();
         var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.SermonOutlineId, out _)!, composition.Loaded, prompts);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
         window.Show();
         Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
         var overlay = (Canvas)window.FindName("Overlay");
@@ -322,7 +322,7 @@ public sealed class ShowEditorWindowTests : IDisposable
         var song = composition.Loaded.Shows.Single(s => s.Title == "River of Grace"); // three Cues; its MP3 is not in the sample
         var tools = new EditorAudioTools(composition.AudioTools()!.Player, _ => fileThere ? TimeSpan.FromMinutes(4) : null, composition.ImportAudio);
         var vm = new ShowEditorViewModel(composition.EditShow(song.Id, out _)!, composition.Loaded, new FakePrompts(), audio: tools);
-        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
         window.Show();
         var tabs = (TabControl)window.FindName("Tabs");
         tabs.SelectedItem = window.FindName("AudioTab");

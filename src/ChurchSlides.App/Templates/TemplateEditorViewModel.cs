@@ -45,7 +45,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
     [
         nameof(Template), nameof(TemplateId), nameof(IsDirty), nameof(Title), nameof(Aspect), nameof(SelectedBoxIndex), nameof(SelectedBox),
         nameof(IsPictureSelected), nameof(IsTextBoxSelected), nameof(SelectedName), nameof(PictureFit),
-        nameof(X), nameof(Y), nameof(Width), nameof(Height), nameof(FontFamily), nameof(FontSize), nameof(ColorHex), nameof(Bold),
+        nameof(X), nameof(Y), nameof(Width), nameof(Height), nameof(FontFamily), nameof(FontNote), nameof(FontSize), nameof(ColorHex), nameof(Bold),
         nameof(Italic), nameof(HAlign), nameof(VAlign), nameof(LineSpacing), nameof(Shadow), nameof(ShadowColor),
         nameof(Outline), nameof(OutlineColor), nameof(OutlineWidth), nameof(IsCopyrightBox), nameof(BackgroundIsImage),
         nameof(BackgroundDescription), nameof(BackgroundColor), nameof(BackgroundFit), nameof(PreviewImageFile), nameof(PreviewModel),
@@ -56,6 +56,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
     private readonly TemplateOperations operations;
     private readonly LoadedLibrary library;
     private readonly ITemplateEditorPrompts prompts;
+    private readonly InstalledFonts installedFonts;
     private readonly UndoHistory<EditorState, Selection> history = new(UndoSteps, Key);
     private IReadOnlyList<TemplateBoxRow> boxes = [];
     private string? pendingImage;
@@ -65,12 +66,14 @@ public sealed class TemplateEditorViewModel : ObservableObject
     private string? elsewhereNotice;
     private string? baseline;
 
-    public TemplateEditorViewModel(TemplateEditSession session, TemplateOperations operations, LoadedLibrary library, ITemplateEditorPrompts prompts)
+    public TemplateEditorViewModel(TemplateEditSession session, TemplateOperations operations, LoadedLibrary library, ITemplateEditorPrompts prompts,
+        InstalledFonts installedFonts)
     {
         this.session = session;
         this.operations = operations;
         this.library = library;
         this.prompts = prompts;
+        this.installedFonts = installedFonts;
         draftNotice = EditorFlows.OfferDraft(session, prompts, session.Draft.Name, "Template");
         StartOver();
     }
@@ -233,6 +236,9 @@ public sealed class TemplateEditorViewModel : ObservableObject
             if (!string.IsNullOrWhiteSpace(value)) SetDefaults(Defaults with { FontFamily = value.Trim() });
         }
     }
+
+    /// <summary>Beside the font box when the selected box's font isn't on this computer (SLD-021e, C10.9 decision 7); else null.</summary>
+    public string? FontNote => installedFonts.Contains(FontFamily) ? null : "⚠ Not installed on this computer";
 
     /// <summary>Points of a 1080-line screen, stored as a fraction of the canvas height (96 ↔ 0.0889).</summary>
     public double FontSize

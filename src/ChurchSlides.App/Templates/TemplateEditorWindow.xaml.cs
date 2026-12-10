@@ -34,7 +34,7 @@ public partial class TemplateEditorWindow : Window
     private RenderModel? pictureModel;
     private bool syncing;
 
-    public TemplateEditorWindow(TemplateEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log)
+    public TemplateEditorWindow(TemplateEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log, Func<IReadOnlyList<FontMenuItem>> fontMenu)
     {
         InitializeComponent();
         this.vm = vm;
@@ -43,7 +43,7 @@ public partial class TemplateEditorWindow : Window
         this.log = log;
         DataContext = vm;
 
-        FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        FontMenu.Attach(FontBox, fontMenu); // SLD-021e
         SizeBox.ItemsSource = FontSizeSteps.Sizes;
         FitBox.ItemsSource = Enum.GetValues<BackgroundFit>().Select(f => new EditorChoice<BackgroundFit>(f, f.ToString())).ToList();
         PictureFitBox.ItemsSource = FitBox.ItemsSource;
@@ -254,7 +254,7 @@ public partial class TemplateEditorWindow : Window
 
     private void OnFontChosen(object? sender, EventArgs e)
     {
-        if (!syncing && FontBox.SelectedItem is string family) vm.FontFamily = family;
+        if (!syncing && FontMenu.Chosen(FontBox) is { } family) vm.FontFamily = family;
     }
 
     private void OnFontKey(object sender, KeyEventArgs e)

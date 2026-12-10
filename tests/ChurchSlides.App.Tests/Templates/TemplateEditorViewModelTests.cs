@@ -91,6 +91,22 @@ public sealed class TemplateEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SLD_021e_template_editor_notes_a_box_font_not_installed() => Run("Hymns", vm =>
+    {
+        Assert.Null(vm.FontNote); // the sample's fonts are installed in the harness
+
+        vm.FontFamily = "Gill Sans";
+        Assert.Equal("⚠ Not installed on this computer", vm.FontNote);
+
+        vm.FontFamily = vm.Template.Boxes[1].Defaults.FontFamily.ToUpperInvariant(); // matched ignoring case
+        Assert.Null(vm.FontNote);
+
+        vm.FontFamily = "Gill Sans";
+        vm.Undo();
+        Assert.Null(vm.FontNote);
+    });
+
+    [Fact]
     public void TPL_001_selecting_another_box_shows_its_fields() => Run("Hymns", vm =>
     {
         vm.SelectedBoxIndex = 1;

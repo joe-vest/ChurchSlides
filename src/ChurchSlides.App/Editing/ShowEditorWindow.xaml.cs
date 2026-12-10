@@ -43,7 +43,7 @@ public partial class ShowEditorWindow : Window
     private bool syncing;
     private int menuSlide = -1;
 
-    public ShowEditorWindow(ShowEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log)
+    public ShowEditorWindow(ShowEditorViewModel vm, RenderThread thread, ImageCache images, FileLog log, Func<IReadOnlyList<FontMenuItem>> fontMenu)
     {
         InitializeComponent();
         this.vm = vm;
@@ -53,7 +53,7 @@ public partial class ShowEditorWindow : Window
         DataContext = vm;
         BuildTitleColorMenu();
 
-        FontBox.ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        FontMenu.Attach(FontBox, fontMenu); // SLD-021e
         SizeBox.ItemsSource = FontSizeSteps.Sizes;
         HAlignBox.ItemsSource = new[] { "Align: Template", "Left", "Center", "Right" };
         VAlignBox.ItemsSource = new[] { "Vertical: Template", "Top", "Middle", "Bottom" };
@@ -397,7 +397,7 @@ public partial class ShowEditorWindow : Window
 
     private void OnFontChosen(object? sender, EventArgs e)
     {
-        if (!syncing && FontBox.SelectedItem is string family) Do(() => editor.SetFontFamily(family));
+        if (!syncing && FontMenu.Chosen(FontBox) is { } family) Do(() => editor.SetFontFamily(family));
     }
 
     private void OnFontKey(object sender, KeyEventArgs e)

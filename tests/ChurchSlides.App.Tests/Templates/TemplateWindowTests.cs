@@ -65,8 +65,8 @@ public sealed class TemplateWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(System.IO.Path.Combine(root, "Local")), System.IO.Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var hymns = composition.Loaded.Templates.Single(t => t.Name == "Hymns").Id;
         var fake = new FakeTemplatePrompts();
-        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake);
-        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log)
+        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake, composition.InstalledFonts);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu)
         {
             Left = -20000,
             Top = -20000,
@@ -103,8 +103,8 @@ public sealed class TemplateWindowTests : IDisposable
         using var composition = new Composition(new LocalDataPaths(System.IO.Path.Combine(root, "Local")), System.IO.Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
         var hymns = composition.Loaded.Templates.Single(t => t.Name == "Hymns").Id;
         var fake = new FakeTemplatePrompts();
-        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake);
-        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log) { Left = -20000, Top = -20000, ShowActivated = false };
+        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake, composition.InstalledFonts);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
         window.Show();
         Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
 

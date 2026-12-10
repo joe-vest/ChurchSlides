@@ -138,6 +138,18 @@
                 <TextBlock Text="Text defaults" Style="{StaticResource Heading}" />
                 <ComboBox x:Name="FontBox" IsEditable="True" IsTextSearchEnabled="True" ToolTip="Font" Margin="0,2"
                           DropDownClosed="OnFontChosen" KeyDown="OnFontKey" LostKeyboardFocus="OnFontLostFocus" />
+                <!-- SLD-021e, C10.9 decision 7: the box's font isn't on this computer. -->
+                <TextBlock Text="{Binding FontNote}" Foreground="#FDD663" Margin="0,2" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding FontNote}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <StackPanel Orientation="Horizontal" Margin="0,4">
                     <ComboBox x:Name="SizeBox" Width="70" IsEditable="True" ToolTip="Size (points of a 1080-line screen)"
                               DropDownClosed="OnSizeChosen" KeyDown="OnSizeKey" LostKeyboardFocus="OnSizeLostFocus" />
