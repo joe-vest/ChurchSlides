@@ -1,6 +1,8 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
+using ChurchSlides.Domain.Import;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Text;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
 using static ChurchSlides.Engine.Tests.TestLibrary;
@@ -166,7 +168,7 @@ public sealed class CatalogOperationsTests : IDisposable
     [Fact]
     public void LIB_006_a_file_changed_between_loading_and_saving_gives_changed_elsewhere()
     {
-        var racing = new RacingLibrary(lib.Library, () => lib.Elsewhere(Show(1, 1) with { Title = "Theirs" }));
+        var racing = new WrappedLibrary(lib.Library, shows => new RacingShows(shows, () => lib.Elsewhere(Show(1, 1) with { Title = "Theirs" })));
 
         Assert.IsType<CatalogResult.ChangedElsewhere>(New(racing).Rename(I<Show>(1), "Mine"));
 
@@ -295,11 +297,11 @@ public sealed class CatalogOperationsTests : IDisposable
         Assert.Empty(changes);
     }
 
-    /// <summary>Runs <c>race</c> right after the first Show load, as if another PC saved in between.</summary>
-    private sealed class RacingLibrary(FolderLibrary inner, Action race) : ILibrary
+    /// <summary>The Library with its Show repository wrapped.</summary>
+    private sealed class WrappedLibrary(FolderLibrary inner, Func<IObjectRepository<Show>, IObjectRepository<Show>> wrap) : ILibrary
     {
         public LibraryLayout Layout => inner.Layout;
-        public IObjectRepository<Show> Shows { get; } = new RacingShows(inner.Shows, race);
+        public IObjectRepository<Show> Shows { get; } = wrap(inner.Shows);
         public IObjectRepository<Service> Services => inner.Services;
         public IObjectRepository<Template> Templates => inner.Templates;
         public IObjectRepository<ServiceTemplate> ServiceTemplates => inner.ServiceTemplates;
@@ -309,6 +311,7 @@ public sealed class CatalogOperationsTests : IDisposable
         public ISingletonRepository<LibrarySettings> Settings => inner.Settings;
     }
 
+    /// <summary>Runs <c>race</c> right after the first Show load, as if another PC saved in between.</summary>
     private sealed class RacingShows(IObjectRepository<Show> inner, Action race) : IObjectRepository<Show>
     {
         private Action? pending = race;
@@ -325,5 +328,133 @@ public sealed class CatalogOperationsTests : IDisposable
         public IReadOnlyList<LoadedFile<Show>> LoadAll() => inner.LoadAll();
         public SaveResult Save(Show value, FileStamp? expected) => inner.Save(value, expected);
         public SaveResult Delete(Id<Show> id, FileStamp? expected) => inner.Delete(id, expected);
+    }
+
+    /// <summary>Refuses to save a Show with one title, as a full disk would.</summary>
+    private sealed class FailingShows(IObjectRepository<Show> inner, string title) : IObjectRepository<Show>
+    {
+        public LoadedFile<Show>? Load(Id<Show> id) => inner.Load(id);
+        public IReadOnlyList<LoadedFile<Show>> LoadAll() => inner.LoadAll();
+        public SaveResult Save(Show value, FileStamp? expected) =>
+            value.Title == title ? new SaveResult(SaveOutcome.IoFailed, Error: "The disk is full.") : inner.Save(value, expected);
+        public SaveResult Delete(Id<Show> id, FileStamp? expected) => inner.Delete(id, expected);
+    }
+
+    // ---- FreeShow import (C10.8a; IMP-001) ------------------------------------------------------
+
+    private static FreeShowShow Free(string title, string? category = "EasyWorship") =>
+        new(title, category, [new ImportedSlide("Verse 1", null, false, RichTextEdit.FromPlainText("words")), new ImportedSlide("Chorus", null, true, RichText.Empty)], null);
+
+    [Fact]
+    public async Task IMP_001_import_saves_each_show_and_reports_once()
+    {
+        var before = Files();
+        var progress = new List<int>();
+
+        var result = await catalog.Import([Free("Alpha"), Free("Beta")], ShowKind.Song, Worship, new SyncProgress(progress.Add));
+
+        Assert.Equal(2, result.Imported.Count);
+        Assert.Empty(result.Skipped);
+        Assert.Empty(result.Failed);
+        Assert.Equal(["Alpha", "Beta"], result.Imported.Select(id => OnDisk(id)!.Title));
+        Assert.Equal(result.Imported.Select(id => id + ".json").Order(), WrittenSince(before).Order());
+        Assert.All(result.Imported, id => Assert.NotNull(loaded.FindShow(id)));
+        var alpha = OnDisk(result.Imported[0])!;
+        Assert.Equal(["Verse 1", "Chorus"], alpha.Slides.Select(s => s.Label));
+        Assert.True(alpha.Slides[1].SkippedByDefault);
+        Assert.Equal("words", alpha.Slides[0].TextBoxes.Single(b => b.TemplateBoxName == "Body").Content.ToPlainText());
+        var change = Assert.Single(changes);
+        Assert.True(change.IsOwn);
+        Assert.True(change.Shows.SetEquals(result.Imported));
+        Assert.Equal([1, 2], progress);
+    }
+
+    [Fact]
+    public async Task IMP_001_a_title_already_in_the_catalog_is_skipped()
+    {
+        Assert.True(catalog.TitleInCatalog(" show 1 "));
+        Assert.False(catalog.TitleInCatalog("Show 9"));
+
+        var result = await catalog.Import([Free("SHOW 1 "), Free("New")], ShowKind.Song, Worship);
+
+        Assert.Equal(["SHOW 1"], result.Skipped);
+        Assert.Equal("New", OnDisk(Assert.Single(result.Imported))!.Title);
+        Assert.Single(loaded.Shows, s => s.Title.Equals("Show 1", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task IMP_001_two_shows_with_one_title_in_a_batch_import_once()
+    {
+        var result = await catalog.Import([Free("Twice"), Free("twice")], ShowKind.Song, Worship);
+
+        Assert.Single(result.Imported);
+        Assert.Equal(["twice"], result.Skipped);
+        Assert.True(catalog.TitleInCatalog("Twice"));
+    }
+
+    [Fact]
+    public async Task IMP_001_a_show_with_no_slides_is_skipped()
+    {
+        var result = await catalog.Import([Free("Empty") with { Slides = [] }], ShowKind.Song, Worship);
+
+        Assert.Empty(result.Imported);
+        Assert.Equal(["Empty"], result.Skipped);
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public async Task IMP_001_a_failed_save_is_reported_and_the_rest_carry_on()
+    {
+        var failing = New(new WrappedLibrary(lib.Library, shows => new FailingShows(shows, "Bad")));
+
+        var result = await failing.Import([Free("Bad"), Free("Good")], ShowKind.Song, Worship);
+
+        var failure = Assert.Single(result.Failed);
+        Assert.Equal("Bad", failure.Title);
+        Assert.Contains("disk is full", failure.Message, StringComparison.Ordinal);
+        Assert.Equal("Good", OnDisk(Assert.Single(result.Imported))!.Title);
+        Assert.False(failing.TitleInCatalog("Bad"));
+        Assert.True(Assert.Single(changes).Shows.SetEquals(result.Imported));
+    }
+
+    [Theory]
+    [InlineData(ShowKind.Song, CopyrightPlacement.FirstSlide)]
+    [InlineData(ShowKind.Presentation, CopyrightPlacement.None)]
+    public async Task IMP_001_kind_and_category_come_from_the_batch(ShowKind kind, CopyrightPlacement placement)
+    {
+        var result = await catalog.Import([Free("One")], kind, CategoryId);
+
+        var show = OnDisk(Assert.Single(result.Imported))!;
+        Assert.Equal(kind, show.Kind);
+        Assert.Equal(CategoryId, show.CategoryId);
+        Assert.Equal(placement, show.CopyrightPlacement);
+        Assert.Null(show.DefaultTemplateId);
+    }
+
+    [Fact]
+    public async Task IMP_001_CAT_008_imported_shows_carry_the_category_tag()
+    {
+        var tagged = Show(5, 1) with { Title = "Tagged", Tags = ["easyworship"] };
+        lib.Elsewhere(tagged);
+        loaded.Put(tagged);
+
+        var result = await catalog.Import([Free("A"), Free("B", "Songs with Audio"), Free("C", null)], ShowKind.Song, Worship);
+
+        Assert.Equal([["easyworship"], ["Songs with Audio"], []], result.Imported.Select(id => OnDisk(id)!.Tags.ToArray()));
+    }
+
+    [Fact]
+    public async Task IMP_001_nothing_imported_reports_nothing()
+    {
+        var result = await catalog.Import([], ShowKind.Song, Worship);
+
+        Assert.Empty(result.Imported);
+        Assert.Empty(changes);
+    }
+
+    /// <summary>Reports at once on the calling thread (<see cref="Progress{T}"/> posts later).</summary>
+    private sealed class SyncProgress(Action<int> report) : IProgress<int>
+    {
+        public void Report(int value) => report(value);
     }
 }

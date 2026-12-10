@@ -1,5 +1,6 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Editing;
+using ChurchSlides.Domain.Import;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Serialization;
 using ChurchSlides.Storage;
@@ -28,6 +29,15 @@ public abstract record CatalogResult
 
     public sealed record Failed(string Message) : CatalogResult;
 }
+
+/// <summary>A Show that couldn't be saved by an import, and why.</summary>
+public sealed record ImportFailure(string Title, string Message);
+
+/// <summary>
+/// What <see cref="CatalogOperations.Import"/> did (C10.8 decision 10): the new Shows, the titles skipped (already in the
+/// Catalog, a second show with one title, or no slides) and the saves that failed.
+/// </summary>
+public sealed record ImportResult(IReadOnlyList<Id<Show>> Imported, IReadOnlyList<string> Skipped, IReadOnlyList<ImportFailure> Failed);
 
 /// <summary>
 /// The Catalog's changes to Shows and Categories (CAT-002, CAT-007, C2.4 decisions 4-9). Each change loads the file
@@ -62,6 +72,57 @@ public sealed class CatalogOperations(
         if (string.IsNullOrWhiteSpace(title)) return new CatalogResult.Refused(EmptyTitleReason);
         if (text.Slides.IsEmpty) return new CatalogResult.Refused(NoSlidesReason);
         return SaveNew(ShowFactory.FromText(title, kind, categoryId, text, loaded.TemplateSet));
+    }
+
+    /// <summary>IMP-001 (C10.8 decision 9): a Show with this title (trimmed, ignoring case) is already in the Catalog.</summary>
+    public bool TitleInCatalog(string title) => loaded.Shows.Any(s => SameTitle(s.Title, title));
+
+    private static bool SameTitle(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// IMP-001 (C10.8 decisions 8-10): each FreeShow show saved as a new Show of the batch's Kind and Category. A title
+    /// already in the Catalog, or already imported in this batch, is skipped, as is a show with no slides. The files are
+    /// written off the UI thread, reporting how many are done to <paramref name="progress"/>; then the new Shows go into
+    /// the loaded Library and are reported once as our own. A failed save is listed and the rest carry on. Start on the
+    /// UI thread.
+    /// </summary>
+    public async Task<ImportResult> Import(IReadOnlyList<FreeShowShow> shows, ShowKind kind, Id<Category> categoryId, IProgress<int>? progress = null)
+    {
+        var titles = new HashSet<string>(loaded.Shows.Select(s => s.Title.Trim()), StringComparer.OrdinalIgnoreCase);
+        var tags = loaded.Shows.SelectMany(s => s.Tags).Distinct(ShowTags.Comparer).ToList();
+        var templates = loaded.TemplateSet;
+
+        var (saved, skipped, failed) = await Task.Run(() =>
+        {
+            var saved = new List<Show>();
+            var skipped = new List<string>();
+            var failed = new List<ImportFailure>();
+            for (var i = 0; i < shows.Count; i++)
+            {
+                var title = shows[i].Title.Trim();
+                if (shows[i].Slides.IsEmpty || !titles.Add(title))
+                {
+                    skipped.Add(title);
+                }
+                else if (ShowFactory.FromImport(shows[i], kind, categoryId, templates, tags) is var show
+                         && library.Shows.Save(show, null) is { Succeeded: false } result)
+                {
+                    titles.Remove(title);
+                    failed.Add(new ImportFailure(title, Problem(result)));
+                }
+                else
+                {
+                    saved.Add(show);
+                    tags.AddRange(show.Tags.Where(t => !tags.Contains(t, ShowTags.Comparer)));
+                }
+                progress?.Report(i + 1);
+            }
+            return (saved, skipped, failed);
+        });
+
+        foreach (var show in saved) loaded.Put(show);
+        if (saved.Count > 0) onChanged(LibraryChanges.Own(saved.Select(s => s.Id)));
+        return new ImportResult([.. saved.Select(s => s.Id)], skipped, failed);
     }
 
     /// <summary>An independent copy titled "… (copy)" (DEC-005, decision 5). Allowed while the Show is open in an editor.</summary>
@@ -205,5 +266,8 @@ public sealed class CatalogOperations(
 
     internal static CatalogResult Failure(SaveResult result) => result.Outcome == SaveOutcome.Conflict
         ? new CatalogResult.ChangedElsewhere()
-        : new CatalogResult.Failed(result.Problems is { Count: > 0 } problems ? string.Join(" ", problems) : result.Error ?? result.Outcome.ToString());
+        : new CatalogResult.Failed(Problem(result));
+
+    private static string Problem(SaveResult result) =>
+        result.Problems is { Count: > 0 } problems ? string.Join(" ", problems) : result.Error ?? result.Outcome.ToString();
 }

@@ -64,11 +64,14 @@ public sealed partial record ShowText(
         if (footer.Count > 0 && !IsCopyrightLine(footer[0]) && !IsBoilerplate(footer[0]))
             authors = string.Join(", ", footer[0].Split('|').Select(a => a.Trim()).Where(a => a.Length > 0));
 
-        var copyright = footer.FirstOrDefault(IsCopyrightLine) is { } line ? CopyrightPrefix().Replace(line, "").Trim() : null;
+        var copyright = footer.FirstOrDefault(IsCopyrightLine) is { } line ? StripCopyrightPrefix(line) : null;
         return (string.IsNullOrEmpty(authors) ? null : authors, string.IsNullOrEmpty(copyright) ? null : copyright, ccli);
     }
 
     private static bool IsCopyrightLine(string line) => CopyrightPrefix().IsMatch(line);
+
+    /// <summary>The text without a leading <c>©</c> or <c>Copyright</c> (the copyright line adds its own), trimmed.</summary>
+    internal static string StripCopyrightPrefix(string text) => CopyrightPrefix().Replace(text, "").Trim();
 
     private static bool IsBoilerplate(string line) =>
         line.StartsWith("For use solely", StringComparison.OrdinalIgnoreCase) ||

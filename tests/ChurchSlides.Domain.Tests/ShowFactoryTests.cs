@@ -1,4 +1,6 @@
+using System.Collections.Immutable;
 using ChurchSlides.Domain.Editing;
+using ChurchSlides.Domain.Import;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Text;
@@ -83,5 +85,56 @@ public class ShowFactoryTests
     public void IMP_003_no_slides_is_refused()
     {
         Assert.Throws<ArgumentException>(() => Make("  \n"));
+    }
+
+    // ---- FreeShow import (C10.8a) -----------------------------------------------------------
+
+    private static readonly RichText Bold = new()
+    {
+        Paragraphs = [new Paragraph { Inlines = [new TextRun { Text = "loud", Format = new RunFormat { Bold = true } }] }, new Paragraph()],
+    };
+
+    private static FreeShowShow Imported(string? category = "EasyWorship", SongMetadata? metadata = null) => new(
+        "Imported",
+        category,
+        [new ImportedSlide("Verse 1", "green", false, Bold), new ImportedSlide("Chorus", null, true, RichText.Empty)],
+        metadata);
+
+    private static Show FromImport(FreeShowShow source, IEnumerable<string>? tags = null, ShowKind kind = ShowKind.Song) =>
+        ShowFactory.FromImport(source, kind, I<Category>(1), Templates, tags ?? []);
+
+    [Fact]
+    public void IMP_001_TPL_026_imported_slides_keep_titles_colors_skips_and_text_in_the_first_content_box()
+    {
+        var show = FromImport(Imported(metadata: new SongMetadata { IsPublicDomain = true }));
+
+        Assert.Equal("Imported", show.Title);
+        Assert.Equal(["Verse 1", "Chorus"], show.Slides.Select(s => s.Label));
+        Assert.Equal(["green", null], show.Slides.Select(s => s.LabelColor));
+        Assert.Equal([false, true], show.Slides.Select(s => s.SkippedByDefault));
+        Assert.All(show.Slides, s => Assert.Equal(["lyrics", "body"], s.TextBoxes.Select(b => b.TemplateBoxName)));
+        Assert.Equal(Bold, show.Slides[0].TextBoxes[0].Content);
+        Assert.Equal(RichText.Empty, show.Slides[1].TextBoxes[0].Content);
+        Assert.True(show.Metadata!.IsPublicDomain);
+        Assert.Equal(CopyrightPlacement.FirstSlide, show.CopyrightPlacement);
+    }
+
+    [Fact]
+    public void IMP_001_CAT_008_the_category_name_is_the_only_tag()
+    {
+        Assert.Equal(["EasyWorship"], FromImport(Imported()).Tags.AsEnumerable());
+        Assert.Empty(FromImport(Imported(category: null)).Tags);
+    }
+
+    [Fact]
+    public void IMP_001_CAT_008_a_tag_in_use_keeps_its_spelling()
+    {
+        Assert.Equal(["Easyworship"], FromImport(Imported(), tags: ["Hymn", "Easyworship"]).Tags.AsEnumerable());
+    }
+
+    [Fact]
+    public void IMP_001_an_import_with_no_slides_is_refused()
+    {
+        Assert.Throws<ArgumentException>(() => FromImport(Imported() with { Slides = ImmutableArray<ImportedSlide>.Empty }));
     }
 }
