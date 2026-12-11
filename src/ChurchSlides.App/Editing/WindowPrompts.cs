@@ -46,6 +46,8 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
 
     public virtual string? ChooseImage() => OpenImage("Choose the background image");
 
+    public string? ChoosePicture() => OpenImage("Choose a picture");
+
     public string? ChooseAudio()
     {
         var dialog = new OpenFileDialog { Title = "Choose the audio file", Filter = "MP3 audio (*.mp3)|*.mp3" };

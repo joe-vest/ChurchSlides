@@ -80,7 +80,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,4">
                         <TextBlock Text="At zero:" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <RadioButton Content="Hold at zero" IsChecked="{Binding HoldsAtZero}" />
-                        <RadioButton Content="Count on below zero (-:05)" IsChecked="{Binding ContinuesNegative}" />
+                        <RadioButton Content="Count on below zero (-0:05)" IsChecked="{Binding ContinuesNegative}" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,4">
                         <TextBlock Text="Warning at" VerticalAlignment="Center" />
@@ -102,8 +102,8 @@
                         <ComboBox ItemsSource="{Binding WarningColors}" SelectedItem="{Binding WarningColor}" Width="150" VerticalAlignment="Center" />
                         <CheckBox Content="Start when displayed" IsChecked="{Binding AutoStart}" VerticalAlignment="Center" Margin="24,0,0,0" />
                     </StackPanel>
-                    <TextBlock Text="Nothing else starts a Timer yet, so this one won&apos;t run." Foreground="#B06000" Margin="0,4,0,0"
-                               Visibility="{Binding CannotStart, Converter={StaticResource Visible}}" />
+                    <TextBlock Text="{x:Static settings:SettingsTimerRow.NeedsActionHint}" Foreground="#5F6368" Margin="0,4,0,0"
+                               Visibility="{Binding NeedsAction, Converter={StaticResource Visible}}" />
                 </StackPanel>
             </Border>
         </DataTemplate>

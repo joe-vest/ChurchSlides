@@ -289,11 +289,24 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
         Stopped();
     }
 
-    /// <summary>The tab is shown: the waveform loads (C5.2g decision 3).</summary>
+    /// <summary>The tab is shown: a missing file is looked for again and the waveform loads (C5.2g decision 3).</summary>
     public void Enter()
     {
         shown = true;
+        LookAgain();
         LoadPeaks();
+    }
+
+    /// <summary>
+    /// The tab is shown or the window activated: a missing file is read again, and once it's there the notices, Play
+    /// and the waveform follow (SAFE-006, C11.2 decision 8). A file that is there isn't read again.
+    /// </summary>
+    public void LookAgain()
+    {
+        if (!IsFileMissing || tools!.LengthOf(Audio!.MediaPath) is not { } found) return;
+        length = found;
+        LoadPeaks();
+        OnPropertyChanged(new PropertyChangedEventArgs(string.Empty));
     }
 
     /// <summary>Leaving the tab stops playback (decision 5). A waveform being read carries on.</summary>

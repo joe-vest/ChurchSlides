@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-11 (C11.2b done: Check and Templates)
+Last updated: 2026-12-11 (C11.2c done: Show Editor and Timers)
 
 ## In progress
 
@@ -11,7 +11,7 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; next: W9a and W9b after C11.2, then the volunteer test and W10 |
-| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11; C11.2a done 2026-12-11 (Esc keeps the draft, **Skip** gray on a Scripture reading, the folder notice goes by itself, **Revert**'s reason); C11.2b done 2026-12-11 (**Check** names a reading whose reference can't be read, "Missing Template" in the Show Editor and the Scripture panel, **Copyright box** asks); next: C11.2c |
+| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11; C11.2a done 2026-12-11 (Esc keeps the draft, **Skip** gray on a Scripture reading, the folder notice goes by itself, **Revert**'s reason); C11.2b done 2026-12-11 (**Check** names a reading whose reference can't be read, "Missing Template" in the Show Editor and the Scripture panel, **Copyright box** asks); C11.2c done 2026-12-11 ("Audio file missing" goes once the file is there, the **Timers** tab's texts, **Add picture…**'s own title); next: C11.2d |
 
 ## Owner checks
 
@@ -39,9 +39,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 
 | # | What | Requirement | Part |
 |---|---|---|---|
-| F6 | "Audio file missing" stays after the file arrives, until the Show Editor is opened again | SAFE-006 | C11.2c |
-| F10 | **Timers** tab: "Nothing else starts a Timer yet…" is wrong, and "-:05" should be "-0:05" | TMR-005, TMR-012 | C11.2c |
-| F11 | **Add picture…** opens a window titled "Choose the background image" | SLD-031 | C11.2c |
 | F12 | Files from a newer version: the requirement and the texts follow the app (a message, not read only) | LIB-004 | C11.2d |
 | F13 | US spelling in the app ("license", "Select all", "Select none") | | C11.2d |
 | F14 | Em dash check in the guide build | HLP-001 | C11.2d |

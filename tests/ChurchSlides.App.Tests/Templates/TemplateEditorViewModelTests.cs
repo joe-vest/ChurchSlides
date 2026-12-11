@@ -506,9 +506,18 @@ public sealed class TemplateEditorViewModelTests : IDisposable
 
     private void AddWidePicture(TemplateEditorViewModel vm)
     {
-        h.EditorPrompts.Images.Enqueue(WideImage());
+        h.EditorPrompts.Pictures.Enqueue(WideImage());
         vm.AddPicture();
     }
+
+    [Fact]
+    public void SLD_031_add_picture_asks_for_a_picture_not_a_background_image() => Run("Hymns", vm =>
+    {
+        AddWidePicture(vm); // from the picture prompt: no background image is asked for
+
+        Assert.Single(vm.Template.PictureBoxes);
+        Assert.Empty(h.EditorPrompts.Pictures);
+    });
 
     [Fact]
     public void SLD_033_add_picture_copies_at_once_and_adds_a_picture_row_after_the_text_boxes_selected() => Run("Hymns", vm =>

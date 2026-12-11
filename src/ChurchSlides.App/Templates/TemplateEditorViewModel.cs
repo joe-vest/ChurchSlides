@@ -208,7 +208,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
     /// </summary>
     public void AddPicture()
     {
-        if (prompts.ChooseImage() is not { } file) return;
+        if (prompts.ChoosePicture() is not { } file) return;
         var import = operations.ImportBackground(file);
         if (import.Path is not { } path)
         {

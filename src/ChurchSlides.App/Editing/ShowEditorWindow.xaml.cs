@@ -98,6 +98,7 @@ public partial class ShowEditorWindow : Window
 
         autosave = new DispatcherTimer(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) => vm.Tick(), Dispatcher);
         autosave.Start();
+        Activated += (_, _) => vm.Audio.LookAgain(); // an audio file that arrived meanwhile (SAFE-006)
         Deactivated += (_, _) =>
         {
             editor.FlushPause();

@@ -49,5 +49,5 @@ While you present, the audio starts when you arrive at the song's first slide, o
 
 - *A trim box turns red.* Type the time as "0:02.4" or "2.4". At least one second must be left between the start and the end.
 - *▶ Play is gray and you see "The service's audio is playing".* The editor is silent while a song plays in the service. Wait until it ends.
-- *"Audio file missing: …"* The file isn't in the Library on this computer. Wait until Google Drive has finished, or click **Choose file…** and choose it again. If the message stays, click **Save**, close the Show Editor and open it again.
+- *"Audio file missing: …"* The file isn't in the Library on this computer. Wait until Google Drive has finished, or click **Choose file…** and choose it again. The message goes once the file is there and you come back to the Show Editor.
 - *You don't hear anything.* See [No sound](../troubleshooting/no-sound.md).

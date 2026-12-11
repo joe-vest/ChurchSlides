@@ -3,7 +3,7 @@ id: timers
 title: Create a Timer
 summary: Make a countdown to a time of day or for a length of time, with a warning color and what happens at zero.
 type: task
-index: [Add Timer…, "Timer: creating", "Timer: changing", "Timer: removing", "Timer: naming", "countdown: creating", "countdown: to a time of day", "countdown: for some minutes", Countdown to clock time, Countdown duration, Hold at zero, Count on below zero, "Warning at", "warning color, of a Timer", Start when displayed, "clock: counting down", "Timer names can only use letters, digits and underscores"]
+index: [Add Timer…, "Timer: creating", "Timer: changing", "Timer: removing", "Timer: naming", "countdown: creating", "countdown: to a time of day", "countdown: for some minutes", Countdown to clock time, Countdown duration, Hold at zero, Count on below zero, "Warning at", "warning color, of a Timer", Start when displayed, "Starts only with a Start Timer Action", "clock: counting down", "Timer names can only use letters, digits and underscores"]
 see-also: [show-timer, recipe-countdown-loop, actions, automation-explained, tokens]
 covers: [TMR-001, TMR-002, TMR-003, TMR-004, TMR-005, TMR-006, TMR-007, TMR-008, TMR-012, TMR-013, TMR-014, TMR-016, TMR-017]
 ---
@@ -17,10 +17,10 @@ A Timer counts down to a time of day, such as the start of the service, or for a
 3. Type a name, such as `ServiceStart`, and click **Add**. Use only letters, digits and "_", with no spaces. You can't change the name later.
 4. To count down to a time of day, choose **Countdown to clock time** and type the time beside it, such as "10:30". For the evening, type "7:00 PM" or "19:00".
 5. To count down for some minutes instead, choose **Countdown duration** and type how long, such as "5:00".
-6. Beside **At zero:**, choose **Hold at zero** to stop at 0:00. Choose **Count on below zero (-:05)** to show how late you are.
+6. Beside **At zero:**, choose **Hold at zero** to stop at 0:00. Choose **Count on below zero (-0:05)** to show how late you are.
 7. In **Warning at**, type when the color should change, such as "1:00" for the last minute.
 8. Choose the color in the list after it, or "No color change".
-9. Leave **Start when displayed** selected. The Timer then starts when a slide that shows it comes up.
+9. Leave **Start when displayed** selected. The Timer then starts when a slide that shows it comes up. If you clear it, "Starts only with a Start Timer Action." shows below, because only an [Action with "Start Timer"](show-timer.md#start-it-with-an-action-instead) can then start it.
 10. Click **Save**.
 
 ## Result
@@ -59,5 +59,4 @@ A Timer belongs to the whole Library, so a change counts in every Service.
 
 - *A box turns red.* ChurchSlides can't read the time. For a time of day, type it as "10:30", "10:30 AM" or "22:00". For a length of time, type "5:00", or only the number of minutes.
 - *"Timer names can only use letters, digits and underscores, with no spaces."* Type the name as one word, such as `ServiceStart`.
-- *A note says that the Timer won't run.* **Start when displayed** is cleared, so showing a slide doesn't start it. An [Action with "Start Timer"](show-timer.md#start-it-with-an-action-instead) still can.
 - *The countdown shows 0:00 from the start.* Its time of day has passed. Look for an evening time typed without "PM".

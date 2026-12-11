@@ -36,7 +36,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] Undo and redo across typing and slide moves. Close with changes asks Save / Discard / Cancel.
 - [ ] Add picture…, move, resize, Fit, Delete box (SLD-030). Slide background override. Right-click ▸ Title color applies to every slide with that title (SHOW-009).
 - [ ] Details: Tags (add, suggestions, remove), CCLI number, copyright (CAT-008).
-- [ ] Audio tab: attach an MP3, waveform and ruler appear, tap Cues with Space while playing, drag a Cue and a trim marker, Volume slider (AUD-008..012, AUD-023).
+- [ ] Audio tab: attach an MP3, waveform and ruler appear, tap Cues with Space while playing, drag a Cue and a trim marker, Volume slider (AUD-008..012, AUD-023). Rename the MP3 in the Library's `media/audio` folder: "Audio file missing" shows; rename it back and click the Show Editor: the notice goes and **Play** works (SAFE-006).
 - [ ] 📖 Insert Scripture makes slides in the Show (SCR-022).
 
 **Catalog (CAT, IMP)**

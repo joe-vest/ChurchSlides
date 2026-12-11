@@ -105,12 +105,11 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - 5:00, 1:30:00 or a number of minutes
 - At zero:
 - Hold at zero
-- Count on below zero (-:05)
+- Count on below zero (-0:05)
 - Warning at
 - 1:00 or a number of seconds
 - in
 - Start when displayed
-- Nothing else starts a Timer yet, so this one won't run.
 - Save
 - Close
 - Library

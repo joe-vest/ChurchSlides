@@ -103,6 +103,8 @@ internal sealed class FakeTemplatePrompts : ITemplateEditorPrompts
     public Queue<string?> Texts { get; } = new();
     public Queue<bool> Confirms { get; } = new();
     public Queue<string?> Images { get; } = new();
+
+    public Queue<string?> Pictures { get; } = new();
     public List<string> Asked => editor.Asked;
     public List<string> Errors => editor.Errors;
     public List<string> Confirmations { get; } = [];
@@ -130,6 +132,8 @@ internal sealed class FakeTemplatePrompts : ITemplateEditorPrompts
     }
 
     public string? ChooseImage() => Images.Dequeue();
+
+    public string? ChoosePicture() => Pictures.Dequeue();
 
     public string? ChooseAudio() => throw new NotSupportedException("The Template editor asks for no audio.");
 

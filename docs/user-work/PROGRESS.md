@@ -77,7 +77,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `shows/edit-slide-text` | W6a | reviewed |  |
 | `shows/text-too-long` | W6a | reviewed | Renamed "Make text fit on a slide": a task title starts with a verb. |
 | `shows/text-boxes` | W6b | reviewed |  |
-| `shows/slide-pictures` | W6b | reviewed | **Add picture…** opens a window titled "Choose the background image" (`WindowPrompts.ChooseImage` serves both). The page doesn't name the window. |
+| `shows/slide-pictures` | W6b | reviewed |  |
 | `shows/slide-background` | W6b | reviewed |  |
 | `shows/insert-tokens` | W6b | reviewed |  |
 | `shows/insert-scripture-into-show` | W6b | reviewed |  |
@@ -91,11 +91,11 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `templates/template-pictures` | W6c | reviewed |  |
 | `templates/choose-template` | W6c | reviewed |  |
 | `templates/manage-templates` | W6c | reviewed | |
-| `audio/add-audio` | W7 | reviewed | Try the steps with a real MP3 (below). The **Audio** tab looks for a missing file only when the Show Editor opens, or when a file with another name is chosen, so "Audio file missing" stays after the file arrives. The page says to open the Show Editor again. If the app is fixed, shorten that line. |
+| `audio/add-audio` | W7 | reviewed | Try the steps with a real MP3 (below). |
 | `audio/tap-cues` | W7 | reviewed | Try the steps with a real MP3 (below). There's no button that clears every Cue at once, so "Start over" clears them one by one. If the app gets one, shorten it. |
 | `audio/adjust-cues` | W7 | reviewed |  |
 | `audio/audio-rules` | W7 | reviewed |  |
-| `automation/timers` | W7 | reviewed | Two texts on the **Timers** tab are out of date. "Nothing else starts a Timer yet, so this one won't run." is wrong since Actions have "Start Timer"; the page says so. **Count on below zero (-:05)** shows -0:05 on the slide. If the app is fixed, change both here. |
+| `automation/timers` | W7 | reviewed |  |
 | `automation/show-timer` | W7 | reviewed | Try <kbd>Ctrl</kbd>+<kbd>A</kbd> on the token (below). |
 | `automation/actions` | W7 | reviewed |  |
 | `automation/recipe-countdown-loop` | W7 | reviewed | Run in code, not on the screen (below). |

@@ -50,7 +50,7 @@ public sealed class SettingsTimersViewModelTests : IDisposable
         Assert.Equal("1:00", row.WarningText);
         Assert.Equal("Red", row.WarningColor!.Label);
         Assert.True(row.AutoStart);
-        Assert.False(row.CannotStart);
+        Assert.False(row.NeedsAction);
         Assert.False(h.Vm.IsDirty);
     }
 
@@ -126,6 +126,17 @@ public sealed class SettingsTimersViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TMR_012_without_start_when_displayed_the_hint_says_a_Start_Timer_Action_starts_it()
+    {
+        var row = Row("ServiceStart");
+
+        row.AutoStart = false;
+
+        Assert.True(row.NeedsAction);
+        Assert.Equal("Starts only with a Start Timer Action.", SettingsTimerRow.NeedsActionHint);
+    }
+
+    [Fact]
     public void TMR_002_TMR_005_TMR_006_TMR_013_each_setting_changes_the_timer_and_save_writes_it()
     {
         var row = Row("FiveMinutes");
@@ -139,7 +150,7 @@ public sealed class SettingsTimersViewModelTests : IDisposable
 
         Assert.Equal("10:45 AM", row.TargetText);
         Assert.Equal("1:30", row.WarningText);
-        Assert.True(row.CannotStart);
+        Assert.True(row.NeedsAction);
         Assert.True(h.Vm.Save());
         var timer = OnDisk("FiveMinutes")!;
         Assert.Equal(TimerType.CountdownToClockTime, timer.Type);

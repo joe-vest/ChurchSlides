@@ -26,6 +26,7 @@ public sealed class AudioTabViewModelTests : IDisposable
     private readonly FileDraftStore drafts;
     private readonly List<string> log = [];
     private readonly HashSet<string> missing = [];
+    private int lengthReads;
     private readonly FakeWaveforms waveforms = new();
 
     public AudioTabViewModelTests()
@@ -131,7 +132,11 @@ public sealed class AudioTabViewModelTests : IDisposable
             ?? throw new InvalidOperationException(problem);
         var tools = new EditorAudioTools(
             player,
-            path => missing.Contains(path.Value) ? null : FakeAudioPlayer.FileLength,
+            path =>
+            {
+                lengthReads++;
+                return missing.Contains(path.Value) ? null : FakeAudioPlayer.FileLength;
+            },
             file => MediaFiles.Import(library.Layout, file, MediaFileKind.Audio),
             waveforms);
         var vm = new ShowEditorViewModel(session, loaded, prompts, audio: tools);
@@ -634,6 +639,52 @@ public sealed class AudioTabViewModelTests : IDisposable
         Assert.Empty(waveforms.Reads);
         Assert.Null(tab.Peaks);
         Assert.True(tab.IsFileMissing);
+    });
+
+    [Fact]
+    public void SAFE_006_the_missing_notice_goes_on_LookAgain_once_the_file_is_there() => Run((vm, tab) =>
+    {
+        missing.Add("media/audio/amazing-grace.mp3");
+        tab.Enter();
+        Attach(tab);
+        tab.LookAgain();
+        Assert.True(tab.IsFileMissing); // still missing: the notice stays
+
+        missing.Clear(); // the sync tool brings the file
+        tab.LookAgain();
+
+        Assert.False(tab.IsFileMissing);
+        Assert.Empty(tab.Notices);
+        Assert.True(tab.CanPlay);
+        Assert.Null(tab.PlayOffReason);
+        Assert.Equal("4:00.0", tab.LengthText);
+        Assert.Single(waveforms.Reads); // the waveform is read now
+    });
+
+    [Fact]
+    public void SAFE_006_entering_the_tab_looks_for_a_missing_file_again() => Run((vm, tab) =>
+    {
+        missing.Add("media/audio/amazing-grace.mp3");
+        Attach(tab);
+        missing.Clear();
+
+        tab.Enter();
+
+        Assert.False(tab.IsFileMissing);
+        Assert.Single(waveforms.Reads);
+    });
+
+    [Fact]
+    public void SAFE_006_nothing_is_read_again_while_the_file_is_there() => Run((vm, tab) =>
+    {
+        Attach(tab);
+        var reads = lengthReads;
+
+        tab.LookAgain();
+        tab.Enter();
+        tab.LookAgain();
+
+        Assert.Equal(reads, lengthReads);
     });
 
     [Fact]

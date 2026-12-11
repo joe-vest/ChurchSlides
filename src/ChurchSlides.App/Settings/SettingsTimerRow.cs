@@ -137,8 +137,11 @@ public sealed class SettingsTimerRow : ObservableObject
         set => Set(s => TimerListEditing.SetAutoStart(s, Name, value));
     }
 
-    /// <summary>Until Actions (C5.2), display is the only way to start a Timer (decision 5).</summary>
-    public bool CannotStart => !AutoStart;
+    /// <summary>The gray hint under a Timer that isn't started by display (TMR-012, C11.2 decision 10).</summary>
+    public const string NeedsActionHint = "Starts only with a Start Timer Action.";
+
+    /// <summary>Not started by display: only a Start Timer Action starts it (TMR-012, TMR-013).</summary>
+    public bool NeedsAction => !AutoStart;
 
     internal void Update(TimerRow updated, string updatedUsedIn)
     {
@@ -148,7 +151,7 @@ public sealed class SettingsTimerRow : ObservableObject
                  {
                      nameof(IsClock), nameof(IsDuration), nameof(TargetText),
                      nameof(DurationText), nameof(HoldsAtZero), nameof(ContinuesNegative), nameof(WarningText), nameof(WarningColors),
-                     nameof(WarningColor), nameof(AutoStart), nameof(CannotStart),
+                     nameof(WarningColor), nameof(AutoStart), nameof(NeedsAction),
                  })
         {
             OnPropertyChanged(name);

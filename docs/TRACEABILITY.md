@@ -71,7 +71,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SLD-028 | SHOULD | done |  |
 | SLD-029 | COULD | not built | Kept off (owner, 2026-12-07) |
 | SLD-030 | SHOULD | done |  |
-| SLD-031 | SHOULD | done |  |
+| SLD-031 | SHOULD | done | **Add picture…** asks with its own title, "Choose a picture" (C11.2c) |
 | SLD-032 | SHOULD | done |  |
 | SLD-033 | SHOULD | done |  |
 | TPL-001 | MUST | done |  |
@@ -149,7 +149,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | TMR-009 | MUST | done |  |
 | TMR-010 | MUST | done |  |
 | TMR-011 | MUST | done |  |
-| TMR-012 | MUST | done |  |
+| TMR-012 | MUST | done | The **Timers** tab's hint under a Timer not started by display names the Start Timer Action (C11.2c) |
 | TMR-013 | MUST | done |  |
 | TMR-014 | MUST | done |  |
 | TMR-015 | COULD | not built | Kept off (owner, 2026-12-07); the default format changes instead (TMR-009, C10.1) |
@@ -272,7 +272,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SAFE-003 | MUST | done |  |
 | SAFE-004 | SHOULD | done |  |
 | SAFE-005 | SHOULD | done |  |
-| SAFE-006 | MUST | done |  |
+| SAFE-006 | MUST | done | A missing audio file is looked for again when the Audio tab is shown or the Show Editor activated (C11.2c) |
 | SAFE-007 | MUST NOT | done | No test named for it. |
 | IMP-001 | SHOULD | done |  |
 | IMP-002 | SHOULD | done |  |

@@ -41,6 +41,9 @@ public interface IEditorPrompts
     /// <summary>A background image: a PNG, JPEG or BMP file (C3.1 decisions 6, 13). Null when cancelled.</summary>
     string? ChooseImage();
 
+    /// <summary>Add picture…: an image for a Picture Box, a PNG, JPEG or BMP file (SLD-031, C11.2 decision 11). Null when cancelled.</summary>
+    string? ChoosePicture();
+
     /// <summary>An MP3 file for the Show's audio (C4.2 decision 8, AUD-001). Null when cancelled.</summary>
     string? ChooseAudio();
 
@@ -491,7 +494,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// </summary>
     public void AddPicture()
     {
-        if (!CanAddPicture || prompts.ChooseImage() is not { } file) return;
+        if (!CanAddPicture || prompts.ChoosePicture() is not { } file) return;
         var import = importImage!(file);
         if (import.Path is not { } path)
         {

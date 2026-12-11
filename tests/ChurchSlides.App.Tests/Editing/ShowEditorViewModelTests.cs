@@ -543,9 +543,20 @@ public sealed class ShowEditorViewModelTests : IDisposable
         PictureBoxEditing.NewGeometry(width, height, Placement.Ratio(vm.Aspect));
 
     [Fact]
+    public void SLD_031_add_picture_asks_for_a_picture_not_a_background_image() => Run(vm =>
+    {
+        prompts.Pictures.Enqueue(WideImage());
+
+        vm.AddPicture();
+
+        Assert.Equal(["picture"], prompts.Asked);
+        Assert.Single(vm.CurrentSlide.PictureBoxes);
+    });
+
+    [Fact]
     public void SLD_032_add_picture_copies_the_file_into_the_library_and_adds_a_centered_fit_box_shaped_like_the_image() => Run(vm =>
     {
-        prompts.Images.Enqueue(WideImage());
+        prompts.Pictures.Enqueue(WideImage());
 
         vm.AddPicture();
 
@@ -575,7 +586,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
         var file = Path.Combine(root, "Pictures", "not-an-image.png");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, "not a picture");
-        prompts.Images.Enqueue(file);
+        prompts.Pictures.Enqueue(file);
 
         vm.AddPicture();
 
@@ -585,7 +596,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
     [Fact]
     public void SLD_032_a_failed_copy_shows_the_error_and_adds_nothing() => Run(vm =>
     {
-        prompts.Images.Enqueue(Path.Combine(root, "missing.png"));
+        prompts.Pictures.Enqueue(Path.Combine(root, "missing.png"));
 
         vm.AddPicture();
 
@@ -597,7 +608,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
     [Fact]
     public void SLD_032_moving_and_resizing_a_picture_clamp_it_inside_the_canvas() => Run(vm =>
     {
-        prompts.Images.Enqueue(WideImage());
+        prompts.Pictures.Enqueue(WideImage());
         vm.AddPicture();
 
         vm.MovePicture(new RectRelative(0.9, 0.9, 0.5, 0.5));
@@ -611,7 +622,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
     [Fact]
     public void SLD_032_fit_changes_the_selected_picture() => Run(vm =>
     {
-        prompts.Images.Enqueue(WideImage());
+        prompts.Pictures.Enqueue(WideImage());
         vm.AddPicture();
 
         vm.PictureFit = BackgroundFit.Stretch;
@@ -624,7 +635,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
     public void SLD_032_delete_box_removes_the_selected_picture_and_otherwise_the_selected_text_box() => Run(vm =>
     {
         var boxes = vm.CurrentSlide.TextBoxes.Length;
-        prompts.Images.Enqueue(WideImage());
+        prompts.Pictures.Enqueue(WideImage());
         vm.AddPicture();
 
         vm.DeleteBox();
@@ -641,7 +652,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
     public void SLD_032_selecting_a_text_box_clears_the_picture_selection_and_back() => Run(vm =>
     {
         var box = vm.CurrentSlide.TextBoxes[0].Id;
-        prompts.Images.Enqueue(WideImage());
+        prompts.Pictures.Enqueue(WideImage());
         vm.AddPicture();
 
         vm.SelectBox(box);
@@ -660,7 +671,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
     [Fact]
     public void SLD_032_SAFE_003_undo_and_redo_restore_each_picture_step() => Run(vm =>
     {
-        prompts.Images.Enqueue(WideImage());
+        prompts.Pictures.Enqueue(WideImage());
         vm.AddPicture();
         var added = vm.CurrentSlide.PictureBoxes[0];
         vm.MovePicture(new RectRelative(0.6, 0.1, 0.3, 0.2));

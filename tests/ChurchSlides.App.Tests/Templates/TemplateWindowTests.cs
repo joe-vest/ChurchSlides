@@ -108,7 +108,7 @@ public sealed class TemplateWindowTests : IDisposable
         window.Show();
         Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
 
-        fake.Images.Enqueue(TestImages.Png(System.IO.Path.Combine(root, "Pictures", "logo-wide.png"), 400, 200));
+        fake.Pictures.Enqueue(TestImages.Png(System.IO.Path.Combine(root, "Pictures", "logo-wide.png"), 400, 200));
         vm.AddPicture();
 
         var overlay = (Canvas)window.FindName("Overlay");
