@@ -9,7 +9,7 @@ In order. **Owner** marks a batch that needs the owner: `/docs-next` and `/docs-
 | Batch | Topics | Owner | How |
 |---|---|---|---|
 | W2 | the five model topics | before: written by hand with the owner, who reviews the models in place of a review session | by hand |
-| W3 | Quick start, the three lessons, Sunday card | after: the run stops after W3 for the first-time volunteer test | `/docs-next` or `/docs-run` |
+| W3 | Quick start, the three lessons, Sunday card | after: the first-time volunteer test. Deferred by the owner (2026-12-11), so later batches go on without it; do it before W10. | `/docs-next` or `/docs-run` |
 | W4a | Concepts (8) | | `/docs-run` |
 | W4b | Presenting (10) | | `/docs-run` |
 | W4c | Troubleshooting (12) | | `/docs-run` |
@@ -33,7 +33,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `start/install` | W8 | skeleton |  |
 | `start/first-start` | W8 | skeleton |  |
 | `start/quick-start` | W3 | reviewed | Only a computer with no Library offers **Create sample Library...**. The page says so; decide whether the app should offer it elsewhere too. |
-| `start/quick-start-present` | W3 | reviewed | First-time volunteer test. Try the steps (below). |
+| `start/quick-start-present` | W3 | reviewed | First-time volunteer test, deferred by the owner (2026-12-11). Try the steps (below). |
 | `start/quick-start-prepare` | W3 | reviewed | Try the steps (below). |
 | `start/quick-start-new-song` | W3 | reviewed | Try the steps (below). |
 | `start/sunday-card` | W3 | reviewed | Must stay on one Letter page: print it again after any change. |

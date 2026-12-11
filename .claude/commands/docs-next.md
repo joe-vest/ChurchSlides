@@ -23,7 +23,7 @@ git log --oneline -3
    - Else the first batch with any `skeleton` topic: **write** it (carrying on part-way if some are `drafted`).
    - If none: say the writing batches are done and W10 (by hand) is next, and stop.
 
-4. **Stop before a batch that needs the owner** (the Owner column says "before": W2, W9a, W10). Say which batch is next and why it needs the owner. For W2: the five model topics are written by hand with the owner, who reviews them in place of a review session. Also stop before writing the batch after W3 while W3 isn't `owner-checked` (the first-time volunteer test comes first).
+4. **Stop before a batch that needs the owner** (the Owner column says "before": W2, W9a, W10). Say which batch is next and why it needs the owner. For W2: the five model topics are written by hand with the owner, who reviews them in place of a review session. Also stop before writing the batch after W3 while W3 isn't `owner-checked` (the first-time volunteer test comes first), unless its Owner column says the test is deferred.
 
 5. If the argument is `dry`, say which step and batch it would run, and stop.
 
