@@ -228,3 +228,6 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Skipped slides fade and are marked "Skipped"" in the Service Editor; the badge on Home is "SKIPPED".
 - "A reading" for a Scripture reading once the page has named it. "Makes the slides again" for **Regenerate**.
 - "Empty" for a Placeholder, a reading or a Variable with nothing in it; "not filled" only in quotes.
+- "Open the Show: on Home, click **Catalog**, find the Show and double-click it" under *Before you start* for anything in the Show Editor. Add that it counts in every Service that uses it.
+- "The large slide" for the slide you edit in the Show Editor; "the list on the left" for its slides. "The box's frame" for a Text Box's outline.
+- "A red frame" and "a red "⚠" in the list" for text that doesn't fit. "Split the slide" for putting half the words on a second one.

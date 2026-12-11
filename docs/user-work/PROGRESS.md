@@ -67,15 +67,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `prepare/fill-in-variables` | W5 | reviewed |  |
 | `prepare/add-scripture-reading` | W5 | reviewed | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
 | `prepare/save-service-template` | W5 | reviewed |  |
-| `shows/find-show` | W6a | skeleton |  |
-| `shows/create-show` | W6a | skeleton |  |
-| `shows/new-show-from-text` | W6a | skeleton |  |
-| `shows/import-freeshow` | W6a | skeleton |  |
-| `shows/manage-shows` | W6a | skeleton |  |
-| `shows/manage-categories` | W6a | skeleton |  |
-| `shows/arrange-slides` | W6a | skeleton |  |
-| `shows/edit-slide-text` | W6a | skeleton |  |
-| `shows/text-too-long` | W6a | skeleton |  |
+| `shows/find-show` | W6a | drafted |  |
+| `shows/create-show` | W6a | drafted |  |
+| `shows/new-show-from-text` | W6a | drafted |  |
+| `shows/import-freeshow` | W6a | drafted | Try the steps on a real FreeShow folder (below). |
+| `shows/manage-shows` | W6a | drafted |  |
+| `shows/manage-categories` | W6a | drafted |  |
+| `shows/arrange-slides` | W6a | drafted |  |
+| `shows/edit-slide-text` | W6a | drafted |  |
+| `shows/text-too-long` | W6a | drafted |  |
 | `shows/text-boxes` | W6b | skeleton |  |
 | `shows/slide-pictures` | W6b | skeleton |  |
 | `shows/slide-background` | W6b | skeleton |  |
@@ -169,10 +169,14 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `remote-wont-connect`, steps 5 and 6, with a phone: the names "Private network" and "Allow an app through Windows Firewall" on the church computer's Windows, and the name ChurchSlides has in the firewall's list.
 - `slow-start`, step 5: what Google Drive for desktop calls the setting that keeps files on the computer ("Mirror files" or "Available offline").
 - `import-bible`, steps 3 to 7, with a Zefania XML file of a whole Bible: the name from the file shows, the import finishes in a reasonable time, and a reading from it has the right words.
+- `import-freeshow`, steps 3 to 9, with a real FreeShow folder: it's named "FreeShow" in Documents unless someone moved it, its shows fill the list, and an imported song has its slides in the right order.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
+
+- W6a (2026-12-11): facts for later batches. A copied slide keeps its title, title color, "Skipped" mark and Actions (auto-advance too), but has no Cue (W6b, W7). An imported FreeShow show gets its FreeShow category as a Tag, and slides turned off there are "Skipped" (W6b `song-details`, `skip-slides-by-default`). Changing the Kind leaves **Copyright placement** as it was (W6b `song-details`). Deleting a Category moves its Catalog Shows, but not a Service's own copies: those get the Library's Template (W6c `choose-template`).
+- W6a: labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: the Catalog's column names "Last used" and "Times used", the marks "in lyrics" and "CCLI number", "Automatic" in **Title color**, and the lists that start with "Align", "Vertical" and "Spacing" in the Show Editor. W9a `catalog` and `show-editor` need them.
 
 - W5 (2026-12-11): facts for later batches. Adding or changing Variable names, kinds and choices in Settings is in `fill-in-variables` (one heading); W6b `insert-tokens` links to it. There's no button to remove a Bible (W8, W9b `file-locations`). Slides of a reading keep the Bible's old abbreviation, and the split for the old Template, until **Regenerate** (W6b `insert-scripture-into-show`, W6c). Inserted verses have no **Regenerate**.
 - W5: a duplicated Service keeps the Variable values and isn't opened. A Service Template keeps the skips of its Shows, but not a Service's own copy. **Remove** in the Service Editor doesn't ask, even for slides that exist only there.
