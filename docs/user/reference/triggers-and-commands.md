@@ -53,8 +53,8 @@ An Action with a **Wait** is canceled if you move on before the wait is over:
 
 | Trigger | Canceled when |
 |---|---|
-| "Slide displayed", "Slide ended", or "Timer expired" on a slide | The slide changes |
-| "Show started" or "Show ended" | You go to another Show |
+| "Slide displayed" or "Slide ended", or "Timer expired" on a slide | The slide changes |
+| "Show started", "Show ended" or "Audio ended" | You go to another Show |
 | Any Trigger on the Service | Never, until you stop presenting |
 
 Stopping presenting cancels every Action that's waiting.

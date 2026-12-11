@@ -16,7 +16,7 @@ Click **Save** at the bottom to keep your changes. The **Bibles** tab is the one
 
 ## The Library tab
 
-Shared by every computer that uses this Library.
+Shared by every computer that uses this Library. "It starts as" is for a new Library. The sample Library already has a logo, the CCLI license "123456" and its own **Default Template**.
 
 | Setting | What it does | It starts as | More |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Shared by every computer that uses this Library.
 | **CCLI license** | Your church's CCLI license number, for the copyright line of songs | Empty | [Set up CCLI details](../ccli/ccli-setup.md) |
 | **CCLI report** | Not a setting: **From**, **To** and **Export CSV…** make the file for your CCLI report | | [Make your CCLI report](../ccli/ccli-report.md) |
 | **Copyright format** | The wording of the copyright line on songs, with [tokens](tokens.md) for the song's details. **Reset to default** brings back the first wording. | The title, authors, copyright, "Used by permission" and your license number | [Set up CCLI details](../ccli/ccli-setup.md#change-the-wording-of-the-line) |
-| **Default Template** | The Template a slide uses when its Show and its Category don't give one | The sample Library's Template, or "Built-in plain" in a new Library | [Choose which Template a Show or slide uses](../templates/choose-template.md) |
+| **Default Template** | The Template a slide uses when its Show and its Category don't give one | "Built-in plain" | [Choose which Template a Show or slide uses](../templates/choose-template.md) |
 | **Standard fonts** | The fonts listed first in the font lists. A computer that lacks one marks it. | Empty | [Choose fonts that work on every computer](../shows/fonts.md) |
 | **Unused media** | Not a setting: **Clean up…** finds pictures and audio files that nothing uses | | [Clean up unused pictures and audio](../library/clean-up-media.md) |
 

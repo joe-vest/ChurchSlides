@@ -67,4 +67,5 @@ ChurchSlides says what's wrong, in red text under the **Reference** box. In a Se
 | "Expected ',' or ';' after '…'." | Two parts need a comma or a semicolon between them |
 | "Start with a book name, such as John 3:16." | The book name is missing. Put it first. |
 | "Expected a reference after ';'." | Delete the ";" at the end, or type the place after it |
+| "Expected a reference before ';'." | Delete the ";" at the start, or type the place before it |
 | "Type a Bible reference such as John 3:16." | The box is empty |

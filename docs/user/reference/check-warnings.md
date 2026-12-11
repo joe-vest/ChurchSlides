@@ -8,7 +8,7 @@ see-also: [check-the-service, missing-show, text-too-long, automation-safety, li
 covers: [CHK-001, VAR-005, SVC-026, SVC-034, ACT-041, SLD-028, LIB-011, TPL-014]
 ---
 
-**Check** on Home lists these warnings, in this order. [Check the Service before it starts](../present/check-the-service.md) shows how to use it. Each warning only warns: you can always present.
+**Check** on Home lists these warnings. This page groups them by what they are about. [Check the Service before it starts](../present/check-the-service.md) shows how to use it. Each warning only warns: you can always present.
 
 Most warnings start with where the problem is. "5. Response song" is the fifth Show in the Service. "3. Amazing Grace, slide 2 (Chorus)" adds the slide and its Slide title. Click a warning to open that Show, or that slide. Slides that are skipped in the Service aren't checked.
 

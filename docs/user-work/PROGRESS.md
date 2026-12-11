@@ -126,14 +126,14 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `screens/template-editor` | W9a | skeleton |  |
 | `screens/dialogs` | W9a | skeleton |  |
 | `reference/keyboard` | W2 | owner-checked |  |
-| `reference/tokens` | W9b | drafted |  |
-| `reference/triggers-and-commands` | W9b | drafted |  |
-| `reference/check-warnings` | W9b | drafted |  |
-| `reference/scripture-references` | W9b | drafted | Try the red text in the Insert Scripture window (below). |
-| `reference/settings-list` | W9b | drafted |  |
-| `reference/file-locations` | W9b | drafted | Try removing a Bible by hand and the program folder (below). |
-| `reference/slide-title-colors` | W9b | drafted |  |
-| `reference/not-in-churchslides` | W9b | drafted |  |
+| `reference/tokens` | W9b | reviewed |  |
+| `reference/triggers-and-commands` | W9b | reviewed |  |
+| `reference/check-warnings` | W9b | reviewed |  |
+| `reference/scripture-references` | W9b | reviewed |  |
+| `reference/settings-list` | W9b | reviewed |  |
+| `reference/file-locations` | W9b | reviewed | Try removing a Bible by hand (below). |
+| `reference/slide-title-colors` | W9b | reviewed |  |
+| `reference/not-in-churchslides` | W9b | reviewed |  |
 | `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. Show Kind wrongly says the Kind decides what counts for CCLI: a CCLI number and no **Public Domain** decide it (CCLI-002). |
 | `troubleshooting/troubleshooting` | W4c | reviewed |  |
 | `troubleshooting/projector-shows-desktop` | W2 | owner-checked | Try the steps on the projector (below). |
@@ -181,15 +181,13 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `two-computers`, steps 2, 3 and 7: the name "My Drive" in File Explorer, and what Google Drive calls keeping one folder on the computer. Also whether a church that uses two Google accounts can share the folder; the page asks for one account.
 - `get-old-version-back`, steps 5 to 10: Google Drive's names "File information", "Manage versions", "Trash" and "Restore", whether a version downloads with the same file name, and whether ChurchSlides shows the older version by itself.
 - `clean-up-media`, step 5, with the Library in Google Drive (both "Mirror files" and online only): **Move to Recycle Bin** works, or the page shows "This Library's drive has no Recycle Bin…".
-- `file-locations`, "The program": after the setup file, ChurchSlides is in `%LOCALAPPDATA%\Programs\ChurchSlides`.
 - `file-locations`, "To remove a Bible": close ChurchSlides, move a Bible's two files out of `bibles`, open it again. The Bible is gone from **Settings ▸ Bibles**, no Library problem shows, and a reading that used it keeps its slides and warns "the Bible isn't in this Library".
-- `scripture-references`, "If ChurchSlides can't read it": in **Insert Scripture…** in the Show Editor, a wrong reference shows the same red text as in the Service Editor.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
-- W9b (2026-12-11): the reference tables are written. W9a `settings` can link each control to `settings-list` (one row per setting, with what it starts as), and `show-editor` and `service-editor` the **Actions** tab to `triggers-and-commands`. Every Check message is quoted in `check-warnings`, grouped as the panel's rules run; if a message changes in `ItemRules.cs`, `SlideRules.cs`, `ActionCheckRules.cs` or `EnvironmentRules.cs`, change it there too.
+- W9b (2026-12-11): the reference tables are written. W9a `settings` can link each control to `settings-list` (one row per setting, with what it starts as), and `show-editor` and `service-editor` the **Actions** tab to `triggers-and-commands`. Every Check message is quoted in `check-warnings`, grouped by what they're about (the panel lists them in another order, so the page doesn't claim one); if a message changes in `ItemRules.cs`, `SlideRules.cs`, `ActionCheckRules.cs` or `EnvironmentRules.cs`, change it there too.
 - W9b: labels made in code and missing from `UI-LABELS.md`, so in quotes: "Automatic" and the eight color names under **Title color** (`ShowEditorWindow.xaml.cs`, `SlideTitleColors.cs`), and "Automatic: the first display that isn't the main one" in **Output display** (`SettingsViewModel.cs`). W9a `show-editor` and `settings` need them.
 - W8 review (2026-12-11): facts for later batches. A second copy of a "service-state" file is a Library problem too, though it has no title. It holds only the Mode and the hidden warnings (W9b `file-locations`). **Clean up…** is gray for unsaved changes on the **Library**, **Variables** or **Timers** tab, not **This computer** (W9a `settings`).
 - W8 (2026-12-11): facts for later batches. Settings opens at the **Library** tab. The **Phone Remote** window closes by itself when the remote restarts, for example after a new port or token. The remote stays on after ChurchSlides is closed and opened. The port must be from 1024 to 65535, and starts as 8088 (W9b `settings-list`). Only a file in the Library's own folders can be a Library problem: a copy of `library.json` or `categories.json` is ignored without a word (W9b `file-locations`).

@@ -252,3 +252,4 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The plain name" for the file ChurchSlides loads, "the second copy" for the one with "(1)" or "conflict" in its name.
 - "Shared by every computer that uses this Library" and "Only for this computer" for where a setting applies, as Settings says it.
 - "The warning says" for the column that quotes a Check warning, "The red text says" for an error under a box.
+- "It starts as" for what a setting is in a new Library. Say before the table what the sample Library has instead.
