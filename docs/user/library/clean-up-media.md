@@ -3,7 +3,7 @@ id: clean-up-media
 title: Clean up unused pictures and audio
 summary: Find the pictures and audio files nothing uses any more, and delete them to save space.
 type: task
-index: [Clean up unused media, Unused media, "Clean up…", Move to Recycle Bin, Tick all, Tick none, "pictures: deleting unused ones", "audio: deleting unused files", "Every file in media is used.", "This Library's drive has no Recycle Bin", disk space, Library too large, Recycle Bin]
+index: [Clean up unused media, Unused media, "Clean up…", Move to Recycle Bin, Select all, Select none, "pictures: deleting unused ones", "audio: deleting unused files", "Every file in media is used.", "This Library's drive has no Recycle Bin", disk space, Library too large, Recycle Bin]
 see-also: [back-up-library, slide-pictures, add-audio, library-problems, library-and-sync]
 covers: [LIB-003, LIB-012]
 ---
@@ -20,7 +20,7 @@ ChurchSlides copies every picture and audio file you add into the Library. When 
 1. On [Home](../screens/home.md), click **Settings**. It opens at the [**Library**](../screens/settings.md#library) tab.
 2. Beside **Unused media**, click **Clean up…**. The [Clean up unused media](../screens/dialogs.md#clean-up-unused-media) window opens and looks through the Library.
 3. Read the list. It has only files that no Show, Service, Template or logo uses.
-4. Select the check box of each file you want to delete, or click **Tick all**.
+4. Select the check box of each file you want to delete, or click **Select all**.
 5. The files go from every computer that uses this Library, and ChurchSlides doesn't ask again. When you're sure, click **Move to Recycle Bin**.
 6. Read the line that says how many files were moved, then click **Close**.
 

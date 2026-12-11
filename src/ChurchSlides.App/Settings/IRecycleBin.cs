@@ -33,7 +33,7 @@ public sealed class ShellRecycleBin : IRecycleBin
         if (!File.Exists(fullPath)) return "The file is no longer there.";
         var result = Native.RecycleFile(fullPath, out var aborted);
         if (result != 0) return $"Windows couldn't move it (error 0x{result:X}).";
-        if (aborted) return "Cancelled.";
+        if (aborted) return "Canceled.";
         return File.Exists(fullPath) ? "Windows didn't move it." : null;
     }
 }

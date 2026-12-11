@@ -34,8 +34,6 @@ public sealed record LibrarySettings
     [JsonRequired] public int CrossfadeMilliseconds { get; init; } = 300;
     [JsonRequired] public string CopyrightFormat { get; init; } = DefaultCopyrightFormat;
     public Id<Template>? DefaultTemplateId { get; init; }
-    public DateOnly? CcliReportingPeriodStart { get; init; }
-    public DateOnly? CcliReportingPeriodEnd { get; init; }
 
     /// <summary>
     /// The Library list of Variable names with their kind and choices (VAR-009). Never values: those are per Service

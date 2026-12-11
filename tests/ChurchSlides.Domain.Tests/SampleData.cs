@@ -325,8 +325,6 @@ internal static class SampleData
         Transition = TransitionKind.Crossfade,
         CrossfadeMilliseconds = 400,
         DefaultTemplateId = I<Template>(3),
-        CcliReportingPeriodStart = new DateOnly(2026, 1, 1),
-        CcliReportingPeriodEnd = new DateOnly(2026, 12, 31),
         StandardFonts = ["Georgia", "Segoe UI"],
         Timers =
         [

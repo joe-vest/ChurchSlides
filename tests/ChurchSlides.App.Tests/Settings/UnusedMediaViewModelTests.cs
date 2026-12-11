@@ -77,13 +77,13 @@ public sealed class UnusedMediaViewModelTests
     [Fact]
     public void LIB_012_the_ticked_total_counts_files_and_megabytes()
     {
-        Assert.Equal("0 files ticked", Vm.TickedText);
+        Assert.Equal("0 files selected", Vm.TickedText);
 
         Tick("images/cross.jpg");
-        Assert.Equal("1 file, 300 KB ticked", Vm.TickedText);
+        Assert.Equal("1 file, 300 KB selected", Vm.TickedText);
 
         Tick("audio/old.mp3");
-        Assert.Equal("2 files, 2.8 MB ticked", Vm.TickedText);
+        Assert.Equal("2 files, 2.8 MB selected", Vm.TickedText);
     }
 
     [Fact]

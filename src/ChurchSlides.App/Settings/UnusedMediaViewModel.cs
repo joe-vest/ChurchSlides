@@ -106,13 +106,13 @@ public sealed class UnusedMediaViewModel : ObservableObject
     /// <summary>Why Move is greyed on this drive, or null.</summary>
     public string? NoRecycleBinText => hasRecycleBin ? null : NoRecycleBinMessage;
 
-    /// <summary>"2 files, 2.8 MB ticked".</summary>
+    /// <summary>"2 files, 2.8 MB selected".</summary>
     public string TickedText
     {
         get
         {
             var ticked = rows.Where(r => r.IsTicked).ToList();
-            return ticked.Count == 0 ? "0 files ticked" : $"{Files(ticked.Count)}, {Size(ticked.Sum(r => r.Bytes))} ticked";
+            return ticked.Count == 0 ? "0 files selected" : $"{Files(ticked.Count)}, {Size(ticked.Sum(r => r.Bytes))} selected";
         }
     }
 

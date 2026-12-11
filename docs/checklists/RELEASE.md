@@ -43,7 +43,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] Search by title and by lyric (title hits first), Kind, Category and Tag filters. Sort by each column header (Last used and Times used fill in after a moment; never-used Shows always below) (CAT-009).
 - [ ] New, rename, duplicate, delete a Show; Categories window.
 - [ ] **New Show from text…** with a SongSelect copy: titles, slides and the CCLI footer come out right (IMP-003).
-- [ ] **Import from FreeShow…** on a FreeShow folder: flags, filter, Tick all, a small batch imports with title colors and Tags; running it again skips them (IMP-001).
+- [ ] **Import from FreeShow…** on a FreeShow folder: flags, filter, **Select all**, a small batch imports with title colors and Tags; running it again skips them (IMP-001).
 
 **Services (SVC, VAR, SCR)**
 - [ ] New Service from **Sunday Morning**: Placeholders fill through the locked search, **New Show for this Service** fills one with a blank Show, Clear to Placeholder works (SVC-030..036).

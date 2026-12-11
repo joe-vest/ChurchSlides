@@ -160,7 +160,7 @@
                                     <MenuItem Header="Authors" Tag="Authors" Click="OnInsert" Foreground="Black" />
                                     <MenuItem Header="Copyright" Tag="Copyright" Click="OnInsert" Foreground="Black" />
                                     <MenuItem Header="CCLI number" Tag="CcliNumber" Click="OnInsert" Foreground="Black" />
-                                    <MenuItem Header="Church CCLI licence" Tag="ChurchLicense" Click="OnInsert" Foreground="Black" />
+                                    <MenuItem Header="Church CCLI license" Tag="ChurchLicense" Click="OnInsert" Foreground="Black" />
                                 </MenuItem>
                             </Menu>
                         </StackPanel>

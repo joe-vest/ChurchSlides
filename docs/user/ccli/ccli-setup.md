@@ -3,7 +3,7 @@ id: ccli-setup
 title: Set up CCLI details
 summary: Enter your church's CCLI license number and choose how the copyright line reads.
 type: task
-index: ["CCLI license number: your church's", CCLI licence, Copyright format, "copyright line: changing the wording", Reset to default, "license number: missing on the slide", "{{church.ccliLicense}}", "{{show.copyright}}", "{{show.authors}}", "token: in the copyright line", copyright notice]
+index: ["CCLI license number: your church's", CCLI license, Copyright format, "copyright line: changing the wording", Reset to default, "license number: missing on the slide", "{{church.ccliLicense}}", "{{show.copyright}}", "{{show.authors}}", "token: in the copyright line", copyright notice]
 see-also: [copyright-box, song-details, ccli-report, tokens]
 covers: [CCLI-001, CCLI-003, CCLI-004, VAR-008]
 ---
@@ -17,7 +17,7 @@ Type your church's CCLI license number once. ChurchSlides then puts it in the co
 ## Steps
 
 1. On [Home](../screens/home.md), click **Settings**. It opens at the [**Library**](../screens/settings.md#library) tab.
-2. In the **CCLI licence** box, type the number only, such as 123456.
+2. In the **CCLI license** box, type the number only, such as 123456.
 3. Saving changes the copyright line in every Service, on every computer that uses this Library. Click **Save**.
 
 ## Result
@@ -46,7 +46,7 @@ To get the first wording back, click **Reset to default**, then **Save**.
 ## Tips
 
 - The license number is the same in every Service, so it isn't one of the [Variables](../prepare/fill-in-variables.md) you fill in each week.
-- You can put the number on any slide, such as the last one. In the Show Editor, [insert the token](../shows/insert-tokens.md) **Church CCLI licence**.
+- You can put the number on any slide, such as the last one. In the Show Editor, [insert the token](../shows/insert-tokens.md) **Church CCLI license**.
 
 ## If something goes wrong
 

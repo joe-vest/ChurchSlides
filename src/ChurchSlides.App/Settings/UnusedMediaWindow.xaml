@@ -34,8 +34,8 @@
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,8,0,0"
                    Tag="{Binding Note}" Style="{StaticResource HiddenWhenNull}" />
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button Content="Tick all" Command="{Binding TickAllCommand}" />
-            <Button Content="Tick none" Command="{Binding TickNoneCommand}" />
+            <Button Content="Select all" Command="{Binding TickAllCommand}" />
+            <Button Content="Select none" Command="{Binding TickNoneCommand}" />
             <TextBlock Text="{Binding TickedText}" VerticalAlignment="Center" Margin="6,0,0,0" />
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding BusyText}" Margin="0,0,0,8"

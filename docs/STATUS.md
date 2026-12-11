@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-11 (C11.2c done: Show Editor and Timers)
+Last updated: 2026-12-11 (C11.2d done: wording and cleanup)
 
 ## In progress
 
@@ -11,7 +11,7 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; next: W9a and W9b after C11.2, then the volunteer test and W10 |
-| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11; C11.2a done 2026-12-11 (Esc keeps the draft, **Skip** gray on a Scripture reading, the folder notice goes by itself, **Revert**'s reason); C11.2b done 2026-12-11 (**Check** names a reading whose reference can't be read, "Missing Template" in the Show Editor and the Scripture panel, **Copyright box** asks); C11.2c done 2026-12-11 ("Audio file missing" goes once the file is there, the **Timers** tab's texts, **Add picture…**'s own title); next: C11.2d |
+| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11; C11.2a done 2026-12-11 (Esc keeps the draft, **Skip** gray on a Scripture reading, the folder notice goes by itself, **Revert**'s reason); C11.2b done 2026-12-11 (**Check** names a reading whose reference can't be read, "Missing Template" in the Show Editor and the Scripture panel, **Copyright box** asks); C11.2c done 2026-12-11 ("Audio file missing" goes once the file is there, the **Timers** tab's texts, **Add picture…**'s own title); C11.2d done 2026-12-11 (LIB-004 reworded, US spelling with **Select all** and **Select none**, em dash check in the guide build, two unused members removed); next: C11.2e |
 
 ## Owner checks
 
@@ -26,7 +26,7 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 - 2026-12-10: HLP-001..003 added in FRD 15.7 (FRD 0.6): the user guide is built from `docs/user` by `tools/ChurchSlides.HelpBuild` into `help/` beside the exe, opened by **Help** and F1 (C11.1a).
 - 2026-12-10: skeleton topics (body only "This page is being written.") skip the writing checks' required headings and warnings until written (C11.1b, USER-DOCS-PLAN 9.6).
 - 2026-12-10: user documentation planned (`docs/USER-DOCS-PLAN.md`): Markdown in `docs/user/`, built to HTML and shipped with the app, opened by **Help** and F1 (C11.1), offline search box, US Letter, US spelling. DEVELOPMENT-PLAN steps now include updating the user guide.
-- 2026-12-11: a file from a newer version stays as the app does it now: it can be presented, and opening it in an editor shows a message. LIB-004 is reworded in C11.2d.
+- 2026-12-11: a file from a newer version stays as the app does it now: it can be presented, and opening it in an editor shows a message. LIB-004 reworded in C11.2d (FRD 0.7).
 - 2026-12-11: projector controls are deferred; everything else waiting is to be done (Follow-ups, To do).
 - 2026-12-11: nobody uses the app yet; the work is toward its first real release. 1.1.1 is released after C11.2 and the finished user guide (F18).
 - 2026-12-11: Ctrl+↑ and Ctrl+↓ in the Show Editor's slide list stay as they are (confirms 2026-12-01): one click on a slide puts the cursor in its words.
@@ -39,11 +39,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 
 | # | What | Requirement | Part |
 |---|---|---|---|
-| F12 | Files from a newer version: the requirement and the texts follow the app (a message, not read only) | LIB-004 | C11.2d |
-| F13 | US spelling in the app ("license", "Select all", "Select none") | | C11.2d |
-| F14 | Em dash check in the guide build | HLP-001 | C11.2d |
-| F15 | Remove the unused `LocalDataPaths.SearchIndexFile` | | C11.2d |
-| F16 | Remove the unused `LibrarySettings.CcliReportingPeriodStart` / `End` | CCLI-022 | C11.2d |
 | F17 | The four flaky tests under Known issues | | C11.2e |
 | F18 | Finish the user guide: W9a (10 screen pages, with the owner), W9b (8 reference pages), the volunteer test, W10 | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |

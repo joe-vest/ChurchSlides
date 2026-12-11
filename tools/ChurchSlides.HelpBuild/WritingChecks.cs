@@ -8,7 +8,7 @@ namespace ChurchSlides.HelpBuild;
 
 /// <summary>
 /// The mechanical writing rules (C11.1 decision 15; USER-DOCS-PLAN 5.3, 9.6). Errors: the headings a topic's type
-/// needs, a summary of one sentence under 25 words, words to avoid, British spellings, and bold phrases that aren't a
+/// needs, a summary of one sentence under 25 words, words to avoid, British spellings, em dashes, and bold phrases that aren't a
 /// label in <c>UI-LABELS.md</c> (glossary terms and screen names are listed there too) or in <c>bold-allow.txt</c>.
 /// Warnings: sentences over 25 words, tasks over 12 steps, no see-also. A skeleton topic (owner, 2026-12-10) isn't
 /// checked for headings or warned about: it is still to be written.
@@ -21,6 +21,7 @@ internal static partial class WritingChecks
     private const int MaxSummaryWords = 24;
     private const int MaxSentenceWords = 25;
     private const int MaxSteps = 12;
+    private const char EmDash = '\u2014';
 
     private static readonly Dictionary<string, string[]> RequiredHeadings = new(StringComparer.Ordinal)
     {
@@ -67,12 +68,16 @@ internal static partial class WritingChecks
         CheckWords(topic.Title, $"{file}:{topic.TitleLine}", errors);
         CheckWords(topic.Summary, $"{file}:{topic.SummaryLine}", errors);
         CheckSummary(topic, errors);
+        CheckDashes(topic.Title, $"{file}:{topic.TitleLine}", errors);
+        CheckDashes(topic.Summary, $"{file}:{topic.SummaryLine}", errors);
+        CheckDashes(string.Join(' ', topic.Index), $"{file}:{topic.IndexLine}", errors);
 
         foreach (var block in topic.Document.Descendants<LeafBlock>().Where(b => b.Inline is not null))
         {
             var where = $"{file}:{block.Line + 1}";
             var prose = Prose.Of(block.Inline);
             CheckWords(prose.Unbolded, where, errors);
+            CheckDashes(prose.All, where, errors);
             foreach (var part in prose.Bold.SelectMany(b => b.Split('▸', StringSplitOptions.TrimEntries)).Where(p => !labels.Contains(p)))
                 errors.Add($"{where}: **{part}** is not a label in {KitFiles.UiLabelsFile}, a glossary term, a screen name or in {KitFiles.BoldAllowFile}");
         }
@@ -104,6 +109,13 @@ internal static partial class WritingChecks
             errors.Add($"{where}: '{m.Value}' is a word to avoid");
         foreach (Match m in BritishSpelling().Matches(text))
             errors.Add($"{where}: '{m.Value}' is a British spelling (use US spelling; a label is quoted in bold as shown)");
+    }
+
+    /// <summary>No em dash anywhere a reader sees it (C11.2 decision 14): an en dash or two sentences instead.</summary>
+    private static void CheckDashes(string text, string where, List<string> errors)
+    {
+        if (text.Contains(EmDash, StringComparison.Ordinal))
+            errors.Add($"{where}: an em dash (use an en dash or two sentences)");
     }
 
     private static void CheckSummary(Topic topic, List<string> errors)

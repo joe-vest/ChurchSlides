@@ -24,7 +24,6 @@ public sealed class LocalDataPaths
     public string ImageCacheFolder => Path.Combine(Root, "cache", "images");
     public string BibleCacheFolder => Path.Combine(Root, "cache", "bibles");
     public string WaveformCacheFolder => Path.Combine(Root, "cache", "waveforms");
-    public string SearchIndexFile => Path.Combine(Root, "cache", "search.idx");
     public string DraftsFolder => Path.Combine(Root, "drafts");
     public string LogFile => Path.Combine(Root, "logs", "app.log");
     public string LastSessionFile => Path.Combine(Root, "last-session.json");

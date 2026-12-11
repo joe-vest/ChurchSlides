@@ -82,6 +82,27 @@ public sealed class WritingChecksTests : IDisposable
         AssertError(error);
     }
 
+    [Theory]
+    [InlineData("Run the setup file. Press", "Run the setup file \u2014 then press", "start/install.md:9: an em dash")]
+    [InlineData("Run the setup file. Press", "Run **Go Live** \u2014 then press", "start/install.md:9: an em dash")]
+    [InlineData("title: Install, update or remove ChurchSlides", "title: Install \u2014 or remove", "start/install.md:3: an em dash")]
+    [InlineData("summary: Get ChurchSlides onto a computer.", "summary: Get ChurchSlides \u2014 onto a computer.", "start/install.md:4: an em dash")]
+    [InlineData("index: [Install, ", "index: [Install \u2014 setup, ", "start/install.md:6: an em dash")]
+    public void HLP_001_Writing_check_an_em_dash_is_an_error_with_file_and_line(string from, string to, string error)
+    {
+        guide.Change("start/install.md", from, to);
+
+        AssertError(error);
+    }
+
+    [Fact]
+    public void HLP_001_Writing_check_an_en_dash_is_fine()
+    {
+        guide.Change("start/install.md", "Run the setup file. Press", "Run the setup file \u2013 then press");
+
+        Assert.Empty(guide.Build().Errors);
+    }
+
     [Fact]
     public void HLP_001_Writing_check_bold_must_be_a_label_glossary_term_screen_name_or_allowed()
     {

@@ -628,6 +628,31 @@ public class SchemaAndValidationTests
     }
 
     [Fact]
+    public void LIB_004_CCLI_022_a_library_json_with_the_old_ccli_reporting_dates_loads_at_version_3()
+    {
+        // 1.1.0 had two never-set fields for a CCLI reporting period; C11.2 decision 16 removed them without a step.
+        using var temp = new TempFolder();
+        var envelope = JsonNode.Parse(VersionedFile.Serialize(new LibrarySettings { CcliLicenseNumber = "42" }))!.AsObject();
+        Assert.Equal(3, envelope["schemaVersion"]!.GetValue<int>());
+        envelope["data"]!["ccliReportingPeriodStart"] = "2026-01-01";
+        envelope["data"]!["ccliReportingPeriodEnd"] = "2026-12-31";
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("library.json"), envelope.ToJsonString());
+        var lib = new FolderLibrary(temp.Path);
+
+        var loaded = lib.Settings.Load();
+        Assert.Equal(LoadStatus.Ok, loaded.Result.Status);
+        Assert.Equal(3, loaded.Result.FileVersion);
+        Assert.Equal("42", loaded.Result.Value!.CcliLicenseNumber);
+
+        // Saved again, the two names are gone and the version stays.
+        Assert.True(lib.Settings.Save(loaded.Result.Value with { CcliLicenseNumber = "43" }, loaded.Stamp).Succeeded);
+        var saved = File.ReadAllText(temp.Combine("library.json"));
+        Assert.Contains("\"schemaVersion\": 3", saved);
+        Assert.DoesNotContain("ccliReportingPeriod", saved);
+    }
+
+    [Fact]
     public void LIB_004_SLD_021d_a_schema_2_library_file_reads_with_no_standard_fonts()
     {
         using var temp = new TempFolder();

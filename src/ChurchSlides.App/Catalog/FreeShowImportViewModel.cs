@@ -73,7 +73,7 @@ public sealed class FreeShowImportRow : ObservableObject
 public sealed class FreeShowImportViewModel : ObservableObject
 {
     public const string AllCategories = "All";
-    public const string NothingTickedReason = "Tick the shows to import.";
+    public const string NothingTickedReason = "Select the shows to import.";
 
     private readonly Func<string?> chooseFolder;
     private readonly Func<string, bool, FreeShowFolderContents> read;
@@ -196,7 +196,7 @@ public sealed class FreeShowImportViewModel : ObservableObject
 
     public int TickedCount => Rows.Count(r => r.IsTicked);
 
-    public string TickedText => $"{TickedCount} ticked";
+    public string TickedText => $"{TickedCount} selected";
 
     /// <summary>Why Import is greyed (its tooltip), or null.</summary>
     public string? ImportReason => TickedCount == 0 ? NothingTickedReason : null;

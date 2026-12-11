@@ -23,7 +23,7 @@ public class LocalDataTests
         Assert.Equal(Path.Combine(localAppData, "ChurchSlides"), paths.Root);
         foreach (var path in new[]
         {
-            paths.SettingsFile, paths.ImageCacheFolder, paths.BibleCacheFolder, paths.WaveformCacheFolder, paths.SearchIndexFile,
+            paths.SettingsFile, paths.ImageCacheFolder, paths.BibleCacheFolder, paths.WaveformCacheFolder,
             paths.DraftsFolder, paths.LogFile, paths.LastSessionFile,
         })
             Assert.StartsWith(paths.Root + Path.DirectorySeparatorChar, path);

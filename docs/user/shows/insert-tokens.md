@@ -3,7 +3,7 @@ id: insert-tokens
 title: Insert a Variable, Timer or song detail into a slide
 summary: Put text that fills itself in, such as the preacher's name or a countdown, into a slide.
 type: task
-index: [Insert ▾, "Variable: putting on a slide", "Variable: new", "New Variable…", "Other name…", "Timer: putting on a slide", "token: inserting", "braces, {{ and }}", "preacher's name: on a slide", "sermon title: on a slide", "Show title: on a slide", "Authors: on a slide", "Copyright: on a slide", "CCLI number: on a slide", Church CCLI licence, "Timer must be alone in its box"]
+index: [Insert ▾, "Variable: putting on a slide", "Variable: new", "New Variable…", "Other name…", "Timer: putting on a slide", "token: inserting", "braces, {{ and }}", "preacher's name: on a slide", "sermon title: on a slide", "Show title: on a slide", "Authors: on a slide", "Copyright: on a slide", "CCLI number: on a slide", Church CCLI license, "Timer must be alone in its box"]
 see-also: [fill-in-variables, show-timer, tokens, song-details, edit-slide-text]
 covers: [SLD-027, VAR-001, VAR-002, VAR-003, VAR-006, TMR-009, CCLI-003]
 ---
@@ -35,7 +35,7 @@ While you present, the slide shows the real words in place of the token. The sam
 | **Timer** | A countdown. It needs [a Text Box of its own](../automation/show-timer.md). |
 | **Show title** | The title of this Show |
 | **Authors**, **Copyright** or **CCLI number** | What's on this Show's [**Details** tab](song-details.md) |
-| **Church CCLI licence** | Your church's CCLI license number, from [Settings](../ccli/ccli-setup.md) |
+| **Church CCLI license** | Your church's CCLI license number, from [Settings](../ccli/ccli-setup.md) |
 
 ## Make a new Variable
 

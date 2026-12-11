@@ -104,7 +104,7 @@ public sealed class FreeShowImportViewModelTests
             Assert.Equal(row.Note is null, row.IsTicked);
             Assert.Equal(row.Note is null, row.CanTick);
         }
-        Assert.Equal("3 ticked", vm.TickedText);
+        Assert.Equal("3 selected", vm.TickedText);
     }
 
     [Fact]
@@ -113,24 +113,24 @@ public sealed class FreeShowImportViewModelTests
         var vm = await Chosen();
         Assert.Equal([FreeShowImportViewModel.AllCategories, "CBC Liturgy", "EasyWorship"], vm.CategoryFilters);
         Assert.Equal(FreeShowImportViewModel.AllCategories, vm.CategoryFilter);
-        Assert.Equal("0 ticked", vm.TickedText);
+        Assert.Equal("0 selected", vm.TickedText);
 
         vm.CategoryFilter = "EasyWorship";
         Assert.Equal(["Amazing Grace", "Old Song", "Empty", "Be Thou My Vision"], vm.VisibleRows.Select(r => r.Title));
         vm.TickAllCommand.Execute(null);
         Assert.Equal(["Amazing Grace", "Be Thou My Vision"], vm.Rows.Where(r => r.IsTicked).Select(r => r.Title));
-        Assert.Equal("2 ticked", vm.TickedText);
+        Assert.Equal("2 selected", vm.TickedText);
 
         vm.CategoryFilter = "CBC Liturgy";
         vm.TickAllCommand.Execute(null);
-        Assert.Equal("3 ticked", vm.TickedText);
+        Assert.Equal("3 selected", vm.TickedText);
         vm.UntickAllCommand.Execute(null);
         Assert.Equal(["Amazing Grace", "Be Thou My Vision"], vm.Rows.Where(r => r.IsTicked).Select(r => r.Title));
 
         vm.CategoryFilter = FreeShowImportViewModel.AllCategories;
         Assert.Equal(6, vm.VisibleRows.Count);
         vm.UntickAllCommand.Execute(null);
-        Assert.Equal("0 ticked", vm.TickedText);
+        Assert.Equal("0 selected", vm.TickedText);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class FreeShowImportViewModelTests
         Assert.Equal(FreeShowImportRow.AlreadyInCatalog, Row(vm, "Opening Slides").Note);
         Assert.Null(Row(vm, "Be Thou My Vision").Note);
         Assert.Equal(["Be Thou My Vision"], vm.Rows.Where(r => r.IsTicked).Select(r => r.Title));
-        Assert.Equal("1 ticked", vm.TickedText);
+        Assert.Equal("1 selected", vm.TickedText);
         Assert.False(vm.IsBusy);
     }
 

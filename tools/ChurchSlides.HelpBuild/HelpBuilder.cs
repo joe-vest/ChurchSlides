@@ -170,6 +170,7 @@ public static class HelpBuilder
             SeeAlsoLine = fields.TryGetValue("see-also", out var s) ? s.Line : 1,
             TitleLine = fields["title"].Line,
             SummaryLine = fields["summary"].Line,
+            IndexLine = fields.TryGetValue("index", out var ix) ? ix.Line : 1,
             Covers = List("covers"),
             Document = document,
             Anchors = anchors,

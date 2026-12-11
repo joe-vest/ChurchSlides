@@ -181,8 +181,8 @@
                                        IsEnabled="{Binding IsDurationEnabled}" />
                         </StackPanel>
 
-                        <!-- CCLI licence (CCLI-001). -->
-                        <TextBlock Grid.Row="4" Text="CCLI licence" Style="{StaticResource Label}" />
+                        <!-- CCLI license (CCLI-001). -->
+                        <TextBlock Grid.Row="4" Text="CCLI license" Style="{StaticResource Label}" />
                         <TextBox Grid.Row="4" Grid.Column="1" Width="180" HorizontalAlignment="Left" Margin="0,6" Padding="2,3"
                                  Text="{Binding CcliLicense, UpdateSourceTrigger=PropertyChanged}" />
 

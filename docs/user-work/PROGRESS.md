@@ -30,7 +30,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | Topic | Batch | Status | Open points |
 |---|---|---|---|
 | `help-home` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
-| `start/install` | W8 | reviewed | Agrees with `docs/install/Read me first.txt`, except that the text says a newer file "opens read only"; change both together. Try the setup steps (below). |
+| `start/install` | W8 | reviewed | Agrees with `docs/install/Read me first.txt`. Try the setup steps (below). |
 | `start/first-start` | W8 | reviewed |  |
 | `start/quick-start` | W3 | reviewed | Only a computer with no Library offers **Create sample Library...**. The page says so; decide whether the app should offer it elsewhere too. |
 | `start/quick-start-present` | W3 | reviewed | First-time volunteer test, deferred by the owner (2026-12-11). Try the steps (below). |
@@ -140,7 +140,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `troubleshooting/text-cut-off` | W4c | reviewed |  |
 | `troubleshooting/wrong-font` | W4c | reviewed | Try installing a font (below). |
 | `troubleshooting/changed-elsewhere` | W4c | reviewed |  |
-| `troubleshooting/opens-read-only` | W4c | reviewed | Renamed: the old title said the file opens read only, but the editor doesn't open at all, only a message (LIB-004). The Show still presents. `Read me first.txt` still says "opens read only". |
+| `troubleshooting/opens-read-only` | W4c | reviewed | Renamed: the old title said the file opens read only, but the editor doesn't open at all, only a message (LIB-004). The Show still presents. |
 | `troubleshooting/missing-show` | W4c | reviewed | Try Google Drive's trash (below). |
 | `troubleshooting/no-sound` | W4c | reviewed | Try the sound device steps (below). |
 | `troubleshooting/slides-move-by-themselves` | W4c | reviewed |  |

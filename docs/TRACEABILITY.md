@@ -4,7 +4,7 @@ Every FRD requirement with its status at the current release. Tests carry the ID
 
 Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused). When a change adds or alters a requirement, add or update its row in the same commit.
 
-At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done.
+At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -20,7 +20,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | LIB-001 | MUST | done |  |
 | LIB-002 | MUST | done |  |
 | LIB-003 | MUST | done |  |
-| LIB-004 | MUST | done |  |
+| LIB-004 | MUST | done | Reworded in C11.2d (FRD 0.7) to what the app does: a newer file is presented but never changed, and an editor shows a message instead of opening. |
 | LIB-005 | MUST | done |  |
 | LIB-006 | MUST | done |  |
 | LIB-007 | MUST | done |  |
@@ -202,7 +202,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | CCLI-017 | WITHDRAWN | withdrawn | owner, 2026-12-06, C6.1 plan |
 | CCLI-020 | MUST | done |  |
 | CCLI-021 | WITHDRAWN | withdrawn | owner, 2026-12-06, C6.3 plan: Q-005 resolved, CCLI-020 columns kept |
-| CCLI-022 | WITHDRAWN | withdrawn | owner, 2026-12-06, C6.1 plan |
+| CCLI-022 | WITHDRAWN | withdrawn | owner, 2026-12-06, C6.1 plan. Its unused `library.json` fields were removed in C11.2d. |
 | CCLI-023 | WITHDRAWN | withdrawn | owner, 2026-12-06, C6.1 plan |
 | CCLI-024 | MUST NOT | done | No test named for it. |
 | LIVE-001 | MUST | done |  |
@@ -305,7 +305,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SHOW-009 | SHOULD | done |  |
 | AUD-022 | SHOULD | done |  |
 | AUD-023 | SHOULD | done |  |
-| HLP-001 | SHOULD | done | C11.1a: the build, Help and shipping. C11.1b: search box, kit files, writing checks, coverage report. |
+| HLP-001 | SHOULD | done | C11.1a: the build, Help and shipping. C11.1b: search box, kit files, writing checks, coverage report. C11.2d: an em dash is a writing-check error. |
 | HLP-002 | SHOULD | done | Anchors reaching the browser: RELEASE part 2 (church PC's browser). |
 | HLP-003 | SHOULD | done |  |
 

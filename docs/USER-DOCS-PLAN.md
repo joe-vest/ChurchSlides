@@ -172,7 +172,7 @@ Every topic has a stable **id** (its file name without `.md`; also its HTML file
 ### 4.11 CCLI (`ccli/`)
 | id | Title |
 |---|---|
-| `ccli-setup` | Set up CCLI details (licence number, copyright format) |
+| `ccli-setup` | Set up CCLI details (license number, copyright format) |
 | `ccli-report` | Make your CCLI report (Export CSV; what gets logged; removing a log made by mistake) |
 
 ### 4.12 Library and computers (`library/`)
@@ -225,7 +225,7 @@ Titled with what the reader sees. Each: *What you see*, *Why*, *Fix*, *See also*
 | `text-cut-off` | Text runs off the slide or looks too big |
 | `wrong-font` | The font looks different on the church computer |
 | `changed-elsewhere` | "Changed elsewhere": Reload or Save as copy |
-| `opens-read-only` | A file opens read only (newer version) |
+| `opens-read-only` | "Saved by a newer version": a file you can't change |
 | `missing-show` | "Missing show" in a Service |
 | `no-sound` | No sound, or the slides move before the music |
 | `slides-move-by-themselves` | Slides move by themselves, or "Automation paused" |
@@ -293,7 +293,7 @@ covers: [SVC-031, SVC-033, SVC-036]
 7. **Name consequences before they happen.** If a step changes every Service, deletes something, or writes a CCLI log, say so in the step, before the button.
 8. **Examples from the sample Library** (Amazing Grace, Morning Light, Sunday Morning, `preacher`, ServiceStart), so a reader with the sample Library open sees the same thing.
 9. **No requirement IDs, chunk numbers or code names** in the text readers see (they live in `covers`).
-10. **US spelling** ("license", "color", "canceled"). Where the app currently shows a British spelling (for example "Church CCLI licence"), quote the label exactly as shown in bold, and use US spelling everywhere else. When the app is changed to US spelling (STATUS follow-up), those labels change with it.
+10. **US spelling** ("license", "color", "canceled"). The app uses US spelling too (C11.2d), so a label quoted in bold agrees.
 11. **One topic, one task.** If a topic needs "Or, to do X…", X becomes its own topic and gets a link.
 
 ### 5.4 Pictures

@@ -26,6 +26,10 @@ public sealed partial class UiWordingTests
     [GeneratedRegex(@"\b(?:Show|Service|Template) editor\b|\b(?:operator|main) window\b|\b(?:the|its) editor\b")]
     private static partial Regex LowerCaseScreenName();
 
+    // British spellings, and "tick" for a check box (C11.2 decision 13): the UI uses US spelling and "select".
+    [GeneratedRegex(@"\b(?:licences?|colours?|centre[sd]?|cancell(?:ed|ing)|behaviours?|favourites?|catalogues?|greys?|labell(?:ed|ing)|(?:organi|recogni|customi|minimi|maximi|initiali)s\w*|(?:un)?tick(?:s|ed)?)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex BritishWord();
+
     // {expression} in an interpolated string: code, not words.
     [GeneratedRegex(@"\{[^}]*\}")]
     private static partial Regex InterpolationHole();
@@ -98,5 +102,20 @@ public sealed partial class UiWordingTests
         var found = code.Concat(xaml).Where(s => LowerCaseScreenName().IsMatch(s)).ToList();
 
         Assert.Empty(found);
+    }
+
+    [Fact]
+    public void C11_2_ui_text_uses_us_spelling_and_select_not_tick()
+    {
+        var src = Path.GetDirectoryName(AppSource())!;
+        var code = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !IsBuildOutput(f))
+            .SelectMany(f => StringLiterals(f).Select(s => $"{Path.GetRelativePath(src, f)}: {s}"));
+        var xaml = Directory.EnumerateFiles(AppSource(), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !IsBuildOutput(f))
+            .SelectMany(f => XamlLabel().Matches(File.ReadAllText(f)).Select(m => $"{Path.GetFileName(f)}: {m.Groups["value"].Value.Replace("_", "")}"));
+
+        var found = code.Concat(xaml).Where(s => BritishWord().IsMatch(s)).ToList();
+        Assert.True(found.Count == 0, string.Join(Environment.NewLine, found));
     }
 }

@@ -20,7 +20,7 @@ The same person is often all four: the **operator** on Sunday (nervous, five min
 8. **Name consequences before they happen.** If a step changes every Service, deletes something or writes a CCLI log, say so in that step, before the button.
 9. **Examples from the sample Library**: Amazing Grace, Morning Light, `preacher`, ServiceStart. The *Service* is "Sunday Service" (its one Placeholder is "Response song"). "Sunday Morning" is the *Service Template*, with the Placeholders "Opening song", "Hymn", "Communion liturgy", "Response song" and "Sermon". A reader with the sample Library open sees the same thing.
 10. **No requirement IDs, chunk numbers or code names** in text readers see. They live in `covers`.
-11. **US spelling**: license, color, canceled, organize, gray. Where the app shows a British spelling (for example **Church CCLI licence**), quote the label exactly in bold; use US spelling everywhere else.
+11. **US spelling**: license, color, canceled, organize, gray. The app uses US spelling too (C11.2d), so labels quoted in bold agree.
 12. **One topic, one task.** If a topic needs "Or, to do X…", X is its own topic: link to it. A task page may have up to two short extra headings after *Result* for closely related actions, at most 5 steps each (model: "Empty it again" in `fill-placeholder`). Anything longer is its own topic.
 13. **No em dashes (U+2014), anywhere**: not in topics, the kit files or commit messages. Write two sentences, or use a comma or colon. Where a dash is needed (a range, "A–Z"), use an en dash (–).
 

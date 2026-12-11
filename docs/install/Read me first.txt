@@ -106,8 +106,9 @@ update doesn't touch them.
   shortcut keeps working.
 
 Settings > This computer > Version shows which version a computer has.
-Update every computer that uses the same Library. A file saved by a newer
-version opens read only in an older one, with a message saying so.
+Update every computer that uses the same Library. An older version can
+still present a file that a newer one saved, but it can't change it: a
+message says so.
 
 To go back to the previous version, do the same with the older setup file or
 zip. Keep the last one until you're happy with the new one.

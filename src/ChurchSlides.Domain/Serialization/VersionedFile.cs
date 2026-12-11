@@ -22,7 +22,7 @@ internal sealed record EnvelopeHeader
 
 /// <summary>
 /// The current schema version of each file kind. Policy: any change to a saved shape bumps the version,
-/// and an older app opens newer files read-only so it never drops fields it doesn't know about.
+/// and an older app never writes a newer file, so it never drops fields it doesn't know about (LIB-004).
 /// </summary>
 public static class SchemaVersions
 {
@@ -60,7 +60,7 @@ public enum LoadStatus
     /// <summary>Older than the app understands. A migration must run before use (C1.3).</summary>
     NeedsMigration,
 
-    /// <summary>Newer than the app understands, but readable. Open read-only with a warning.</summary>
+    /// <summary>Newer than the app understands, but readable: it can be presented, never changed or opened in an editor.</summary>
     ReadOnlyNewer,
 
     /// <summary>Damaged, not JSON, or from a newer version in a way that can't be read.</summary>

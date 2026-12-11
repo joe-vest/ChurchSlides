@@ -123,7 +123,7 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Transition
 - Cut
 - Crossfade
-- CCLI licence
+- CCLI license
 - CCLI report
 - From
 - To
@@ -222,7 +222,7 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Authors
 - Copyright
 - CCLI number
-- Church CCLI licence
+- Church CCLI license
 - +
 - Add slide (after this one)
 - ⧉
@@ -460,8 +460,8 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Import from FreeShow
 - Choose folder…
 - FreeShow category
-- Tick all
-- Untick all
+- Select all
+- Select none
 - Import
 - Close
 - Song
@@ -489,8 +489,8 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Clean up unused media
 - Move to Recycle Bin
 - Close
-- Tick all
-- Tick none
+- Select all
+- Select none
 - Name
 - Size
 - Type

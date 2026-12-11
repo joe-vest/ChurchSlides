@@ -1,7 +1,7 @@
 # Functional Requirements: ChurchSlides
 
-Version: 0.6 (draft)
-Date: 2026-12-10
+Version: 0.7 (draft)
+Date: 2026-12-11
 Changes: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -261,7 +261,7 @@ record Action(Trigger Trigger, TimeSpan Delay, List<Command> Commands);
 | LIB-001 | MUST | All user data lives in one Library folder. Its path is set per machine in local settings (not in the Library). |
 | LIB-002 | MUST | Data is stored as plain files, one file per object: each Show, Service, Template, Service Template, and Category list. JSON is recommended. Don't use a database. |
 | LIB-003 | MUST | Media files (images, audio) are **copied into** the Library's media folder when added, and are referenced by Library-relative paths. Absolute paths MUST NOT be stored. |
-| LIB-004 | MUST | Every file has a `SchemaVersion`. Loading an older schema migrates it in memory. Loading a newer schema than the app understands opens read-only, with a warning. |
+| LIB-004 | MUST | Every file has a `SchemaVersion`. Loading an older schema migrates it in memory. A file with a newer schema than the app understands is never changed: it can still be presented when it can be read, and opening it in an editor shows a message instead. |
 | LIB-005 | MUST | Saves are atomic. Write to a temp file with a distinct extension (for example `.saving`), then rename over the target. Files with the temp extension are ignored when loading. |
 | LIB-006 | MUST | Overwrite protection: when loading an object, record its file's last-write time and content hash. At save time, if the file on disk has changed since loading, don't overwrite it. Tell the user it was changed elsewhere and offer **Reload** (discarding local changes) or **Save as copy**. |
 | LIB-007 | MUST | The app watches the Library folder. When a file changes on disk and the matching object isn't being edited, the app reloads it and updates the Catalog and search index. |
@@ -867,3 +867,4 @@ Add an entry when a requirement is added, reworded, raised, withdrawn or kept of
 - **0.4 (2026-12-01 to 12-07):** Picture Boxes, lists and underline, shadow, Slide title, Library Variable list, Library-wide Timers, UI wording and screen names, best-effort CCLI, split-to-fit Scripture, Scripture in a Show, phone remote screens, recovery.
 - **0.5 (2026-12-07 to 12-10):** the owner's review of deferred items (Phase 10: Tags, title colors, fade and volume, usage figures, outline, unused media, imports), Q-001 and Q-007 resolved, standard fonts (SLD-021d/e, C10.9). Released as 1.1.0.
 - **0.6 (2026-12-10):** HLP-001..003 added (section 15.7): the user guide shipped as offline HTML, opened by **Help** and F1 (C11.1).
+- **0.7 (2026-12-11):** LIB-004 reworded to what the app does: a file from a newer version is never changed and can still be presented, but an editor shows a message instead of opening it read-only (owner, 2026-12-11; C11.2d).

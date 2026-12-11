@@ -27,6 +27,7 @@ internal sealed class Topic
     public required int SeeAlsoLine { get; init; }
     public required int TitleLine { get; init; }
     public required int SummaryLine { get; init; }
+    public required int IndexLine { get; init; }
     public required IReadOnlyList<string> Covers { get; init; }
     public required MarkdownDocument Document { get; init; }
     public required IReadOnlySet<string> Anchors { get; init; }
