@@ -30,4 +30,5 @@ The Service is open on Home, and nothing is on the Output yet. It's ready for [*
 
 - *The drop-down list is gray.* You're presenting, and you can't change the Service while you do. [Stop presenting](start-and-stop-presenting.md#stop-presenting) first.
 - *The Service isn't in the list.* If it was made on another computer, Google Drive may not have brought it here yet. See [Use ChurchSlides on two computers](../library/two-computers.md).
-- *"Sunday Morning" isn't in the list.* It's a Service Template, not a Service. [Create a Service](../prepare/create-service.md) from it first.
+- *The line under the pictures says "No Service".* Your Library has no Services yet. [Create a Service](../prepare/create-service.md) first.
+- *"Sunday Morning" isn't in the list.* It's a Service Template, not a Service. [Create a Service](../prepare/create-service.md) from it.

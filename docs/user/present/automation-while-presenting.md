@@ -33,11 +33,11 @@ The slide you chose is on the Output. It stays until you move on, unless it has 
 
 ## Try it in the sample
 
-In the sample "Sunday Service", "Service countdown" goes round its three slides, 8 seconds each. At 10:30 the countdown ends, and an Action goes to "Welcome". If you've already moved on, it still goes to "Welcome".
+In the sample "Sunday Service", "Service countdown" goes round its three slides, 8 seconds each. At 10:30 the countdown ends, and an Action goes to "Welcome". If you've already moved on, it still goes to "Welcome". If you start after 10:30, the countdown shows 0:00 and this Action doesn't run.
 
 ## Tips
 
-- An Action that belongs to the whole Service isn't canceled when you change slides. Its blue text stays.
+- Some Actions keep waiting when you change slides, and their blue text stays. One set off by the start of a Show waits until you leave that Show. One that belongs to the whole Service waits wherever you go.
 - If you click the wrong slide during a song, wait for the next Cue. It goes to the right slide.
 - There's no switch that turns all Actions off.
 

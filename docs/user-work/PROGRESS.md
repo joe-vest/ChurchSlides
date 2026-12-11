@@ -46,16 +46,16 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `concepts/automation-explained` | W4a | reviewed |  |
 | `concepts/library-and-sync` | W4a | reviewed | Try the Google Drive clash (below). |
 | `concepts/saving-and-undo` | W4a | reviewed |  |
-| `present/choose-service-to-present` | W4b | drafted |  |
-| `present/start-and-stop-presenting` | W4b | drafted |  |
-| `present/move-through-slides` | W4b | drafted |  |
-| `present/black-clear-logo` | W4b | drafted |  |
-| `present/use-keyboard-or-clicker` | W4b | drafted |  |
-| `present/audio-while-presenting` | W4b | drafted | Try the steps with a real audio file (below). |
-| `present/automation-while-presenting` | W4b | drafted |  |
-| `present/fix-slide-during-service` | W4b | drafted | Owner (2026-12-11): Scripture slides can't be skipped, and **Skip** will be gray there with a reason. The app fix is in STATUS, Follow-ups; add the gray **Skip** to the topic once it's done. Try the steps (below). |
-| `present/check-the-service` | W4b | drafted |  |
-| `present/after-a-crash` | W4b | drafted | Try the Task Manager line (below). |
+| `present/choose-service-to-present` | W4b | reviewed |  |
+| `present/start-and-stop-presenting` | W4b | reviewed |  |
+| `present/move-through-slides` | W4b | reviewed |  |
+| `present/black-clear-logo` | W4b | reviewed |  |
+| `present/use-keyboard-or-clicker` | W4b | reviewed |  |
+| `present/audio-while-presenting` | W4b | reviewed | Try the steps with a real audio file (below). |
+| `present/automation-while-presenting` | W4b | reviewed |  |
+| `present/fix-slide-during-service` | W4b | reviewed | Owner (2026-12-11): Scripture slides can't be skipped, and **Skip** will be gray there with a reason. The app fix is in STATUS, Follow-ups; add the gray **Skip** to the topic once it's done. Try the steps (below). |
+| `present/check-the-service` | W4b | reviewed |  |
+| `present/after-a-crash` | W4b | reviewed | Try the Task Manager line (below). |
 | `prepare/weekly-routine` | W5 | skeleton |  |
 | `prepare/create-service` | W5 | skeleton |  |
 | `prepare/add-shows-to-service` | W5 | skeleton |  |
@@ -168,6 +168,7 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W4b review (2026-12-11): facts for W7. A clock-time Timer started after its time goes straight to zero, and its "Timer expired" Action doesn't run. A delayed Action set off by the start of a Show waits until you leave that Show, not the slide.
 - W4b (2026-12-11): "Save all" (Skip on Home while the Service Editor has unsaved changes) is made in code and missing from `UI-LABELS.md`, so `fix-slide-during-service` has it in quotes. W5 `skip-slides-in-service` may need it.
 - W4b: facts for later batches. ChurchSlides opens the Service with the latest date, not the last one used. **Clear** hides pictures on the slide too, not only words. Stopping the audio and playing again starts from the top: there's no pause. The "Automation paused" message has no button: going to another Show ends it.
 - W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (W4c `drafts-notice`; W4b has them in `after-a-crash`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.

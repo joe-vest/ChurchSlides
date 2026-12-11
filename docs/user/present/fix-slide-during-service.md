@@ -34,7 +34,7 @@ If you skip the slide that's on the Output, it stays there until you move on.
 
 ## Tips
 
-- A Presentation doesn't ask. Your change is for this Service only, and the Show is then marked ["Modified for this Service"](../concepts/catalog-and-service-copies.md).
+- A Presentation or a Scripture reading doesn't ask. Your change is for this Service only. A Presentation is then marked ["Modified for this Service"](../concepts/catalog-and-service-copies.md).
 - For a longer fix, click [**Black**](black-clear-logo.md) first, or go to another slide while you work.
 - If you delete the slide that's on the Output, it stays there and Home says "The current slide was removed". **▶** goes to the slide that came after it.
 

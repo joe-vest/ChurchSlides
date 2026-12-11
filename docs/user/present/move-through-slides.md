@@ -38,7 +38,7 @@ In the sample "Sunday Service", **▶** goes from "Morning Light" to "River of G
 
 ## Tips
 
-- Look at the **Next** picture before you click **▶**. It shows the slide that comes next.
+- Look at the **Next** picture before you click **▶**. It shows the slide that **▶** goes to. [An Action or a Cue](automation-while-presenting.md) can still go somewhere else.
 - If you go to another Show while a song's audio plays, [the audio fades out](audio-while-presenting.md). Within the same Show, the audio plays on.
 - You can do most of this [from the keyboard or with a clicker](use-keyboard-or-clicker.md).
 

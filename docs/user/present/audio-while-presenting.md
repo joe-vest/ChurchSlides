@@ -19,7 +19,7 @@ Some songs have an audio file, and their slides may follow it. The audio buttons
 
 1. On [Home](../screens/home.md), [go to the song](move-through-slides.md). If it's set to start its audio by itself, it starts now. If not, **Play** shows in the toolbar.
 2. Click **Play**. The song's first slide shows, and the audio starts. The **♪** turns green, with the song's title and the time beside it.
-3. To start the song again from the top, click **Restart**. The Output goes back to the song's first slide.
+3. To start the song again from the top, click **Restart**. It takes the place of **Play** while audio plays. The Output goes back to the song's first slide.
 4. To stop the audio, click **Stop**. It fades out, and the slide stays where it is.
 
 ## Result
@@ -44,4 +44,4 @@ The **♪** is green while audio plays and gray when it doesn't. Only one song's
 
 - *Play isn't there.* The Show you're on has no audio, or you aren't presenting.
 - *The audio didn't start by itself.* It starts only when you arrive at the song's first slide. Click **Play**.
-- *A yellow message says "Audio file missing: …" or "Audio stopped: …".* See [No sound](../troubleshooting/no-sound.md).
+- *A yellow message starts "Audio file missing", "Audio file can't be played" or "Audio stopped".* See [No sound](../troubleshooting/no-sound.md). In the sample, "River of Grace" has no audio file, so **Play** shows the first of these.

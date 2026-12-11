@@ -217,3 +217,4 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Click the title bar of Home" to make the keys and the clicker work again: a click on a slide would show that slide.
 - "Hide a warning" for **×** in the Check panel, "bring it back" for **Show again**. "Dismissed" only in quotes.
 - "The slides follow the audio" for a song with Cues.
+- "Set off by" for what starts an Action, in text that doesn't name its Trigger.

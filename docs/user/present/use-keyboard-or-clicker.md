@@ -36,5 +36,6 @@ You can move through the Service from the desk or from across the room.
 ## If something goes wrong
 
 - *The keys or the clicker do nothing.* Another window is in front, such as an editor or a web browser. Click the title bar of Home, then try again.
-- *Only some of the clicker's buttons work.* ChurchSlides knows the keys most clickers send: <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>B</kbd> and <kbd>.</kbd>. A button that sends another key does nothing.
+- *Only some of the clicker's buttons work.* ChurchSlides knows the keys most clickers send: <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>B</kbd> and <kbd>.</kbd>. A button that sends a key [ChurchSlides doesn't use](../reference/keyboard.md#while-presenting) does nothing.
+- *A clicker button hides the words.* It sends <kbd>Esc</kbd>, which turns **Clear** on. Press it again to bring the words back.
 - *A key does nothing while you hold <kbd>Ctrl</kbd>, <kbd>Shift</kbd> or <kbd>Alt</kbd>.* Press the key on its own.

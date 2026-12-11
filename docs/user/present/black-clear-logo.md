@@ -42,7 +42,7 @@ The logo is the same for every computer that uses your Library.
 ## Tips
 
 - Only one can be on. If **Black** is on and you click **Logo**, the logo takes its place.
-- Audio, Timers and Actions carry on while the slide is hidden. To stop the music, click [**Stop**](audio-while-presenting.md).
+- Audio, Timers and Actions carry on while the slide is hidden. An Action can also bring the slide back, if it's made to. To stop the music, click [**Stop**](audio-while-presenting.md).
 - The change fades if **Transition** in Settings is **Crossfade**. With **Cut** it's instant.
 
 ## If something goes wrong

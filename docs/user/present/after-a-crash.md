@@ -13,10 +13,10 @@ ChurchSlides remembers the slide you were on. After a crash or a power cut, you 
 ## Steps
 
 1. Open ChurchSlides again. The projector goes black, and [Home](../screens/home.md) opens the Service you were presenting.
-2. Look at the bottom of Home. A yellow message starts "ChurchSlides didn't close properly…". The slide that was showing has a thin blue frame in the large list.
+2. Look at the bottom of Home. A yellow message starts "ChurchSlides didn't close properly…". The slide that was showing has a thin blue frame in the large list. You may need to scroll to it.
 3. If the service has moved on, click the slide you need now.
 4. Click **Go Live**, or **Rehearse** if you were practicing. The selected slide is on the Output. Going Live again updates the Service's CCLI log, so no song counts twice.
-5. If a song's audio was playing, click [**Play**](audio-while-presenting.md). It starts from the top of the song.
+5. If a song's audio was playing, go to the song and click [**Play**](audio-while-presenting.md). The audio starts from the top, and the Output goes to the song's first slide.
 
 ## Result
 
