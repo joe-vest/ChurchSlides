@@ -3,7 +3,70 @@ id: quick-start-present
 title: Lesson 1: Run a Service
 summary: Open the sample Service, Rehearse it, move through its Shows, blank the screen and end, in about 15 minutes.
 type: task
-covers: [MODE-005, LIVE-005, LIVE-010, LIVE-011, LIVE-012, LIVE-013]
+index: ["Quick start: running a Service", Rehearse (lesson), practice run, first time at the desk, learning to present, "countdown: in the sample Service"]
+see-also: [sunday-card, quick-start-prepare, start-and-stop-presenting, move-through-slides, rehearse-and-live]
+covers: [MODE-005, MODE-006, LIVE-005, LIVE-006, LIVE-010, LIVE-011, LIVE-012, LIVE-013, LIVE-016, LIVE-018]
 ---
 
-This page is being written.
+In this lesson you run a whole Service, from the countdown to the end. You use **Rehearse**, which works like the real thing but doesn't log any songs. Nothing you do here can break anything.
+
+## Before you start
+
+- Open ChurchSlides with the [sample Library](quick-start.md).
+- You don't need a projector. What the congregation sees is called the *Output*, and the **Current** picture on the right of Home always shows it. With no projector, watch that picture.
+
+## Steps
+
+### Start
+
+1. On [Home](../screens/home.md), look at the drop-down list at the top left. It says "Sunday Service". If not, choose it there.
+2. If a window called "ChurchSlides Output" covers part of Home, click Home. The window goes behind it.
+3. Click **Rehearse** at the top right. The button turns blue, and the Output shows the first slide, a countdown.
+4. A list of warnings opens on the right. The sample Service has some on purpose. Click **Check** in the toolbar to close the list.
+
+### Move through the slides
+
+The large list on Home is the whole Service. The slide with the thick yellow frame is on the Output.
+
+1. Wait a few seconds. "Service countdown" goes round its three slides by itself. Blue text in the toolbar says when the next one comes.
+2. Click **▶▶** to go to the next Show. "Welcome" is on the Output, and it stays there until you move on.
+3. Click **▶** for the next slide.
+4. Click **▶** again. That was the last slide of "Welcome", so the next Show starts: "Amazing Grace".
+5. Keep clicking **▶** until you reach "Morning Light". Verse 3 of "Amazing Grace" is marked "SKIPPED", so it's passed over.
+6. Click **◀** once. You're back on the last verse of "Amazing Grace".
+7. In the large list, click the first slide of "Amazing Grace". It's on the Output at once. You can jump to any slide like this.
+8. Press <kbd>Page Down</kbd>, then <kbd>Page Up</kbd>. They do the same as **▶** and **◀**, and so do the buttons on most clickers.
+
+### Hide the slide and bring it back
+
+1. Click **Black**. The Output goes black, and the button lights up.
+2. Click **Black** again. The slide is back.
+3. Click **Clear**. The words go and the background stays. Click it again to bring the words back.
+4. Click **Logo**. The sample church's logo shows. Click it again to bring the slide back.
+
+### Stop
+
+1. Click **Rehearse** again. The Output goes black, and Home says "Not presenting".
+
+## Result
+
+You've run a Service. You can start, move, hide the slide and stop, and that's most of what Sunday needs.
+
+## On Sunday
+
+On Sunday you click **Go Live** in place of **Rehearse**. Everything else works the same, with two differences:
+
+- **Go Live** logs the songs you show, for your [CCLI report](../ccli/ccli-report.md).
+- To stop, click **Go Live** twice. After the first click you see "Click again to end Live". This way one wrong click can't end the Service.
+
+## Tips
+
+- Try it again with the rest of the Service. "Response song" is empty and "Song from another computer" is missing, so **▶** passes over both.
+- If a song has audio, **Play** and **Stop** show in the toolbar. The sample has no audio file to play, so see [Play, restart and stop a song's audio](../present/audio-while-presenting.md).
+
+## If something goes wrong
+
+- *The countdown says 0:00.* It counts down to 10:30 in the morning. After that it stays at zero, and the rest of the lesson works the same.
+- *The slides jump to "Welcome" by themselves.* It's 10:30, and the countdown has ended. Click the slide you were on.
+- *The keys do nothing.* Another window is in front. Click the title bar of Home, then press the key again.
+- *You have a projector, but the slides aren't on it.* See [The projector shows the desktop](../troubleshooting/projector-shows-desktop.md).

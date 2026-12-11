@@ -203,3 +203,6 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Shows only when…" for a control that isn't always there.
 - "Gray" for a control that's turned off. Say why.
 - "Yellow messages at the bottom of Home" for notices. A long message is quoted from its start, then "…".
+- "The large list" for the Service list on Home. "The **Current** picture" for the Preview of the Output.
+- "Fill it with "Doxology"" for choosing a Show and clicking **Fill**, once a page has shown the clicks.
+- "Stop presenting", "end Live": Rehearse stops with one click, Live ends with two.

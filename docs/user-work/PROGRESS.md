@@ -32,11 +32,11 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `help-home` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
 | `start/install` | W8 | skeleton |  |
 | `start/first-start` | W8 | skeleton |  |
-| `start/quick-start` | W3 | skeleton |  |
-| `start/quick-start-present` | W3 | skeleton |  |
-| `start/quick-start-prepare` | W3 | skeleton |  |
-| `start/quick-start-new-song` | W3 | skeleton |  |
-| `start/sunday-card` | W3 | skeleton |  |
+| `start/quick-start` | W3 | drafted | Only a computer with no Library offers **Create sample Library...**. The page says so; decide whether the app should offer it elsewhere too. |
+| `start/quick-start-present` | W3 | drafted | First-time volunteer test. Try the steps (below). |
+| `start/quick-start-prepare` | W3 | drafted | Try the steps (below). |
+| `start/quick-start-new-song` | W3 | drafted | Try the steps (below). |
+| `start/sunday-card` | W3 | drafted | Must stay on one Letter page: print it again after any change. |
 | `concepts/how-it-fits-together` | W4a | skeleton |  |
 | `concepts/shows-and-slides` | W4a | skeleton |  |
 | `concepts/catalog-and-service-copies` | W2 | owner-checked |  |
@@ -155,12 +155,18 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 
 - `projector-shows-desktop`, step 3: <kbd>Windows</kbd>+<kbd>P</kbd> ▸ "Extend" with the projector connected. The slides move to the projector without restarting.
 - `projector-shows-desktop`, step 5: make the projector the main display, then follow the step. After ChurchSlides is opened again, Home is on your own screen and the slides are on the projector.
+- `quick-start-present`, all steps, on a computer with one screen: clicking Home sends the "ChurchSlides Output" window behind it, and the **Current** picture shows everything the steps describe.
+- `quick-start-prepare`, all steps. The choices, searches and warnings were run in code on the sample Library. Look for the windows opening and closing as the steps say, and the warning in step 3 of "Check it" opening the Service Editor at "Response song".
+- `quick-start-new-song`, "Correct a slide": one click on the words of the large slide lets you type in them. Copying the words from the browser keeps the empty lines.
 - `keyboard`, "While presenting": a real clicker moves the slides and turns Black on and off.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W3 (2026-12-11): the lessons split *Steps* into parts with `###` headings, each with its own short numbered list. Only lessons do this: other tasks keep one list of at most 12 steps.
+- W3: `help.css` now leaves the breadcrumb and *See also* out of printed pages, so the Sunday card fits on one page.
+- W3: "Start from" (the New Service window) is made in code and missing from `UI-LABELS.md`, so lesson 2 has it in quotes.
 - W2 (2026-12-11): the five models are written and agreed by the owner. The wordings they settled are in WRITING-GUIDE (rules 2.3, 2.9, 2.12, 2.13 and the phrasebook).
 - W1 (2026-12-10): every topic's `covers` was mapped from FRD and TRACEABILITY. Correct it if the topic ends up covering more or less.
 - W1: Help home and the glossary are written. W10 checks them against the finished guide (links, wording, the 12 tasks).
