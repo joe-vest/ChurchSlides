@@ -73,7 +73,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `shows/import-freeshow` | W6a | reviewed | Try the steps on a real FreeShow folder (below). |
 | `shows/manage-shows` | W6a | reviewed |  |
 | `shows/manage-categories` | W6a | reviewed |  |
-| `shows/arrange-slides` | W6a | reviewed | A click on a slide in the list moves the keyboard to the words, so Ctrl+↑ and Ctrl+↓ need a second click. The tip says so; `keyboard` says only "Click the list first". If the app is fixed, shorten the tip. |
+| `shows/arrange-slides` | W6a | reviewed |  |
 | `shows/edit-slide-text` | W6a | reviewed |  |
 | `shows/text-too-long` | W6a | reviewed | Renamed "Make text fit on a slide": a task title starts with a verb. |
 | `shows/text-boxes` | W6b | reviewed |  |
