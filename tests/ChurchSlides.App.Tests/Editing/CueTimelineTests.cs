@@ -137,9 +137,13 @@ public sealed class CueTimelineTests
             timeline.CueMoved += (slide, at) => moves.Add((slide, at));
             var starts = new List<TimeSpan>();
             timeline.TrimStartMoved += starts.Add;
+            // Whether a window can take the mouse depends on the desktop's state (C11.2e): capture is checked only when
+            // it can, the moves always.
+            var canCapture = timeline.CaptureMouse();
+            timeline.ReleaseMouseCapture();
 
             timeline.ButtonDown(At(20));
-            Assert.True(timeline.IsMouseCaptured);
+            if (canCapture) Assert.True(timeline.IsMouseCaptured);
             timeline.Drag(At(30));
             timeline.ButtonUp(At(30));
             timeline.ButtonDown(At(5));

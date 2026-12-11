@@ -228,8 +228,9 @@ public class ListEditorTests
         WithEditor(Doc(P(T("one"))), (_, editor) =>
         {
             editor.Select(3, 3);
-            var source = PresentationSource.FromVisual(editor)!;
-            editor.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Tab) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            // Handled here, so the control never sees the key and types no tab character. Through HandleKey, as the
+            // other key tests: a raised key event depends on the keyboard state, which parallel test windows change (C11.2e).
+            Assert.True(editor.HandleKey(Key.Tab, ModifierKeys.None));
             EditorHost.Run();
             AssertRich(Doc(Indented(1, T("one"))), editor.Model);
         });

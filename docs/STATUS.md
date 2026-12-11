@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-11 (C11.2d done: wording and cleanup)
+Last updated: 2026-12-11 (C11.2e done: the flaky tests; C11.2 complete)
 
 ## In progress
 
@@ -10,8 +10,7 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 
 | Work | Plan | Status |
 |---|---|---|
-| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; next: W9a and W9b after C11.2, then the volunteer test and W10 |
-| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11; C11.2a done 2026-12-11 (Esc keeps the draft, **Skip** gray on a Scripture reading, the folder notice goes by itself, **Revert**'s reason); C11.2b done 2026-12-11 (**Check** names a reading whose reference can't be read, "Missing Template" in the Show Editor and the Scripture panel, **Copyright box** asks); C11.2c done 2026-12-11 ("Audio file missing" goes once the file is there, the **Timers** tab's texts, **Add picture…**'s own title); C11.2d done 2026-12-11 (LIB-004 reworded, US spelling with **Select all** and **Select none**, em dash check in the guide build, two unused members removed); next: C11.2e |
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; next: W9a and W9b, then the volunteer test and W10 |
 
 ## Owner checks
 
@@ -35,11 +34,10 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 
 Found during earlier work, out of scope there, still open. Each says what would trigger doing it.
 
-**To do** (owner, 2026-12-11: all of these). F1 to F17 (F8 was dropped) are planned in `docs/plans/C11.2.md`, which has the cause and the fix of each. Remove a line when it's done.
+**To do** (owner, 2026-12-11: all of these). F1 to F17 (F8 was dropped) were done in C11.2 (`docs/plans/C11.2.md`). Remove a line when it's done.
 
 | # | What | Requirement | Part |
 |---|---|---|---|
-| F17 | The four flaky tests under Known issues | | C11.2e |
 | F18 | Finish the user guide: W9a (10 screen pages, with the owner), W9b (8 reference pages), the volunteer test, W10 | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
 
@@ -67,9 +65,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 
 Tests that failed once or twice and passed on rerun. Each looked like a race with other test windows or programs, not a code fault. If one fails again, apply the fix named.
 
-- `SlideTextEditorTests.SLD_027_copy_a_chip_and_paste_it_at_the_end` uses the Windows clipboard ("Strings differ" when another program holds it): give the clipboard tests a retry or a private clipboard.
-- `ListEditorTests.SLD_024_a_tab_key_press_reaches_the_editor_and_inserts_nothing` (keyboard focus taken by parallel test windows): change it as the other list key tests were changed, inserting through the caret position.
-- `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` (timing under load): wait on the event instead of a fixed time.
-- `CueTimelineTests.AUD_009_a_marker_dragged_with_the_mouse_captured_keeps_its_new_place` failed on every run on 2026-12-10 during C11.1b, also on the commit before it (`IsMouseCaptured` false after `ButtonDown`: mouse capture depends on the desktop's state). Rerun after a restart; if it still fails, have the test skip the capture assertion when the window can't take capture.
-- `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` fails now and then in a full App.Tests run (found 2026-12-11 in C11.2a; 2 of 6 runs on the commit before it, so it's older): "4 of 14" and "12 of 14 Show Editors still reachable". 12 is more than the three windows or so that WPF is known to hold (Follow-ups, "Memory growing while editing"), so find out what holds them before loosening the test. Not one of the four tests of C11.2e.
+- `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` (timing under load, once). Its code has no wait and runs synchronously, and it passed 50 runs of `CompositionTests` with every core kept busy (C11.2e), so the cause is unknown. If it fails again, keep the message and the stack.
+- `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` fails now and then in a full App.Tests run (found 2026-12-11 in C11.2a; 2 of 6 runs on the commit before it, so it's older): "4 of 14" and "12 of 14 Show Editors still reachable". 12 is more than the three windows or so that WPF is known to hold (Follow-ups, "Memory growing while editing"), so find out what holds them before loosening the test. Failed 2 of 20 full runs on 2026-12-11 (C11.2e).
+- `CompositionTests.PLT_006_stopping_writes_the_presenting_summary_with_its_figures` timed out once at its 5 s wait for the first slide, in 50 runs with every core kept busy on purpose (C11.2e); never in a normal run. If it fails without such load, give the wait more time.
 - A full `dotnet test` once stopped App.Tests early with exit code 1 and no failure named (twice in the build). Run with `--blame` to see which test was running.

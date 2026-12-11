@@ -281,10 +281,13 @@ public class SlideTextEditorTests
     [Fact]
     public void SLD_027_copy_a_chip_and_paste_it_at_the_end() => WithEditor(AroundToken, (_, editor) =>
     {
+        // Through a private DataObject, as the Copy and Paste commands hand it to the editor: the Windows clipboard can be
+        // held by another program (C11.2e).
+        var data = new DataObject();
         editor.Select(3, 15);
-        ApplicationCommands.Copy.Execute(null, editor);
+        editor.RaiseEvent(new DataObjectCopyingEventArgs(data, isDragDrop: false) { RoutedEvent = DataObject.CopyingEvent });
         editor.Select(18, 18);
-        ApplicationCommands.Paste.Execute(null, editor);
+        editor.RaiseEvent(new DataObjectPastingEventArgs(data, isDragDrop: false, EditorClipboard.ModelFormat) { RoutedEvent = DataObject.PastingEvent });
         EditorHost.Run(); // the paste lands after the command
         AssertRich(Doc(P(T("ab "), Tok("{{preacher}}", Bold), T(" cd"), Tok("{{preacher}}", Bold))), editor.Model);
         Assert.Equal((30, 30), editor.Caret);
