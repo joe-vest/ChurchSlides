@@ -5,7 +5,7 @@ summary: Open the sample Service, Rehearse it, move through its Shows, blank the
 type: task
 index: ["Quick start: running a Service", Rehearse (lesson), practice run, first time at the desk, learning to present, "countdown: in the sample Service"]
 see-also: [sunday-card, quick-start-prepare, start-and-stop-presenting, move-through-slides, rehearse-and-live]
-covers: [MODE-005, MODE-006, LIVE-005, LIVE-006, LIVE-010, LIVE-011, LIVE-012, LIVE-013, LIVE-016, LIVE-018]
+covers: [MODE-005, MODE-006, LIVE-005, LIVE-006, LIVE-010, LIVE-011, LIVE-012, LIVE-013, LIVE-016, LIVE-018, CCLI-010, CCLI-011]
 ---
 
 In this lesson you run a whole Service, from the countdown to the end. You use **Rehearse**, which works like the real thing but doesn't log any songs. Nothing you do here can break anything.
@@ -54,15 +54,16 @@ You've run a Service. You can start, move, hide the slide and stop, and that's m
 
 ## On Sunday
 
-On Sunday you click **Go Live** in place of **Rehearse**. Everything else works the same, with two differences:
+On Sunday you click **Go Live** in place of **Rehearse**. The slides and buttons work the same. Three things to know:
 
-- **Go Live** logs the songs you show, for your [CCLI report](../ccli/ccli-report.md).
+- If you rehearsed first, click the Service's first slide before you click **Go Live**. Otherwise you start at the slide where you stopped.
+- **Go Live** logs every song in the Service for your [CCLI report](../ccli/ccli-report.md), even the ones you don't show.
 - To stop, click **Go Live** twice. After the first click you see "Click again to end Live". This way one wrong click can't end the Service.
 
 ## Tips
 
 - Try it again with the rest of the Service. "Response song" is empty and "Song from another computer" is missing, so **▶** passes over both.
-- If a song has audio, **Play** and **Stop** show in the toolbar. The sample has no audio file to play, so see [Play, restart and stop a song's audio](../present/audio-while-presenting.md).
+- If a song has audio, **Play** shows in the toolbar, and **Stop** while it plays. The sample has no audio file to play, so see [Play, restart and stop a song's audio](../present/audio-while-presenting.md).
 
 ## If something goes wrong
 

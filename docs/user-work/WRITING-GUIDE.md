@@ -206,3 +206,5 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The large list" for the Service list on Home. "The **Current** picture" for the Preview of the Output.
 - "Fill it with "Doxology"" for choosing a Show and clicking **Fill**, once a page has shown the clicks.
 - "Stop presenting", "end Live": Rehearse stops with one click, Live ends with two.
+- "**Go Live** logs every song in the Service", not "the songs you show": a song counts even if it isn't shown.
+- "After a rehearsal, click the first slide before you click **Go Live**": presenting starts where you stopped.

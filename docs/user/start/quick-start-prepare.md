@@ -63,7 +63,7 @@ Six places in the **Shows** list say "Empty Placeholder". Five of them need a Sh
 
 ### Try it Live
 
-**Go Live** logs the songs you show for CCLI. Here the log goes in the sample Library, so your church's report doesn't change.
+**Go Live** logs the Service's songs for CCLI. Here the log goes in the sample Library, so your church's report doesn't change.
 
 1. Click **Go Live**. The button turns red, and the first slide shows.
 2. Click **▶▶** to step through the Shows, and look at each one.

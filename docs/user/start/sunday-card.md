@@ -17,15 +17,16 @@ The buttons are along the top of [Home](../screens/home.md). To print, press <kb
 | Start | **Go Live** (or **Rehearse** to practice) | |
 | Next slide | **▶** | <kbd>→</kbd>, <kbd>Space</kbd> or <kbd>Page Down</kbd> |
 | Slide before | **◀** | <kbd>←</kbd> or <kbd>Page Up</kbd> |
-| Next Show, or the one before | **▶▶** or **◀◀** | |
+| Next or previous Show | **▶▶** or **◀◀** | |
 | Jump to any slide | The slide, in the large list | |
 | Black screen, on or off | **Black** | <kbd>B</kbd> |
-| Hide the words, on or off | **Clear** | <kbd>C</kbd> or <kbd>Esc</kbd> |
+| Hide words, on or off | **Clear** | <kbd>C</kbd> or <kbd>Esc</kbd> |
 | Show the logo, on or off | **Logo** | <kbd>L</kbd> |
 | Stop the music | **Stop**. The slide stays. | |
-| Start the song again | **Restart** (or **Play** if it isn't playing) | |
+| Start the song again | **Restart** (or **Play**), from its first slide | |
 | End | **Go Live** twice, within 10 seconds | |
 
+After a rehearsal, click the first slide before you click **Go Live**. Otherwise you start where you stopped.
 The keys work only after you start. If they do nothing, click the title bar of Home.
 
 ## If something goes wrong

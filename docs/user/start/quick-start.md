@@ -42,4 +42,4 @@ Do them in order, or only the one you need. Each takes 10 to 15 minutes.
 ## If something goes wrong
 
 - *ChurchSlides doesn't ask for a folder.* This computer already has a Library, and ChurchSlides opens it. Do the lessons on a computer where ChurchSlides is new. If someone has made a sample Library, [open its folder](../library/change-library-folder.md).
-- *"Some sample files weren't written."* The folder probably wasn't empty. Close ChurchSlides and ask whoever looks after the computer to help.
+- *"Some sample files weren't written…"* The folder probably wasn't empty. Close ChurchSlides and ask whoever looks after the computer to help.
