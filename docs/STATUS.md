@@ -10,7 +10,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 
 | Work | Plan | Status |
 |---|---|---|
-| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); next: W2 (the five model topics) by hand with the owner, after the owner agrees the structure in `docs/user-work/GUIDE-MAP.md` |
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); next: W2 (the five model topics) by hand with the owner; plan `docs/plans/W2.md` agreed 2026-12-11 |
 
 ## Owner checks
 
