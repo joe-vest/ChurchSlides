@@ -32,9 +32,9 @@ In the **Boxes** list, the picture is below the boxes for words, with a name suc
 
 ## Take the picture off again
 
-ChurchSlides doesn't ask first, but **Undo** brings the picture back.
+This takes it off every slide that uses the Template, in every Service. ChurchSlides doesn't ask first, but **Undo** brings the picture back.
 
-1. In the **Boxes** list, click the picture.
+1. In the Template Editor, click the picture in the **Boxes** list.
 2. Click **Remove**.
 3. Click **Save**.
 
@@ -48,5 +48,5 @@ ChurchSlides doesn't ask first, but **Undo** brings the picture back.
 
 - *The logo isn't on some slides.* They use another Template. [See which one](choose-template.md).
 - *You want one slide without the logo.* You can't take it off a single slide. [Duplicate the Template](manage-templates.md), remove the logo from the copy, and [give the slide that Template](../shows/slide-background.md#give-the-slide-another-template).
-- *The picture is a dark gray block.* Its file is missing or can't be read. Wait until Google Drive has finished, or remove the picture and add it again.
+- *The picture is a dark gray block.* Its file is missing or can't be read. **Check** on Home [names a missing file](../present/check-the-service.md). Wait until Google Drive has finished, or remove the picture and add it again.
 - *The logo goes away when you click Clear.* **Clear** [hides everything except the background](../present/black-clear-logo.md).

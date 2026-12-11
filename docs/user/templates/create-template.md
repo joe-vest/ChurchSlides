@@ -19,14 +19,15 @@ A [Template](../concepts/templates-explained.md) sets the background of your sli
 
 1. On [Home](../screens/home.md), click **Templates**. The [Templates](../screens/templates.md) window opens.
 2. To make a new Template, click **New**. To change one, double-click it. The [Template Editor](../screens/template-editor.md) opens.
-3. For a background picture, click **Choose image…** at the top and choose the file. For a color, click the color button beside **Background**.
-4. In the **Boxes** list on the left, click the box for the words. In a new Template it's called "body".
-5. To move the box, drag the bar along its top edge.
-6. To change its size, drag the small square at its bottom right corner.
-7. Under **Text defaults** on the right, choose the font, the size and the color. [The table below](#what-the-text-defaults-do) has the rest.
-8. Your changes reach every slide that uses this Template, in every Service, also on the Output. When you're ready, click **Save**.
-9. Close the window. A Template can't be renamed while it's open.
-10. To name a new Template, click **Rename** in the Templates window, type the name and click **OK**.
+3. For a background picture, click **Choose image…** at the top and choose the file. The **Fit** list beside it sets [how the picture fills the slide](../shows/slide-background.md#how-a-picture-fills-the-slide).
+4. For a background color, click the color button beside **Background** and choose one.
+5. In the **Boxes** list on the left, click the box for the words. In a new Template it's called "body".
+6. To move the box, drag the bar along its top edge.
+7. To change its size, drag the small square at its bottom right corner.
+8. Under **Text defaults** on the right, choose the font, the size and the color. [The table below](#what-the-text-defaults-do) has the rest.
+9. Your changes reach every slide that uses this Template, in every Service, also on the Output. When you're ready, click **Save**.
+10. Close the window. A Template can't be renamed while it's open.
+11. To name a new Template, click **Rename** in the Templates window, type the name and click **OK**.
 
 ## Result
 
@@ -51,10 +52,12 @@ They count for the box you selected, so set each box by itself. The words in the
 
 Do this for a second text in its own place, such as the reference line of a [Bible reading](../scripture/scripture-slides.md).
 
-1. Click **Add box** below the **Boxes** list. A box called "box 2" appears in the middle.
+1. In the Template Editor, click **Add box** below the **Boxes** list. A box called "box 2" appears in the middle.
 2. Click **Rename…**, type a name and click **OK**. For the reference line, the name must be "reference".
 3. Drag the box to its place, and set its text.
-4. Click **Save**. Slides you add from now on have this box too. Slides you already have don't get it, but Bible readings do when you click **Regenerate**.
+4. Click **Save**.
+
+Slides you add from now on have this box too, but slides you already have don't get it. To add the reference line to a Bible reading you already made, click **Regenerate** on it in the Service Editor. If you edited its slides, those edits are lost, so ChurchSlides asks first.
 
 ## Tips
 
@@ -64,6 +67,6 @@ Do this for a second text in its own place, such as the reference line of a [Bib
 ## If something goes wrong
 
 - *Some words don't change with the Template.* They have their own formatting. Select them in the Show Editor and [click Clear formatting](../shows/edit-slide-text.md#take-formatting-off-again).
-- *Words no longer fit after you changed the box or the size.* [Check the Service](../present/check-the-service.md) to find those slides. Bible readings were divided for the old size: click **Regenerate** on them.
+- *Words no longer fit after you changed the box or the size.* [Check the Service](../present/check-the-service.md) to find those slides. Bible readings were divided for the old size: click **Regenerate** on them, which [replaces any edits to their slides](../scripture/scripture-slides.md).
 - *ChurchSlides warns that slides use the box.* You're renaming or removing a box that has words in it. They move to the Template's first box, and the Check panel lists them. Click **Cancel** to keep the box as it is.
 - *"A Template needs at least one box for slide text."* This is the last box for words, so you can't remove it.

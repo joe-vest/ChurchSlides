@@ -19,9 +19,10 @@ New Templates and those in the sample Library already have one. Do this for a Te
 3. Look in the **Boxes** list for a name with "©" after it. If there is one, click it and go to step 6.
 4. Click **Add box**. A new box appears in the middle.
 5. Select **Copyright box** below the list. The box now shows a sample line.
-6. Drag the box to the bottom of the slide by the bar along its top edge. Make it wide and low with the small square at its bottom right corner.
-7. Under **Text defaults** on the right, choose a small size, such as 24.
-8. Saving changes every song that uses the Template, in every Service. When you're ready, click **Save**.
+6. To move the box to the bottom of the slide, drag the bar along its top edge.
+7. To make it wide and low, drag the small square at its bottom right corner.
+8. Under **Text defaults** on the right, choose a small size, such as 24.
+9. Saving changes every song that uses the Template, in every Service. When you're ready, click **Save**.
 
 ## Result
 
@@ -41,7 +42,7 @@ The first or last slide is the one you really show. If you skip the first slide 
 
 - The line has the title, the authors, the copyright and your church's CCLI license number. You can [change the wording](../ccli/ccli-setup.md) for all songs at once in **Settings**.
 - Keep the box for the words clear of the copyright box, so that a long verse doesn't run into the line.
-- To have no copyright line at all with this Template, click the box with "©" in the list, then click **Remove**. ChurchSlides doesn't ask first, but **Undo** brings the box back.
+- To have no copyright line at all with this Template, click the box with "©" in the list, then click **Remove** and **Save**. ChurchSlides doesn't ask first, but **Undo** brings the box back.
 
 ## If something goes wrong
 

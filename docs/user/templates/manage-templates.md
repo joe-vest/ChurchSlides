@@ -27,10 +27,11 @@ The list shows the change, and every computer with this Library gets it.
 
 Slides that use the Template aren't lost, but their look changes. They use [the next Template in line](../concepts/templates-explained.md): the Show's, the Category's or the Library's.
 
-1. Click the Template, then click **Delete**. ChurchSlides asks first.
-2. Read the question. It lists the Categories, Shows, Services and Service Templates that use the Template, and says if it's the Library default.
-3. If one of them still needs this look, click **Cancel** and [choose another Template](choose-template.md) for it first.
-4. If not, click **Delete**.
+1. In the Templates window, click the Template.
+2. Click **Delete**. ChurchSlides asks first.
+3. Read the question. It lists the Categories, Shows, Services and Service Templates that use the Template, and says if it's the Library default.
+4. If one of them still needs this look, click **Cancel** and [choose another Template](choose-template.md) for it first.
+5. If not, click **Delete**.
 
 ## Tips
 

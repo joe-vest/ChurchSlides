@@ -30,9 +30,9 @@ All words in that box have the shadow or outline, on slides you already have and
 
 Both start out black, which suits light words. For dark words, choose a light color.
 
-1. Click the color button beside **Shadow** or **Outline**. It's gray until you select the check box.
+1. In the Template Editor, click the color button beside **Shadow** or **Outline**. It's gray until you select the check box.
 2. Click a color, or type its code, such as "#FFFFFF", and click **Set**.
-3. Click **Save**.
+3. Saving changes every slide that uses the Template. When you're ready, click **Save**.
 
 ## Tips
 
