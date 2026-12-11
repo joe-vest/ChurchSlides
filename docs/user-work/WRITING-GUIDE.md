@@ -245,3 +245,7 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Beside **When** it says "Show started", which is right" when a new Action already has the right choice.
 - "Goes round" for a loop of slides, "leaves the loop" when it ends. "At zero" for the moment a Timer ends.
 - "The picture on the right" for the preview on the **Audio** tab, "its marker on the timeline" for a Cue there. "Tap" for pressing <kbd>Space</kbd> to set a Cue.
+- "Tap" for anything on the phone. The phone's buttons are in quotes, not bold: "Next", "Screen".
+- "Wait until Google Drive has finished" before and after anything that changes files in the Library by hand. "Move it to your Desktop" rather than "delete it".
+- "The folder that has "shows", "services" and "templates" in it" for how to recognize a Library folder.
+- "Right-click the file ▸ "Open with" ▸ "Notepad"", then "close Notepad without saving", to see which Show a file is.
