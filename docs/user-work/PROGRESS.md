@@ -56,17 +56,17 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `present/fix-slide-during-service` | W4b | reviewed | Owner (2026-12-11): Scripture slides can't be skipped, and **Skip** will be gray there with a reason. The app fix is in STATUS, Follow-ups; add the gray **Skip** to the topic once it's done. Try the steps (below). |
 | `present/check-the-service` | W4b | reviewed |  |
 | `present/after-a-crash` | W4b | reviewed | Try the Task Manager line (below). |
-| `prepare/weekly-routine` | W5 | skeleton |  |
-| `prepare/create-service` | W5 | skeleton |  |
-| `prepare/add-shows-to-service` | W5 | skeleton |  |
+| `prepare/weekly-routine` | W5 | drafted |  |
+| `prepare/create-service` | W5 | drafted |  |
+| `prepare/add-shows-to-service` | W5 | drafted |  |
 | `prepare/fill-placeholder` | W2 | owner-checked |  |
-| `prepare/add-placeholder` | W5 | skeleton |  |
-| `prepare/arrange-service` | W5 | skeleton |  |
-| `prepare/skip-slides-in-service` | W5 | skeleton |  |
-| `prepare/edit-show-in-service` | W5 | skeleton |  |
-| `prepare/fill-in-variables` | W5 | skeleton |  |
-| `prepare/add-scripture-reading` | W5 | skeleton |  |
-| `prepare/save-service-template` | W5 | skeleton |  |
+| `prepare/add-placeholder` | W5 | drafted |  |
+| `prepare/arrange-service` | W5 | drafted |  |
+| `prepare/skip-slides-in-service` | W5 | drafted |  |
+| `prepare/edit-show-in-service` | W5 | drafted | For a Show made for this Service only, the gray **Revert to catalog version** gives the reason "The catalog Show was deleted" (`RevertToolTip`), though there never was one. The page gives both reasons. |
+| `prepare/fill-in-variables` | W5 | drafted |  |
+| `prepare/add-scripture-reading` | W5 | drafted | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
+| `prepare/save-service-template` | W5 | drafted |  |
 | `shows/find-show` | W6a | skeleton |  |
 | `shows/create-show` | W6a | skeleton |  |
 | `shows/new-show-from-text` | W6a | skeleton |  |
@@ -102,8 +102,8 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `automation/recipe-announcement-loop` | W7 | skeleton |  |
 | `automation/recipe-start-audio` | W7 | skeleton |  |
 | `automation/automation-safety` | W7 | skeleton |  |
-| `scripture/import-bible` | W5 | skeleton |  |
-| `scripture/scripture-slides` | W5 | skeleton |  |
+| `scripture/import-bible` | W5 | drafted | Try a full Bible file (below). |
+| `scripture/scripture-slides` | W5 | drafted |  |
 | `remote/set-up-remote` | W8 | skeleton |  |
 | `remote/use-remote` | W8 | skeleton |  |
 | `ccli/ccli-setup` | W8 | skeleton |  |
@@ -168,17 +168,22 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `no-sound`, step 4: while a song plays, choose another output in Windows, then unplug the speakers in use. The sound moves over, or the message "Audio stopped: output device changed" shows and **Play** starts it again.
 - `remote-wont-connect`, steps 5 and 6, with a phone: the names "Private network" and "Allow an app through Windows Firewall" on the church computer's Windows, and the name ChurchSlides has in the firewall's list.
 - `slow-start`, step 5: what Google Drive for desktop calls the setting that keeps files on the computer ("Mirror files" or "Available offline").
+- `import-bible`, steps 3 to 7, with a Zefania XML file of a whole Bible: the name from the file shows, the import finishes in a reasonable time, and a reading from it has the right words.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
+
+- W5 (2026-12-11): facts for later batches. Adding or changing Variable names, kinds and choices in Settings is in `fill-in-variables` (one heading); W6b `insert-tokens` links to it. There's no button to remove a Bible (W8, W9b `file-locations`). Slides of a reading keep the Bible's old abbreviation, and the split for the old Template, until **Regenerate** (W6b `insert-scripture-into-show`, W6c). Inserted verses have no **Regenerate**.
+- W5: a duplicated Service keeps the Variable values and isn't opened. A Service Template keeps the skips of its Shows, but not a Service's own copy. **Remove** in the Service Editor doesn't ask, even for slides that exist only there.
+- W5: button names made in code and missing from `UI-LABELS.md`, so in quotes: "Duplicate Service", "Revert", "Replace". Also "Any", "Songs" and "Presentations" in the Placeholder window, and "Blank" in New Service.
 
 - W4c review (2026-12-11): facts for W5, W6 and W7. The Service Editor's button is **Remove**: "Delete" in `UI-LABELS.md` is only its tooltip, for the key. **Clear to Placeholder** is only in the right-click menu. The **Actions** tab opens at "Show" in its left list, not at the slide, so a step must say to click the slide there. Changing the Canvas asks first ("Change canvas"), and so does **Regenerate token…** ("New code"); these button names are made in code.
 - W4c (2026-12-11): facts for later batches. A file from a newer version can be presented, but no editor opens it and the Catalog can't change it (W8 `install`, `two-computers`). A font installed while ChurchSlides is open counts after a restart (W6b `fonts`). Choosing another audio file keeps the trim and the Cues (W7). At most eight phones connect at once, and the first time the remote is turned on a message explains the firewall (W8 `set-up-remote`).
 - W4c: Settings has no **Save as copy** when it was changed elsewhere, only **Reload** and **Cancel**. The Service Editor takes the other version by itself if you have no unsaved changes; the Show Editor and Template Editor only say so.
 
 - W4b review (2026-12-11): facts for W7. A clock-time Timer started after its time goes straight to zero, and its "Timer expired" Action doesn't run. A delayed Action set off by the start of a Show waits until you leave that Show, not the slide.
-- W4b (2026-12-11): "Save all" (Skip on Home while the Service Editor has unsaved changes) is made in code and missing from `UI-LABELS.md`, so `fix-slide-during-service` has it in quotes. W5 `skip-slides-in-service` may need it.
+- W4b (2026-12-11): "Save all" (Skip on Home while the Service Editor has unsaved changes) is made in code and missing from `UI-LABELS.md`, so `fix-slide-during-service` has it in quotes.
 - W4b: facts for later batches. ChurchSlides opens the Service with the latest date, not the last one used. **Clear** hides pictures on the slide too, not only words. Stopping the audio and playing again starts from the top: there's no pause. The "Automation paused" message has no button: going to another Show ends it.
 - W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (in `after-a-crash` and `drafts-notice`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
 - W4a: facts for later batches. A Service Template has no editor: it's replaced by saving a Service under the same name. Settings keeps no draft. Shadow and outline come only from the Template. A Timer's Action on the Service runs wherever you are, but on a slide only while that slide shows.

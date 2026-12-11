@@ -224,3 +224,7 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The person who looks after ChurchSlides at your church" for whoever gets a problem report.
 - "In the list on the left, click the slide" before anything on an **Actions** tab: the tab opens at the Show or the Service.
 - "Click **Remove**" to take a Show out of a Service. "Delete" is for the Catalog and the other lists.
+- "Click the Show that the new one should follow" before anything that adds to a Service: it goes in below the selected one.
+- "Skipped slides fade and are marked "Skipped"" in the Service Editor; the badge on Home is "SKIPPED".
+- "A reading" for a Scripture reading once the page has named it. "Makes the slides again" for **Regenerate**.
+- "Empty" for a Placeholder, a reading or a Variable with nothing in it; "not filled" only in quotes.
