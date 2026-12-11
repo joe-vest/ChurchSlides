@@ -11,17 +11,18 @@ The same person is often all four: the **operator** on Sunday (nervous, five min
 ## 2. Writing rules
 
 1. **The app's words, exactly.** Glossary terms capitalized as the app does: Library, Catalog, Show, Slide, Text Box, Template, Category, Tag, Service, Placeholder, Service Template, Variable, Timer, Action, Trigger, Command, Cue, Bible, Output, Preview. Screen names exactly: Home, Catalog, Categories, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, Output.
-2. **Never** "item", "Service Item", "project", "playlist", "group", "section". The app says Show or Placeholder. A Service's own copy of a Show is **Modified for this Service** (or For this Service only). Readers' own words go in the `index` front matter only, and in `index-see.yml` (W10).
-3. **UI labels in bold, exactly as shown, copied from `UI-LABELS.md`**, including `…`: **Fill**, **New Show for this Service**. Paths use ▸: **Settings ▸ This computer**. Keys in `<kbd>`: <kbd>Page Down</kbd>. The build fails on a bold phrase that isn't a label, a glossary term, a screen name or in `bold-allow.txt`. Don't bold for emphasis; use *italics* for that, rarely.
+2. **Never** "item", "Service Item", "project", "playlist", "group", "section". The app says Show or Placeholder. A Service's own copy of a Show is marked "Modified for this Service" (or "For this Service only"). Readers' own words go in the `index` front matter only, and in `index-see.yml` (W10).
+3. **UI labels in bold, exactly as shown, copied from `UI-LABELS.md`**, including `…`: **Fill**, **New Show for this Service**. Paths use ▸: **Settings ▸ This computer**. Keys in `<kbd>`: <kbd>Page Down</kbd>. The build fails on a bold phrase that isn't a label, a glossary term, a screen name or in `bold-allow.txt`. Bold is only for what the reader clicks, chooses or types into. Text the app only *displays* (messages, badges, status words) goes in "quotes", exactly as shown: "Empty Placeholder", "Missing show", "Click again to end Live". So do names from Windows ("Extend"). Don't bold for emphasis; use *italics* for that, rarely.
 4. **You, imperative, present tense.** "Click **Go Live**." Not "the user should click".
 5. **Short.** Sentences under 20 words (the build warns over 25), paragraphs of 3 sentences or fewer, one action per step. Plain words, reading age about 12: "pick", "show", "change".
 6. **Goal first.** Start with why or where, then the action: "To end Live, click **Go Live** twice."
 7. **No** "simply", "just", "easily", jokes or exclamation marks.
 8. **Name consequences before they happen.** If a step changes every Service, deletes something or writes a CCLI log, say so in that step, before the button.
-9. **Examples from the sample Library**: Amazing Grace, Morning Light, Sunday Morning, `preacher`, ServiceStart. A reader with the sample Library open sees the same thing.
+9. **Examples from the sample Library**: Amazing Grace, Morning Light, `preacher`, ServiceStart. The *Service* is "Sunday Service" (its one Placeholder is "Response song"). "Sunday Morning" is the *Service Template*, with the Placeholders "Opening song", "Hymn", "Communion liturgy", "Response song" and "Sermon". A reader with the sample Library open sees the same thing.
 10. **No requirement IDs, chunk numbers or code names** in text readers see. They live in `covers`.
 11. **US spelling**: license, color, canceled, organize, gray. Where the app shows a British spelling (for example **Church CCLI licence**), quote the label exactly in bold; use US spelling everywhere else.
-12. **One topic, one task.** If a topic needs "Or, to do X…", X is its own topic: link to it.
+12. **One topic, one task.** If a topic needs "Or, to do X…", X is its own topic: link to it. A task page may have up to two short extra headings after *Result* for closely related actions, at most 5 steps each (model: "Empty it again" in `fill-placeholder`). Anything longer is its own topic.
+13. **No em dashes (U+2014), anywhere**: not in topics, the kit files or commit messages. Write two sentences, or use a comma or colon. Where a dash is needed (a range, "A–Z"), use an en dash (–).
 
 ## 3. Front matter
 
@@ -59,8 +60,8 @@ One or two sentences: when you'd do this and what you get. (Optional.)
 
 ## Steps
 
-1. In the [Service Editor](../screens/service-editor.md), click the Placeholder. — Where first, then one action.
-2. Click **Fill**. — The search opens with the Placeholder's filter set.
+1. In the [Service Editor](../screens/service-editor.md), click the Placeholder in the **Shows** list. The search on the right is ready for you to type.
+2. Click **Fill**.
 3. …
 
 ## Result
@@ -76,7 +77,9 @@ One sentence: what you now have.
 - The likely problem, linked to its Troubleshooting page.
 ```
 
-Required: **Steps**, **Result**. At most 12 steps (the build warns): split a longer task. The first step names the screen and links to its screen page. A step's result goes after a dash in the same step, if it isn't obvious.
+Required: **Steps**, **Result**. At most 12 steps (the build warns): split a longer task. The first step names the screen and links to its screen page. Each step says where first, then one action. If its result isn't obvious, say it in a plain second sentence in the same step, with no dash before it.
+
+Under *If something goes wrong*, each line opens with what the reader sees, in italics, then the fix: "*The Show you want isn't in the list.* It may be in another Category."
 
 ### Concept
 
@@ -174,7 +177,8 @@ Before you hand over, check each topic:
 - [ ] The title alone tells a reader it's the right page.
 - [ ] The summary says what the reader gets, in one sentence.
 - [ ] A reader who lands here from search can do the task without reading another page first.
-- [ ] Every bold label is copied from `UI-LABELS.md`.
+- [ ] Every bold label is copied from `UI-LABELS.md`; messages and badges are in quotes, not bold.
+- [ ] No em dashes (`grep -rn $'\u2014' docs/user docs/user-work` finds nothing).
 - [ ] No "item", "project", "playlist", "group", "section", "simply", "just", "easily"; US spelling.
 - [ ] Every step is one action and starts with where.
 - [ ] Consequences (changes every Service, deletes, writes a CCLI log) are named before the button.
@@ -193,3 +197,9 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Right-click a slide ▸ **Skip**" for right-click menus.
 - "The Output" for what the congregation sees; "the projector" only for the device.
 - "Open the Show Editor", not "go to" or "launch".
+- "The drop-down list" for a drop-down with no label, with where it is.
+- "Passed over" for what Next does with skipped slides, empty Placeholders and missing Shows.
+- "ChurchSlides asks first" for a confirmation, with what would be lost in the same sentence or the one before.
+- "Shows only when…" for a control that isn't always there.
+- "Gray" for a control that's turned off. Say why.
+- "Yellow messages at the bottom of Home" for notices. A long message is quoted from its start, then "…".

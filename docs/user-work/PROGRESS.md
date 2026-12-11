@@ -39,7 +39,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `start/sunday-card` | W3 | skeleton |  |
 | `concepts/how-it-fits-together` | W4a | skeleton |  |
 | `concepts/shows-and-slides` | W4a | skeleton |  |
-| `concepts/catalog-and-service-copies` | W2 | skeleton |  |
+| `concepts/catalog-and-service-copies` | W2 | owner-checked |  |
 | `concepts/templates-explained` | W4a | skeleton |  |
 | `concepts/placeholders-and-service-templates` | W4a | skeleton |  |
 | `concepts/rehearse-and-live` | W4a | skeleton |  |
@@ -59,7 +59,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `prepare/weekly-routine` | W5 | skeleton |  |
 | `prepare/create-service` | W5 | skeleton |  |
 | `prepare/add-shows-to-service` | W5 | skeleton |  |
-| `prepare/fill-placeholder` | W2 | skeleton |  |
+| `prepare/fill-placeholder` | W2 | owner-checked |  |
 | `prepare/add-placeholder` | W5 | skeleton |  |
 | `prepare/arrange-service` | W5 | skeleton |  |
 | `prepare/skip-slides-in-service` | W5 | skeleton |  |
@@ -114,7 +114,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `library/get-old-version-back` | W8 | skeleton |  |
 | `library/back-up-library` | W8 | skeleton |  |
 | `library/clean-up-media` | W8 | skeleton |  |
-| `screens/home` | W2 | skeleton |  |
+| `screens/home` | W2 | owner-checked | W9a adds the picture. |
 | `screens/output` | W9a | skeleton |  |
 | `screens/catalog` | W9a | skeleton |  |
 | `screens/categories` | W9a | skeleton |  |
@@ -125,7 +125,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `screens/service-editor` | W9a | skeleton |  |
 | `screens/template-editor` | W9a | skeleton |  |
 | `screens/dialogs` | W9a | skeleton |  |
-| `reference/keyboard` | W2 | skeleton |  |
+| `reference/keyboard` | W2 | owner-checked |  |
 | `reference/tokens` | W9b | skeleton |  |
 | `reference/triggers-and-commands` | W9b | skeleton |  |
 | `reference/check-warnings` | W9b | skeleton |  |
@@ -136,7 +136,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `reference/not-in-churchslides` | W9b | skeleton |  |
 | `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
 | `troubleshooting/troubleshooting` | W4c | skeleton |  |
-| `troubleshooting/projector-shows-desktop` | W2 | skeleton |  |
+| `troubleshooting/projector-shows-desktop` | W2 | owner-checked | Try the steps on the projector (below). |
 | `troubleshooting/text-cut-off` | W4c | skeleton |  |
 | `troubleshooting/wrong-font` | W4c | skeleton |  |
 | `troubleshooting/changed-elsewhere` | W4c | skeleton |  |
@@ -153,12 +153,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 
 Steps a writer couldn't confirm from the code or a test, for the owner to try on the sample Library in one sitting. Each line: topic, step, what to look for. Remove a line once tried, fixing the topic if it was wrong.
 
-None yet.
+- `projector-shows-desktop`, step 3: <kbd>Windows</kbd>+<kbd>P</kbd> ▸ "Extend" with the projector connected. The slides move to the projector without restarting.
+- `projector-shows-desktop`, step 5: make the projector the main display, then follow the step. After ChurchSlides is opened again, Home is on your own screen and the slides are on the projector.
+- `keyboard`, "While presenting": a real clicker moves the slides and turns Black on and off.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W2 (2026-12-11): the five models are written and agreed by the owner. The wordings they settled are in WRITING-GUIDE (rules 2.3, 2.9, 2.12, 2.13 and the phrasebook).
 - W1 (2026-12-10): every topic's `covers` was mapped from FRD and TRACEABILITY. Correct it if the topic ends up covering more or less.
 - W1: Help home and the glossary are written. W10 checks them against the finished guide (links, wording, the 12 tasks).
 - W1: some titles are shorter than USER-DOCS-PLAN section 4, whose title column also holds notes (for example "Start and stop presenting"). The notes there still say what each topic must cover.

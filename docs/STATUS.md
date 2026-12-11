@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-10 (W1: guide skeleton, writing kit, /docs-* commands)
+Last updated: 2026-12-11 (W2: the five model topics)
 
 ## In progress
 
@@ -10,7 +10,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 
 | Work | Plan | Status |
 |---|---|---|
-| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); next: W2 (the five model topics) by hand with the owner; plan `docs/plans/W2.md` agreed 2026-12-11 |
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); next: W3 (Quick start, three lessons, Sunday card), then the first-time volunteer test |
 
 ## Owner checks
 
@@ -36,6 +36,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 - **User guide** (owner, 2026-12-04; now planned in `docs/USER-DOCS-PLAN.md`, see In progress): an operator and editor guide, now that coding is complete. Use the screen names exactly as the window titles and buttons show them (FRD section 3) and the UI wording rule (the UI says Show or Placeholder, never "item"). Say that Google Drive keeps each Library file's version history (right-click a file ▸ Manage versions; deleted files stay in Drive's trash for 30 days), since the app keeps none (SAFE-007). `RELEASE.md` and the archived checklists are its sources.
 - `LocalDataPaths.SearchIndexFile` (`cache\search.idx`) is defined but never used (there is no search snapshot). Remove it in the next code change that touches Storage.
 - `LibrarySettings.CcliReportingPeriodStart` / `End` are still in the `library.json` shape though CCLI-022 was withdrawn, and nothing reads them. Dropping them is a schema step: bundle it with the next `library.json` change.
+- **Em dash check in the guide build** (owner, 2026-12-11: no em dashes anywhere): `WRITING-GUIDE.md` rule 13 has it as a checklist search only. Add it to `WritingChecks` in the next code change that touches `tools/ChurchSlides.HelpBuild`.
 
 **If the church check shows a problem**
 - **Startup methods:** if the church PC's Startup line shows thousands of methods compiled, ReadyToRun for x86-64-v1 isn't being used on that CPU (`publish.ps1 -Check` imitates the old CPU only partly). Then compare a plain build (`docs/archive/plans/C9.3.md`).
