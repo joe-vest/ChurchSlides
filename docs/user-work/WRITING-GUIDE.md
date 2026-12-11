@@ -241,3 +241,7 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Saving changes every slide that uses the Template, in every Service", before the button, in the **Save** step of anything done in the Template Editor.
 - "The box for the words" for a Template's ordinary box, "the copyright box" for the other one. "The picture of the slide" for the preview in the Template Editor.
 - "The next Template in line" for what a slide uses when its Template is deleted.
+- "Click **Add Action**", then "Beside **When**", "In **Wait**" and "Beside **Then**" for the parts of an Action. Triggers and Commands are in quotes: "Show started", "Go to Show".
+- "Beside **When** it says "Show started", which is right" when a new Action already has the right choice.
+- "Goes round" for a loop of slides, "leaves the loop" when it ends. "At zero" for the moment a Timer ends.
+- "The picture on the right" for the preview on the **Audio** tab, "its marker on the timeline" for a Cue there. "Tap" for pressing <kbd>Space</kbd> to set a Cue.

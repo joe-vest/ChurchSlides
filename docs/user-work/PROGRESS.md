@@ -91,17 +91,17 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `templates/template-pictures` | W6c | reviewed |  |
 | `templates/choose-template` | W6c | reviewed |  |
 | `templates/manage-templates` | W6c | reviewed | After a Show's or slide's Template is deleted, the list shows the default but the old choice stays in the file, so **Check** keeps warning. The page says to choose another Template, then the default again. If the app is fixed, shorten that line. |
-| `audio/add-audio` | W7 | skeleton |  |
-| `audio/tap-cues` | W7 | skeleton |  |
-| `audio/adjust-cues` | W7 | skeleton |  |
-| `audio/audio-rules` | W7 | skeleton |  |
-| `automation/timers` | W7 | skeleton |  |
-| `automation/show-timer` | W7 | skeleton |  |
-| `automation/actions` | W7 | skeleton |  |
-| `automation/recipe-countdown-loop` | W7 | skeleton |  |
-| `automation/recipe-announcement-loop` | W7 | skeleton |  |
-| `automation/recipe-start-audio` | W7 | skeleton |  |
-| `automation/automation-safety` | W7 | skeleton |  |
+| `audio/add-audio` | W7 | drafted | Try the steps with a real MP3 (below). |
+| `audio/tap-cues` | W7 | drafted | Try the steps with a real MP3 (below). There's no button that clears every Cue at once, so "Start over" clears them one by one. If the app gets one, shorten it. |
+| `audio/adjust-cues` | W7 | drafted | Try the timeline (below). |
+| `audio/audio-rules` | W7 | drafted |  |
+| `automation/timers` | W7 | drafted | Two texts on the **Timers** tab are out of date. "Nothing else starts a Timer yet, so this one won't run." is wrong since Actions have "Start Timer"; the page says so. **Count on below zero (-:05)** shows -0:05 on the slide. If the app is fixed, change both here. |
+| `automation/show-timer` | W7 | drafted | Try <kbd>Ctrl</kbd>+<kbd>A</kbd> on the token (below). |
+| `automation/actions` | W7 | drafted |  |
+| `automation/recipe-countdown-loop` | W7 | drafted | Run in code, not on the screen (below). |
+| `automation/recipe-announcement-loop` | W7 | drafted | Run in code, not on the screen (below). |
+| `automation/recipe-start-audio` | W7 | drafted | Run in code, not on the screen (below). |
+| `automation/automation-safety` | W7 | drafted |  |
 | `scripture/import-bible` | W5 | reviewed | Try a full Bible file (below). |
 | `scripture/scripture-slides` | W5 | reviewed |  |
 | `remote/set-up-remote` | W8 | skeleton |  |
@@ -170,11 +170,22 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `slow-start`, step 5: what Google Drive for desktop calls the setting that keeps files on the computer ("Mirror files" or "Available offline").
 - `import-bible`, steps 3 to 7, with a Zefania XML file of a whole Bible: the name from the file shows, the import finishes in a reasonable time, and a reading from it has the right words.
 - `import-freeshow`, steps 3 to 9, with a real FreeShow folder: it's named "FreeShow" in Documents unless someone moved it, its shows fill the list, and an imported song has its slides in the right order.
+- `add-audio`, steps 2 to 6, with a real MP3 that starts with silence: the trim cuts it off, the darker part shows on the timeline, and **Volume** changes the sound while it plays.
+- `tap-cues`, all steps, with the same MP3: <kbd>Space</kbd> works right after a click on **▶ Play**, and after a click on a slide's title in the list. Then click **■ Stop** and **Undo**: one tap goes at a time.
+- `adjust-cues`, steps 2 to 5: the marker turns white, a click beside a marker plays from there, and the colors in the table are right.
+- `show-timer`, steps 2 to 5: after **Add Text Box**, **Insert ▾** ▸ **Timer** isn't gray, and <kbd>Ctrl</kbd>+<kbd>A</kbd> and a new size make the countdown larger.
+- `timers`, "Tips": change the time of a running clock-time Timer and save while presenting. The countdown on the Output takes the new time at once.
+- `recipe-countdown-loop`, all steps and "Try it", on a new Show. The choices, the loop and the jump were run in code on the sample Library. Look for the controls being where the steps say.
+- `recipe-announcement-loop`, steps 1 to 8: "Go to slide" comes with the first slide chosen, and the loop goes round on the Output.
+- `recipe-start-audio`, all three lists, with a real MP3: the audio starts at the first slide, after the wait if there is one, and the next Show comes when it ends.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W7 (2026-12-11): facts for later batches. A delayed or Timer Action in the Service runs wherever you are, so "Go to Show" at zero takes you back to that Show's first slide even if you're already on it. "Timer expired" on a slide runs only while that slide shows. A Placeholder keeps its Actions when it's filled and when it's emptied. A slide has one Cue. "Used in" on the **Timers** tab counts only Catalog Shows.
+- W7: labels made in code and missing from `UI-LABELS.md`, so in quotes: "No color change", "Red", "Orange" and "Yellow" (**Timers** tab), "Used in: …" and "Not used by any Show", "Missing slide" and "Missing Show" (**Actions** tab), and all the Triggers and Commands. The code is in `SettingsTimerRow.cs`, `CommandRowViewModel.cs` and `ActionText.cs`. W9a `settings`, `show-editor` and `service-editor`, and W9b `triggers-and-commands`, need them.
+- W7: for W9b `triggers-and-commands`: "Go to Show" is only in the Service Editor. "Black", "Clear" and "Logo" only turn on, and "Normal" turns them off. "Start audio" works only on the Show's first slide that isn't skipped. `actions` has the table of which Trigger goes where.
 - W6c (2026-12-11): facts for later batches. A box added to a Template is only on slides made afterward. A reading gets only the box named "reference", after **Regenerate** (if **Reference line** is selected). A Template can't be renamed in its editor: **Rename…** there is for the box. **Duplicate** copies the saved Template, not unsaved changes. A picture added to a Template is copied into the Library at once, a background only at **Save** (W8 `clean-up-media`). The warning before renaming or removing a box counts Catalog Shows only, not a Service's own copies.
 - W6c: labels made in code and missing from `UI-LABELS.md`, so in quotes: "Built-in plain" (Settings), "Category's default (…)" (**Default Template** on the **Details** tab), "Missing Template (…)" (Settings and Categories), "Default for: …" (Templates window), "Picture: …" and the "©" in the **Boxes** list. W9a `templates`, `template-editor` and `settings` need them.
 - W6b review (2026-12-11): facts for later batches. Detaching a box doesn't clear "is not in the Template" (W9b `check-warnings`). In the font lists, the standard fonts come first, then a line, then every installed font, the standard ones again too. "Other name…" under **Insert ▾** puts in a Timer's name without making the Timer (W7 `timers`, `show-timer`).
@@ -193,7 +204,6 @@ Short notes a writer leaves for later batches: wordings settled, labels missing 
 - W4c (2026-12-11): facts for later batches. A file from a newer version can be presented, but no editor opens it and the Catalog can't change it (W8 `install`, `two-computers`). Choosing another audio file keeps the trim and the Cues (W7). At most eight phones connect at once, and the first time the remote is turned on a message explains the firewall (W8 `set-up-remote`).
 - W4c: Settings has no **Save as copy** when it was changed elsewhere, only **Reload** and **Cancel**. The Service Editor takes the other version by itself if you have no unsaved changes; the Show Editor and Template Editor only say so.
 
-- W4b review (2026-12-11): facts for W7. A clock-time Timer started after its time goes straight to zero, and its "Timer expired" Action doesn't run. A delayed Action set off by the start of a Show waits until you leave that Show, not the slide.
 - W4b (2026-12-11): "Save all" (Skip on Home while the Service Editor has unsaved changes) is made in code and missing from `UI-LABELS.md`, so `fix-slide-during-service` has it in quotes.
 - W4b: facts for later batches. ChurchSlides opens the Service with the latest date, not the last one used. **Clear** hides pictures on the slide too, not only words. Stopping the audio and playing again starts from the top: there's no pause. The "Automation paused" message has no button: going to another Show ends it.
 - W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (in `after-a-crash` and `drafts-notice`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
