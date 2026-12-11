@@ -37,6 +37,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 - `LocalDataPaths.SearchIndexFile` (`cache\search.idx`) is defined but never used (there is no search snapshot). Remove it in the next code change that touches Storage.
 - `LibrarySettings.CcliReportingPeriodStart` / `End` are still in the `library.json` shape though CCLI-022 was withdrawn, and nothing reads them. Dropping them is a schema step: bundle it with the next `library.json` change.
 - **Em dash check in the guide build** (owner, 2026-12-11: no em dashes anywhere): `WRITING-GUIDE.md` rule 13 has it as a checklist search only. Add it to `WritingChecks` in the next code change that touches `tools/ChurchSlides.HelpBuild`.
+- **Skip on Scripture slides** (SVC-021, LIVE-043; owner, 2026-12-11): on Home, right-click ▸ **Skip** on a Scripture reading's slides does nothing and shows no message, because `ServiceSkipping.SetSkipped` and `ServiceEditorViewModel.SkipAndSave` accept only a `ShowItem`. Make it gray there with a reason. Found by reading the code, so confirm it in the app first. Then update the user guide topic `present/fix-slide-during-service`.
 
 **If the church check shows a problem**
 - **Startup methods:** if the church PC's Startup line shows thousands of methods compiled, ReadyToRun for x86-64-v1 isn't being used on that CPU (`publish.ps1 -Check` imitates the old CPU only partly). Then compare a plain build (`docs/archive/plans/C9.3.md`).

@@ -53,7 +53,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `present/use-keyboard-or-clicker` | W4b | drafted |  |
 | `present/audio-while-presenting` | W4b | drafted | Try the steps with a real audio file (below). |
 | `present/automation-while-presenting` | W4b | drafted |  |
-| `present/fix-slide-during-service` | W4b | drafted | Says Scripture slides can't be skipped: follows the owner's answer (Questions). Try the steps (below). |
+| `present/fix-slide-during-service` | W4b | drafted | Owner (2026-12-11): Scripture slides can't be skipped, and **Skip** will be gray there with a reason. The app fix is in STATUS, Follow-ups; add the gray **Skip** to the topic once it's done. Try the steps (below). |
 | `present/check-the-service` | W4b | drafted |  |
 | `present/after-a-crash` | W4b | drafted | Try the Task Manager line (below). |
 | `prepare/weekly-routine` | W5 | skeleton |  |
@@ -185,4 +185,4 @@ Short notes a writer leaves for later batches: wordings settled, labels missing 
 
 A writer or reviewer who reaches something only the owner can decide adds it here and stops (CLAUDE.md rule 8). `/docs-next` and `/docs-run` stop while a question is open. Once answered, move the answer to the topic's **Open points** or the phrasebook, and delete the question.
 
-- W4b, `fix-slide-during-service` (SVC-021, LIVE-043): on Home, right-click ▸ **Skip** is offered on a Scripture reading's slides, but nothing happens and no message shows. `ServiceSkipping.SetSkipped` and `ServiceEditorViewModel.SkipAndSave` accept only a `ShowItem`, and a `ScriptureItem` isn't one. Found by reading the code, not tried in the app. Should Skip be gray there with a reason, or should Scripture slides be skippable? Until it's answered the topic says they can't be skipped, which stays true if you choose gray.
+None.
