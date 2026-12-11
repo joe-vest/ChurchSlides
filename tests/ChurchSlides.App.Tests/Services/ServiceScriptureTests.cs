@@ -1,5 +1,6 @@
 using ChurchSlides.App.Services;
 using ChurchSlides.Domain;
+using ChurchSlides.Domain.Editing;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Engine.Scripture;
@@ -216,6 +217,16 @@ public sealed class ServiceScriptureTests : IDisposable
         Assert.Equal(SampleLibrary.BibleId.ToString(), Store.Load().LastBibleId);
         Assert.Null(vm.Scripture.Notice);
         Assert.NotNull(Reading(vm).Generated);
+    }
+
+    [Fact]
+    public void SVC_021_LIVE_043_skip_is_disabled_with_the_reason_on_a_reading()
+    {
+        var vm = Generated();
+
+        Assert.NotEmpty(vm.Slides);
+        Assert.False(vm.CanSkip);
+        Assert.Equal(SkipRules.ScriptureReason, vm.SkipToolTip);
     }
 
     // ---- Add Scripture (decision 14) ----

@@ -107,6 +107,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
         composition.LibraryUnavailable += OnLibraryUnavailable;
+        composition.LibraryAvailable += OnLibraryAvailable;
         composition.PlacementChanged += OnPlacementChanged;
         composition.SecondTicked += OnSecond;
         composition.LibraryProblemsChanged += OnProblemsChanged;
@@ -464,6 +465,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         composition.SessionOpened -= Attach;
         composition.LibraryChanged -= OnLibraryChanged;
         composition.LibraryUnavailable -= OnLibraryUnavailable;
+        composition.LibraryAvailable -= OnLibraryAvailable;
         composition.PlacementChanged -= OnPlacementChanged;
         composition.SecondTicked -= OnSecond;
         composition.LibraryProblemsChanged -= OnProblemsChanged;
@@ -665,7 +667,6 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     /// <summary>Rows follow through the session's new sequence; here the drop-down and the notices (decision 11).</summary>
     private void OnLibraryChanged(LibraryChanges changes)
     {
-        unavailableNotice = null;
         if (changes.Services.Count > 0)
             RefreshServices();
         if (session is { } open && composition.Loaded.FindService(open.State.Service.Id) is null)
@@ -676,6 +677,12 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     private void OnLibraryUnavailable()
     {
         unavailableNotice = "The Library folder can't be reached. Presenting goes on from memory.";
+        OnPropertyChanged(nameof(Notices));
+    }
+
+    private void OnLibraryAvailable()
+    {
+        unavailableNotice = null;
         OnPropertyChanged(nameof(Notices));
     }
 

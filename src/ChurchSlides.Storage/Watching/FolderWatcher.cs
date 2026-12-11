@@ -32,8 +32,11 @@ public sealed class FolderWatcher : IDisposable
     /// <summary>Something changed. Raised on a background thread.</summary>
     public event Action<LibraryUpdate>? Updated;
 
-    /// <summary>The Library folder went away. Raised once; <see cref="Updated"/> follows when it is back and differs.</summary>
+    /// <summary>The Library folder went away. Raised once; <see cref="Available"/> follows when it is back.</summary>
     public event Action? Unavailable;
+
+    /// <summary>The Library folder is there again. Raised once, before the rescan, also when nothing in it changed (LIB-007).</summary>
+    public event Action? Available;
 
     /// <summary>
     /// A pass failed with something other than a held file (SAFE-006, C9.1 decision 7). Raised on a background thread;
@@ -100,6 +103,7 @@ public sealed class FolderWatcher : IDisposable
         IReadOnlyList<string> due;
         bool rescan;
         bool wasAvailable;
+        var isBack = false;
         lock (_gate)
         {
             if (_disposed) return;
@@ -111,9 +115,10 @@ public sealed class FolderWatcher : IDisposable
             }
             else if (exists && !_available)
             {
+                CreateWatcher(); // if the folder goes again just now this throws, and the next tick retries
                 _available = true;
                 _needsRescan = true;
-                CreateWatcher();
+                isBack = true;
             }
             rescan = _needsRescan && _available;
             if (rescan) _needsRescan = false;
@@ -126,6 +131,7 @@ public sealed class FolderWatcher : IDisposable
             return;
         }
 
+        if (isBack) Available?.Invoke();
         var update = rescan ? _monitor.Rescan() : due.Count > 0 ? _monitor.Apply(due) : null;
         if (update is { IsEmpty: false }) Updated?.Invoke(update);
     }

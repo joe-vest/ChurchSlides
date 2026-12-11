@@ -187,6 +187,30 @@ public sealed class OperatorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SVC_021_LIVE_043_skip_is_disabled_with_the_reason_on_a_scripture_reading() => WithViewModel((vm, _) =>
+    {
+        var reading = Row(vm, r => r.ItemId == SampleLibrary.ScriptureReadingId);
+
+        Assert.NotEmpty(reading.Slides);
+        Assert.All(reading.Slides, s => Assert.Equal(SkipRules.ScriptureReason, s.SkipBlockedReason));
+        Assert.False(vm.SetSkippedCommand.CanExecute(reading.Slides[0]));
+        Assert.True(vm.EditSlideCommand.CanExecute(reading.Slides[0])); // Edit… stays allowed
+    });
+
+    [Fact]
+    public void LIB_007_the_notice_goes_when_the_library_folder_is_back_unchanged() => WithViewModel((vm, _) =>
+    {
+        const string notice = "The Library folder can't be reached. Presenting goes on from memory.";
+        var away = Path.Combine(root, "Away");
+
+        Directory.Move(LibraryFolder, away);
+        Dispatching.Until(() => vm.Notices.Contains(notice));
+        Directory.Move(away, LibraryFolder);
+
+        Dispatching.Until(() => !vm.Notices.Contains(notice));
+    });
+
+    [Fact]
     public void LIVE_042_LIVE_043_the_slide_context_menu_has_edit_and_skip_or_include_with_the_reason_when_disabled() => WithViewModel((vm, composition) =>
     {
         var window = new MainWindow(vm, new SystemReadout(composition.Frames), composition.CurrentPreview, composition.NextPreview)

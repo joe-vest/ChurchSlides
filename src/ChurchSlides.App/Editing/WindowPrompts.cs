@@ -29,11 +29,12 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
             _ => ConflictChoice.Cancel,
         };
 
-    /// <summary>Closing the dialog keeps the draft (the safe answer).</summary>
+    /// <summary>Closing the dialog, with Esc too, keeps the draft (the safe answer; C11.2 decision 1).</summary>
     public bool AskRestoreDraft(string title, bool stale) =>
-        Choose(
+        PromptDialog.Show(
+            Owner,
             $"\"{title}\" has unsaved changes from an earlier session." + (stale ? " It was changed elsewhere since then." : ""),
-            "Restore draft", "Discard draft") != 1;
+            ["Restore draft", "Discard draft"], withText: false, escCloses: true).Index != 1;
 
     public string? AskName(string what) => PromptDialog.Show(Owner, $"{what} name (letters, digits and _, no spaces):", [$"Insert {what}", "Cancel"], withText: true).Text;
 
@@ -69,7 +70,7 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
 
 /// <summary>
 /// A plain dialog: a message, an optional text field, an optional drop-down, an optional date and a row of buttons. The
-/// first button is the default (or <c>defaultButton</c>), the last cancels.
+/// first button is the default (or <c>defaultButton</c>), the last cancels (or none, with <c>escCloses</c>).
 /// </summary>
 internal static class PromptDialog
 {
@@ -77,9 +78,10 @@ internal static class PromptDialog
     /// The button pressed (-1 when closed) and, when the first button was pressed, the text (with <paramref name="withText"/>),
     /// the drop-down's index (with <paramref name="choices"/>) and the date (with <paramref name="date"/>).
     /// </returns>
+    /// <param name="escCloses">Esc closes without an answer, as the × does, for a question whose last button isn't harmless.</param>
     public static (int Index, string? Text, int Choice, DateOnly? Date) Show(
         Window? owner, string message, string[] buttons, bool withText, string text = "", IReadOnlyList<string>? choices = null, int choice = -1,
-        DateOnly? date = null, int defaultButton = 0)
+        DateOnly? date = null, int defaultButton = 0, bool escCloses = false)
     {
         var chosen = -1;
         var panel = new StackPanel { Margin = new Thickness(16) };
@@ -112,7 +114,7 @@ internal static class PromptDialog
                 Padding = new Thickness(10, 3, 10, 3),
                 Margin = new Thickness(6, 0, 0, 0),
                 IsDefault = i == defaultButton,
-                IsCancel = i == buttons.Length - 1 && buttons.Length > 1,
+                IsCancel = !escCloses && i == buttons.Length - 1 && buttons.Length > 1,
             };
             button.Click += (_, _) =>
             {
@@ -122,6 +124,13 @@ internal static class PromptDialog
             row.Children.Add(button);
         }
         panel.Children.Add(row);
+        if (escCloses)
+        {
+            dialog.KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape) dialog.Close();
+            };
+        }
         dialog.Loaded += (_, _) =>
         {
             if (withText)

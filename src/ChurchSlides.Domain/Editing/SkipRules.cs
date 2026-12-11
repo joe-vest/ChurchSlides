@@ -16,6 +16,9 @@ public static class SkipRules
     public const string CuedAudioReason =
         "Skipping isn't available for a song with audio cues, because the cues need every slide.";
 
+    /// <summary>Skips belong to Shows; a Scripture Item's slides follow its reference (LIVE-043, C11.2 decision 2).</summary>
+    public const string ScriptureReason = "Slides of a Scripture reading can't be skipped. Change the reference instead.";
+
     public const string UnknownSlideReason = "That slide isn't in this Show.";
 
     /// <summary>SVC-025: a Show whose audio has Cues needs the full sequence of slides.</summary>

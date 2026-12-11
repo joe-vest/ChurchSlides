@@ -41,7 +41,6 @@ If you skip the slide that's on the Output, it stays there until you move on.
 ## If something goes wrong
 
 - *The Output still has the mistake.* Look for a ● in the editor's title bar: the change isn't saved yet. Click **Save**.
-- *Skip is gray.* The song has audio with Cues, and they need every slide.
-- *Skip changes nothing.* The slide is from a Scripture reading, and those can't be skipped. [Type a shorter reference](../prepare/add-scripture-reading.md) instead.
+- *Skip is gray.* Point at it to see the reason. A song whose audio has Cues needs every slide. Slides of a Scripture reading can't be skipped: [type a shorter reference](../prepare/add-scripture-reading.md) instead.
 - *ChurchSlides asks about unsaved changes when you click Skip.* The Service Editor is open with other changes. "Save all" saves them too, and **Cancel** skips nothing.
 - *The keys do nothing.* An editor is still in front. Click the title bar of Home.

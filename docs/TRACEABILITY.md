@@ -292,7 +292,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | LIVE-018 | MUST | done |  |
 | LIVE-041 | MUST | done |  |
 | LIVE-042 | SHOULD | done |  |
-| LIVE-043 | SHOULD | done |  |
+| LIVE-043 | SHOULD | done | Also disabled with a reason on a Scripture reading's slides (C11.2a) |
 | MODE-005 | MUST | done |  |
 | MODE-006 | MUST | done |  |
 | MODE-007 | MUST | done |  |

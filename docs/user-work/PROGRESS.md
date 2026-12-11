@@ -53,7 +53,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `present/use-keyboard-or-clicker` | W4b | reviewed |  |
 | `present/audio-while-presenting` | W4b | reviewed | Try the steps with a real audio file (below). |
 | `present/automation-while-presenting` | W4b | reviewed |  |
-| `present/fix-slide-during-service` | W4b | reviewed | Owner (2026-12-11): Scripture slides can't be skipped, and **Skip** will be gray there with a reason. The app fix is in STATUS, Follow-ups; add the gray **Skip** to the topic once it's done. Try the steps (below). |
+| `present/fix-slide-during-service` | W4b | reviewed | Try the steps (below). |
 | `present/check-the-service` | W4b | reviewed |  |
 | `present/after-a-crash` | W4b | reviewed | Try the Task Manager line (below). |
 | `prepare/weekly-routine` | W5 | reviewed |  |
@@ -63,7 +63,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `prepare/add-placeholder` | W5 | reviewed |  |
 | `prepare/arrange-service` | W5 | reviewed |  |
 | `prepare/skip-slides-in-service` | W5 | reviewed |  |
-| `prepare/edit-show-in-service` | W5 | reviewed | For a Show made for this Service only, the gray **Revert to catalog version** gives the reason "The catalog Show was deleted" (`RevertToolTip`), though there never was one. The page gives both reasons. |
+| `prepare/edit-show-in-service` | W5 | reviewed | |
 | `prepare/fill-in-variables` | W5 | reviewed |  |
 | `prepare/add-scripture-reading` | W5 | reviewed | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
 | `prepare/save-service-template` | W5 | reviewed |  |
@@ -108,7 +108,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `remote/use-remote` | W8 | reviewed | Try the steps with a real phone (below). |
 | `ccli/ccli-setup` | W8 | reviewed |  |
 | `ccli/ccli-report` | W8 | reviewed | A log made by mistake can only be removed in File Explorer, where its name is a code. The page has the reader check the name in Notepad. If the app gets a button for it, shorten that part. |
-| `library/change-library-folder` | W8 | reviewed | "The Library folder can't be reached…" stays on Home after the folder is back, until something in the Library changes (`FolderWatcher.Updated` isn't raised for an empty update). The page says to open ChurchSlides again. If the app is fixed, shorten that step. |
+| `library/change-library-folder` | W8 | reviewed | |
 | `library/two-computers` | W8 | reviewed | Try the Google Drive steps (below). |
 | `library/library-problems` | W8 | reviewed |  |
 | `library/get-old-version-back` | W8 | reviewed | Try the Google Drive steps (below). |
@@ -146,7 +146,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `troubleshooting/slides-move-by-themselves` | W4c | reviewed |  |
 | `troubleshooting/remote-wont-connect` | W4c | reviewed | Try the Windows steps with a real phone (below). |
 | `troubleshooting/slow-start` | W4c | reviewed | Try the Google Drive setting (below). |
-| `troubleshooting/drafts-notice` | W4c | reviewed | Esc in the draft question counts as "Discard draft" (the last button is the cancel button in `PromptDialog`), though `AskRestoreDraft` means closing to keep the draft. The page warns about it. If the app is fixed, take the warning out of step 2. |
+| `troubleshooting/drafts-notice` | W4c | reviewed | |
 | `troubleshooting/report-a-problem` | W4c | reviewed |  |
 
 ## Steps to try in the app

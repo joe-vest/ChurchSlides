@@ -34,8 +34,8 @@ Home may say "The Library folder can't be reached. Presenting goes on from memor
 
 1. If you're presenting, finish the service. Don't edit anything until the folder is back.
 2. Check that Google Drive is running, or plug the USB stick in again.
-3. Close ChurchSlides and open it again. If it still can't find the folder, it asks you for one.
-4. Click **Choose folder...** and find the folder in its new place.
+3. When the folder is back, the message goes away by itself.
+4. If the folder was moved or renamed, close ChurchSlides and open it again. Click **Choose folder...** and find the folder in its new place.
 
 ## Tips
 

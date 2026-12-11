@@ -25,7 +25,9 @@ public sealed class ServiceItemRow : ObservableObject
         (Title, Kind, Status) = Describe(item, sequence);
         var slides = sequence.Show?.Slides ?? [];
         var slideIds = slides.Select(x => x.Id).ToList();
-        var blocked = sequence.Show is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason : null;
+        var blocked = item is ScriptureItem ? SkipRules.ScriptureReason
+            : sequence.Show is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason
+            : null;
         Slides = [.. sequence.Slides.Select((s, n) =>
         {
             var slide = slides.FirstOrDefault(x => x.Id == s.SlideId);
@@ -124,7 +126,7 @@ public sealed class SlideRow(SlideRef slide, string label, bool isSkipped, Func<
     /// <summary>The slide's place in its Show (from 0), for opening the slide editor at it (LIVE-042).</summary>
     public int Index { get; } = index;
 
-    /// <summary>Why Skip and Include are off for this slide's Show: the cued-audio rule (SVC-025, LIVE-043); null when they work.</summary>
+    /// <summary>Why Skip and Include are off for this slide: cued audio (SVC-025) or a Scripture reading (LIVE-043); null when they work.</summary>
     public string? SkipBlockedReason { get; } = skipBlockedReason;
 
     /// <summary>Greyed with a SKIPPED badge (LIVE-017).</summary>

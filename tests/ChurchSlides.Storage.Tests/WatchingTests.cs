@@ -417,4 +417,32 @@ public class WatchingTests
 
         Assert.True(WaitFor(() => Volatile.Read(ref raised) > 0));
     }
+
+    [Fact]
+    public void LIB_007_the_real_watcher_raises_available_once_when_the_folder_is_back_unchanged()
+    {
+        using var temp = new TempFolder();
+        var root = Path.Combine(temp.Path, "Library");
+        var away = Path.Combine(temp.Path, "Away");
+        var lib = new FolderLibrary(root);
+        Assert.True(lib.Shows.Save(Samples.Show(1), null).Succeeded);
+        lib.Monitor.Scan();
+        var updates = new UpdateCollector();
+        var (gone, back) = (0, 0);
+        using var watcher = new FolderWatcher(lib.Monitor, new SystemClock(), TimeSpan.FromMilliseconds(150));
+        watcher.Updated += updates.Add;
+        watcher.Unavailable += () => Interlocked.Increment(ref gone);
+        watcher.Available += () => Interlocked.Increment(ref back);
+        watcher.Start();
+
+        Directory.Move(root, away);
+        Assert.True(WaitFor(() => Volatile.Read(ref gone) == 1));
+        Assert.Equal(0, Volatile.Read(ref back));
+        Directory.Move(away, root);
+
+        Assert.True(WaitFor(() => Volatile.Read(ref back) > 0));
+        Thread.Sleep(600); // a second report would be a bug
+        Assert.Equal((1, 1), (Volatile.Read(ref gone), Volatile.Read(ref back)));
+        Assert.Empty(updates.Snapshot());
+    }
 }

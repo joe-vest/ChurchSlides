@@ -27,7 +27,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] The Output opens full screen on the second display (or in a window with a notice), black until **Go Live** or **Rehearse**. Clicking a slide before then only selects it.
 - [ ] Next, Previous, ◀◀ ▶▶, a slide click and an item header click all work, cross Show boundaries, pass over Skipped slides and the empty Placeholder, and stop at the ends. Keyboard and clicker work from Home and from the Output.
 - [ ] Black, Clear and Logo toggle and stay on while you navigate. Crossfades look smooth; Cut (Settings ▸ Library) appears at once.
-- [ ] Right-click a slide ▸ **Edit…** opens it in the Show Editor; **Skip** / **Include** greys the row at once (LIVE-042, LIVE-043).
+- [ ] Right-click a slide ▸ **Edit…** opens it in the Show Editor; **Skip** / **Include** greys the row at once (LIVE-042, LIVE-043). On a slide of the Scripture reading, **Skip** is gray and pointing at it shows why.
 - [ ] Edit a Show used by the presented Service and save: the Output updates and the position is kept (LIVE-040).
 - [ ] The first click on the lit Go Live shows "Click again to end Live"; a second click ends it. Closing while Live asks first (MODE-006, MODE-007).
 
@@ -65,7 +65,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] **Check** on Home lists the sample's planted problems (Missing show "Song from another computer", and so on); a row click opens the place; × dismisses; Show again brings it back (CHK-001..004).
 - [ ] Rehearse writes no CCLI log; Go Live writes one (`logs/ccli/` in the Library); the CSV lists only reportable songs (AS-07, CCLI-010, CCLI-020).
 - [ ] Phone remote: the QR code opens the page on a phone on the same Wi-Fi; Next, Previous, Black, Clear, Logo work; the Slides tab lists the Shows, and tapping a card goes there (REM).
-- [ ] End the app with Task Manager while presenting, then start it: the Service reopens with the slide selected and nothing on the Output. Leave a Show Editor with unsaved changes and kill it: Home says drafts are waiting and the editor offers the draft (SAFE-004, SAFE-005).
+- [ ] End the app with Task Manager while presenting, then start it: the Service reopens with the slide selected and nothing on the Output. Leave a Show Editor with unsaved changes and kill it: Home says drafts are waiting and the editor offers the draft (SAFE-004, SAFE-005). Esc on that question keeps the draft: the changes are there (SAFE-001).
 - [ ] Copy a Show's file in the Library folder (a duplicate Id): **Library problems (1)** appears, with Show in folder (LIB-009).
 - [ ] Two PCs, one Drive Library: save the same Show on both; the second refuses and offers Reload or Save as copy (AS-08). (Only when storage or editing changed.)
 

@@ -184,6 +184,18 @@ public sealed class ServiceSlideEditingTests : IDisposable
     }
 
     [Fact]
+    public void SVC_024_revert_says_a_show_made_for_this_service_has_no_catalog_version()
+    {
+        var vm = h.Edit();
+        vm.ItemIndex = Welcome;
+        vm.NewShowForService();
+
+        Assert.True(vm.IsCopy);
+        Assert.False(vm.CanRevert);
+        Assert.Equal(ServiceEditorViewModel.NoOriginReason, vm.RevertToolTip);
+    }
+
+    [Fact]
     public void SVC_022_SAFE_003_while_a_copy_editor_is_open_undo_is_off_and_its_item_cannot_be_removed()
     {
         var vm = h.Edit();

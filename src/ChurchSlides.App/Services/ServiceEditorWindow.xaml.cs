@@ -264,7 +264,7 @@ public partial class ServiceEditorWindow : Window
     private void OnSlideRightClick(object sender, MouseButtonEventArgs e) =>
         menuSlide = ListReorder.RowAt(SlideList, e.OriginalSource) is { } row ? SlideList.ItemContainerGenerator.IndexFromContainer(row) : -1;
 
-    /// <summary>Skip or Include, whichever applies; disabled with the reason for a song with audio cues (SVC-025).</summary>
+    /// <summary>Skip or Include, whichever applies; disabled with the reason for a song with audio cues (SVC-025) and a Scripture reading.</summary>
     private void OnSlideMenuOpening(object sender, ContextMenuEventArgs e)
     {
         if (menuSlide < 0 || menuSlide >= vm.Slides.Count)

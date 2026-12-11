@@ -70,6 +70,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public const string EmptyNameReason = "A Service needs a name.";
     public const string CopyOpenReason = "Close the Show Editor first";
     public const string OriginDeletedReason = "The catalog Show was deleted";
+    public const string NoOriginReason = "This Show was made for this Service only, so it has no catalog version";
 
     private readonly ServiceEditSession session;
     private readonly LoadedLibrary library;
@@ -182,11 +183,16 @@ public sealed class ServiceEditorViewModel : ObservableObject
         private set => SetProperty(ref slides, value);
     }
 
-    /// <summary>Skip and Include work on the selected item's slides; not for a Show with cued audio (SVC-025).</summary>
+    /// <summary>Skip and Include work on the selected item's slides; not for a Show with cued audio (SVC-025) or a Scripture reading.</summary>
     public bool CanSkip => SelectedItem is ShowItem && SelectedShow is { } show && SkipRules.CanSkip(show);
 
     /// <summary>The reason on the disabled Skip and Include, or null.</summary>
-    public string? SkipToolTip => SelectedItem is ShowItem && SelectedShow is { } show && !SkipRules.CanSkip(show) ? SkipRules.CuedAudioReason : null;
+    public string? SkipToolTip => SelectedItem switch
+    {
+        ScriptureItem => SkipRules.ScriptureReason,
+        ShowItem when SelectedShow is { } show && !SkipRules.CanSkip(show) => SkipRules.CuedAudioReason,
+        _ => null,
+    };
 
     /// <summary>Reset to catalog defaults: references to a Show that is in the Catalog (SVC-028).</summary>
     public bool CanReset => SelectedItem is ShowReferenceItem && SelectedShow is not null && !SelectedIsOpen;
@@ -207,6 +213,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     public string? RevertToolTip => SelectedItem switch
     {
         ShowCopyItem { OriginShowId: { } origin } when library.FindShow(origin) is not null => SelectedIsOpen ? CopyOpenReason : null,
+        ShowCopyItem { OriginShowId: null } => NoOriginReason,
         ShowCopyItem => OriginDeletedReason,
         _ => null,
     };

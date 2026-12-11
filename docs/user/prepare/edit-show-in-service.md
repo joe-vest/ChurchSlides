@@ -45,5 +45,5 @@ Your changes for this Service are lost, so ChurchSlides asks first. Slides you s
 
 - *You pressed Enter at the question, and the Catalog's song opened.* **Edit the catalog song** is the button that <kbd>Enter</kbd> chooses. Close the Show Editor without changing anything, then double-click the slide again.
 - *Revert to catalog version isn't in the menu.* The Show has no copy in this Service, so it already is the Catalog's version. A Scripture reading has [**Regenerate**](add-scripture-reading.md) instead.
-- *Revert to catalog version is gray.* If the Show is open in the Show Editor, close that window. If not, the Catalog has no version to go back to: the Show was deleted there, or it was made for this Service only.
+- *Revert to catalog version is gray.* Point at it to see the reason. If the Show is open in the Show Editor, close that window. If not, the Catalog has no version to go back to: the Show was deleted there, or it was made for this Service only.
 - *Undo is gray in the Service Editor.* A Show from this Service is open in the Show Editor. Undo there, or close that window first.

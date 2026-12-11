@@ -97,6 +97,7 @@ public sealed class Composition : IDisposable
         Watcher = new FolderWatcher(Library.Monitor, clock);
         Watcher.Updated += update => dispatcher.BeginInvoke(() => Guard("Library update", () => ApplyLibraryUpdate(update)));
         Watcher.Unavailable += () => dispatcher.BeginInvoke(() => LibraryUnavailable?.Invoke());
+        Watcher.Available += () => dispatcher.BeginInvoke(() => LibraryAvailable?.Invoke());
         Watcher.Failed += e => log.Error("Library watcher failed", e); // SAFE-006: it looks at everything again next tick
 
         RenderThread = new RenderThread(e => log.Error("Render thread failed", e)); // SAFE-006
@@ -172,6 +173,9 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Library folder went away; what is in memory keeps presenting.</summary>
     public event Action? LibraryUnavailable;
+
+    /// <summary>The Library folder is back (LIB-007); <see cref="LibraryChanged"/> follows if something in it changed.</summary>
+    public event Action? LibraryAvailable;
 
     /// <summary>The Output moved to another display or size (LIVE-002, ARCH 7.5).</summary>
     public event Action<OutputPlacement>? PlacementChanged;

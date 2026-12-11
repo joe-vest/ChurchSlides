@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-11 (C11.2 planned: the list of fixes)
+Last updated: 2026-12-11 (C11.2a done: drafts and Home)
 
 ## In progress
 
@@ -11,7 +11,7 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; next: W9a and W9b after C11.2, then the volunteer test and W10 |
-| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11, ready to execute; next: C11.2a |
+| C11.2 Fixes and cleanup after 1.1.0 (parts a to e) | `docs/plans/C11.2.md` | agreed 2026-12-11; C11.2a done 2026-12-11 (Esc keeps the draft, **Skip** gray on a Scripture reading, the folder notice goes by itself, **Revert**'s reason); next: C11.2b |
 
 ## Owner checks
 
@@ -39,14 +39,10 @@ Found during earlier work, out of scope there, still open. Each says what would 
 
 | # | What | Requirement | Part |
 |---|---|---|---|
-| F1 | **Esc on the "Restore draft" question discards the draft** (can lose work, so first) | SAFE-001 | C11.2a |
-| F2 | **Skip** does nothing on a Scripture reading's slides on Home: make it gray with a reason | LIVE-043, SVC-021 | C11.2a |
 | F3 | **Check** misses a Scripture reference it can't read; the old slides stay | CHK-001 | C11.2b |
 | F4 | **Check** keeps warning after a Template is deleted, and the lists hide the old choice | TPL-014 | C11.2b |
 | F5 | Selecting **Copyright box** for a box in use moves the slides' words without asking | CCLI-004 | C11.2b |
 | F6 | "Audio file missing" stays after the file arrives, until the Show Editor is opened again | SAFE-006 | C11.2c |
-| F7 | "The Library folder can't be reached…" stays on Home after the folder is back | LIB-007 | C11.2a |
-| F9 | The gray **Revert to catalog version** gives the wrong reason for a Show made for one Service | SVC-024 | C11.2a |
 | F10 | **Timers** tab: "Nothing else starts a Timer yet…" is wrong, and "-:05" should be "-0:05" | TMR-005, TMR-012 | C11.2c |
 | F11 | **Add picture…** opens a window titled "Choose the background image" | SLD-031 | C11.2c |
 | F12 | Files from a newer version: the requirement and the texts follow the app (a message, not read only) | LIB-004 | C11.2d |
@@ -86,4 +82,5 @@ Tests that failed once or twice and passed on rerun. Each looked like a race wit
 - `ListEditorTests.SLD_024_a_tab_key_press_reaches_the_editor_and_inserts_nothing` (keyboard focus taken by parallel test windows): change it as the other list key tests were changed, inserting through the caret position.
 - `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` (timing under load): wait on the event instead of a fixed time.
 - `CueTimelineTests.AUD_009_a_marker_dragged_with_the_mouse_captured_keeps_its_new_place` failed on every run on 2026-12-10 during C11.1b, also on the commit before it (`IsMouseCaptured` false after `ButtonDown`: mouse capture depends on the desktop's state). Rerun after a restart; if it still fails, have the test skip the capture assertion when the window can't take capture.
+- `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` fails now and then in a full App.Tests run (found 2026-12-11 in C11.2a; 2 of 6 runs on the commit before it, so it's older): "4 of 14" and "12 of 14 Show Editors still reachable". 12 is more than the three windows or so that WPF is known to hold (Follow-ups, "Memory growing while editing"), so find out what holds them before loosening the test. Not one of the four tests of C11.2e.
 - A full `dotnet test` once stopped App.Tests early with exit code 1 and no failure named (twice in the build). Run with `--blame` to see which test was running.
