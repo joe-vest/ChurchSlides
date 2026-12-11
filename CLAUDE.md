@@ -39,6 +39,8 @@ Run the app: `dotnet run --project src/ChurchSlides.App`. With no Library folder
 
 Project slash commands live in `.claude/commands/` and are .NET versions of the user-level (Python) ones, named `dotnet-*` so they don't collide with them: `/dotnet-verify` (format, warnings-as-errors build, tests, project rules), `/dotnet-test`, `/dotnet-simplify`, `/dotnet-push`. Run `/dotnet-verify` and `/dotnet-simplify` before every code commit. Do not use the user-level `/verify` here (it runs ruff/mypy/pytest).
 
+The user guide (`docs/user/`) is written in batches with `/docs-next` (the next batch due, by hand), `/docs-write <batch>`, `/docs-review <batch>` and `/docs-run <from> <to>` (several batches by agents); state and rules are in `docs/user-work/` (`PROGRESS.md`, `WRITING-GUIDE.md`).
+
 ## Chunk routine (summary)
 
 Plan (fresh session, write `docs/plans/Cx.y.md`) → Execute (fresh session, test-first) → Verify (`/dotnet-verify`, `/dotnet-simplify`, update `docs/TRACEABILITY.md` and `docs/STATUS.md`) → Commit with the chunk ID and requirement IDs in the message. New chunks are numbered from C11.1. A small fix skips the plan: test-first, verify, commit citing the requirement ID, one line in STATUS (DEVELOPMENT-PLAN section 3). Before a release, run `docs/checklists/RELEASE.md`.

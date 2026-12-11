@@ -1,7 +1,112 @@
 # The guide's order (USER-DOCS-PLAN 6.2): parts, then their topics as folder/id.
 # The sidebar, the Contents page, Previous / Next and the breadcrumb all come from this list.
 Getting started:
+  - start/install
   - start/first-start
+  - start/quick-start
+  - start/quick-start-present
+  - start/quick-start-prepare
+  - start/quick-start-new-song
+  - start/sunday-card
+
+Concepts:
+  - concepts/how-it-fits-together
+  - concepts/shows-and-slides
+  - concepts/catalog-and-service-copies
+  - concepts/templates-explained
+  - concepts/placeholders-and-service-templates
+  - concepts/rehearse-and-live
+  - concepts/automation-explained
+  - concepts/library-and-sync
+  - concepts/saving-and-undo
+
+Presenting:
+  - present/choose-service-to-present
+  - present/start-and-stop-presenting
+  - present/move-through-slides
+  - present/black-clear-logo
+  - present/use-keyboard-or-clicker
+  - present/audio-while-presenting
+  - present/automation-while-presenting
+  - present/fix-slide-during-service
+  - present/check-the-service
+  - present/after-a-crash
+
+Preparing a Service:
+  - prepare/weekly-routine
+  - prepare/create-service
+  - prepare/add-shows-to-service
+  - prepare/fill-placeholder
+  - prepare/add-placeholder
+  - prepare/arrange-service
+  - prepare/skip-slides-in-service
+  - prepare/edit-show-in-service
+  - prepare/fill-in-variables
+  - prepare/add-scripture-reading
+  - prepare/save-service-template
+
+Shows:
+  - shows/find-show
+  - shows/create-show
+  - shows/new-show-from-text
+  - shows/import-freeshow
+  - shows/manage-shows
+  - shows/manage-categories
+  - shows/arrange-slides
+  - shows/edit-slide-text
+  - shows/text-too-long
+  - shows/text-boxes
+  - shows/slide-pictures
+  - shows/slide-background
+  - shows/insert-tokens
+  - shows/insert-scripture-into-show
+  - shows/song-details
+  - shows/skip-slides-by-default
+  - shows/auto-advance
+  - shows/fonts
+
+Templates:
+  - templates/create-template
+  - templates/copyright-box
+  - templates/shadow-outline
+  - templates/template-pictures
+  - templates/choose-template
+  - templates/manage-templates
+
+Audio:
+  - audio/add-audio
+  - audio/tap-cues
+  - audio/adjust-cues
+  - audio/audio-rules
+
+Automation:
+  - automation/timers
+  - automation/show-timer
+  - automation/actions
+  - automation/recipe-countdown-loop
+  - automation/recipe-announcement-loop
+  - automation/recipe-start-audio
+  - automation/automation-safety
+
+Scripture:
+  - scripture/import-bible
+  - scripture/scripture-slides
+
+Phone remote:
+  - remote/set-up-remote
+  - remote/use-remote
+
+CCLI:
+  - ccli/ccli-setup
+  - ccli/ccli-report
+
+Library and computers:
+  - library/change-library-folder
+  - library/two-computers
+  - library/library-problems
+  - library/get-old-version-back
+  - library/back-up-library
+  - library/clean-up-media
 
 Screen reference:
   - screens/home
@@ -15,3 +120,30 @@ Screen reference:
   - screens/service-editor
   - screens/template-editor
   - screens/dialogs
+
+Reference:
+  - reference/keyboard
+  - reference/tokens
+  - reference/triggers-and-commands
+  - reference/check-warnings
+  - reference/scripture-references
+  - reference/settings-list
+  - reference/file-locations
+  - reference/slide-title-colors
+  - reference/not-in-churchslides
+  - reference/glossary
+
+Troubleshooting:
+  - troubleshooting/troubleshooting
+  - troubleshooting/projector-shows-desktop
+  - troubleshooting/text-cut-off
+  - troubleshooting/wrong-font
+  - troubleshooting/changed-elsewhere
+  - troubleshooting/opens-read-only
+  - troubleshooting/missing-show
+  - troubleshooting/no-sound
+  - troubleshooting/slides-move-by-themselves
+  - troubleshooting/remote-wont-connect
+  - troubleshooting/slow-start
+  - troubleshooting/drafts-notice
+  - troubleshooting/report-a-problem

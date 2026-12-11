@@ -1,0 +1,170 @@
+# Progress of the user guide
+
+The state of the writing (USER-DOCS-PLAN 9). The `/docs-*` commands keep their state in this file and nowhere else. Statuses: `skeleton` (front matter and "This page is being written." only), `drafted` (written and checked by the writer), `reviewed` (passed a separate `/docs-review` session), `owner-checked` (read by the owner).
+
+## Batches
+
+In order. **Owner** marks a batch that needs the owner: `/docs-next` and `/docs-run` stop before it (W2, W9a, W10) or after it (W3).
+
+| Batch | Topics | Owner | How |
+|---|---|---|---|
+| W2 | the five model topics | before: written by hand with the owner, who reviews the models in place of a review session | by hand |
+| W3 | Quick start, the three lessons, Sunday card | after: the run stops after W3 for the first-time volunteer test | `/docs-next` or `/docs-run` |
+| W4a | Concepts (8) | | `/docs-run` |
+| W4b | Presenting (10) | | `/docs-run` |
+| W4c | Troubleshooting (12) | | `/docs-run` |
+| W5 | Preparing a Service (10), Scripture (2) | | `/docs-run` |
+| W6a | Shows, first 9 | | `/docs-run` |
+| W6b | Shows, last 9 | | `/docs-run` |
+| W6c | Templates (6) | | `/docs-run` |
+| W7 | Audio (4), Automation (7); the recipes tried step by step | | `/docs-run` |
+| W8 | Phone remote, CCLI, Library and computers, `install`, `first-start` (12) | | `/docs-run` |
+| W9a | Screen reference (10) and the screenshots | before: screenshots need the owner | by hand |
+| W9b | Reference tables (8) | | `/docs-run` or by hand |
+| W10 | final pass (USER-DOCS-PLAN 9.7): index *see* entries, cross-references, overlaps, phrasebook; Help home and glossary checked against the finished guide | before: the find-it test needs the owner | by hand |
+
+## Topics
+
+In contents order. **Open points** holds what a later session or the owner must still do for that topic.
+
+| Topic | Batch | Status | Open points |
+|---|---|---|---|
+| `help-home` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
+| `start/install` | W8 | skeleton |  |
+| `start/first-start` | W8 | skeleton |  |
+| `start/quick-start` | W3 | skeleton |  |
+| `start/quick-start-present` | W3 | skeleton |  |
+| `start/quick-start-prepare` | W3 | skeleton |  |
+| `start/quick-start-new-song` | W3 | skeleton |  |
+| `start/sunday-card` | W3 | skeleton |  |
+| `concepts/how-it-fits-together` | W4a | skeleton |  |
+| `concepts/shows-and-slides` | W4a | skeleton |  |
+| `concepts/catalog-and-service-copies` | W2 | skeleton |  |
+| `concepts/templates-explained` | W4a | skeleton |  |
+| `concepts/placeholders-and-service-templates` | W4a | skeleton |  |
+| `concepts/rehearse-and-live` | W4a | skeleton |  |
+| `concepts/automation-explained` | W4a | skeleton |  |
+| `concepts/library-and-sync` | W4a | skeleton |  |
+| `concepts/saving-and-undo` | W4a | skeleton |  |
+| `present/choose-service-to-present` | W4b | skeleton |  |
+| `present/start-and-stop-presenting` | W4b | skeleton |  |
+| `present/move-through-slides` | W4b | skeleton |  |
+| `present/black-clear-logo` | W4b | skeleton |  |
+| `present/use-keyboard-or-clicker` | W4b | skeleton |  |
+| `present/audio-while-presenting` | W4b | skeleton |  |
+| `present/automation-while-presenting` | W4b | skeleton |  |
+| `present/fix-slide-during-service` | W4b | skeleton |  |
+| `present/check-the-service` | W4b | skeleton |  |
+| `present/after-a-crash` | W4b | skeleton |  |
+| `prepare/weekly-routine` | W5 | skeleton |  |
+| `prepare/create-service` | W5 | skeleton |  |
+| `prepare/add-shows-to-service` | W5 | skeleton |  |
+| `prepare/fill-placeholder` | W2 | skeleton |  |
+| `prepare/add-placeholder` | W5 | skeleton |  |
+| `prepare/arrange-service` | W5 | skeleton |  |
+| `prepare/skip-slides-in-service` | W5 | skeleton |  |
+| `prepare/edit-show-in-service` | W5 | skeleton |  |
+| `prepare/fill-in-variables` | W5 | skeleton |  |
+| `prepare/add-scripture-reading` | W5 | skeleton |  |
+| `prepare/save-service-template` | W5 | skeleton |  |
+| `shows/find-show` | W6a | skeleton |  |
+| `shows/create-show` | W6a | skeleton |  |
+| `shows/new-show-from-text` | W6a | skeleton |  |
+| `shows/import-freeshow` | W6a | skeleton |  |
+| `shows/manage-shows` | W6a | skeleton |  |
+| `shows/manage-categories` | W6a | skeleton |  |
+| `shows/arrange-slides` | W6a | skeleton |  |
+| `shows/edit-slide-text` | W6a | skeleton |  |
+| `shows/text-too-long` | W6a | skeleton |  |
+| `shows/text-boxes` | W6b | skeleton |  |
+| `shows/slide-pictures` | W6b | skeleton |  |
+| `shows/slide-background` | W6b | skeleton |  |
+| `shows/insert-tokens` | W6b | skeleton |  |
+| `shows/insert-scripture-into-show` | W6b | skeleton |  |
+| `shows/song-details` | W6b | skeleton |  |
+| `shows/skip-slides-by-default` | W6b | skeleton |  |
+| `shows/auto-advance` | W6b | skeleton |  |
+| `shows/fonts` | W6b | skeleton |  |
+| `templates/create-template` | W6c | skeleton |  |
+| `templates/copyright-box` | W6c | skeleton |  |
+| `templates/shadow-outline` | W6c | skeleton |  |
+| `templates/template-pictures` | W6c | skeleton |  |
+| `templates/choose-template` | W6c | skeleton |  |
+| `templates/manage-templates` | W6c | skeleton |  |
+| `audio/add-audio` | W7 | skeleton |  |
+| `audio/tap-cues` | W7 | skeleton |  |
+| `audio/adjust-cues` | W7 | skeleton |  |
+| `audio/audio-rules` | W7 | skeleton |  |
+| `automation/timers` | W7 | skeleton |  |
+| `automation/show-timer` | W7 | skeleton |  |
+| `automation/actions` | W7 | skeleton |  |
+| `automation/recipe-countdown-loop` | W7 | skeleton |  |
+| `automation/recipe-announcement-loop` | W7 | skeleton |  |
+| `automation/recipe-start-audio` | W7 | skeleton |  |
+| `automation/automation-safety` | W7 | skeleton |  |
+| `scripture/import-bible` | W5 | skeleton |  |
+| `scripture/scripture-slides` | W5 | skeleton |  |
+| `remote/set-up-remote` | W8 | skeleton |  |
+| `remote/use-remote` | W8 | skeleton |  |
+| `ccli/ccli-setup` | W8 | skeleton |  |
+| `ccli/ccli-report` | W8 | skeleton |  |
+| `library/change-library-folder` | W8 | skeleton |  |
+| `library/two-computers` | W8 | skeleton |  |
+| `library/library-problems` | W8 | skeleton |  |
+| `library/get-old-version-back` | W8 | skeleton |  |
+| `library/back-up-library` | W8 | skeleton |  |
+| `library/clean-up-media` | W8 | skeleton |  |
+| `screens/home` | W2 | skeleton |  |
+| `screens/output` | W9a | skeleton |  |
+| `screens/catalog` | W9a | skeleton |  |
+| `screens/categories` | W9a | skeleton |  |
+| `screens/services` | W9a | skeleton |  |
+| `screens/templates` | W9a | skeleton |  |
+| `screens/settings` | W9a | skeleton |  |
+| `screens/show-editor` | W9a | skeleton |  |
+| `screens/service-editor` | W9a | skeleton |  |
+| `screens/template-editor` | W9a | skeleton |  |
+| `screens/dialogs` | W9a | skeleton |  |
+| `reference/keyboard` | W2 | skeleton |  |
+| `reference/tokens` | W9b | skeleton |  |
+| `reference/triggers-and-commands` | W9b | skeleton |  |
+| `reference/check-warnings` | W9b | skeleton |  |
+| `reference/scripture-references` | W9b | skeleton |  |
+| `reference/settings-list` | W9b | skeleton |  |
+| `reference/file-locations` | W9b | skeleton |  |
+| `reference/slide-title-colors` | W9b | skeleton |  |
+| `reference/not-in-churchslides` | W9b | skeleton |  |
+| `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
+| `troubleshooting/troubleshooting` | W4c | skeleton |  |
+| `troubleshooting/projector-shows-desktop` | W2 | skeleton |  |
+| `troubleshooting/text-cut-off` | W4c | skeleton |  |
+| `troubleshooting/wrong-font` | W4c | skeleton |  |
+| `troubleshooting/changed-elsewhere` | W4c | skeleton |  |
+| `troubleshooting/opens-read-only` | W4c | skeleton |  |
+| `troubleshooting/missing-show` | W4c | skeleton |  |
+| `troubleshooting/no-sound` | W4c | skeleton |  |
+| `troubleshooting/slides-move-by-themselves` | W4c | skeleton |  |
+| `troubleshooting/remote-wont-connect` | W4c | skeleton |  |
+| `troubleshooting/slow-start` | W4c | skeleton |  |
+| `troubleshooting/drafts-notice` | W4c | skeleton |  |
+| `troubleshooting/report-a-problem` | W4c | skeleton |  |
+
+## Steps to try in the app
+
+Steps a writer couldn't confirm from the code or a test, for the owner to try on the sample Library in one sitting. Each line: topic, step, what to look for. Remove a line once tried, fixing the topic if it was wrong.
+
+None yet.
+
+## Notes for the next session
+
+Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
+
+- W1 (2026-12-10): every topic's `covers` was mapped from FRD and TRACEABILITY. Correct it if the topic ends up covering more or less.
+- W1: Help home and the glossary are written. W10 checks them against the finished guide (links, wording, the 12 tasks).
+- W1: some titles are shorter than USER-DOCS-PLAN section 4, whose title column also holds notes (for example "Start and stop presenting"). The notes there still say what each topic must cover.
+
+## Questions for the owner
+
+A writer or reviewer who reaches something only the owner can decide adds it here and stops (CLAUDE.md rule 8). `/docs-next` and `/docs-run` stop while a question is open. Once answered, move the answer to the topic's **Open points** or the phrasebook, and delete the question.
+
+None.

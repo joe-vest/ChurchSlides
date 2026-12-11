@@ -9,10 +9,11 @@ namespace ChurchSlides.HelpBuild;
 /// </summary>
 public static class Coverage
 {
-    // Requirements a user never sees: how the app is built and how fast it is.
+    // Requirements a user never sees: how the app is built and how fast it is (the second line added in W1).
     private static readonly HashSet<string> DeveloperOnly = new(StringComparer.Ordinal)
     {
         "PLT-002", "PLT-003", "PLT-005", "PLT-006", "PLT-007", "PLT-008",
+        "CAT-005", "SLD-007", "SLD-022", "AUD-018", "AUD-020", "TMR-010", "TMR-011", "LIVE-031", "REM-007", "SCR-002", "SCR-005",
     };
 
     public static string Report(string sourceDir, string traceability)

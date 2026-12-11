@@ -1,0 +1,195 @@
+# Writing guide
+
+For every session that writes or reviews the user guide (`docs/user/`). It is USER-DOCS-PLAN sections 5 and 6 cut down to what a writer needs. Read it whole before writing. Copy the shape of the **model topics** (section 7) more than the rules: examples hold a style better than rules do.
+
+Not shipped. The other kit files: `GUIDE-MAP.md` (every topic, generated), `UI-LABELS.md` (every label in the app, generated), `PROGRESS.md` (status, notes, questions), `bold-allow.txt` (bold phrases that aren't labels; keep it short).
+
+## 1. Who reads it
+
+The same person is often all four: the **operator** on Sunday (nervous, five minutes before the service, non-technical), the **service builder** preparing next Sunday at home, the **content editor** adding a song or a Template, the **administrator** installing and setting up computers. Write so a reader who lands on any page from search can (1) tell from the title it's the right page, (2) do the task without reading anything else first, (3) follow a link to the background or the next task.
+
+## 2. Writing rules
+
+1. **The app's words, exactly.** Glossary terms capitalized as the app does: Library, Catalog, Show, Slide, Text Box, Template, Category, Tag, Service, Placeholder, Service Template, Variable, Timer, Action, Trigger, Command, Cue, Bible, Output, Preview. Screen names exactly: Home, Catalog, Categories, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, Output.
+2. **Never** "item", "Service Item", "project", "playlist", "group", "section". The app says Show or Placeholder. A Service's own copy of a Show is **Modified for this Service** (or For this Service only). Readers' own words go in the `index` front matter only, and in `index-see.yml` (W10).
+3. **UI labels in bold, exactly as shown, copied from `UI-LABELS.md`**, including `…`: **Fill**, **New Show for this Service**. Paths use ▸: **Settings ▸ This computer**. Keys in `<kbd>`: <kbd>Page Down</kbd>. The build fails on a bold phrase that isn't a label, a glossary term, a screen name or in `bold-allow.txt`. Don't bold for emphasis; use *italics* for that, rarely.
+4. **You, imperative, present tense.** "Click **Go Live**." Not "the user should click".
+5. **Short.** Sentences under 20 words (the build warns over 25), paragraphs of 3 sentences or fewer, one action per step. Plain words, reading age about 12: "pick", "show", "change".
+6. **Goal first.** Start with why or where, then the action: "To end Live, click **Go Live** twice."
+7. **No** "simply", "just", "easily", jokes or exclamation marks.
+8. **Name consequences before they happen.** If a step changes every Service, deletes something or writes a CCLI log, say so in that step, before the button.
+9. **Examples from the sample Library**: Amazing Grace, Morning Light, Sunday Morning, `preacher`, ServiceStart. A reader with the sample Library open sees the same thing.
+10. **No requirement IDs, chunk numbers or code names** in text readers see. They live in `covers`.
+11. **US spelling**: license, color, canceled, organize, gray. Where the app shows a British spelling (for example **Church CCLI licence**), quote the label exactly in bold; use US spelling everywhere else.
+12. **One topic, one task.** If a topic needs "Or, to do X…", X is its own topic: link to it.
+
+## 3. Front matter
+
+```markdown
+---
+id: fill-placeholder
+title: Fill a Placeholder
+summary: Choose the Show for an empty slot in a Service, such as this week's opening song.
+type: task
+index: [Placeholder: filling, opening song, choosing a song for a slot]
+see-also: [placeholders-and-service-templates, add-placeholder, add-shows-to-service]
+covers: [SVC-031, SVC-033, SVC-036]
+---
+```
+
+- `id` is the file name. `type`: `task`, `concept`, `screen`, `reference`, `troubleshooting`.
+- `title`: a task starts with a verb; a troubleshooting title says what the reader sees.
+- `summary`: one sentence, under 25 words, saying what the reader gets (not what the screen is). No abbreviations with full stops ("e.g.") because the check counts them as sentence ends.
+- `index`: the entries for the A–Z index. `Term: subterm` makes two levels. Include the app's words for the task, every button the topic is about, every message it explains, and the words a reader might use instead ("blank screen", "lyrics", "hymn").
+- `see-also`: 2 to 5 topic ids, best first. The build makes the *See also* box from it: don't write one by hand.
+- `covers`: the FRD requirement IDs the topic documents. W1 filled it in; correct it if the topic ends up covering more or less. Never shown to readers.
+
+## 4. Layouts
+
+The build checks the headings in **bold** below (exact text). A skeleton page (body only "This page is being written.") skips the checks until it's written: replace that line when you write the page.
+
+### Task
+
+```markdown
+One or two sentences: when you'd do this and what you get. (Optional.)
+
+## Before you start
+
+- What must exist or be open, linked. (Only if needed.)
+
+## Steps
+
+1. In the [Service Editor](../screens/service-editor.md), click the Placeholder. — Where first, then one action.
+2. Click **Fill**. — The search opens with the Placeholder's filter set.
+3. …
+
+## Result
+
+One sentence: what you now have.
+
+## Tips
+
+- At most three.
+
+## If something goes wrong
+
+- The likely problem, linked to its Troubleshooting page.
+```
+
+Required: **Steps**, **Result**. At most 12 steps (the build warns): split a longer task. The first step names the screen and links to its screen page. A step's result goes after a dash in the same step, if it isn't obvious.
+
+### Concept
+
+```markdown
+What it is, in two sentences.
+
+An example from the sample Library, or a small diagram (a list or a table is fine).
+
+## The rules
+
+- Short list.
+
+## What this means for you
+
+- Practical consequences, each with a link to the task that deals with it.
+```
+
+Required: **What this means for you**.
+
+### Screen
+
+```markdown
+![The Home screen with the sample Service open](../images/home.png)
+
+What the screen is for, in one sentence. How to open it.
+
+A short sentence, then a list of 3 to 6 links to the tasks done most on this screen.
+
+## Toolbar
+
+| Control | What it does | More |
+|---|---|---|
+| **Go Live** | Starts presenting and logs songs for CCLI. | [Start and stop presenting](../present/start-and-stop-presenting.md) |
+```
+
+Keep the existing headings: F1 opens them by anchor. Every visible button, box, tab and right-click item in `UI-LABELS.md` for that screen gets a row, with the exact label. Screenshots come in W9a; until then leave the picture out.
+
+### Troubleshooting
+
+```markdown
+## What you see
+
+The symptom, with the exact message in quotes if there is one.
+
+## Why it happens
+
+One to three sentences.
+
+## Fix
+
+1. Numbered steps.
+```
+
+Required: **What you see**, **Why it happens**, **Fix**.
+
+### Reference
+
+No fixed headings. Mostly tables, one row per fact, sorted the way a reader looks things up. A short sentence before each table says what it lists.
+
+## 5. Links
+
+- Ordinary relative Markdown links to the `.md` file: `[Fill a Placeholder](../prepare/fill-placeholder.md)`, or to a heading: `[Settings](../screens/settings.md#this-computer)`. The build turns them into `.html` and fails on a missing file or heading.
+- Every topic file exists from W1, so link to any topic in `GUIDE-MAP.md` even if it isn't written yet.
+- Link inline to a **prerequisite** ("Before you start: [create the Service](…)") and to the **concept that explains a surprise** ("because the Show is [Modified for this Service](…)").
+- Don't link every mention. In a concept topic, link a glossary term on its first use only.
+- Every task's first step names its screen and links to the screen page. Every row of a screen table links to the task for that control.
+- Link text is the target's title, or a short phrase from the sentence. Never "click here".
+
+## 6. Pictures (brief)
+
+Screenshots only on screen pages and where a Quick start lesson needs one: about 20 in all, made in W9a. PNG under 150 KB in `docs/user/images/`, named after the topic (`show-editor-audio.png`), taken on the sample Library, with alt text that says what it shows. No numbers or arrows drawn on them. Before W9a, write the page without pictures.
+
+## 7. Model topics
+
+Written in W2 and agreed by the owner. Read the one for your topic's type before writing, and copy its shape, tone and level of detail.
+
+| Type | Model |
+|---|---|
+| Task | `prepare/fill-placeholder.md` |
+| Concept | `concepts/catalog-and-service-copies.md` |
+| Screen | `screens/home.md` |
+| Troubleshooting | `troubleshooting/projector-shows-desktop.md` |
+| Reference | `reference/keyboard.md` |
+
+## 8. The app's words
+
+`UI-LABELS.md` lists every label the app shows, per screen, generated from the XAML. Copy labels from it, never from memory. If a label you need isn't there (made in code), find it in the view-model and add it to `KitFiles.CodeLabels` only in a code change; in a writing batch, describe it in plain text and add a line to **Notes for the next session** in `PROGRESS.md`.
+
+To confirm a behavior, read the view-model or its tests (`tests/ChurchSlides.App.Tests`), not the whole App. A step you couldn't confirm from code or a test goes in **Steps to try in the app** in `PROGRESS.md`.
+
+## 9. Self-review checklist
+
+Before you hand over, check each topic:
+
+- [ ] The title alone tells a reader it's the right page.
+- [ ] The summary says what the reader gets, in one sentence.
+- [ ] A reader who lands here from search can do the task without reading another page first.
+- [ ] Every bold label is copied from `UI-LABELS.md`.
+- [ ] No "item", "project", "playlist", "group", "section", "simply", "just", "easily"; US spelling.
+- [ ] Every step is one action and starts with where.
+- [ ] Consequences (changes every Service, deletes, writes a CCLI log) are named before the button.
+- [ ] Examples come from the sample Library.
+- [ ] The first step links to the screen page; prerequisites and surprises are linked.
+- [ ] `index`, `see-also` and `covers` are filled in.
+- [ ] Nothing contradicts another topic in `GUIDE-MAP.md` (same task told two ways).
+- [ ] The build passes with no new warnings.
+
+## 10. Phrasebook
+
+How things are said, so every page says them the same way. Add a line whenever you settle a wording.
+
+- "Click" for anything on screen; "press" for keys only.
+- "Choose" for drop-downs and lists, "select" for check boxes ("select **Verse numbers**"), "type" for text boxes.
+- "Right-click a slide ▸ **Skip**" for right-click menus.
+- "The Output" for what the congregation sees; "the projector" only for the device.
+- "Open the Show Editor", not "go to" or "launch".
