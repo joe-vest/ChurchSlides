@@ -29,7 +29,7 @@ Put Bible verses between the other slides of a Show, such as the points of a ser
 
 ## Result
 
-The verses are in the Show, on [as many slides as they need](../scripture/scripture-slides.md). They have the Template of the Scripture Category, so they look like your other Bible readings.
+The verses are in the Show, on [as many slides as they need](../scripture/scripture-slides.md). They have the Template of the Scripture Category, so they look like your other Bible readings. If that Category has no default Template, they look like the rest of this Show.
 
 ## Change the passage later
 

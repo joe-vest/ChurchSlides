@@ -26,7 +26,7 @@ Fonts belong to each computer, not to your Library. If one computer lacks a font
 
 ## Result
 
-The standard fonts come first in the font lists of the Show Editor and the Template Editor, on every computer that uses this Library. All the other fonts on the computer come after them, from A to Z.
+The standard fonts come first in the font lists of the Show Editor and the Template Editor, on every computer that uses this Library. Below a line come all the fonts on that computer, from A to Z.
 
 ## Find a font that a computer doesn't have
 

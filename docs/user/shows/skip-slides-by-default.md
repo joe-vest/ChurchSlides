@@ -27,10 +27,14 @@ From now on, the slide is skipped when you add the Show to a Service or fill a P
 
 ## Services that already have the Show
 
-The mark doesn't change them. Each Service keeps its own choices, and so does a Service Template that already has the Show. To use the new marks in one of these Services:
+The mark doesn't change them. Each Service keeps its own choices, and so does a Service Template that already has the Show.
 
-1. In the [Service Editor](../screens/service-editor.md#shows), right-click the Show in the **Shows** list ▸ **Reset to catalog defaults**. Other slides you skipped or included for this Show in this Service go back to the Catalog's marks too.
+You can use the new marks in one of these Services. Any other slides you skipped or included for this Show there then go back to the Catalog's marks too. ChurchSlides doesn't ask first.
+
+1. In the [Service Editor](../screens/service-editor.md#shows), right-click the Show in the **Shows** list ▸ **Reset to catalog defaults**.
 2. Click **Save**.
+
+For a Service Template, do this in a Service made from it. Then [save that Service](../prepare/save-service-template.md) under the Service Template's name.
 
 ## Tips
 

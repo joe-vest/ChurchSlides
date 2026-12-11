@@ -46,7 +46,7 @@ The place and size you gave the box are lost. ChurchSlides doesn't ask first, bu
 
 ## Tips
 
-- To delete a Text Box, click its words, then click **Delete box**. The words go too, and ChurchSlides doesn't ask first.
+- Deleting a Text Box deletes its words too, and ChurchSlides doesn't ask first. Click the words, then click **Delete box**. **Undo** brings the box back.
 - You can leave a Text Box empty. The congregation doesn't see it.
 - To move the text on every slide, [change the Template](../templates/create-template.md), not each slide.
 
@@ -54,4 +54,4 @@ The place and size you gave the box are lost. ChurchSlides doesn't ask first, bu
 
 - *The box has no bar to drag.* It still follows the Template. Click **Detach** first.
 - *Two texts are on top of each other.* You may have reattached a box that you added yourself. It goes to the same place as the Template's first box. Click **Undo**.
-- *A red label says that the box "is not in the Template".* The slide's Template has no box with that name, so the words are in its first box. [Choose another Template](slide-background.md#give-the-slide-another-template), or detach the box and move it.
+- *A red label says that the box "is not in the Template".* The slide's Template has no box with that name, so the words are in its first box. [Choose another Template](slide-background.md#give-the-slide-another-template) that has the box. If you detach the box and move it instead, the text is fine but the label stays.

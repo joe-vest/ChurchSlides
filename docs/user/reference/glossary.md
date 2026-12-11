@@ -116,11 +116,11 @@ A short name for a slide, such as "Verse 1a" or "Chorus". It shows in the editor
 
 ## Song
 
-A Show with words to sing. Songs carry authors, copyright and a CCLI number, and are logged for your CCLI report when presented Live. See [Shows, Songs and Presentations](../concepts/shows-and-slides.md) and [Song details](../shows/song-details.md).
+A Show with words to sing. Songs carry authors, copyright and a CCLI number, and are logged for your CCLI report when presented Live. See [Shows, Songs and Presentations](../concepts/shows-and-slides.md) and [Fill in song details](../shows/song-details.md).
 
 ## Tag
 
-An extra word you give a Show, such as Christmas or Communion, to filter the Catalog by. A Show can have any number of Tags. See [Find a Show in the Catalog](../shows/find-show.md) and [Song details](../shows/song-details.md).
+An extra word you give a Show, such as Christmas or Communion, to filter the Catalog by. A Show can have any number of Tags. See [Find a Show in the Catalog](../shows/find-show.md) and [Fill in song details](../shows/song-details.md).
 
 ## Template
 

@@ -61,5 +61,5 @@ This changes the background, and also the place and look of the text.
 ## If something goes wrong
 
 - *You chose another Template, but the background stays.* The slide has its own background. Click **Template** beside **Background**.
-- *The background is plain dark gray.* The picture's file is missing or can't be read. Wait until Google Drive has finished, or choose the picture again.
+- *The background is plain dark gray.* The picture's file is missing or can't be read. **Check** on Home [names a missing file](../present/check-the-service.md). Wait until Google Drive has finished, or choose the picture again.
 - *The words are hard to read on the picture.* [Add a shadow or outline](../templates/shadow-outline.md) in the Template. You can't add one on a single slide.

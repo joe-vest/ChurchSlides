@@ -1,6 +1,6 @@
 ---
 id: song-details
-title: Song details: authors, copyright and CCLI number
+title: Fill in song details: authors, copyright and CCLI number
 summary: Fill in a Song's authors, copyright, CCLI number, copyright line placement and Tags.
 type: task
 index: [Details, Authors, Copyright, CCLI Song Number, Public Domain, Copyright placement, Tags, "Tag: adding to a Show", "Tag: removing from a Show", "song: details", "copyright: filling in", "copyright line: where it shows", "CCLI number: of a song", "hymn: public domain", "no CCLI number, and not marked public domain", "copyright and authors missing"]
@@ -57,4 +57,5 @@ A Tag is a word of your own, such as "Communion" or "Christmas". It helps you [f
 - *The copyright line doesn't show.* **Public Domain** may be selected, or **Copyright placement** may be "None". If not, the Template [has no copyright box](../templates/copyright-box.md).
 - *The copyright line has "©" twice.* Delete the one you typed in the **Copyright** box.
 - *Check says "no CCLI number, and not marked public domain".* Type the number, or select **Public Domain** if that's true. If the song isn't in CCLI, you can [hide the warning](../present/check-the-service.md).
+- *Check says "copyright and authors missing", or only one of them.* Fill in the box it names, or select **Public Domain** if that's true.
 - *A Song that was a Presentation has no copyright line.* Changing the **Kind** doesn't change **Copyright placement**. Choose "First slide" yourself.

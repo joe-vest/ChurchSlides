@@ -57,4 +57,6 @@ The Variable now shows on the **Variables** tab of every Service that has this S
 - *The slide shows `{{preacher}}`, not the name.* That's right in the Show Editor. Look at the slide in the Service Editor or on Home.
 - *There's an empty place on the slide.* The Variable isn't filled in, or the song has no such detail. **Check** on Home [warns about empty Variables](../present/check-the-service.md).
 - *Timer is gray.* The Text Box already has words in it. [Add an empty one](text-boxes.md#add-another-text-box) and try again.
+- *A red label says "Timer must be alone in its box".* There are words beside the Timer. Delete them, or move them to another Text Box.
+- *The Timer you want isn't in the list.* [Add it in Settings](../automation/timers.md) first. "Other name…" puts a name on the slide, but doesn't make the Timer.
 - *Nothing happens when you choose a token.* No Text Box is selected. Click in the words first.

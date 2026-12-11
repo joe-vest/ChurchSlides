@@ -76,15 +76,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `shows/arrange-slides` | W6a | reviewed | A click on a slide in the list moves the keyboard to the words, so Ctrl+↑ and Ctrl+↓ need a second click. The tip says so; `keyboard` says only "Click the list first". If the app is fixed, shorten the tip. |
 | `shows/edit-slide-text` | W6a | reviewed |  |
 | `shows/text-too-long` | W6a | reviewed | Renamed "Make text fit on a slide": a task title starts with a verb. |
-| `shows/text-boxes` | W6b | drafted |  |
-| `shows/slide-pictures` | W6b | drafted | **Add picture…** opens a window titled "Choose the background image" (`WindowPrompts.ChooseImage` serves both). The page doesn't name the window. Try the first line under "If something goes wrong" (below). |
-| `shows/slide-background` | W6b | drafted |  |
-| `shows/insert-tokens` | W6b | drafted |  |
-| `shows/insert-scripture-into-show` | W6b | drafted |  |
-| `shows/song-details` | W6b | drafted |  |
-| `shows/skip-slides-by-default` | W6b | drafted |  |
-| `shows/auto-advance` | W6b | drafted |  |
-| `shows/fonts` | W6b | drafted |  |
+| `shows/text-boxes` | W6b | reviewed |  |
+| `shows/slide-pictures` | W6b | reviewed | **Add picture…** opens a window titled "Choose the background image" (`WindowPrompts.ChooseImage` serves both). The page doesn't name the window. |
+| `shows/slide-background` | W6b | reviewed |  |
+| `shows/insert-tokens` | W6b | reviewed |  |
+| `shows/insert-scripture-into-show` | W6b | reviewed |  |
+| `shows/song-details` | W6b | reviewed | Renamed "Fill in song details: ...": a task title starts with a verb. |
+| `shows/skip-slides-by-default` | W6b | reviewed |  |
+| `shows/auto-advance` | W6b | reviewed |  |
+| `shows/fonts` | W6b | reviewed |  |
 | `templates/create-template` | W6c | skeleton |  |
 | `templates/copyright-box` | W6c | skeleton |  |
 | `templates/shadow-outline` | W6c | skeleton |  |
@@ -169,13 +169,13 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `remote-wont-connect`, steps 5 and 6, with a phone: the names "Private network" and "Allow an app through Windows Firewall" on the church computer's Windows, and the name ChurchSlides has in the firewall's list.
 - `slow-start`, step 5: what Google Drive for desktop calls the setting that keeps files on the computer ("Mirror files" or "Available offline").
 - `import-bible`, steps 3 to 7, with a Zefania XML file of a whole Bible: the name from the file shows, the import finishes in a reasonable time, and a reading from it has the right words.
-- `slide-pictures`, "If something goes wrong", first line: put a picture behind the words and click in the words. A click on an empty place at the edge of the slide, then on the picture, selects the picture.
 - `import-freeshow`, steps 3 to 9, with a real FreeShow folder: it's named "FreeShow" in Documents unless someone moved it, its shows fill the list, and an imported song has its slides in the right order.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W6b review (2026-12-11): facts for later batches. Detaching a box doesn't clear "is not in the Template" (W9b `check-warnings`). In the font lists, the standard fonts come first, then a line, then every installed font, the standard ones again too. "Other name…" under **Insert ▾** puts in a Timer's name without making the Timer (W7 `timers`, `show-timer`).
 - W6b (2026-12-11): facts for later batches. A slide's own background stays when its Template changes (W6c `choose-template`). `slide-background` has a short heading on one slide's Template, so `choose-template` can link to it. A new picture on a slide starts as "Fit", a new background as "Fill". The copyright line's usual format already has "©" (W6c `copyright-box`, W8 `ccli-setup`). A Service made from a Service Template keeps that Template's skips, not the Catalog's marks.
 - W6b: auto-advance is an ordinary Action on the slide (Slide displayed, a wait, Next slide), so it's on the **Actions** tab too. On the last slide it goes to the next Show. `show-timer` (W7) explains the Text Box a Timer needs; `insert-tokens` and `text-boxes` link there or have the steps.
 - W6b: labels made in code and missing from `UI-LABELS.md`, so in quotes: "New Variable…", "Other name…", "Insert Variable", "Detached", "Show default (…)", and the choices in **Fit** ("Fit", "Fill", "Stretch") and **Copyright placement** ("None", "First slide", "Last slide"). W9a `show-editor` needs them.

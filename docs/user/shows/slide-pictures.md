@@ -57,4 +57,4 @@ ChurchSlides doesn't ask first, but **Undo** brings the picture back.
 
 - *A click on the picture puts the cursor in the words.* The picture is behind a Text Box. Click an empty place at the edge of the slide first, then click the picture.
 - *You can't select the picture at all.* It comes from [the Template](../templates/template-pictures.md), so change it there.
-- *The picture is a dark gray block.* Its file is missing or can't be read. Wait until Google Drive has finished, or delete the picture and add it again.
+- *The picture is a dark gray block.* Its file is missing or can't be read. **Check** on Home [names a missing file](../present/check-the-service.md). Wait until Google Drive has finished, or delete the picture and add it again.
