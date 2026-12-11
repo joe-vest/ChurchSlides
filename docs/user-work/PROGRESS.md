@@ -85,12 +85,12 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `shows/skip-slides-by-default` | W6b | reviewed |  |
 | `shows/auto-advance` | W6b | reviewed |  |
 | `shows/fonts` | W6b | reviewed |  |
-| `templates/create-template` | W6c | skeleton |  |
-| `templates/copyright-box` | W6c | skeleton |  |
-| `templates/shadow-outline` | W6c | skeleton |  |
-| `templates/template-pictures` | W6c | skeleton |  |
-| `templates/choose-template` | W6c | skeleton |  |
-| `templates/manage-templates` | W6c | skeleton |  |
+| `templates/create-template` | W6c | drafted |  |
+| `templates/copyright-box` | W6c | drafted | Selecting **Copyright box** for a box that slides use doesn't ask first, as **Rename…** and **Remove** do: their words move to the first box. The page has the reader add a new box for it. |
+| `templates/shadow-outline` | W6c | drafted |  |
+| `templates/template-pictures` | W6c | drafted |  |
+| `templates/choose-template` | W6c | drafted |  |
+| `templates/manage-templates` | W6c | drafted | After a Show's or slide's Template is deleted, the list shows the default but the old choice stays in the file, so **Check** keeps warning. The page says to choose another Template, then the default again. If the app is fixed, shorten that line. |
 | `audio/add-audio` | W7 | skeleton |  |
 | `audio/tap-cues` | W7 | skeleton |  |
 | `audio/adjust-cues` | W7 | skeleton |  |
@@ -175,6 +175,8 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W6c (2026-12-11): facts for later batches. A box added to a Template is only on slides made afterward (and on readings after **Regenerate**). A Template can't be renamed in its editor: **Rename…** there is for the box. **Duplicate** copies the saved Template, not unsaved changes. A picture added to a Template is copied into the Library at once, a background only at **Save** (W8 `clean-up-media`). The warning before renaming or removing a box counts Catalog Shows only, not a Service's own copies.
+- W6c: labels made in code and missing from `UI-LABELS.md`, so in quotes: "Built-in plain" (Settings), "Category's default (…)" (**Default Template** on the **Details** tab), "Missing Template (…)" (Settings and Categories), "Default for: …" (Templates window), "Picture: …" and the "©" in the **Boxes** list. W9a `templates`, `template-editor` and `settings` need them.
 - W6b review (2026-12-11): facts for later batches. Detaching a box doesn't clear "is not in the Template" (W9b `check-warnings`). In the font lists, the standard fonts come first, then a line, then every installed font, the standard ones again too. "Other name…" under **Insert ▾** puts in a Timer's name without making the Timer (W7 `timers`, `show-timer`).
 - W6b (2026-12-11): facts for later batches. A slide's own background stays when its Template changes (W6c `choose-template`). `slide-background` has a short heading on one slide's Template, so `choose-template` can link to it. A new picture on a slide starts as "Fit", a new background as "Fill". The copyright line's usual format already has "©" (W6c `copyright-box`, W8 `ccli-setup`). A Service made from a Service Template keeps that Template's skips, not the Catalog's marks.
 - W6b: auto-advance is an ordinary Action on the slide (Slide displayed, a wait, Next slide), so it's on the **Actions** tab too. On the last slide it goes to the next Show. `show-timer` (W7) explains the Text Box a Timer needs; `insert-tokens` and `text-boxes` link there or have the steps.

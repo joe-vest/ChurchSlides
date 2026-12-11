@@ -238,3 +238,6 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Mark a slide" for **Skip** in the Catalog's Show, "skip a slide" for **Skip** in a Service.
 - "ChurchSlides has copied the file into the Library, so your other computers get it too" after choosing a picture.
 - "**Check** on Home names a missing file" for a picture that's a dark gray block or background.
+- "Saving changes every slide that uses the Template, in every Service", before the button, in the **Save** step of anything done in the Template Editor.
+- "The box for the words" for a Template's ordinary box, "the copyright box" for the other one. "The picture of the slide" for the preview in the Template Editor.
+- "The next Template in line" for what a slide uses when its Template is deleted.
