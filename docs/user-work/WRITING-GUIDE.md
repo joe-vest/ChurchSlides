@@ -232,3 +232,8 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The large slide" for the slide you edit in the Show Editor; "the list on the left" for its slides. "The box's frame" for a Text Box's outline.
 - "A red frame" and "a red "⚠" in the list" for text that doesn't fit. "Split the slide" for putting half the words on a second one.
 - "Click the slide in the list a second time" before <kbd>Ctrl</kbd>+<kbd>↑</kbd> or <kbd>Ctrl</kbd>+<kbd>↓</kbd> in the Show Editor: after one click, the keys work in the words.
+- "Drag the bar along its top edge" to move a Text Box or picture, "drag the small square at its bottom right corner" to resize it.
+- "A token" for what **Insert ▾** puts in the words; "the real words" for what it shows while presenting.
+- "Its own background" or "its own Template" for a slide that doesn't follow the Template or the Show.
+- "Mark a slide" for **Skip** in the Catalog's Show, "skip a slide" for **Skip** in a Service.
+- "ChurchSlides has copied the file into the Library, so your other computers get it too" after choosing a picture.

@@ -76,15 +76,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `shows/arrange-slides` | W6a | reviewed | A click on a slide in the list moves the keyboard to the words, so Ctrl+↑ and Ctrl+↓ need a second click. The tip says so; `keyboard` says only "Click the list first". If the app is fixed, shorten the tip. |
 | `shows/edit-slide-text` | W6a | reviewed |  |
 | `shows/text-too-long` | W6a | reviewed | Renamed "Make text fit on a slide": a task title starts with a verb. |
-| `shows/text-boxes` | W6b | skeleton |  |
-| `shows/slide-pictures` | W6b | skeleton |  |
-| `shows/slide-background` | W6b | skeleton |  |
-| `shows/insert-tokens` | W6b | skeleton |  |
-| `shows/insert-scripture-into-show` | W6b | skeleton |  |
-| `shows/song-details` | W6b | skeleton |  |
-| `shows/skip-slides-by-default` | W6b | skeleton |  |
-| `shows/auto-advance` | W6b | skeleton |  |
-| `shows/fonts` | W6b | skeleton |  |
+| `shows/text-boxes` | W6b | drafted |  |
+| `shows/slide-pictures` | W6b | drafted | **Add picture…** opens a window titled "Choose the background image" (`WindowPrompts.ChooseImage` serves both). The page doesn't name the window. Try the first line under "If something goes wrong" (below). |
+| `shows/slide-background` | W6b | drafted |  |
+| `shows/insert-tokens` | W6b | drafted |  |
+| `shows/insert-scripture-into-show` | W6b | drafted |  |
+| `shows/song-details` | W6b | drafted |  |
+| `shows/skip-slides-by-default` | W6b | drafted |  |
+| `shows/auto-advance` | W6b | drafted |  |
+| `shows/fonts` | W6b | drafted |  |
 | `templates/create-template` | W6c | skeleton |  |
 | `templates/copyright-box` | W6c | skeleton |  |
 | `templates/shadow-outline` | W6c | skeleton |  |
@@ -169,22 +169,26 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `remote-wont-connect`, steps 5 and 6, with a phone: the names "Private network" and "Allow an app through Windows Firewall" on the church computer's Windows, and the name ChurchSlides has in the firewall's list.
 - `slow-start`, step 5: what Google Drive for desktop calls the setting that keeps files on the computer ("Mirror files" or "Available offline").
 - `import-bible`, steps 3 to 7, with a Zefania XML file of a whole Bible: the name from the file shows, the import finishes in a reasonable time, and a reading from it has the right words.
+- `slide-pictures`, "If something goes wrong", first line: put a picture behind the words and click in the words. A click on an empty place at the edge of the slide, then on the picture, selects the picture.
 - `import-freeshow`, steps 3 to 9, with a real FreeShow folder: it's named "FreeShow" in Documents unless someone moved it, its shows fill the list, and an imported song has its slides in the right order.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W6b (2026-12-11): facts for later batches. A slide's own background stays when its Template changes (W6c `choose-template`). `slide-background` has a short heading on one slide's Template, so `choose-template` can link to it. A new picture on a slide starts as "Fit", a new background as "Fill". The copyright line's usual format already has "©" (W6c `copyright-box`, W8 `ccli-setup`). A Service made from a Service Template keeps that Template's skips, not the Catalog's marks.
+- W6b: auto-advance is an ordinary Action on the slide (Slide displayed, a wait, Next slide), so it's on the **Actions** tab too. On the last slide it goes to the next Show. `show-timer` (W7) explains the Text Box a Timer needs; `insert-tokens` and `text-boxes` link there or have the steps.
+- W6b: labels made in code and missing from `UI-LABELS.md`, so in quotes: "New Variable…", "Other name…", "Insert Variable", "Detached", "Show default (…)", and the choices in **Fit** ("Fit", "Fill", "Stretch") and **Copyright placement** ("None", "First slide", "Last slide"). W9a `show-editor` needs them.
 - W6a review (2026-12-11): the windows opened from the Catalog (Categories, New Show from text, Import from FreeShow) block every other window until they're closed, so a step that needs the Show Editor must first close them (W9a `categories`).
-- W6a (2026-12-11): facts for later batches. A copied slide keeps its title, title color, "Skipped" mark and Actions (auto-advance too), but has no Cue (W6b, W7). An imported FreeShow show gets its FreeShow category as a Tag, and slides turned off there are "Skipped" (W6b `song-details`, `skip-slides-by-default`). Changing the Kind leaves **Copyright placement** as it was (W6b `song-details`). Deleting a Category moves its Catalog Shows, but not a Service's own copies: those get the Library's Template (W6c `choose-template`).
+- W6a (2026-12-11): facts for later batches. A copied slide keeps its title, title color, "Skipped" mark and Actions (auto-advance too), but has no Cue (W7). Deleting a Category moves its Catalog Shows, but not a Service's own copies: those get the Library's Template (W6c `choose-template`).
 - W6a: labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: the Catalog's column names "Last used" and "Times used", the marks "in lyrics" and "CCLI number", "Automatic" in **Title color**, and the lists that start with "Align", "Vertical" and "Spacing" in the Show Editor. W9a `catalog` and `show-editor` need them.
 
-- W5 (2026-12-11): facts for later batches. Adding or changing Variable names, kinds and choices in Settings is in `fill-in-variables` (one heading); W6b `insert-tokens` links to it. There's no button to remove a Bible (W8, W9b `file-locations`). Slides of a reading keep the Bible's old abbreviation, and the split for the old Template, until **Regenerate** (W6b `insert-scripture-into-show`, W6c). Inserted verses have no **Regenerate**.
+- W5 (2026-12-11): facts for later batches. There's no button to remove a Bible (W8, W9b `file-locations`). Slides of a reading keep the Bible's old abbreviation, and the split for the old Template, until **Regenerate** (W6c). Inserted verses have no **Regenerate**.
 - W5: a duplicated Service keeps the Variable values and isn't opened. A Service Template keeps the skips of its Shows, but not a Service's own copy. **Remove** in the Service Editor doesn't ask, even for slides that exist only there.
 - W5: button names made in code and missing from `UI-LABELS.md`, so in quotes: "Duplicate Service", "Revert", "Replace". Also "Any", "Songs" and "Presentations" in the Placeholder window, and "Blank" in New Service.
 
 - W4c review (2026-12-11): facts for W5, W6 and W7. The Service Editor's button is **Remove**: "Delete" in `UI-LABELS.md` is only its tooltip, for the key. **Clear to Placeholder** is only in the right-click menu. The **Actions** tab opens at "Show" in its left list, not at the slide, so a step must say to click the slide there. Changing the Canvas asks first ("Change canvas"), and so does **Regenerate token…** ("New code"); these button names are made in code.
-- W4c (2026-12-11): facts for later batches. A file from a newer version can be presented, but no editor opens it and the Catalog can't change it (W8 `install`, `two-computers`). A font installed while ChurchSlides is open counts after a restart (W6b `fonts`). Choosing another audio file keeps the trim and the Cues (W7). At most eight phones connect at once, and the first time the remote is turned on a message explains the firewall (W8 `set-up-remote`).
+- W4c (2026-12-11): facts for later batches. A file from a newer version can be presented, but no editor opens it and the Catalog can't change it (W8 `install`, `two-computers`). Choosing another audio file keeps the trim and the Cues (W7). At most eight phones connect at once, and the first time the remote is turned on a message explains the firewall (W8 `set-up-remote`).
 - W4c: Settings has no **Save as copy** when it was changed elsewhere, only **Reload** and **Cancel**. The Service Editor takes the other version by itself if you have no unsaved changes; the Show Editor and Template Editor only say so.
 
 - W4b review (2026-12-11): facts for W7. A clock-time Timer started after its time goes straight to zero, and its "Timer expired" Action doesn't run. A delayed Action set off by the start of a Show waits until you leave that Show, not the slide.
