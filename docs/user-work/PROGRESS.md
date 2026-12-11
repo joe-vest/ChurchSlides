@@ -37,15 +37,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `start/quick-start-prepare` | W3 | reviewed | Try the steps (below). |
 | `start/quick-start-new-song` | W3 | reviewed | Try the steps (below). |
 | `start/sunday-card` | W3 | reviewed | Must stay on one Letter page: print it again after any change. |
-| `concepts/how-it-fits-together` | W4a | skeleton |  |
-| `concepts/shows-and-slides` | W4a | skeleton |  |
+| `concepts/how-it-fits-together` | W4a | drafted |  |
+| `concepts/shows-and-slides` | W4a | drafted |  |
 | `concepts/catalog-and-service-copies` | W2 | owner-checked |  |
-| `concepts/templates-explained` | W4a | skeleton |  |
-| `concepts/placeholders-and-service-templates` | W4a | skeleton |  |
-| `concepts/rehearse-and-live` | W4a | skeleton |  |
-| `concepts/automation-explained` | W4a | skeleton |  |
-| `concepts/library-and-sync` | W4a | skeleton |  |
-| `concepts/saving-and-undo` | W4a | skeleton |  |
+| `concepts/templates-explained` | W4a | drafted |  |
+| `concepts/placeholders-and-service-templates` | W4a | drafted |  |
+| `concepts/rehearse-and-live` | W4a | drafted |  |
+| `concepts/automation-explained` | W4a | drafted |  |
+| `concepts/library-and-sync` | W4a | drafted | Try the Google Drive clash (below). |
+| `concepts/saving-and-undo` | W4a | drafted |  |
 | `present/choose-service-to-present` | W4b | skeleton |  |
 | `present/start-and-stop-presenting` | W4b | skeleton |  |
 | `present/move-through-slides` | W4b | skeleton |  |
@@ -159,12 +159,15 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `quick-start-prepare`, all steps. The choices, searches and warnings were run in code on the sample Library. Look for the windows opening and closing as the steps say, and the warning in step 3 of "Check it" opening the Service Editor at "Response song".
 - `quick-start-new-song`, "Paste the words": copying the words from the browser keeps the empty lines.
 - `keyboard`, "While presenting": a real clicker moves the slides and turns Black on and off.
+- `library-and-sync`, "When two computers change the same thing": with one computer offline, save the same Show on both, then go online. See whether Google Drive leaves a second file, such as one with "(1)" in its name, and whether Home then shows **Library problems**.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
-- W3 review (2026-12-11): two facts for W4a, W4b and W8. **Go Live** logs every song in the Service, shown or not (CCLI-011). Presenting starts at the selected slide, and stopping selects the slide you were on, so Go Live after a rehearsal starts there.
+- W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (W4b `after-a-crash`, W4c `drafts-notice`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
+- W4a: facts for later batches. A Service Template has no editor: it's replaced by saving a Service under the same name. Settings keeps no draft. Shadow and outline come only from the Template. A Timer's Action on the Service runs wherever you are, but on a slide only while that slide shows.
+- W3 review (2026-12-11): two facts for W4b and W8. **Go Live** logs every song in the Service, shown or not (CCLI-011). Presenting starts at the selected slide, and stopping selects the slide you were on, so Go Live after a rehearsal starts there.
 - W3 (2026-12-11): the lessons split *Steps* into parts with `###` headings, each with its own short numbered list. Only lessons do this: other tasks keep one list of at most 12 steps.
 - W3: `help.css` now leaves the breadcrumb and *See also* out of printed pages, so the Sunday card fits on one page.
 - W3: "Start from" (the New Service window) is made in code and missing from `UI-LABELS.md`, so lesson 2 has it in quotes.

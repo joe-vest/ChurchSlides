@@ -208,3 +208,7 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Stop presenting", "end Live": Rehearse stops with one click, Live ends with two.
 - "**Go Live** logs every song in the Service", not "the songs you show": a song counts even if it isn't shown.
 - "After a rehearsal, click the first slide before you click **Go Live**": presenting starts where you stopped.
+- "A ● after the title in the title bar" for unsaved changes. "Draft" for the unsaved changes themselves.
+- "Points at" for a Service and its Catalog Show, "follows" for a slide and its Template.
+- "The audio fades out" when the operator goes to another Show; "the audio plays on" when it isn't affected.
+- "Saved at once" for changes with no draft and no **Save** button.
