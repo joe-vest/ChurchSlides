@@ -56,17 +56,17 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `present/fix-slide-during-service` | W4b | reviewed | Owner (2026-12-11): Scripture slides can't be skipped, and **Skip** will be gray there with a reason. The app fix is in STATUS, Follow-ups; add the gray **Skip** to the topic once it's done. Try the steps (below). |
 | `present/check-the-service` | W4b | reviewed |  |
 | `present/after-a-crash` | W4b | reviewed | Try the Task Manager line (below). |
-| `prepare/weekly-routine` | W5 | drafted |  |
-| `prepare/create-service` | W5 | drafted |  |
-| `prepare/add-shows-to-service` | W5 | drafted |  |
+| `prepare/weekly-routine` | W5 | reviewed |  |
+| `prepare/create-service` | W5 | reviewed |  |
+| `prepare/add-shows-to-service` | W5 | reviewed |  |
 | `prepare/fill-placeholder` | W2 | owner-checked |  |
-| `prepare/add-placeholder` | W5 | drafted |  |
-| `prepare/arrange-service` | W5 | drafted |  |
-| `prepare/skip-slides-in-service` | W5 | drafted |  |
-| `prepare/edit-show-in-service` | W5 | drafted | For a Show made for this Service only, the gray **Revert to catalog version** gives the reason "The catalog Show was deleted" (`RevertToolTip`), though there never was one. The page gives both reasons. |
-| `prepare/fill-in-variables` | W5 | drafted |  |
-| `prepare/add-scripture-reading` | W5 | drafted | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
-| `prepare/save-service-template` | W5 | drafted |  |
+| `prepare/add-placeholder` | W5 | reviewed |  |
+| `prepare/arrange-service` | W5 | reviewed |  |
+| `prepare/skip-slides-in-service` | W5 | reviewed |  |
+| `prepare/edit-show-in-service` | W5 | reviewed | For a Show made for this Service only, the gray **Revert to catalog version** gives the reason "The catalog Show was deleted" (`RevertToolTip`), though there never was one. The page gives both reasons. |
+| `prepare/fill-in-variables` | W5 | reviewed |  |
+| `prepare/add-scripture-reading` | W5 | reviewed | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
+| `prepare/save-service-template` | W5 | reviewed |  |
 | `shows/find-show` | W6a | skeleton |  |
 | `shows/create-show` | W6a | skeleton |  |
 | `shows/new-show-from-text` | W6a | skeleton |  |
@@ -102,8 +102,8 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `automation/recipe-announcement-loop` | W7 | skeleton |  |
 | `automation/recipe-start-audio` | W7 | skeleton |  |
 | `automation/automation-safety` | W7 | skeleton |  |
-| `scripture/import-bible` | W5 | drafted | Try a full Bible file (below). |
-| `scripture/scripture-slides` | W5 | drafted |  |
+| `scripture/import-bible` | W5 | reviewed | Try a full Bible file (below). |
+| `scripture/scripture-slides` | W5 | reviewed |  |
 | `remote/set-up-remote` | W8 | skeleton |  |
 | `remote/use-remote` | W8 | skeleton |  |
 | `ccli/ccli-setup` | W8 | skeleton |  |

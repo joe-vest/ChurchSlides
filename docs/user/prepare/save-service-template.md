@@ -48,8 +48,8 @@ Services made from it don't change.
 
 1. On Home, click **Services**, then click the [**Service Templates** tab](../screens/services.md#service-templates).
 2. Click the Service Template.
-3. Click **Rename…** to give it another name.
-4. Or click **Delete** to remove it. ChurchSlides asks first.
+3. To rename it, click **Rename…**, type the new name, then click **Rename**.
+4. To delete it, click **Delete**. You can't undo this in ChurchSlides, so it asks first.
 
 ## Tips
 

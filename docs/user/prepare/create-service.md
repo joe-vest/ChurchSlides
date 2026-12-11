@@ -36,7 +36,7 @@ The copy has the same Shows, skipped slides and Variables, so last time's preach
 ## Rename or delete a Service
 
 - *To rename it or change its date*, click it in the Services window, then click **Edit**. In the Service Editor, change **Name** or **Date** at the top, then click **Save**.
-- *To delete it*, click it, then click **Delete**. ChurchSlides asks first, because a delete can't be undone in ChurchSlides. Its Shows stay in the Catalog, but slides made or changed for this Service only are lost. Its CCLI log stays, so your report is still right.
+- *To delete it*, click it, then click **Delete** and confirm. You can't undo this in ChurchSlides, and slides made or changed for this Service only are lost. Its Catalog Shows and its CCLI log stay, so your report is still right.
 
 ## Tips
 

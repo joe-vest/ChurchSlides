@@ -41,6 +41,7 @@ Slides you already made keep the old abbreviation. To change them, click the rea
 
 - ChurchSlides copies the file into the Library. You can move or delete the one you chose.
 - You can import as many translations as you like, and choose one for each reading.
+- There's no button to remove a Bible. One you don't use does no harm.
 
 ## If something goes wrong
 

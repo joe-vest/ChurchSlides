@@ -16,8 +16,8 @@ Put a song, an announcement or any other Show from the Catalog into a Service. I
 
 ## Steps
 
-1. In the [Service Editor](../screens/service-editor.md#shows), click the Show in the **Shows** list that the new one should follow.
-2. In the search on the right, type part of the title. A few words from the slides or a CCLI number work too.
+1. In the [Service Editor](../screens/service-editor.md#shows), click the Show in the **Shows** list that the new one should follow. If the list is empty, go to step 2.
+2. In the search on the right, type part of the title. A few words from the slides or a CCLI number work too. A Show found by its words is marked "in lyrics".
 3. To shorten the list, choose a **Kind**, a **Category** or a **Tag** below the search.
 4. Click the Show you want.
 5. Click **Add**. The Show goes in below the one you clicked in step 1.

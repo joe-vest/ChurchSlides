@@ -13,7 +13,7 @@ A *Variable* is a word or text that changes each week, such as `preacher`. You t
 ## Before you start
 
 - Open the Service: on [Home](../screens/home.md), choose it in the drop-down list, then click **Edit Service**.
-- Add this week's Shows first. The list has only the Variables that their slides use.
+- Add this week's Shows first. The list is made from the Variables that their slides use.
 
 ## Steps
 
@@ -32,7 +32,7 @@ Every slide in this Service that uses a Variable shows its value. Other Services
 Do this once for a Variable, such as a list of your preachers. It changes the box you type in, in every Service. It doesn't change any values.
 
 1. On Home, click **Settings**, then click the [**Variables** tab](../screens/settings.md#variables).
-2. Click the Variable's name. If it isn't in the list, click **Add…** and type the name as it is on the slide.
+2. Click the Variable's name. If it isn't in the list, click **Add…** and type the name, such as `preacher`, without the braces around it.
 3. To offer choices, select **Text** and type them in the **Choices** box, one on each line.
 4. To allow several lines, select **Long text** instead.
 5. Click **Save**.
@@ -47,6 +47,6 @@ Do this once for a Variable, such as a list of your preachers. It changes the bo
 
 - *"⚠ too long for its box".* The text runs off a slide. Type a shorter value, or [make it fit](../shows/text-too-long.md).
 - *A Variable isn't in the list.* No slide in this Service uses it. [Put it on a slide](../shows/insert-tokens.md), or add the Show that has it.
-- *A Variable is under "Not used by any slide".* Its Show isn't in this Service any more. You can leave it there, or click **Remove** beside it.
+- *A Variable is under "Not used by any slide".* The Show that uses it isn't in this Service, or you haven't added it yet. You can leave the Variable there, or click **Remove** beside it.
 - *The slide has an empty place.* The Variable isn't filled, so nothing shows there. **Check** on Home warns you about it.
 - *The Show Editor shows `{{preacher}}`, not the name.* That's right for a Show in the Catalog. The name belongs to a Service, so look at the slide there.

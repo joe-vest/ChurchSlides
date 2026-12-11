@@ -29,7 +29,7 @@ Type a reference, such as "Rom 8:28-39", and ChurchSlides makes the slides from 
 
 ## Result
 
-The reading is in the Service under its reference, such as "Romans 8:28–39", with [as many slides as it needs](../scripture/scripture-slides.md). Each change you make to the boxes makes the slides again at once.
+The reading is in the Service under its reference, such as "Romans 8:28–39", with [as many slides as it needs](../scripture/scripture-slides.md). Each change you make to a box, except **Label**, makes the slides again at once.
 
 ## Change the words on the slides
 
@@ -39,11 +39,11 @@ Do this last, when the reference and the other boxes are right. If you change on
 2. [Change the words](../shows/edit-slide-text.md), for example to make one bold.
 3. Click **Save**, then close the Show Editor.
 
-To go back to the Bible's words, click **Regenerate**.
+To go back to the Bible's words, click **Regenerate**. Your edits are lost, so ChurchSlides asks first.
 
 ## Leave it empty for now
 
-Type a name in the **Label** box, such as "Old Testament reading", and leave **Reference** empty. The reading then waits in the list like a Placeholder. To empty a reading you typed before, delete its reference and press <kbd>Enter</kbd>.
+Type a name in the **Label** box, such as "Old Testament reading", and leave **Reference** empty. The reading then waits in the list like a Placeholder. To empty a reading you typed before, delete its reference and press <kbd>Enter</kbd>. Its slides go too.
 
 ## Tips
 
