@@ -24,10 +24,10 @@ Either the audio isn't playing, or it plays somewhere you can't hear it. ChurchS
 
 1. Look at the **♪** on [Home](../screens/home.md). If it's green and the time beside it counts, go to step 4.
 2. If a yellow message shows, find it in the table below.
-3. If the **♪** is gray, [go to the song and click **Play**](../present/audio-while-presenting.md). If **Play** isn't there, the song has no audio, or you aren't presenting.
+3. If the **♪** is gray, [go to the song and click **Play**](../present/audio-while-presenting.md). The audio starts by itself only if it's set to, and only when you arrive at the song's first slide. If **Play** isn't there, the song has no audio, or you aren't presenting.
 4. In Windows, click the speaker beside the clock. Turn the volume up, and choose the speakers or the sound desk as the output.
 5. Check the cable to the sound desk, and the volume there.
-6. If only this song is too quiet, open it in the Show Editor after the service. On the [**Audio** tab](../screens/show-editor.md#audio), turn up **Volume**, then click **Save**.
+6. If only this song is too quiet, open it in the Show Editor after the service. On the [**Audio** tab](../screens/show-editor.md#audio), turn up **Volume** if it's below 100%, then click **Save**.
 
 | Message | What to do |
 |---|---|

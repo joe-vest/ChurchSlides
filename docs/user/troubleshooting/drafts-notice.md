@@ -21,7 +21,7 @@ It isn't urgent. You can present first and do this after the service.
 ## Fix
 
 1. Open what the message names, in the [Catalog](../screens/catalog.md), [Services](../screens/services.md) or [Templates](../screens/templates.md). Click its name in the list, then click **Edit** (in Templates, **Edit…**).
-2. ChurchSlides says it "has unsaved changes from an earlier session". Click "Restore draft" to see your changes. "Discard draft" throws them away for good.
+2. ChurchSlides says it "has unsaved changes from an earlier session". Click "Restore draft" to see your changes. "Discard draft" throws them away for good, and so does the <kbd>Esc</kbd> key.
 3. Look through the slides. The last half minute of typing may be missing.
 4. To keep the changes, click **Save**. To throw them away after all, close the editor and click **Discard**.
 5. Close the editor. On Home, the message is gone, or names only what's left.

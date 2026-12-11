@@ -135,19 +135,19 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `reference/slide-title-colors` | W9b | skeleton |  |
 | `reference/not-in-churchslides` | W9b | skeleton |  |
 | `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. Show Kind wrongly says the Kind decides what counts for CCLI: a CCLI number and no **Public Domain** decide it (CCLI-002). |
-| `troubleshooting/troubleshooting` | W4c | drafted |  |
+| `troubleshooting/troubleshooting` | W4c | reviewed |  |
 | `troubleshooting/projector-shows-desktop` | W2 | owner-checked | Try the steps on the projector (below). |
-| `troubleshooting/text-cut-off` | W4c | drafted |  |
-| `troubleshooting/wrong-font` | W4c | drafted | Try installing a font (below). |
-| `troubleshooting/changed-elsewhere` | W4c | drafted |  |
-| `troubleshooting/opens-read-only` | W4c | drafted | Renamed: the old title said the file opens read only, but the editor doesn't open at all, only a message (LIB-004). The Show still presents. `Read me first.txt` still says "opens read only". |
-| `troubleshooting/missing-show` | W4c | drafted | Try Google Drive's trash (below). |
-| `troubleshooting/no-sound` | W4c | drafted | Try the sound device steps (below). |
-| `troubleshooting/slides-move-by-themselves` | W4c | drafted |  |
-| `troubleshooting/remote-wont-connect` | W4c | drafted | Try the Windows steps with a real phone (below). |
-| `troubleshooting/slow-start` | W4c | drafted | Try the Google Drive setting (below). |
-| `troubleshooting/drafts-notice` | W4c | drafted |  |
-| `troubleshooting/report-a-problem` | W4c | drafted |  |
+| `troubleshooting/text-cut-off` | W4c | reviewed |  |
+| `troubleshooting/wrong-font` | W4c | reviewed | Try installing a font (below). |
+| `troubleshooting/changed-elsewhere` | W4c | reviewed |  |
+| `troubleshooting/opens-read-only` | W4c | reviewed | Renamed: the old title said the file opens read only, but the editor doesn't open at all, only a message (LIB-004). The Show still presents. `Read me first.txt` still says "opens read only". |
+| `troubleshooting/missing-show` | W4c | reviewed | Try Google Drive's trash (below). |
+| `troubleshooting/no-sound` | W4c | reviewed | Try the sound device steps (below). |
+| `troubleshooting/slides-move-by-themselves` | W4c | reviewed |  |
+| `troubleshooting/remote-wont-connect` | W4c | reviewed | Try the Windows steps with a real phone (below). |
+| `troubleshooting/slow-start` | W4c | reviewed | Try the Google Drive setting (below). |
+| `troubleshooting/drafts-notice` | W4c | reviewed | Esc in the draft question counts as "Discard draft" (the last button is the cancel button in `PromptDialog`), though `AskRestoreDraft` means closing to keep the draft. The page warns about it. If the app is fixed, take the warning out of step 2. |
+| `troubleshooting/report-a-problem` | W4c | reviewed |  |
 
 ## Steps to try in the app
 
@@ -173,6 +173,7 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W4c review (2026-12-11): facts for W5, W6 and W7. The Service Editor's button is **Remove**: "Delete" in `UI-LABELS.md` is only its tooltip, for the key. **Clear to Placeholder** is only in the right-click menu. The **Actions** tab opens at "Show" in its left list, not at the slide, so a step must say to click the slide there. Changing the Canvas asks first ("Change canvas"), and so does **Regenerate token…** ("New code"); these button names are made in code.
 - W4c (2026-12-11): facts for later batches. A file from a newer version can be presented, but no editor opens it and the Catalog can't change it (W8 `install`, `two-computers`). A font installed while ChurchSlides is open counts after a restart (W6b `fonts`). Choosing another audio file keeps the trim and the Cues (W7). At most eight phones connect at once, and the first time the remote is turned on a message explains the firewall (W8 `set-up-remote`).
 - W4c: Settings has no **Save as copy** when it was changed elsewhere, only **Reload** and **Cancel**. The Service Editor takes the other version by itself if you have no unsaved changes; the Show Editor and Template Editor only say so.
 

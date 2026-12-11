@@ -10,7 +10,7 @@ covers: [SAFE-006]
 
 ## What you see
 
-A yellow message at the bottom of Home starts "Something went wrong and was written to the log…". Or ChurchSlides does something wrong, and [Troubleshooting](troubleshooting.md) has no answer.
+A yellow message at the bottom of Home starts "Something went wrong and was written to the log…". It gives the time, and goes away after a minute. Or ChurchSlides does something wrong, and [Troubleshooting](troubleshooting.md) has no answer.
 
 ## Why it happens
 
@@ -30,4 +30,4 @@ Do this soon. The log is kept small, so its oldest lines are lost after a while.
 
 ## What's in the log
 
-The log is plain text, so you can open it and look before you send it. It has times, error details, and the names of some files, folders and Services. A folder's name can include your Windows user name.
+The log is plain text, so you can open it and look before you send it. It has times, error details, and the names of some Shows, Services, files and folders. A folder's name can include your Windows user name.

@@ -13,7 +13,7 @@ covers: [SLD-004, SLD-005, SLD-028]
 One of these:
 
 - On the Output, words run past the bottom or the side of the slide, or over other words.
-- In the Check panel, a warning ends "text doesn't fit its box".
+- In the Check panel, a warning ends "doesn't fit its box".
 - In the Show Editor, a Text Box has a red frame and "Text overflows its box". Its slide has a red "⚠" in the list.
 - In the Service Editor, a Variable says "⚠ too long for its box".
 
@@ -37,4 +37,5 @@ If a Variable is too long, type a shorter value on the [Variables tab of the Ser
 ## If many slides have the problem
 
 - *They all use the same Template.* Its box may be too small, or its font too big. [Change the Template](../templates/create-template.md) once. This changes every slide that uses it.
-- *It started when the Canvas changed.* Open [**Settings ▸ Library**](../screens/settings.md#library), choose the old shape under **Canvas** and click **Save**. The old look comes back, on every computer that uses the Library.
+- *The warning says "the copyright notice doesn't fit its box".* The box for it is in the Template. [Make the copyright box bigger](../templates/copyright-box.md) there.
+- *It started when the Canvas changed.* You can go back to the old shape, on every computer that uses the Library. Open [**Settings ▸ Library**](../screens/settings.md#library), choose the old shape under **Canvas** and click **Save**. Then click "Change canvas". The old look comes back.

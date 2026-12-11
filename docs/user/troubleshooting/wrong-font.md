@@ -33,7 +33,7 @@ Install the font on the computer where the slides look wrong. If you can't, [use
 ## Use another font instead
 
 1. Open the slides' Template in the [Template Editor](../screens/template-editor.md), and click the box with the text.
-2. Choose another **Font**, then click **Save**. This changes every slide that uses the Template.
+2. Choose another **Font**. This changes every slide that uses the Template, in every Service. Click **Save**.
 3. On Home, click **Check**. If the font is still named, some words have it as their own formatting.
 4. Click the warning to open the slide. Select the words, choose another **Font** and click **Save**.
 

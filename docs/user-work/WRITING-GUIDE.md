@@ -222,3 +222,5 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The Check panel" for where warnings are; "a warning that ends/says "…"" to point at one.
 - "Close ChurchSlides and open it again", not "restart ChurchSlides".
 - "The person who looks after ChurchSlides at your church" for whoever gets a problem report.
+- "In the list on the left, click the slide" before anything on an **Actions** tab: the tab opens at the Show or the Service.
+- "Click **Remove**" to take a Show out of a Service. "Delete" is for the Catalog and the other lists.

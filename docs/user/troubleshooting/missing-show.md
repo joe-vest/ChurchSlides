@@ -10,7 +10,7 @@ covers: [SVC-026, CAT-007]
 
 ## What you see
 
-On Home and in the Service Editor, a Show in the Service has no slides and says "Missing show". The Check panel lists it too. In the sample "Sunday Service", the warning is "6. Missing show: Song from another computer."
+On Home and in the Service Editor, a Show in the Service has no slides and says "Missing show". If its title isn't known, it's called "Unknown Show". The Check panel lists it too. In the sample "Sunday Service", the warning is "6. Missing show: Song from another computer."
 
 You can still present the Service. Next passes over the missing Show.
 
@@ -27,10 +27,10 @@ Try these in order, and stop when the Show is back. It comes back by itself, in 
 3. Ask whether someone deleted the Show. If so, [get it back from Google Drive's trash](../library/get-old-version-back.md).
 4. If the Show is gone for good, choose the Service on Home and click **Edit Service**. In the **Shows** list, click the missing Show.
 5. Find another Show in the search on the right and click **Add**. It goes in below the missing one.
-6. Click the missing Show again, then click **Delete**. This takes it out of this Service only.
+6. Click the missing Show again, then click **Remove** below the list. This takes it out of this Service only.
 7. Click **Save**.
 
-If the missing Show was filling a Placeholder, there's a shorter way. Click it, click **Clear to Placeholder**, and [fill the Placeholder](../prepare/fill-placeholder.md) again.
+If the missing Show was filling a Placeholder, there's a shorter way. Right-click it ▸ **Clear to Placeholder**, and [fill the Placeholder](../prepare/fill-placeholder.md) again.
 
 ## Before you delete a Show
 
