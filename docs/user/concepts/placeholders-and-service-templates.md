@@ -42,6 +42,6 @@ The sample Service Template, "Sunday Morning", looks like this:
 
 - Start each week from the Service Template, then [fill the Placeholders](../prepare/fill-placeholder.md) and [type the Bible reference](../prepare/add-scripture-reading.md).
 - A Service Template has no editor of its own. Change a Service, then [save it as a Service Template](../prepare/save-service-template.md) under the same name, which replaces the old one.
-- Saving a Service as a Service Template empties its filled Placeholders, Bible references and Variables again. The Service itself stays as it is.
+- Saving a Service as a Service Template doesn't change the Service. In the Service Template, the filled Placeholders, Bible references and Variables are empty again. A Show you changed for that Service is the Catalog's version again.
 - If you replace a Service Template, next week's Service may already be made from the old one. Change that Service too.
 - To add a slot for something new, [add a Placeholder](../prepare/add-placeholder.md).

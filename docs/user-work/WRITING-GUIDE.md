@@ -212,3 +212,4 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Points at" for a Service and its Catalog Show, "follows" for a slide and its Template.
 - "The audio fades out" when the operator goes to another Show; "the audio plays on" when it isn't affected.
 - "Saved at once" for changes with no draft and no **Save** button.
+- "Going Live again updates that log", not "writes it again": each Service has one log.

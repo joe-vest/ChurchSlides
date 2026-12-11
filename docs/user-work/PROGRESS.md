@@ -37,15 +37,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `start/quick-start-prepare` | W3 | reviewed | Try the steps (below). |
 | `start/quick-start-new-song` | W3 | reviewed | Try the steps (below). |
 | `start/sunday-card` | W3 | reviewed | Must stay on one Letter page: print it again after any change. |
-| `concepts/how-it-fits-together` | W4a | drafted |  |
-| `concepts/shows-and-slides` | W4a | drafted |  |
+| `concepts/how-it-fits-together` | W4a | reviewed |  |
+| `concepts/shows-and-slides` | W4a | reviewed |  |
 | `concepts/catalog-and-service-copies` | W2 | owner-checked |  |
-| `concepts/templates-explained` | W4a | drafted |  |
-| `concepts/placeholders-and-service-templates` | W4a | drafted |  |
-| `concepts/rehearse-and-live` | W4a | drafted |  |
-| `concepts/automation-explained` | W4a | drafted |  |
-| `concepts/library-and-sync` | W4a | drafted | Try the Google Drive clash (below). |
-| `concepts/saving-and-undo` | W4a | drafted |  |
+| `concepts/templates-explained` | W4a | reviewed |  |
+| `concepts/placeholders-and-service-templates` | W4a | reviewed |  |
+| `concepts/rehearse-and-live` | W4a | reviewed |  |
+| `concepts/automation-explained` | W4a | reviewed |  |
+| `concepts/library-and-sync` | W4a | reviewed | Try the Google Drive clash (below). |
+| `concepts/saving-and-undo` | W4a | reviewed |  |
 | `present/choose-service-to-present` | W4b | skeleton |  |
 | `present/start-and-stop-presenting` | W4b | skeleton |  |
 | `present/move-through-slides` | W4b | skeleton |  |
@@ -134,7 +134,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `reference/file-locations` | W9b | skeleton |  |
 | `reference/slide-title-colors` | W9b | skeleton |  |
 | `reference/not-in-churchslides` | W9b | skeleton |  |
-| `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
+| `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. Show Kind wrongly says the Kind decides what counts for CCLI: a CCLI number and no **Public Domain** decide it (CCLI-002). |
 | `troubleshooting/troubleshooting` | W4c | skeleton |  |
 | `troubleshooting/projector-shows-desktop` | W2 | owner-checked | Try the steps on the projector (below). |
 | `troubleshooting/text-cut-off` | W4c | skeleton |  |

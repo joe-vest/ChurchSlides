@@ -22,7 +22,7 @@ There are two ways to present a Service: **Rehearse** for practice and **Go Live
 
 - *Nothing starts by itself.* Clicking a slide before you start only selects it. Presenting starts with one of the two buttons.
 - *Every song in the Service is logged.* **Go Live** does it at once, even for the songs you don't show. If you swap a song while you're Live, the log follows.
-- *Going Live twice doesn't count twice.* Each Service has one log, under the date of the Service. It's written again each time.
+- *Going Live twice doesn't count twice.* Each Service has one log, under the date of the Service. Going Live again updates that log.
 - *Rehearse never touches the log.* It doesn't write one, and it doesn't remove one.
 - *You can go from Rehearse to Live without stopping.* Click **Go Live** while you rehearse. The slide, the audio and the Timers carry on.
 - *Live takes two clicks to end.* The first shows "Click again to end Live" for 10 seconds. One wrong click can't end the Service.

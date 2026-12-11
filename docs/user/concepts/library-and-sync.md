@@ -28,7 +28,7 @@ ChurchSlides doesn't send anything itself. It reads and writes files in the fold
 
 ## When two computers change the same thing
 
-ChurchSlides never overwrites the other person's work without asking. Two things can happen:
+ChurchSlides checks before it saves, so you don't overwrite the other person's work. Two things can happen:
 
 - *The other change arrives before you save.* When you click **Save**, ChurchSlides says it "was changed elsewhere". **Reload** takes the other version, and your changes are lost. **Save as copy** keeps yours as a second one, with "(copy)" in its name.
 - *Both were saved before Google Drive could compare them*, for example with one computer offline. Google Drive may then leave two files. ChurchSlides loads the one with the right name, and lists the other under **Library problems** on Home.
@@ -38,7 +38,7 @@ ChurchSlides never overwrites the other person's work without asking. Two things
 - Before you leave one computer, click **Save** and let Google Drive finish. Unsaved changes stay on that computer.
 - Turn on the church computer early on Sunday, so Google Drive has time to bring the latest files.
 - Agree who edits which Service. Then you rarely see a clash. See [Use ChurchSlides on two computers](../library/two-computers.md).
-- If you see the question, read ["Changed elsewhere": Reload or Save as copy](../troubleshooting/changed-elsewhere.md) before you choose.
+- If ChurchSlides says a file "was changed elsewhere", read ["Changed elsewhere": Reload or Save as copy](../troubleshooting/changed-elsewhere.md) before you choose.
 - If Home shows **Library problems**, [find out which files they are](../library/library-problems.md). Nothing is deleted for you.
 - Don't rename or move files inside the Library folder. ChurchSlides finds them by their names.
-- Google Drive isn't a backup of everything that can go wrong. [Back up your Library](../library/back-up-library.md) now and then.
+- Google Drive isn't a backup. A file deleted on one computer goes from the others too. [Back up your Library](../library/back-up-library.md) now and then.

@@ -15,7 +15,7 @@ For example, you correct a word in "Amazing Grace" in the Show Editor. A ● sho
 ## The rules
 
 - *Closing asks first.* If there are unsaved changes, choose **Save**, **Discard** or **Cancel**. **Discard** throws them away for good.
-- *Drafts are kept for you.* ChurchSlides stores your draft every 30 seconds, and each time you go to another window. After a crash or a power cut you lose half a minute at most.
+- *Drafts are kept for you.* ChurchSlides stores your draft every 30 seconds, and each time you go to another window. After a crash or a power cut you lose about half a minute at most.
 - *A draft stays on this computer.* The other computers don't see it.
 - *A save is all or nothing.* If the power fails while you save, the old file is still whole.
 - *Slides you edit from a Service are saved with the Service.* **Save** in either window saves both. This isn't so for a Song you chose to change in the Catalog: it has its own **Save**.
@@ -24,7 +24,7 @@ For example, you correct a word in "Amazing Grace" in the Show Editor. A ● sho
 
 Some changes have no draft and no **Save** button. They count as soon as you make them:
 
-- In the Catalog and the lists of Services and Templates: new, duplicate, rename and delete.
+- In the Catalog and the lists of Services and Templates: new, duplicate, rename and delete. In the Catalog, also **Change Category** and imported Shows.
 - In Categories: everything, including the **Default Template**.
 - On Home: **Skip** and **Include** on a slide.
 - In Settings: importing or editing a Bible.

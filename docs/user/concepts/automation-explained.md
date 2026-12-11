@@ -5,7 +5,7 @@ summary: How Timers, Actions and audio Cues make things happen on their own, and
 type: concept
 index: [automation, "Timer: how it works", "Action: how it works", "Cue: how it works", Trigger, Command, "slides: moving by themselves", countdown, "delay, of an Action", "audio: when you click another Show", blue text in the toolbar]
 see-also: [actions, timers, tap-cues, automation-while-presenting, audio-rules]
-covers: [ACT-001, ACT-002, ACT-003, ACT-004, ACT-006, ACT-015, ACT-044, TMR-004, TMR-013, TMR-017, AUD-004, AUD-006, AUD-014, AUD-017]
+covers: [ACT-001, ACT-002, ACT-003, ACT-004, ACT-015, ACT-044, TMR-004, TMR-013, TMR-017, AUD-004, AUD-006, AUD-014, AUD-017]
 ---
 
 Three things can happen on their own while you present. *Timers* count down, *Actions* do something at a set moment, and *Cues* move the slides in time with a song's audio.
@@ -39,12 +39,12 @@ You can put an Action in four places. An Action on a slide or a Show goes with t
 
 - Go to another slide in the same Show, and the audio plays on.
 - Go to another Show, and the audio fades out. That's true for a click, a key, a clicker and the phone remote.
-- If an Action goes to another Show, the audio plays on. It can be music under the next slides.
+- If an Action goes to another Show, the audio plays on. It can be music under the next slides, and its Cues don't move them.
 
 ## What this means for you
 
 - You're always in charge. Click any slide, and it shows at once. See [Move through slides and Shows](../present/move-through-slides.md).
-- Blue text in Home's toolbar, such as "Next slide in 5 s", tells you what's coming. See [When slides move by themselves](../present/automation-while-presenting.md).
+- Blue text in Home's toolbar, such as "Next slide in 5 s", tells you which Action is waiting. See [When slides move by themselves](../present/automation-while-presenting.md).
 - There's no switch that turns all Actions off. To stop a loop, go to the next Show.
 - Rehearse a Service that has Actions, so nothing surprises you on Sunday.
 - To build your own, start from a recipe, such as the [countdown with looping announcements](../automation/recipe-countdown-loop.md). Or [add an Action](../automation/actions.md) yourself.

@@ -5,7 +5,7 @@ summary: What a Show is, why it is one plain list of slides, and how Songs and P
 type: concept
 index: [Show, Song, Presentation, "Show Kind: Song or Presentation", "Slide title: what it is for", "chorus: repeating", "verse: one slide each", "lyrics: how they are kept", "hymn: as a Show", "order of verses", arrangement, "slides: in a Show"]
 see-also: [arrange-slides, create-show, catalog-and-service-copies, slide-title-colors, song-details]
-covers: [SHOW-001, SHOW-002, SHOW-004, SHOW-009, CCLI-002, SVC-022]
+covers: [SHOW-001, SHOW-002, SHOW-004, SHOW-008, SHOW-009, CCLI-002, SVC-022]
 ---
 
 A *Show* is a song or a set of slides that you keep in the [Catalog](../screens/catalog.md) and use in your Services. Inside, it's one plain list of slides, shown from top to bottom.
@@ -24,6 +24,7 @@ A *Show* is a song or a set of slides that you keep in the [Catalog](../screens/
 - *The list is the order.* Slides show in the order you see them, and nothing is repeated for you.
 - *A chorus you sing twice is there twice.* Duplicate its slide and move the copy to where you sing it again.
 - *Each slide stands alone.* The two choruses aren't linked, so a change to one leaves the other as it was.
+- *A slide can be skipped.* "Tag" is marked "Skipped" in the sample, so a Service leaves it out unless you include it. See [Skip a slide by default](../shows/skip-slides-by-default.md).
 - *Slide titles are for you.* They show on Home, in the editors and on the phone remote. The congregation never sees them.
 - *Colors follow the titles.* "Verse" is blue and "Chorus" is red, unless you choose another color.
 
