@@ -57,4 +57,4 @@ Do this when the countdown must start at another moment, such as with a Show tha
 - *Timer is gray in the **Insert ▾** menu.* The Text Box you're in has words in it. Click **Add Text Box** and try again.
 - *A red label says "Timer must be alone in its box".* There are words beside the Timer. Delete them, or move them to another Text Box.
 - *The countdown doesn't show at all.* The Timer isn't in the Library, perhaps because someone removed it. **Check** on Home then says that it "isn't defined". [Create it again](timers.md) with the same name.
-- *The countdown stays still.* It has reached zero, or nothing started it. Look at **Start when displayed** in Settings.
+- *The countdown stays still.* It has reached zero, or nothing started it. If **Start when displayed** is cleared in Settings, the Timer needs an Action to start it.

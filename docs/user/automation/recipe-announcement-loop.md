@@ -42,5 +42,5 @@ While you present, the slides go round, 8 seconds each. Click **▶▶** on Home
 - *The loop leaves for the next Show, and the last slide shows first.* The last slide advances by itself too. In the Show Editor, right-click it ▸ **No auto-advance**.
 - *The loop leaves for the next Show, and the last slide never shows.* It's skipped in this Service. [Include it again](../prepare/skip-slides-in-service.md).
 - *A new slide at the end never shows.* The slide before it still goes back to the first one. [Move the new slide up](../shows/arrange-slides.md), so that the one with the Action is last again. Then give the new slide **Auto-advance…**.
-- *The slides go round much too fast.* The wait is 0 on the last slide. Type the seconds in **Wait** on the **Actions** tab.
+- *The last slide is gone at once.* Its wait is 0. Type the seconds in **Wait** on the **Actions** tab.
 - *The loop stops at one slide.* That slide has no Action. Look for a slide without a "⏵" or "⚡" in the list.

@@ -17,7 +17,7 @@ For example, you press <kbd>Page Down</kbd> at the end of "Welcome" and arrive a
 | What happens | Does the audio start? |
 |---|---|
 | You click **Play** or **Restart** on Home | Yes, from the top. The song's first slide shows. |
-| You come from another Show to the song's first slide | Yes, if **Start the audio when the Show starts** is selected |
+| You come from another Show to the song's first slide, or start presenting there | Yes, if **Start the audio when the Show starts** is selected |
 | You go back with **◀** and arrive at the song's last slide | No |
 | You click a slide in the middle of the song | No |
 | An [Action](../automation/actions.md) has the Command "Start audio" | Only while the song's first slide is showing |

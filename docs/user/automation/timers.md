@@ -32,6 +32,7 @@ The Timer is ready on every computer that uses this Library. Nobody sees it unti
 | What happens | What the Timer does |
 |---|---|
 | A slide that shows it comes up | It starts, if **Start when displayed** is selected. |
+| Nothing has started it | It shows its full time, such as 5:00. One for a time of day still shows the time left, but no Action runs at zero. |
 | You go to another slide | It keeps counting. Every slide that shows it has the same time. |
 | It reaches zero | It stays at 0:00 or counts on. An [Action](actions.md) that waits for it runs once. |
 | It ended, and its slide comes up again | It doesn't start again. The Command "Start Timer" can do that. |

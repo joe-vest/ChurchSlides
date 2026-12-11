@@ -91,17 +91,17 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `templates/template-pictures` | W6c | reviewed |  |
 | `templates/choose-template` | W6c | reviewed |  |
 | `templates/manage-templates` | W6c | reviewed | After a Show's or slide's Template is deleted, the list shows the default but the old choice stays in the file, so **Check** keeps warning. The page says to choose another Template, then the default again. If the app is fixed, shorten that line. |
-| `audio/add-audio` | W7 | drafted | Try the steps with a real MP3 (below). |
-| `audio/tap-cues` | W7 | drafted | Try the steps with a real MP3 (below). There's no button that clears every Cue at once, so "Start over" clears them one by one. If the app gets one, shorten it. |
-| `audio/adjust-cues` | W7 | drafted | Try the timeline (below). |
-| `audio/audio-rules` | W7 | drafted |  |
-| `automation/timers` | W7 | drafted | Two texts on the **Timers** tab are out of date. "Nothing else starts a Timer yet, so this one won't run." is wrong since Actions have "Start Timer"; the page says so. **Count on below zero (-:05)** shows -0:05 on the slide. If the app is fixed, change both here. |
-| `automation/show-timer` | W7 | drafted | Try <kbd>Ctrl</kbd>+<kbd>A</kbd> on the token (below). |
-| `automation/actions` | W7 | drafted |  |
-| `automation/recipe-countdown-loop` | W7 | drafted | Run in code, not on the screen (below). |
-| `automation/recipe-announcement-loop` | W7 | drafted | Run in code, not on the screen (below). |
-| `automation/recipe-start-audio` | W7 | drafted | Run in code, not on the screen (below). |
-| `automation/automation-safety` | W7 | drafted |  |
+| `audio/add-audio` | W7 | reviewed | Try the steps with a real MP3 (below). The **Audio** tab looks for a missing file only when the Show Editor opens, or when a file with another name is chosen, so "Audio file missing" stays after the file arrives. The page says to open the Show Editor again. If the app is fixed, shorten that line. |
+| `audio/tap-cues` | W7 | reviewed | Try the steps with a real MP3 (below). There's no button that clears every Cue at once, so "Start over" clears them one by one. If the app gets one, shorten it. |
+| `audio/adjust-cues` | W7 | reviewed |  |
+| `audio/audio-rules` | W7 | reviewed |  |
+| `automation/timers` | W7 | reviewed | Two texts on the **Timers** tab are out of date. "Nothing else starts a Timer yet, so this one won't run." is wrong since Actions have "Start Timer"; the page says so. **Count on below zero (-:05)** shows -0:05 on the slide. If the app is fixed, change both here. |
+| `automation/show-timer` | W7 | reviewed | Try <kbd>Ctrl</kbd>+<kbd>A</kbd> on the token (below). |
+| `automation/actions` | W7 | reviewed |  |
+| `automation/recipe-countdown-loop` | W7 | reviewed | Run in code, not on the screen (below). |
+| `automation/recipe-announcement-loop` | W7 | reviewed |  |
+| `automation/recipe-start-audio` | W7 | reviewed | Run in code, not on the screen (below). |
+| `automation/automation-safety` | W7 | reviewed |  |
 | `scripture/import-bible` | W5 | reviewed | Try a full Bible file (below). |
 | `scripture/scripture-slides` | W5 | reviewed |  |
 | `remote/set-up-remote` | W8 | skeleton |  |
@@ -172,17 +172,15 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `import-freeshow`, steps 3 to 9, with a real FreeShow folder: it's named "FreeShow" in Documents unless someone moved it, its shows fill the list, and an imported song has its slides in the right order.
 - `add-audio`, steps 2 to 6, with a real MP3 that starts with silence: the trim cuts it off, the darker part shows on the timeline, and **Volume** changes the sound while it plays.
 - `tap-cues`, all steps, with the same MP3: <kbd>Space</kbd> works right after a click on **▶ Play**, and after a click on a slide's title in the list. Then click **■ Stop** and **Undo**: one tap goes at a time.
-- `adjust-cues`, steps 2 to 5: the marker turns white, a click beside a marker plays from there, and the colors in the table are right.
 - `show-timer`, steps 2 to 5: after **Add Text Box**, **Insert ▾** ▸ **Timer** isn't gray, and <kbd>Ctrl</kbd>+<kbd>A</kbd> and a new size make the countdown larger.
-- `timers`, "Tips": change the time of a running clock-time Timer and save while presenting. The countdown on the Output takes the new time at once.
 - `recipe-countdown-loop`, all steps and "Try it", on a new Show. The choices, the loop and the jump were run in code on the sample Library. Look for the controls being where the steps say.
-- `recipe-announcement-loop`, steps 1 to 8: "Go to slide" comes with the first slide chosen, and the loop goes round on the Output.
 - `recipe-start-audio`, all three lists, with a real MP3: the audio starts at the first slide, after the wait if there is one, and the next Show comes when it ends.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W7 review (2026-12-11): facts for later batches. A Timer for a time of day that nothing has started still shows the time left, but never ends, so no Action runs. Removing a Show from a Service makes an Action's "Go to slide" into it warn about a slide, not a Show (W9b `check-warnings`).
 - W7 (2026-12-11): facts for later batches. A delayed or Timer Action in the Service runs wherever you are, so "Go to Show" at zero takes you back to that Show's first slide even if you're already on it. "Timer expired" on a slide runs only while that slide shows. A Placeholder keeps its Actions when it's filled and when it's emptied. A slide has one Cue. "Used in" on the **Timers** tab counts only Catalog Shows.
 - W7: labels made in code and missing from `UI-LABELS.md`, so in quotes: "No color change", "Red", "Orange" and "Yellow" (**Timers** tab), "Used in: …" and "Not used by any Show", "Missing slide" and "Missing Show" (**Actions** tab), and all the Triggers and Commands. The code is in `SettingsTimerRow.cs`, `CommandRowViewModel.cs` and `ActionText.cs`. W9a `settings`, `show-editor` and `service-editor`, and W9b `triggers-and-commands`, need them.
 - W7: for W9b `triggers-and-commands`: "Go to Show" is only in the Service Editor. "Black", "Clear" and "Logo" only turn on, and "Normal" turns them off. "Start audio" works only on the Show's first slide that isn't skipped. `actions` has the table of which Trigger goes where.

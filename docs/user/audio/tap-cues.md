@@ -35,7 +35,7 @@ While you present, the slides follow the audio. If you click a wrong slide, the 
 
 Do this when you stopped halfway, or added slides at the end.
 
-1. On the timeline, click a moment before the first slide that has no Cue. The audio plays from there.
+1. On the timeline, click after the last Cue, a few seconds before the next slide should appear. The audio plays from there.
 2. Press <kbd>Space</kbd> at each slide change that's left.
 3. Click **■ Stop**, then click **Save**.
 
@@ -57,5 +57,5 @@ Clear the old Cues before you tap a song again. If you don't, they change the sl
 ## If something goes wrong
 
 - *You pressed Space too early.* Click **■ Stop**, then **Undo** once for each wrong tap. Click the timeline a few seconds earlier and go on from there.
-- *Space does nothing.* You may be typing in a time box. Click a slide's title in the list, then try again. On the last slide, there's nothing left to tap.
-- *A yellow note says "Audio cues need every slide …".* The Show had slides marked "Skipped", and they aren't marked now. If you don't sing a verse in this recording, [delete its slide](../shows/arrange-slides.md).
+- *Space does nothing.* It works only while the audio plays. If it's playing, you may be in a time box: click a slide's title in the list, then try again. On the last slide, there's nothing left to tap.
+- *A yellow note says "Audio cues need every slide …".* The Show had slides marked "Skipped", and they aren't marked now. If this recording leaves out a verse, you can [delete its slide](../shows/arrange-slides.md). That takes it out of every Service.

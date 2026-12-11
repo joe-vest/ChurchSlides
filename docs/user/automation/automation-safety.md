@@ -13,7 +13,7 @@ Actions can't take over your service. If they change slides too fast, ChurchSlid
 An example of each:
 
 - Two slides each have an Action that goes to the other one, with a **Wait** of 0. They would flicker without end. ChurchSlides stops them in less than a second.
-- The sample "Sunday Service" goes to the first "Welcome" when the countdown ends. If you remove that Show from the Service, the countdown still ends, but the slide stays.
+- The sample "Sunday Service" goes to the first "Welcome" when the countdown ends. If you remove that Show from the Service, the countdown still ends, but nothing jumps. The announcements go on going round.
 
 ## The rules
 

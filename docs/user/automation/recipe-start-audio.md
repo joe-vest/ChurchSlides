@@ -5,7 +5,7 @@ summary: Have a song's audio start by itself when its Show comes up.
 type: task
 index: ["recipe: starting audio", "audio: starting by itself", "audio: starting after a wait", "audio: starting in one Service only", "audio: going on when it ends", Start the audio when the Show starts, "Start audio, the Command", "Audio ended, the Trigger", "music: starting automatically", autoplay]
 see-also: [add-audio, audio-rules, audio-while-presenting, actions, tap-cues]
-covers: [ACT-011, ACT-016, ACT-024, ACT-042, AUD-016, AUD-021]
+covers: [ACT-011, ACT-016, ACT-024, ACT-042, AUD-021]
 ---
 
 When the song comes up, its audio starts, and you don't have to click **Play**. For most songs it's one check box.
@@ -27,7 +27,7 @@ The audio starts each time you come from another Show to the song's first slide,
 
 ## In one Service only, or after a wait
 
-First clear the check box in the Show and click **Save**. If you don't, the audio still starts at once, and in every Service.
+First clear the check box in the Show and click **Save**. If you don't, the audio still starts at once, and in every Service. Once it's cleared, you click **Play** yourself in your other Services.
 
 1. On Home, choose the Service and click **Edit Service**. In the [Service Editor](../screens/service-editor.md#actions), click the **Actions** tab.
 2. In the list on the left, click the song. Then click **Add Action**. Beside **When** it says "Show started", which is right.

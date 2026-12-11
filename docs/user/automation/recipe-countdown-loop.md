@@ -36,7 +36,7 @@ The sample "Sunday Service" works like this: "Service countdown" goes round its 
 
 ## Result
 
-[Start presenting](../present/start-and-stop-presenting.md) at the first announcement, before the countdown ends. The slides go round, 8 seconds each, and the countdown changes color when you set it to. At zero, the first song comes up.
+[Start presenting](../present/start-and-stop-presenting.md) at the first announcement, before the countdown ends. The slides go round, 8 seconds each. Near the end, the countdown takes the warning color you chose for the Timer. At zero, the first song comes up.
 
 ## Try it
 
@@ -64,6 +64,6 @@ The jump now happens only while an announcement is showing. It goes to the Show 
 
 ## If something goes wrong
 
-- *The loop goes on after the countdown shows 0:00.* You started presenting after the Timer's time, so its Action doesn't run. Click **▶▶**.
+- *The loop goes on after the countdown shows 0:00.* You started presenting after the Timer's time, so its Action doesn't run. The same happens if **Start when displayed** is cleared for the Timer. Click **▶▶**.
 - *At zero, nothing happens.* "Go to Show" may point at a Placeholder that's still empty. **Check** on Home warns about it. [Fill it](../prepare/fill-placeholder.md).
 - *The slides leave the loop too soon.* The last slide is skipped in this Service, or it advances by itself too. [Looping announcements](recipe-announcement-loop.md#if-something-goes-wrong) says how to fix it.

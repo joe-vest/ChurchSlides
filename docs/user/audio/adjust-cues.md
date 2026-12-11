@@ -44,7 +44,8 @@ Click **Save** afterward.
 | A white line | The Cue of the slide you selected |
 | A yellow line, "Start" or "End" | [The trim](add-audio.md). Drag it to change where the audio starts or stops. |
 | A red line | Where the audio is now, while it plays |
-| The gray-blue shape | How loud the song is. It helps you find the start of a verse. |
+| The gray-blue shape | How loud the song is. It helps you find the start of a verse. For a new file it takes a moment to appear, and it waits until you stop presenting. |
+| The numbers along the bottom | The time in the file |
 | A darker part | It's outside the trim, so it doesn't play in the service. |
 
 ## Tips

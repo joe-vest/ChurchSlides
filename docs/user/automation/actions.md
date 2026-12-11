@@ -42,7 +42,7 @@ The line in the list on the left has a "⚡". The Action runs each time you pres
 | A Show, in this Service only | The Show, in the Service Editor | "Show started", "Show ended", "Slide displayed", "Slide ended" |
 | The whole Service | "Service", in the Service Editor | "Service started", "Timer expired" |
 
-On a Show in the Service Editor, "Slide displayed" and "Slide ended" count for every slide of that Show.
+On a Show in the Service Editor, "Slide displayed" and "Slide ended" count for every slide of that Show. On a slide, "Timer expired" works only if that slide is showing when the Timer ends.
 
 [Triggers and Commands](../reference/triggers-and-commands.md) explains every choice.
 
