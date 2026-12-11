@@ -213,3 +213,7 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The audio fades out" when the operator goes to another Show; "the audio plays on" when it isn't affected.
 - "Saved at once" for changes with no draft and no **Save** button.
 - "Going Live again updates that log", not "writes it again": each Service has one log.
+- "The lit button" for **Black**, **Clear** or **Logo** while it's on. "Click it again" turns it off.
+- "Click the title bar of Home" to make the keys and the clicker work again: a click on a slide would show that slide.
+- "Hide a warning" for **×** in the Check panel, "bring it back" for **Show again**. "Dismissed" only in quotes.
+- "The slides follow the audio" for a song with Cues.

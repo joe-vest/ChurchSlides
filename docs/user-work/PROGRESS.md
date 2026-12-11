@@ -46,16 +46,16 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `concepts/automation-explained` | W4a | reviewed |  |
 | `concepts/library-and-sync` | W4a | reviewed | Try the Google Drive clash (below). |
 | `concepts/saving-and-undo` | W4a | reviewed |  |
-| `present/choose-service-to-present` | W4b | skeleton |  |
-| `present/start-and-stop-presenting` | W4b | skeleton |  |
-| `present/move-through-slides` | W4b | skeleton |  |
-| `present/black-clear-logo` | W4b | skeleton |  |
-| `present/use-keyboard-or-clicker` | W4b | skeleton |  |
-| `present/audio-while-presenting` | W4b | skeleton |  |
-| `present/automation-while-presenting` | W4b | skeleton |  |
-| `present/fix-slide-during-service` | W4b | skeleton |  |
-| `present/check-the-service` | W4b | skeleton |  |
-| `present/after-a-crash` | W4b | skeleton |  |
+| `present/choose-service-to-present` | W4b | drafted |  |
+| `present/start-and-stop-presenting` | W4b | drafted |  |
+| `present/move-through-slides` | W4b | drafted |  |
+| `present/black-clear-logo` | W4b | drafted |  |
+| `present/use-keyboard-or-clicker` | W4b | drafted |  |
+| `present/audio-while-presenting` | W4b | drafted | Try the steps with a real audio file (below). |
+| `present/automation-while-presenting` | W4b | drafted |  |
+| `present/fix-slide-during-service` | W4b | drafted | Says Scripture slides can't be skipped: follows the owner's answer (Questions). Try the steps (below). |
+| `present/check-the-service` | W4b | drafted |  |
+| `present/after-a-crash` | W4b | drafted | Try the Task Manager line (below). |
 | `prepare/weekly-routine` | W5 | skeleton |  |
 | `prepare/create-service` | W5 | skeleton |  |
 | `prepare/add-shows-to-service` | W5 | skeleton |  |
@@ -160,14 +160,19 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `quick-start-new-song`, "Paste the words": copying the words from the browser keeps the empty lines.
 - `keyboard`, "While presenting": a real clicker moves the slides and turns Black on and off.
 - `library-and-sync`, "When two computers change the same thing": with one computer offline, save the same Show on both, then go online. See whether Google Drive leaves a second file, such as one with "(1)" in its name, and whether Home then shows **Library problems**.
+- `fix-slide-during-service`, "Steps", while presenting: the Show Editor opens in front of the Service Editor at the right slide. After **Save** the Output shows the correction, and after a click on Home's title bar the keys move the slides again.
+- `audio-while-presenting`, all steps, with a real MP3 added to "River of Grace" (the sample has no audio file): **Play**, **Restart** and **Stop** do what the steps say, and the audio fades out when you go to another Show.
+- `after-a-crash`, "If something goes wrong": while you rehearse, end ChurchSlides in Task Manager and open it again. The yellow message shows, and the slide that was showing has the blue frame.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
-- W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (W4b `after-a-crash`, W4c `drafts-notice`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
+- W4b (2026-12-11): "Save all" (Skip on Home while the Service Editor has unsaved changes) is made in code and missing from `UI-LABELS.md`, so `fix-slide-during-service` has it in quotes. W5 `skip-slides-in-service` may need it.
+- W4b: facts for later batches. ChurchSlides opens the Service with the latest date, not the last one used. **Clear** hides pictures on the slide too, not only words. Stopping the audio and playing again starts from the top: there's no pause. The "Automation paused" message has no button: going to another Show ends it.
+- W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (W4c `drafts-notice`; W4b has them in `after-a-crash`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
 - W4a: facts for later batches. A Service Template has no editor: it's replaced by saving a Service under the same name. Settings keeps no draft. Shadow and outline come only from the Template. A Timer's Action on the Service runs wherever you are, but on a slide only while that slide shows.
-- W3 review (2026-12-11): two facts for W4b and W8. **Go Live** logs every song in the Service, shown or not (CCLI-011). Presenting starts at the selected slide, and stopping selects the slide you were on, so Go Live after a rehearsal starts there.
+- W3 review (2026-12-11): two facts for W8 (W4b has them). **Go Live** logs every song in the Service, shown or not (CCLI-011). Presenting starts at the selected slide, and stopping selects the slide you were on, so Go Live after a rehearsal starts there.
 - W3 (2026-12-11): the lessons split *Steps* into parts with `###` headings, each with its own short numbered list. Only lessons do this: other tasks keep one list of at most 12 steps.
 - W3: `help.css` now leaves the breadcrumb and *See also* out of printed pages, so the Sunday card fits on one page.
 - W3: "Start from" (the New Service window) is made in code and missing from `UI-LABELS.md`, so lesson 2 has it in quotes.
@@ -180,4 +185,4 @@ Short notes a writer leaves for later batches: wordings settled, labels missing 
 
 A writer or reviewer who reaches something only the owner can decide adds it here and stops (CLAUDE.md rule 8). `/docs-next` and `/docs-run` stop while a question is open. Once answered, move the answer to the topic's **Open points** or the phrasebook, and delete the question.
 
-None.
+- W4b, `fix-slide-during-service` (SVC-021, LIVE-043): on Home, right-click ▸ **Skip** is offered on a Scripture reading's slides, but nothing happens and no message shows. `ServiceSkipping.SetSkipped` and `ServiceEditorViewModel.SkipAndSave` accept only a `ShowItem`, and a `ScriptureItem` isn't one. Found by reading the code, not tried in the app. Should Skip be gray there with a reason, or should Scripture slides be skippable? Until it's answered the topic says they can't be skipped, which stays true if you choose gray.
