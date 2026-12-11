@@ -135,19 +135,19 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `reference/slide-title-colors` | W9b | skeleton |  |
 | `reference/not-in-churchslides` | W9b | skeleton |  |
 | `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. Show Kind wrongly says the Kind decides what counts for CCLI: a CCLI number and no **Public Domain** decide it (CCLI-002). |
-| `troubleshooting/troubleshooting` | W4c | skeleton |  |
+| `troubleshooting/troubleshooting` | W4c | drafted |  |
 | `troubleshooting/projector-shows-desktop` | W2 | owner-checked | Try the steps on the projector (below). |
-| `troubleshooting/text-cut-off` | W4c | skeleton |  |
-| `troubleshooting/wrong-font` | W4c | skeleton |  |
-| `troubleshooting/changed-elsewhere` | W4c | skeleton |  |
-| `troubleshooting/opens-read-only` | W4c | skeleton |  |
-| `troubleshooting/missing-show` | W4c | skeleton |  |
-| `troubleshooting/no-sound` | W4c | skeleton |  |
-| `troubleshooting/slides-move-by-themselves` | W4c | skeleton |  |
-| `troubleshooting/remote-wont-connect` | W4c | skeleton |  |
-| `troubleshooting/slow-start` | W4c | skeleton |  |
-| `troubleshooting/drafts-notice` | W4c | skeleton |  |
-| `troubleshooting/report-a-problem` | W4c | skeleton |  |
+| `troubleshooting/text-cut-off` | W4c | drafted |  |
+| `troubleshooting/wrong-font` | W4c | drafted | Try installing a font (below). |
+| `troubleshooting/changed-elsewhere` | W4c | drafted |  |
+| `troubleshooting/opens-read-only` | W4c | drafted | Renamed: the old title said the file opens read only, but the editor doesn't open at all, only a message (LIB-004). The Show still presents. `Read me first.txt` still says "opens read only". |
+| `troubleshooting/missing-show` | W4c | drafted | Try Google Drive's trash (below). |
+| `troubleshooting/no-sound` | W4c | drafted | Try the sound device steps (below). |
+| `troubleshooting/slides-move-by-themselves` | W4c | drafted |  |
+| `troubleshooting/remote-wont-connect` | W4c | drafted | Try the Windows steps with a real phone (below). |
+| `troubleshooting/slow-start` | W4c | drafted | Try the Google Drive setting (below). |
+| `troubleshooting/drafts-notice` | W4c | drafted |  |
+| `troubleshooting/report-a-problem` | W4c | drafted |  |
 
 ## Steps to try in the app
 
@@ -163,15 +163,23 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `fix-slide-during-service`, "Steps", while presenting: the Show Editor opens in front of the Service Editor at the right slide. After **Save** the Output shows the correction, and after a click on Home's title bar the keys move the slides again.
 - `audio-while-presenting`, all steps, with a real MP3 added to "River of Grace" (the sample has no audio file): **Play**, **Restart** and **Stop** do what the steps say, and the audio fades out when you go to another Show.
 - `after-a-crash`, "If something goes wrong": while you rehearse, end ChurchSlides in Task Manager and open it again. The yellow message shows, and the slide that was showing has the blue frame.
+- `wrong-font`, "Fix": install a font with "Install for all users", then open ChurchSlides again. The font is in the font lists and **Check** no longer names it. Also see whether plain "Install", which needs no administrator, is enough.
+- `missing-show`, step 3: delete a Show that a Service uses, then restore its file from Google Drive's trash. The Show comes back in the Service without a restart.
+- `no-sound`, step 4: while a song plays, choose another output in Windows, then unplug the speakers in use. The sound moves over, or the message "Audio stopped: output device changed" shows and **Play** starts it again.
+- `remote-wont-connect`, steps 5 and 6, with a phone: the names "Private network" and "Allow an app through Windows Firewall" on the church computer's Windows, and the name ChurchSlides has in the firewall's list.
+- `slow-start`, step 5: what Google Drive for desktop calls the setting that keeps files on the computer ("Mirror files" or "Available offline").
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W4c (2026-12-11): facts for later batches. A file from a newer version can be presented, but no editor opens it and the Catalog can't change it (W8 `install`, `two-computers`). A font installed while ChurchSlides is open counts after a restart (W6b `fonts`). Choosing another audio file keeps the trim and the Cues (W7). At most eight phones connect at once, and the first time the remote is turned on a message explains the firewall (W8 `set-up-remote`).
+- W4c: Settings has no **Save as copy** when it was changed elsewhere, only **Reload** and **Cancel**. The Service Editor takes the other version by itself if you have no unsaved changes; the Show Editor and Template Editor only say so.
+
 - W4b review (2026-12-11): facts for W7. A clock-time Timer started after its time goes straight to zero, and its "Timer expired" Action doesn't run. A delayed Action set off by the start of a Show waits until you leave that Show, not the slide.
 - W4b (2026-12-11): "Save all" (Skip on Home while the Service Editor has unsaved changes) is made in code and missing from `UI-LABELS.md`, so `fix-slide-during-service` has it in quotes. W5 `skip-slides-in-service` may need it.
 - W4b: facts for later batches. ChurchSlides opens the Service with the latest date, not the last one used. **Clear** hides pictures on the slide too, not only words. Stopping the audio and playing again starts from the top: there's no pause. The "Automation paused" message has no button: going to another Show ends it.
-- W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (W4c `drafts-notice`; W4b has them in `after-a-crash`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
+- W4a (2026-12-11): labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: "Restore draft" and "Discard draft" (in `after-a-crash` and `drafts-notice`), and the names of Triggers and Commands such as "Slide displayed" and "Next slide" (W7, W9b). The code is in `WindowPrompts.cs` and `ActionText.cs`.
 - W4a: facts for later batches. A Service Template has no editor: it's replaced by saving a Service under the same name. Settings keeps no draft. Shadow and outline come only from the Template. A Timer's Action on the Service runs wherever you are, but on a slide only while that slide shows.
 - W3 review (2026-12-11): two facts for W8 (W4b has them). **Go Live** logs every song in the Service, shown or not (CCLI-011). Presenting starts at the selected slide, and stopping selects the slide you were on, so Go Live after a rehearsal starts there.
 - W3 (2026-12-11): the lessons split *Steps* into parts with `###` headings, each with its own short numbered list. Only lessons do this: other tasks keep one list of at most 12 steps.
