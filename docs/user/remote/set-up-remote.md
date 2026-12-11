@@ -13,6 +13,7 @@ A phone or tablet on the church Wi-Fi can move the slides. You set this up once 
 ## Before you start
 
 - Connect the computer and the phone to the same church network. It needs no internet.
+- In Windows, the church network must be set as a private network, or phones [can't connect](../troubleshooting/remote-wont-connect.md).
 - Do this before Sunday. Windows may ask for an administrator.
 
 ## Steps
@@ -43,7 +44,7 @@ Do this when someone should no longer move the slides. Every phone stops working
 ## Tips
 
 - The phone remote stays on when you close ChurchSlides and open it again. To turn it off, clear **On** and click **Save**.
-- Save the page on the phone as a bookmark, so that you find it again next Sunday.
+- Save the page on the phone as a bookmark, so that you find it again next Sunday. If it doesn't open then, scan the QR code again.
 - Show the QR code only to people who may move the slides. Whoever scans it can do that, but can't change any words.
 
 ## If something goes wrong
@@ -51,4 +52,4 @@ Do this when someone should no longer move the slides. Every phone stops working
 - *The page doesn't open on the phone.* See [The phone remote won't connect](../troubleshooting/remote-wont-connect.md).
 - *The line says that the port "is in use by another program".* Type another number in **Port**, such as 8089, and click **Save**. Then scan the new QR code.
 - *The Phone Remote window says "No network found."* Connect the computer to the church network, close the window and click **📱 Remote** again.
-- *There's no **📱 Remote** button on Home.* The phone remote isn't on. Check that you clicked **Save**.
+- *There's no **📱 Remote** button on Home.* The phone remote isn't running. Check that you clicked **Save**, and read the line below **Port**.

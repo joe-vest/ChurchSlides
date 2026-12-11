@@ -24,7 +24,7 @@ Updating doesn't touch your Library or this computer's settings. They're kept ou
 2. If Windows says "Windows protected your PC", click "More info", then "Run anyway".
 3. To have a shortcut on the desktop, leave "Create a desktop shortcut" selected.
 4. Click "Next", then "Install".
-5. Click "Finish". ChurchSlides opens on its [Home](../screens/home.md) screen. On a new computer, it first asks you to [choose your Library](first-start.md).
+5. Click "Finish". ChurchSlides opens on its [Home](../screens/home.md) screen. On a new computer, it first asks you to [choose your Library](first-start.md). A short text, "Read me first", opens there too.
 
 ## Result
 

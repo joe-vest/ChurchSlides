@@ -40,7 +40,7 @@ In "Slides", each slide's outline has the color of its [Slide title](../referenc
 ## What the phone can't do
 
 - It can't start or end presenting, change between Rehearse and Live, or open another Service.
-- It can't change words or play audio. If you go to another Show, the audio fades out, as it does on the computer.
+- It can't change words, and it has no audio buttons. A song's audio [starts and fades out](../audio/audio-rules.md) as it does when you click on the computer.
 - It shows words only. Pictures and the copyright line are left out, and a countdown shows as the Timer's name.
 
 ## Tips

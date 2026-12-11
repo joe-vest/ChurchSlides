@@ -30,8 +30,8 @@ In contents order. **Open points** holds what a later session or the owner must 
 | Topic | Batch | Status | Open points |
 |---|---|---|---|
 | `help-home` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
-| `start/install` | W8 | drafted | Must agree with `docs/install/Read me first.txt`. Try the setup steps (below). |
-| `start/first-start` | W8 | drafted |  |
+| `start/install` | W8 | reviewed | Agrees with `docs/install/Read me first.txt`, except that the text says a newer file "opens read only"; change both together. Try the setup steps (below). |
+| `start/first-start` | W8 | reviewed |  |
 | `start/quick-start` | W3 | reviewed | Only a computer with no Library offers **Create sample Library...**. The page says so; decide whether the app should offer it elsewhere too. |
 | `start/quick-start-present` | W3 | reviewed | First-time volunteer test, deferred by the owner (2026-12-11). Try the steps (below). |
 | `start/quick-start-prepare` | W3 | reviewed | Try the steps (below). |
@@ -104,16 +104,16 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `automation/automation-safety` | W7 | reviewed |  |
 | `scripture/import-bible` | W5 | reviewed | Try a full Bible file (below). |
 | `scripture/scripture-slides` | W5 | reviewed |  |
-| `remote/set-up-remote` | W8 | drafted | Try the steps with a real phone (below). |
-| `remote/use-remote` | W8 | drafted | Try the steps with a real phone (below). |
-| `ccli/ccli-setup` | W8 | drafted |  |
-| `ccli/ccli-report` | W8 | drafted | A log made by mistake can only be removed in File Explorer, where its name is a code. The page has the reader check the name in Notepad. If the app gets a button for it, shorten that part. |
-| `library/change-library-folder` | W8 | drafted | "The Library folder can't be reached…" stays on Home after the folder is back, until something in the Library changes (`FolderWatcher.Updated` isn't raised for an empty update). The page says to open ChurchSlides again. If the app is fixed, shorten that step. |
-| `library/two-computers` | W8 | drafted | Try the Google Drive steps (below). |
-| `library/library-problems` | W8 | drafted | Try the two copies (below). |
-| `library/get-old-version-back` | W8 | drafted | Try the Google Drive steps (below). |
-| `library/back-up-library` | W8 | drafted |  |
-| `library/clean-up-media` | W8 | drafted | Try it with a Library in Google Drive (below). |
+| `remote/set-up-remote` | W8 | reviewed | Try the steps with a real phone (below). |
+| `remote/use-remote` | W8 | reviewed | Try the steps with a real phone (below). |
+| `ccli/ccli-setup` | W8 | reviewed |  |
+| `ccli/ccli-report` | W8 | reviewed | A log made by mistake can only be removed in File Explorer, where its name is a code. The page has the reader check the name in Notepad. If the app gets a button for it, shorten that part. |
+| `library/change-library-folder` | W8 | reviewed | "The Library folder can't be reached…" stays on Home after the folder is back, until something in the Library changes (`FolderWatcher.Updated` isn't raised for an empty update). The page says to open ChurchSlides again. If the app is fixed, shorten that step. |
+| `library/two-computers` | W8 | reviewed | Try the Google Drive steps (below). |
+| `library/library-problems` | W8 | reviewed |  |
+| `library/get-old-version-back` | W8 | reviewed | Try the Google Drive steps (below). |
+| `library/back-up-library` | W8 | reviewed |  |
+| `library/clean-up-media` | W8 | reviewed | Try it with a Library in Google Drive (below). |
 | `screens/home` | W2 | owner-checked | W9a adds the picture. |
 | `screens/output` | W9a | skeleton |  |
 | `screens/catalog` | W9a | skeleton |  |
@@ -177,16 +177,16 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `recipe-start-audio`, all three lists, with a real MP3: the audio starts at the first slide, after the wait if there is one, and the next Show comes when it ends.
 - `install`, "Steps" and "Remove ChurchSlides": the setup windows have the buttons and the box the steps name, "Windows protected your PC" looks as described, and ChurchSlides is in the list of installed apps.
 - `set-up-remote`, steps 4 to 9, with a phone, on a computer where the remote was never on: the message and the Windows question come in that order, and the camera offers the link.
-- `use-remote`, all steps, with the same phone: the pages match the words, and a gray Show name in the list can't be tapped.
+- `use-remote`, all steps, with the same phone: the pages match the words.
 - `two-computers`, steps 2, 3 and 7: the name "My Drive" in File Explorer, and what Google Drive calls keeping one folder on the computer. Also whether a church that uses two Google accounts can share the folder; the page asks for one account.
 - `get-old-version-back`, steps 5 to 10: Google Drive's names "File information", "Manage versions", "Trash" and "Restore", whether a version downloads with the same file name, and whether ChurchSlides shows the older version by itself.
-- `library-problems`, "Choose between two copies": copy a Show's file as "… (1).json". The button appears, and after the swap in steps 4 and 5 the other version loads.
 - `clean-up-media`, step 5, with the Library in Google Drive (both "Mirror files" and online only): **Move to Recycle Bin** works, or the page shows "This Library's drive has no Recycle Bin…".
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W8 review (2026-12-11): facts for later batches. A second copy of a "service-state" file is a Library problem too, though it has no title. It holds only the Mode and the hidden warnings (W9b `file-locations`). **Clean up…** is gray for unsaved changes on the **Library**, **Variables** or **Timers** tab, not **This computer** (W9a `settings`).
 - W8 (2026-12-11): facts for later batches. Settings opens at the **Library** tab. The **Phone Remote** window closes by itself when the remote restarts, for example after a new port or token. The remote stays on after ChurchSlides is closed and opened. The port must be from 1024 to 65535, and starts as 8088 (W9b `settings-list`). Only a file in the Library's own folders can be a Library problem: a copy of `library.json` or `categories.json` is ignored without a word (W9b `file-locations`).
 - W8: the default **Copyright format** has an em dash in it, so the guide describes it and never quotes it (W9b `settings-list`).
 - W8: labels made in code and missing from `UI-LABELS.md`, so in quotes: "Restart now", "Later" and "New code" (Settings), and everything on the phone's page ("Controls", "Slides", "Next", "Previous", "Screen", "Normal"). W9a `settings` and `dialogs` need them.

@@ -13,7 +13,7 @@ When CCLI asks which songs your church used, let ChurchSlides make the list. It 
 ## Steps
 
 1. On [Home](../screens/home.md), click **Settings**. It opens at the [**Library**](../screens/settings.md#library) tab.
-2. Beside **CCLI report**, choose the first date in **From** and the last date in **To**. Both days count.
+2. Beside **CCLI report**, choose the first date in **From** and the last date in **To**. Both days count. At first they say January 1 and today.
 3. Click **Export CSV…**. Windows asks where to save the file.
 4. Choose a folder, such as Documents, and click "Save".
 5. In File Explorer, double-click the file. It opens in Excel or another spreadsheet program.
@@ -31,7 +31,7 @@ You have a file with one row for each song, sorted by title. It has four columns
 - If you change a song while you're Live, the log follows. Going Live again updates that log, so nothing counts twice.
 - Deleting a Show or a Service doesn't change the report.
 
-The same logs fill the columns "Last used" and "Times used" in the [Catalog](../shows/find-show.md).
+The same logs fill the columns "Last used" and "Times used" in the [Catalog](../shows/find-show.md), for Presentations too.
 
 ## Remove a log made by mistake
 

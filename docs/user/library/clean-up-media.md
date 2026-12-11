@@ -40,7 +40,7 @@ The files are in the Recycle Bin of this computer. Your slides and songs are the
 
 ## If something goes wrong
 
-- *Clean up… is gray.* You changed something on the **Library** tab. Click **Save** first.
+- *Clean up… is gray.* You changed something on the **Library**, **Variables** or **Timers** tab. Click **Save** first.
 - *"Every file in media is used."* There's nothing to clean up. The sample Library says this too.
 - *Some files "can't be read, so ChurchSlides can't tell which media they use".* Nothing is listed, to be safe. [Fix the files](library-problems.md) it names, then try again.
 - *"This Library's drive has no Recycle Bin".* ChurchSlides won't delete from a USB stick or a network drive, because you couldn't get the files back. Clean up on a computer that has the Library on its own disk.

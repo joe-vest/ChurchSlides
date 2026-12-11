@@ -27,9 +27,9 @@ The **Library problems** button shows on Home only when the Library folder has f
 | The line says | What it is | What to do |
 |---|---|---|
 | "… looks like a sync conflict copy" | A second copy that Google Drive made when two computers saved the same thing | [Choose which copy to keep](#choose-between-two-copies) |
-| "… is not named after an Id" | A file that doesn't belong there, or one that someone renamed | Move it to your Desktop |
+| "… is not named after an Id" | A file that doesn't belong there, or one that someone renamed | Move it to your Desktop. If a Show is missing, see [below](#if-something-goes-wrong). |
 | "… holds a different Id than its name" | A file that someone copied or renamed by hand | Move it to your Desktop |
-| "Not a valid ChurchSlides file" or "The file can't be read" | A damaged file | [Get an older version back](get-old-version-back.md) |
+| "Not a valid ChurchSlides file", "The file has no valid schema version" or "The file can't be read" | A damaged file | [Get an older version back](get-old-version-back.md) |
 | "This file was saved by a newer version of ChurchSlides" | A file from a computer with a newer ChurchSlides | [Update this computer](../troubleshooting/opens-read-only.md) |
 
 ## Result
@@ -38,13 +38,13 @@ When no files are left, the **Library problems** button goes away.
 
 ## Choose between two copies
 
-ChurchSlides uses the file with the plain name. The other one has something like "(1)" or "conflict" in its name.
+ChurchSlides uses the file with the plain name. The other one has something like "(1)" or "conflict" in its name. If it's in the "service-state" folder, move it to your Desktop. It has no slides in it, so you can skip these steps.
 
 1. In File Explorer, right-click the second copy ▸ "Open with" ▸ "Notepad". The title is near the top. Close Notepad without saving.
 2. In ChurchSlides, open the Show, Service or Template with that title. Check whether it has the latest changes.
 3. If it's right, move the second copy to your Desktop. You're done.
-4. If the latest changes are missing, move *both* files to your Desktop. Rename the second copy to exactly the plain name.
-5. Move the renamed file back into the folder. ChurchSlides loads it by itself.
+4. If the latest changes are missing, move *both* files to your Desktop. There, add "old" to the name of the one with the plain name.
+5. Rename the second copy to exactly the plain name, and move it back into the folder. ChurchSlides loads it by itself.
 
 ## Tips
 

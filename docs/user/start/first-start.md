@@ -31,7 +31,7 @@ Home shows the Service with the latest date. ChurchSlides remembers the folder a
 Do this to learn ChurchSlides without touching your church's slides.
 
 1. In the small window, click **Create sample Library...**.
-2. Go to your Documents folder, make a new folder there and select it. It must be empty.
+2. Go to your Documents folder, make a new folder there and select it. It must be empty, or the sample gets mixed with the files in it.
 3. Click "Select Folder". ChurchSlides fills the folder and opens Home with "Sunday Service".
 4. Do the [Quick start](quick-start.md) lessons.
 
@@ -41,7 +41,7 @@ The slides go to the first display that isn't the main one. That's usually the p
 
 1. On Home, click **Settings**.
 2. Click the **This computer** tab.
-3. In the **Output display** list, choose the projector.
+3. In the **Output display** list, choose the projector. The line that ends in "(main)" is your main display.
 4. Click **Save**. The slides move there at once.
 
 ## Tips

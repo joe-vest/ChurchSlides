@@ -249,3 +249,4 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Wait until Google Drive has finished" before and after anything that changes files in the Library by hand. "Move it to your Desktop" rather than "delete it".
 - "The folder that has "shows", "services" and "templates" in it" for how to recognize a Library folder.
 - "Right-click the file ▸ "Open with" ▸ "Notepad"", then "close Notepad without saving", to see which Show a file is.
+- "The plain name" for the file ChurchSlides loads, "the second copy" for the one with "(1)" or "conflict" in its name.

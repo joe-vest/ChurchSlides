@@ -36,7 +36,7 @@ Both computers show the same Shows, Services and Templates. What you save on one
 1. On the computer you're leaving, click **Save** in every window you worked in.
 2. Wait until Google Drive has finished, before you turn the computer off.
 3. On the other computer, wait until Google Drive has finished there.
-4. On Home, choose the Service and click **Check**. It names any Show, picture or font that isn't on this computer.
+4. On Home, choose the Service and click **Check**. It names any Show, picture or font that isn't on this computer. A warning you hide there is hidden on the other computer too.
 
 ## Tips
 
