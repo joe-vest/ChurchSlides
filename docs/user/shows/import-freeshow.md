@@ -39,6 +39,8 @@ The Shows are in the Catalog, saved at once. They have the look of their Categor
 |---|---|
 | The words on the slides | The same words, with no fonts, sizes or colors |
 | The order of the slides | The same order. A chorus used twice becomes two slides. |
+| Several text boxes on one slide | All their words in one Text Box |
+| Several layouts of one show | Only the layout last chosen in FreeShow |
 | Names such as "Verse" and "Chorus" | Slide titles, numbered if there are several different ones |
 | Colors you chose for those names | The nearest [title color](../reference/slide-title-colors.md) |
 | Slides turned off | Slides marked ["Skipped"](skip-slides-by-default.md) |
@@ -50,11 +52,12 @@ Backgrounds, pictures, audio and timers don't come over. [Give the Category a Te
 ## Tips
 
 - Import songs and other slides as separate batches, so each has the right Kind.
-- Import one or two shows first, open them, and look at the result.
+- Import one or two shows first. Click **Close**, then open them from the Catalog to see the result.
 - **Import** takes every ticked show, also those the **FreeShow category** list hides. The number by **Untick all** says how many are ticked.
 
 ## If something goes wrong
 
 - *The list is empty.* You chose the wrong folder. Choose the one that has "Shows" in it.
 - *A show can't be ticked.* The **Note** column says why. "Already in the Catalog" means that a Show has the same title, so to import it again, [rename or delete](manage-shows.md) that one first. "No slides" and "Can't be read" mean that there's nothing to import.
+- *The line at the bottom says "skipped".* Two of the ticked shows have the same title, and only the first came over. Rename the other one in FreeShow, then choose the folder again.
 - *Words don't fit on the slide.* FreeShow may have used smaller text. [Split the slide](text-too-long.md), or change the size in the [Template](../templates/create-template.md).

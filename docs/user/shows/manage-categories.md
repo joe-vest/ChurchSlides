@@ -46,5 +46,5 @@ Placeholders that asked for a deleted Category offer Shows from every Category. 
 
 - *Delete is gray.* You clicked the Scripture Category, which is built in.
 - *"There is already a Category called …"* Two Categories can't have the same name. Capitals make no difference.
-- *"Close the Show Editor for … first."* A Show in the Category is open. Close its window, then delete the Category.
+- *"Close the Show Editor for … first."* A Show in the Category is open. Click **Close** in the Categories window, close the Show Editor, then come back and delete the Category.
 - *A Show doesn't change with the Category's Template.* It has its own **Default Template** on the **Details** tab, or the words have [their own formatting](edit-slide-text.md#take-formatting-off-again).

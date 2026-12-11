@@ -1,6 +1,6 @@
 ---
 id: text-too-long
-title: When text doesn't fit
+title: Make text fit on a slide
 summary: What the overflow mark means and how to make the words fit on the slide.
 type: task
 index: ["overflow: in the Show Editor", "text: too long for the slide", "red frame", "⚠ on a slide", "slide: splitting in two", "verse: splitting over two slides", "words: too many on a slide", "A box on this slide has a problem", "Text overflows its box: in the Show Editor"]
@@ -9,6 +9,11 @@ covers: [SLD-028]
 ---
 
 Each Text Box has a fixed size, and ChurchSlides doesn't shrink the words to fit. If there are too many, the box gets a red frame with "Text overflows its box", and the slide gets a red "⚠" in the list. The best fix is to put half of the words on a second slide, because they stay easy to read.
+
+## Before you start
+
+- Open the Show: on [Home](../screens/home.md), click **Catalog**, [find the Show](find-show.md) and double-click it. Your changes then count in every Service that uses it.
+- To change the slides for one Sunday only, [open the Show from the Service](../prepare/edit-show-in-service.md) instead.
 
 ## Steps
 

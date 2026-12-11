@@ -67,15 +67,15 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `prepare/fill-in-variables` | W5 | reviewed |  |
 | `prepare/add-scripture-reading` | W5 | reviewed | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
 | `prepare/save-service-template` | W5 | reviewed |  |
-| `shows/find-show` | W6a | drafted |  |
-| `shows/create-show` | W6a | drafted |  |
-| `shows/new-show-from-text` | W6a | drafted |  |
-| `shows/import-freeshow` | W6a | drafted | Try the steps on a real FreeShow folder (below). |
-| `shows/manage-shows` | W6a | drafted |  |
-| `shows/manage-categories` | W6a | drafted |  |
-| `shows/arrange-slides` | W6a | drafted |  |
-| `shows/edit-slide-text` | W6a | drafted |  |
-| `shows/text-too-long` | W6a | drafted |  |
+| `shows/find-show` | W6a | reviewed |  |
+| `shows/create-show` | W6a | reviewed |  |
+| `shows/new-show-from-text` | W6a | reviewed |  |
+| `shows/import-freeshow` | W6a | reviewed | Try the steps on a real FreeShow folder (below). |
+| `shows/manage-shows` | W6a | reviewed |  |
+| `shows/manage-categories` | W6a | reviewed |  |
+| `shows/arrange-slides` | W6a | reviewed | A click on a slide in the list moves the keyboard to the words, so Ctrl+↑ and Ctrl+↓ need a second click. The tip says so; `keyboard` says only "Click the list first". If the app is fixed, shorten the tip. |
+| `shows/edit-slide-text` | W6a | reviewed |  |
+| `shows/text-too-long` | W6a | reviewed | Renamed "Make text fit on a slide": a task title starts with a verb. |
 | `shows/text-boxes` | W6b | skeleton |  |
 | `shows/slide-pictures` | W6b | skeleton |  |
 | `shows/slide-background` | W6b | skeleton |  |
@@ -175,6 +175,7 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W6a review (2026-12-11): the windows opened from the Catalog (Categories, New Show from text, Import from FreeShow) block every other window until they're closed, so a step that needs the Show Editor must first close them (W9a `categories`).
 - W6a (2026-12-11): facts for later batches. A copied slide keeps its title, title color, "Skipped" mark and Actions (auto-advance too), but has no Cue (W6b, W7). An imported FreeShow show gets its FreeShow category as a Tag, and slides turned off there are "Skipped" (W6b `song-details`, `skip-slides-by-default`). Changing the Kind leaves **Copyright placement** as it was (W6b `song-details`). Deleting a Category moves its Catalog Shows, but not a Service's own copies: those get the Library's Template (W6c `choose-template`).
 - W6a: labels made in code and missing from `UI-LABELS.md`, so in quotes or plain text: the Catalog's column names "Last used" and "Times used", the marks "in lyrics" and "CCLI number", "Automatic" in **Title color**, and the lists that start with "Align", "Vertical" and "Spacing" in the Show Editor. W9a `catalog` and `show-editor` need them.
 

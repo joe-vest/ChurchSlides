@@ -37,7 +37,7 @@ The Show is in the Catalog, with a Slide title on each slide that had one. Look 
 | A line such as "Verse 1", "Chorus" or "Bridge" at the start of a verse | The Slide title. It isn't shown to the congregation. |
 | Any words in square brackets on their own line, such as "[Last time]" | A new slide with that Slide title |
 | A verse with no title | The Slide title of the slide before it |
-| One line at the top, before the first titled verse | The **Title** of the Show |
+| One line at the top, then an empty line, then a verse with a title | The **Title** of the Show |
 | The lines at the end of SongSelect's text, from "CCLI Song #" on | Authors, copyright and CCLI number, on the **Details** tab |
 
 Nothing is repeated for you. If the text has "Chorus" a second time without its words, that slide is empty and **Preview** says "(no text)". Paste the words there too, or delete the line and [duplicate the slide](arrange-slides.md) later.

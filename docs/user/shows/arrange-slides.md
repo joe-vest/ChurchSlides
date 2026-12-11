@@ -39,7 +39,7 @@ The *Slide title* tells you where you are while presenting. It's on Home, in the
 
 ## Tips
 
-- To move a slide one place at a time, click **▲** or **▼** below the list. With the keyboard, press <kbd>Ctrl</kbd>+<kbd>↑</kbd> or <kbd>Ctrl</kbd>+<kbd>↓</kbd>.
+- To move a slide one place at a time, click **▲** or **▼** below the list. With the keyboard, click the slide in the list a second time, then press <kbd>Ctrl</kbd>+<kbd>↑</kbd> or <kbd>Ctrl</kbd>+<kbd>↓</kbd>. After the first click, the keys work in the words.
 - Correct the words of a chorus before you duplicate it. The copies aren't linked, so later you must correct each one.
 - To leave out a verse now and then, don't delete it. [Skip it in that Service](../prepare/skip-slides-in-service.md).
 
