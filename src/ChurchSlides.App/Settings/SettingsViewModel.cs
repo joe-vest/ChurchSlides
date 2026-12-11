@@ -554,12 +554,7 @@ public sealed class SettingsViewModel : ObservableObject
     private void RefreshTemplateChoices()
     {
         var current = defaultTemplate is null ? snapshot.Settings.DefaultTemplateId : defaultTemplate.Value;
-        var choices = new List<EditorChoice<Id<Template>?>> { new(null, BuiltInName) };
-        choices.AddRange(loaded.TemplateSet.Templates.Values
-            .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(t => new EditorChoice<Id<Template>?>(t.Id, t.Name)));
-        if (current is { } id && choices.All(c => c.Value != id))
-            choices.Add(new(id, $"Missing Template ({BuiltInName} is used)"));
+        var choices = TemplateChoiceList.Build(BuiltInName, loaded.Templates, current, BuiltInName);
         TemplateChoices = choices;
         defaultTemplate = choices.First(c => c.Value == current);
         OnPropertyChanged(nameof(DefaultTemplate));

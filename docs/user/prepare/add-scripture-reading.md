@@ -52,7 +52,7 @@ Type a name in the **Label** box, such as "Old Testament reading", and leave **R
 
 ## If something goes wrong
 
-- *There's red text under the reference.* It says what's wrong, such as a book that this Bible doesn't have. *The old slides stay* until the reference is right, so correct it before you save.
+- *There's red text under the reference.* It says what's wrong, such as a book that this Bible doesn't have. *The old slides stay* until the reference is right, so correct it before you save. **Check** on Home warns you if you forget.
 - *The reading says "Not generated".* It has no slides, because the reference couldn't be read. Click the reading and correct it.
 - *"Import a Bible in Settings ▸ Bibles."* The Library has no Bible yet. [Import one](../scripture/import-bible.md).
 - *"The Bible isn't in this Library."* Choose another one under **Bible**.

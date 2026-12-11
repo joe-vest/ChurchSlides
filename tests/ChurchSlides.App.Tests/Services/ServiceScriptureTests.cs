@@ -176,6 +176,26 @@ public sealed class ServiceScriptureTests : IDisposable
     }
 
     [Fact]
+    public void TPL_014_a_deleted_Template_shows_as_missing_until_the_default_is_chosen()
+    {
+        var vm = Generated();
+        vm.Scripture.Template = vm.Scripture.TemplateChoices.Single(c => c.Name == "Plain");
+        var plain = vm.Scripture.Template!.Value!.Value;
+        Assert.DoesNotContain(vm.Scripture.TemplateChoices, c => c.Name.StartsWith("Missing", StringComparison.Ordinal));
+
+        h.Loaded.Remove(plain);
+
+        Assert.Equal($"Missing Template ({ScripturePanelViewModel.CategoryDefault} is used)", vm.Scripture.TemplateChoices[^1].Name);
+        Assert.Equal(plain, vm.Scripture.Template!.Value);
+
+        vm.Scripture.Template = vm.Scripture.TemplateChoices[0];
+
+        Assert.Null(Reading(vm).Scripture.TemplateId);
+        Assert.Null(Reading(vm).Generated!.DefaultTemplateId);
+        Assert.DoesNotContain(vm.Scripture.TemplateChoices, c => c.Name.StartsWith("Missing", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void SCR_012_regenerating_edited_slides_asks_first_and_Cancel_keeps_the_old_value()
     {
         var vm = Generated();

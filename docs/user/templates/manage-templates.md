@@ -44,6 +44,6 @@ Slides that use the Template aren't lost, but their look changes. They use [the 
 - *Rename and Delete are gray.* The Template is open in the Template Editor. Close that window first.
 - *The copy doesn't have your latest changes.* **Duplicate** copies the saved Template. In the Template Editor, click **Save** first, then duplicate it again.
 - *"There is already a Template called …"* Two Templates can't have the same name. Capitals make no difference.
-- *Check says "a Template it uses no longer exists".* The slides use the next Template in line. Choose one for the Show or slide that the warning names, or for its Category. If the list already shows the default, choose another Template, then the default again.
+- *Check says "a Template it uses no longer exists".* The slides use the next Template in line. Open the Show or slide that the warning names. Its Template list says "Missing Template". Choose another one, or the default at the top. If the list doesn't say that, look at the Show's Category, then at the Library's Template in **Settings**.
 - *"… was changed or deleted elsewhere."* Another computer changed the Template at the same time. The list now shows the latest, so try again.
 - *You deleted the wrong Template.* If the Library is in Google Drive, [get it back from the trash](../library/get-old-version-back.md). The slides then use it again.

@@ -55,4 +55,4 @@ This changes every Show that has no Template of its own and none from its Catego
 - *Some words keep their old font or color.* They have their own formatting. Select them and [click Clear formatting](../shows/edit-slide-text.md#take-formatting-off-again).
 - *A red label says that a box "is not in the Template".* The new Template has no box of that name, so the words are in its first box. Choose another Template, or [add a box with that name](create-template.md#add-another-box).
 - *Check says "no Template is set, so the plain one is used".* The slides are plain white on black. Choose a Template for the whole Library.
-- *The list in Categories or Settings says "Missing Template".* The Template was deleted, or hasn't arrived from Google Drive yet. Wait until Google Drive has finished, or choose another one.
+- *A list of Templates says "Missing Template".* The Template was deleted, or hasn't arrived from Google Drive yet. Wait until Google Drive has finished, or choose another one.

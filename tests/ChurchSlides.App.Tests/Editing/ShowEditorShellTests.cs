@@ -4,6 +4,7 @@ using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Check;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -334,6 +335,46 @@ public sealed class ShowEditorShellTests : IDisposable
 
         vm.Undo();
         Assert.Equal(TemplateNamed("Plain"), vm.CanvasModel.TemplateId);
+    });
+
+    [Fact]
+    public void TPL_014_a_deleted_Template_shows_as_missing_in_both_lists_until_the_default_is_chosen() => Sta.Run(() =>
+    {
+        Id<Template> showGone = Id<Template>.New(), slideGone = Id<Template>.New();
+        var song = OnDisk();
+        Assert.True(library.Shows.Save(song with
+        {
+            DefaultTemplateId = showGone,
+            Slides = song.Slides.SetItem(0, song.Slides[0] with { TemplateOverrideId = slideGone }),
+        }, library.Shows.Load(SongId)!.Stamp).Succeeded);
+        var vm = Open();
+        static bool IsMissing(EditorChoice<Id<Template>?> c) => c.Name.StartsWith("Missing Template", StringComparison.Ordinal);
+        bool Warns() => ServiceCheck.Run(CheckInput.For(new Service
+        {
+            Id = Id<Service>.New(),
+            Name = "Sunday",
+            Date = new(2026, 12, 6),
+            Items = [new ShowCopyItem { Id = Id<ServiceItem>.New(), LocalShow = vm.Show }],
+        }, LoadedLibrary.Load(library))).Any(w => w.Rule == CheckRules.Template);
+
+        Assert.Equal((showGone, "Missing Template (Hymns is used)"), (vm.SelectedDefaultTemplate.Value, vm.SelectedDefaultTemplate.Name));
+        Assert.Equal((slideGone, "Missing Template (Hymns is used)"), (vm.SelectedSlideTemplate.Value, vm.SelectedSlideTemplate.Name));
+        Assert.Equal(vm.SelectedSlideTemplate, vm.SlideTemplateChoices[^1]);
+        Assert.True(Warns());
+
+        vm.SlideIndex = 1; // a slide without its own Template has nothing missing
+        Assert.DoesNotContain(vm.SlideTemplateChoices, IsMissing);
+        Assert.Null(vm.SelectedSlideTemplate.Value);
+
+        vm.SlideIndex = 0;
+        vm.SelectedSlideTemplate = vm.SlideTemplateChoices[0];
+        Assert.Null(vm.CurrentSlide.TemplateOverrideId);
+        Assert.DoesNotContain(vm.SlideTemplateChoices, IsMissing);
+
+        vm.SelectedDefaultTemplate = vm.DefaultTemplateChoices[0];
+        Assert.Null(vm.Show.DefaultTemplateId);
+        Assert.DoesNotContain(vm.DefaultTemplateChoices, IsMissing);
+        Assert.False(Warns());
     });
 
     [Fact]

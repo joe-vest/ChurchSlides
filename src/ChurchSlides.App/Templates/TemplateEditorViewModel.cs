@@ -367,13 +367,23 @@ public sealed class TemplateEditorViewModel : ObservableObject
 
     // ---- Boxes (decisions 7, 8) ----
 
-    /// <summary>The Copyright box tick: marks the selected box, unmarking any other (CCLI-004); unticked leaves none.</summary>
+    /// <summary>
+    /// The Copyright box tick: marks the selected box, unmarking any other (CCLI-004); unticked leaves none. When slides
+    /// use the box, says how many first, because their words move (C11.2 decision 7).
+    /// </summary>
     public bool IsCopyrightBox
     {
         get => Box.IsCopyrightBox;
         set
         {
-            if (value != Box.IsCopyrightBox) Apply(TemplateEditing.SetCopyrightBox(Template, value ? Box.Name : null));
+            if (value == Box.IsCopyrightBox) return;
+            var edit = TemplateEditing.SetCopyrightBox(Template, value ? Box.Name : null);
+            if (edit.Succeeded && value && !ConfirmBoxUse(Box, "Use for copyright", "Their words will show in the first box."))
+            {
+                Refresh(); // the check box goes back
+                return;
+            }
+            Apply(edit);
         }
     }
 
@@ -396,7 +406,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
             return;
         }
         var sameName = string.Equals(box.Name, name.Trim(), StringComparison.OrdinalIgnoreCase); // boxes match ignoring case
-        if (!sameName && !ConfirmBoxUse(box, "Rename")) return;
+        if (!sameName && !ConfirmBoxUse(box, "Rename", BoxGone)) return;
         Apply(edit, name.Trim());
     }
 
@@ -417,21 +427,21 @@ public sealed class TemplateEditorViewModel : ObservableObject
             prompts.ShowError(edit.RefusedReason!);
             return;
         }
-        if (!ConfirmBoxUse(box, "Remove")) return;
+        if (!ConfirmBoxUse(box, "Remove", BoxGone)) return;
         var index = Math.Min(Template.Boxes.IndexOf(box), edit.Template.Boxes.Length - 1);
         Apply(edit, edit.Template.Boxes[index].Name);
     }
 
-    /// <summary>The decision 8 warning: "12 slides in 4 Shows use the box "verse". …"</summary>
-    public static string BoxUseWarning(string name, BoxUse use) =>
-        $"{Count(use.Slides, "slide")} in {Count(use.Shows, "Show")} {(use.Slides == 1 ? "uses" : "use")} the box \"{name}\". " +
-        "They will show in the first box and be flagged until a box has that name again.";
+    /// <summary>What renaming or removing a box does to the slides that use it.</summary>
+    private const string BoxGone = "They will show in the first box and be flagged until a box has that name again.";
 
-    private bool ConfirmBoxUse(TemplateBox box, string action)
+    /// <summary>The decision 8 warning: "12 slides in 4 Shows use the box "verse". …", ending in what happens to them.</summary>
+    private bool ConfirmBoxUse(TemplateBox box, string action, string outcome)
     {
         if (box.IsCopyrightBox) return true; // slides never place text in it (TPL-001)
         var use = operations.BoxUse(Template, box.Name);
-        return use.Slides == 0 || prompts.Confirm(BoxUseWarning(box.Name, use), action);
+        return use.Slides == 0 || prompts.Confirm(
+            $"{Count(use.Slides, "slide")} in {Count(use.Shows, "Show")} {(use.Slides == 1 ? "uses" : "use")} the box \"{box.Name}\". {outcome}", action);
     }
 
     private static string Count(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";

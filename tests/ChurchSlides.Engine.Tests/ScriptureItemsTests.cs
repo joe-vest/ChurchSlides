@@ -190,4 +190,27 @@ public sealed class ScriptureItemsTests : IDisposable
         var template = lib.Library.ServiceTemplates.LoadAll().Single().Result.Value!;
         Assert.All(template.Items.OfType<ScriptureItem>(), s => Assert.Null(s.Generated));
     }
+
+    // ---- What the pre-service check asks (C11.2 decision 5) ----
+
+    private ScriptureSpec Spec(string reference) => new() { Label = "", BibleId = bible.Bible.Id.ToString(), Reference = reference };
+
+    [Fact]
+    public void CHK_001_ReferenceErrors_tells_an_unreadable_reference_from_a_readable_one_and_opens_the_Bible_once()
+    {
+        var opened = 0;
+        var errors = ScriptureItems.ReferenceErrors(Sources with { OpenBible = _ => { opened++; return new BibleCacheResult(bible.Cache, null); } });
+
+        Assert.Equal(0, opened);
+        Assert.Null(errors(Spec("Testbook 1:1-2")));
+        Assert.NotNull(errors(Spec("Jhon 3:16")));
+        Assert.Equal(1, opened);
+    }
+
+    [Fact]
+    public void CHK_001_ReferenceErrors_doesnt_blame_the_reference_for_a_Bible_that_cant_be_opened()
+    {
+        Assert.Null(ScriptureItems.ReferenceErrors(Sources with { OpenBible = _ => new BibleCacheResult(null, BibleCache.NotArrived) })(Spec("Jhon 3:16")));
+        Assert.Null(ScriptureItems.ReferenceErrors(Sources with { FindBible = _ => null })(Spec("Jhon 3:16")));
+    }
 }

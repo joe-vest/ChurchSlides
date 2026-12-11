@@ -520,6 +520,7 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Edit the catalog song
 - Make a copy for this Service only
 - Auto-advance
+- Use for copyright
 
 ## Glossary terms
 

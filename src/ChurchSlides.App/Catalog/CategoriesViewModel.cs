@@ -100,10 +100,7 @@ public sealed class CategoriesViewModel : ObservableObject
     {
         var set = loaded.TemplateSet;
         var libraryDefault = set.LibraryDefault is { } id && set.Templates.TryGetValue(id, out var t) ? t.Name : SettingsViewModel.BuiltInName;
-        var choices = new List<EditorChoice<Id<Template>?>> { new(null, $"None (the Library default: {libraryDefault})") };
-        choices.AddRange(loaded.Templates.Select(template => new EditorChoice<Id<Template>?>(template.Id, template.Name)));
-        if (Selected?.DefaultTemplateId is { } missing && choices.All(c => c.Value != missing))
-            choices.Add(new(missing, $"Missing Template ({libraryDefault} is used)"));
+        var choices = TemplateChoiceList.Build($"None (the Library default: {libraryDefault})", loaded.Templates, Selected?.DefaultTemplateId, libraryDefault);
         if (!choices.SequenceEqual(TemplateChoices)) TemplateChoices = choices;
         OnPropertyChanged(nameof(SelectedTemplate));
         OnPropertyChanged(nameof(CanChooseTemplate));

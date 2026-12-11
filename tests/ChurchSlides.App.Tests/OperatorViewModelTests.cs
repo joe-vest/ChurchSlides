@@ -10,6 +10,7 @@ using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Audio;
 using ChurchSlides.Engine.Check;
+using ChurchSlides.Engine.Scripture;
 using ChurchSlides.Engine.Tests;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
@@ -909,6 +910,28 @@ public sealed class OperatorViewModelTests : IDisposable
 
         Assert.True(vm.IsLive);
         Assert.False(vm.IsCheckOpen);
+    });
+
+    [Fact]
+    public void CHK_001_a_reading_whose_new_reference_cant_be_read_is_listed_while_it_shows_the_old_slides() => WithViewModel((vm, composition) =>
+    {
+        var sources = composition.ScriptureEditing().Sources();
+        void Type(string reference)
+        {
+            var service = State(composition).Service;
+            composition.ApplySavedService(service with
+            {
+                Items = [.. service.Items.Select(i => i is ScriptureItem s ? ScriptureItems.SetReference(s, reference, sources).Item : i)],
+            });
+            vm.Check.Run();
+        }
+        bool Listed() => vm.Check.Rows.Any(r => r.Warning.Rule == CheckRules.ScriptureReference);
+
+        Type("Rom 8:28-30");
+        Assert.False(Listed());
+
+        Type("Jhon 3:16");
+        Assert.True(Listed());
     });
 
     [Fact]

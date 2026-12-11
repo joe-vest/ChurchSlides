@@ -49,11 +49,11 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] New Service from **Sunday Morning**: Placeholders fill through the locked search, **New Show for this Service** fills one with a blank Show, Clear to Placeholder works (SVC-030..036).
 - [ ] Variables tab: fill preacher and sermon title, a Long text value with line breaks; the slides show them (VAR-007..010).
 - [ ] Edit slides… on a song makes it "For this Service only"; the Catalog's Show is unchanged (AS-06).
-- [ ] Scripture: fill "Scripture reading" with `Rom 8:28-39`: slides split to fit, labelled with their verses; change the reference: it warns before replacing hand edits (SCR-017..021).
+- [ ] Scripture: fill "Scripture reading" with `Rom 8:28-39`: slides split to fit, labelled with their verses; change the reference: it warns before replacing hand edits (SCR-017..021). Type `Jhon 3:16` and save: the old slides stay and **Check** names the reading (CHK-001).
 - [ ] Save as Service Template, then a new Service from it.
 
 **Templates and Settings (TPL, LIB)**
-- [ ] Template Editor: change a box's position, font, shadow and outline (SLD-025, SLD-025a); every slide using it changes on its next display; a box moved on a slide keeps its place (AS-05). A font not installed shows "⚠ Not installed on this computer".
+- [ ] Template Editor: change a box's position, font, shadow and outline (SLD-025, SLD-025a); every slide using it changes on its next display; a box moved on a slide keeps its place (AS-05). Selecting **Copyright box** for a box slides use asks first, and Cancel clears the check box again (CCLI-004). A font not installed shows "⚠ Not installed on this computer".
 - [ ] Settings ▸ Library: canvas aspect, logo, copyright format, Standard fonts (font menus list them first), CCLI report CSV. Settings ▸ Variables, Timers, Bibles (Import…). Settings ▸ This computer: Output display, phone remote.
 - [ ] Settings ▸ Library ▸ Unused media **Clean up…**: lists only unused files; moving one puts it in the Recycle Bin (LIB-012).
 

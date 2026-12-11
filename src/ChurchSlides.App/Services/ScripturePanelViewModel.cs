@@ -82,12 +82,9 @@ public sealed class ScripturePanelViewModel : ObservableObject
         }
     }
 
-    /// <summary>"Scripture Category default", then the Library's Templates by name (TPL-010).</summary>
+    /// <summary>"Scripture Category default", then the Library's Templates by name (TPL-010); a deleted one is kept last (TPL-014).</summary>
     public IReadOnlyList<EditorChoice<Id<Template>?>> TemplateChoices =>
-    [
-        new(null, CategoryDefault),
-        .. library.Templates.Select(t => new EditorChoice<Id<Template>?>(t.Id, t.Name)),
-    ];
+        TemplateChoiceList.Build(CategoryDefault, library.Templates, item?.Scripture.TemplateId, CategoryDefault);
 
     public EditorChoice<Id<Template>?>? Template
     {

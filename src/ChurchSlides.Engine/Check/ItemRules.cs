@@ -31,8 +31,9 @@ internal sealed class MissingShowRule : ICheckRule
 }
 
 /// <summary>
-/// Scripture Items with a reference (CHK-001, C7.2 decision 11): a Bible no longer in the Library, and slides that
-/// couldn't be made. Empty references are the Placeholder rule's.
+/// Scripture Items with a reference (CHK-001, C7.2 decision 11): a Bible no longer in the Library, slides that couldn't
+/// be made, and slides kept from an earlier reference because the one typed since can't be read (C11.2 decision 5).
+/// Empty references are the Placeholder rule's.
 /// </summary>
 internal sealed class ScriptureRule : ICheckRule
 {
@@ -42,12 +43,16 @@ internal sealed class ScriptureRule : ICheckRule
         {
             if (context.Service.Items[n] is not ScriptureItem item || string.IsNullOrWhiteSpace(item.Scripture.Reference)) continue;
 
-            if (!context.Input.BibleExists(item.Scripture.BibleId))
+            var bibleExists = context.Input.BibleExists(item.Scripture.BibleId);
+            if (!bibleExists)
                 yield return new CheckWarning(CheckRules.ScriptureBible, item.Id.ToString(),
                     $"{context.ItemName(n)}: the Bible isn't in this Library, so the slides can't be regenerated.", item.Id);
             if (item.Generated is null)
                 yield return new CheckWarning(CheckRules.ScriptureSlides, item.Id.ToString(),
                     $"{context.ItemName(n)}: no slides (the reference couldn't be read).", item.Id);
+            else if (bibleExists && context.Input.ReferenceError(item.Scripture) is not null)
+                yield return new CheckWarning(CheckRules.ScriptureReference, item.Id.ToString(),
+                    $"{context.ItemName(n)}: the reference couldn't be read, so the slides are from an earlier one.", item.Id);
         }
     }
 }

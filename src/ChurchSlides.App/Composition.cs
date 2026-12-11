@@ -294,9 +294,10 @@ public sealed class Composition : IDisposable
     /// The Service Editor's Scripture panel (C7.2b): the Library's Bibles read through this computer's cache, fitted with
     /// the check's measure, and this computer's last chosen Bible (decision 14).
     /// </summary>
-    public Services.ScriptureEditing ScriptureEditing() => new(
-        () => ScriptureSources.For(Loaded, Library.Layout, paths.BibleCacheFolder, SlideMeasure.Overflowing(Loaded.Settings.Canvas)),
-        new LocalSettingsStore(paths));
+    public Services.ScriptureEditing ScriptureEditing() => new(BibleSources, new LocalSettingsStore(paths));
+
+    private ScriptureSources BibleSources() =>
+        ScriptureSources.For(Loaded, Library.Layout, paths.BibleCacheFolder, SlideMeasure.Overflowing(Loaded.Settings.Canvas));
 
     /// <summary>The cache folder Bibles are indexed into on import (SCR-005).</summary>
     public string BibleCacheFolder => paths.BibleCacheFolder;
@@ -378,7 +379,7 @@ public sealed class Composition : IDisposable
     /// What the pre-service check reads for the open Service (C6.2 decision 1): overflow measured by
     /// <see cref="TextLayout"/> at 1080 lines (SLD-028), media looked up in the Library folder (LIB-011), the monitor's
     /// problems (LIB-009), whether the Output is full screen on a second display (LIVE-002) and whether a font is installed
-    /// here (SLD-021d). Null with no Service open.
+    /// here (SLD-021d), and Scripture references read in their Bible (C11.2 decision 5). Null with no Service open.
     /// Measuring runs on this thread.
     /// </summary>
     public CheckInput? PreServiceCheckInput()
@@ -393,6 +394,7 @@ public sealed class Composition : IDisposable
             LibraryProblems = Library.Monitor.Problems,
             OutputFullScreen = Placement.FullScreen,
             FontInstalled = InstalledFonts.Contains,
+            ReferenceError = ScriptureItems.ReferenceErrors(BibleSources()),
         };
     }
 

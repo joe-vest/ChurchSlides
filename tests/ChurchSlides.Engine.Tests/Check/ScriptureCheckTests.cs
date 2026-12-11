@@ -54,4 +54,28 @@ public class ScriptureCheckTests
         Assert.Empty(Run(With(Scripture("Rom 8:28-39", Presentation(10, 1))), CheckRules.ScriptureBible));
         Assert.Empty(Run(With(Scripture("Rom 8:28-39", Presentation(10, 1))), CheckRules.ScriptureSlides));
     }
+
+    // ---- A reference that can't be read while the old slides stay (C11.2 decision 5) ----
+
+    [Fact]
+    public void CHK_001_an_unreadable_reference_that_kept_its_old_slides_is_reported()
+    {
+        var item = Scripture("Jhon 3:16", Presentation(10, 1) with { Title = "Romans 8:28–39" });
+
+        var w = Assert.Single(Run(With(item) with { ReferenceError = _ => "No book called 'Jhon'." }, CheckRules.ScriptureReference));
+
+        Assert.Equal("1. Romans 8:28–39: the reference couldn't be read, so the slides are from an earlier one.", w.Message);
+        Assert.Equal(I<ServiceItem>(100), w.ItemId);
+    }
+
+    [Fact]
+    public void CHK_001_the_reference_is_only_read_with_its_Bible_there_and_slides_to_be_wrong()
+    {
+        var asked = 0;
+        CheckInput Counting(CheckInput input) => input with { ReferenceError = _ => { asked++; return "No book called 'Jhon'."; } };
+
+        Assert.Equal([CheckRules.ScriptureBible], Run(Counting(With(Scripture("Jhon 3:16", Presentation(10, 1)), bibleExists: false))).Select(w => w.Rule));
+        Assert.Equal([CheckRules.ScriptureSlides], Run(Counting(With(Scripture("Jhon 3:16")))).Select(w => w.Rule));
+        Assert.Equal(0, asked);
+    }
 }

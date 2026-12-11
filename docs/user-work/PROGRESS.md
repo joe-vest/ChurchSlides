@@ -65,7 +65,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `prepare/skip-slides-in-service` | W5 | reviewed |  |
 | `prepare/edit-show-in-service` | W5 | reviewed | |
 | `prepare/fill-in-variables` | W5 | reviewed |  |
-| `prepare/add-scripture-reading` | W5 | reviewed | A reference that can't be read keeps the old slides, and **Check** doesn't warn about it (`ScriptureRule` looks only for a reading with no slides). The page warns about it. If the app is fixed, shorten that line. |
+| `prepare/add-scripture-reading` | W5 | reviewed | |
 | `prepare/save-service-template` | W5 | reviewed |  |
 | `shows/find-show` | W6a | reviewed |  |
 | `shows/create-show` | W6a | reviewed |  |
@@ -86,11 +86,11 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `shows/auto-advance` | W6b | reviewed |  |
 | `shows/fonts` | W6b | reviewed |  |
 | `templates/create-template` | W6c | reviewed |  |
-| `templates/copyright-box` | W6c | reviewed | Selecting **Copyright box** for a box that slides use doesn't ask first, as **Rename…** and **Remove** do: their words move to the first box. The page has the reader add a new box for it. |
+| `templates/copyright-box` | W6c | reviewed | |
 | `templates/shadow-outline` | W6c | reviewed |  |
 | `templates/template-pictures` | W6c | reviewed |  |
 | `templates/choose-template` | W6c | reviewed |  |
-| `templates/manage-templates` | W6c | reviewed | After a Show's or slide's Template is deleted, the list shows the default but the old choice stays in the file, so **Check** keeps warning. The page says to choose another Template, then the default again. If the app is fixed, shorten that line. |
+| `templates/manage-templates` | W6c | reviewed | |
 | `audio/add-audio` | W7 | reviewed | Try the steps with a real MP3 (below). The **Audio** tab looks for a missing file only when the Show Editor opens, or when a file with another name is chosen, so "Audio file missing" stays after the file arrives. The page says to open the Show Editor again. If the app is fixed, shorten that line. |
 | `audio/tap-cues` | W7 | reviewed | Try the steps with a real MP3 (below). There's no button that clears every Cue at once, so "Start over" clears them one by one. If the app gets one, shorten it. |
 | `audio/adjust-cues` | W7 | reviewed |  |
@@ -128,7 +128,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `reference/keyboard` | W2 | owner-checked |  |
 | `reference/tokens` | W9b | skeleton |  |
 | `reference/triggers-and-commands` | W9b | skeleton |  |
-| `reference/check-warnings` | W9b | skeleton |  |
+| `reference/check-warnings` | W9b | skeleton | Include the warning added in C11.2b: "…: the reference couldn't be read, so the slides are from an earlier one." |
 | `reference/scripture-references` | W9b | skeleton |  |
 | `reference/settings-list` | W9b | skeleton |  |
 | `reference/file-locations` | W9b | skeleton |  |

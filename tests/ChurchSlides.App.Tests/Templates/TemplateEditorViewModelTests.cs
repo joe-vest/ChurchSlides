@@ -1,3 +1,5 @@
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Templates;
 using ChurchSlides.Domain;
@@ -177,6 +179,45 @@ public sealed class TemplateEditorViewModelTests : IDisposable
         vm.RemoveBox();
         Assert.Equal(["Body", "Copyright"], vm.Boxes.Select(b => b.Name));
         Assert.Contains(TemplateEditing.LastContentBoxReason, h.EditorPrompts.Errors);
+    });
+
+    [Fact]
+    public void CCLI_004_the_copyright_box_tick_asks_with_the_count_when_slides_use_the_box() => Run("Hymns", vm =>
+    {
+        vm.AddBox(); // so "Body" isn't the last box for words
+        vm.SelectedBoxIndex = 0;
+        var before = vm.Template;
+        var checkBox = new CheckBox { DataContext = vm };
+        checkBox.SetBinding(ToggleButton.IsCheckedProperty, nameof(vm.IsCopyrightBox));
+
+        h.EditorPrompts.Confirms.Enqueue(false);
+        checkBox.IsChecked = true;
+
+        var use = h.Operations.BoxUse(vm.Template, "Body");
+        Assert.True(use.Slides > 0);
+        Assert.Equal($"{use.Slides} slides in {use.Shows} Shows use the box \"Body\". Their words will show in the first box.",
+            Assert.Single(h.EditorPrompts.Confirmations));
+        Assert.Same(before, vm.Template);
+        Assert.False(vm.IsCopyrightBox);
+        Assert.False(checkBox.IsChecked); // it goes back
+
+        h.EditorPrompts.Confirms.Enqueue(true);
+        checkBox.IsChecked = true;
+        Assert.Equal("Body", vm.Template.Boxes.Single(b => b.IsCopyrightBox).Name);
+
+        checkBox.IsChecked = false; // clearing it never asks
+        Assert.DoesNotContain(vm.Template.Boxes, b => b.IsCopyrightBox);
+        Assert.Equal(2, h.EditorPrompts.Confirmations.Count);
+    });
+
+    [Fact]
+    public void CCLI_004_the_last_box_for_words_is_refused_before_any_question() => Run("Hymns", vm =>
+    {
+        vm.IsCopyrightBox = true;
+
+        Assert.Empty(h.EditorPrompts.Confirmations);
+        Assert.Contains(TemplateEditing.LastContentBoxReason, h.EditorPrompts.Errors);
+        Assert.False(vm.IsCopyrightBox);
     });
 
     [Fact]

@@ -615,7 +615,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         ChangeDetails(SkipRules.SetSkippedByDefault(Show, Show.Slides[index].Id, skipped).Value);
     }
 
-    /// <summary>The slide Template drop-down: "Show default (…)" first, then every Template by name (decision 15).</summary>
+    /// <summary>The slide Template drop-down: "Show default (…)" first, then every Template by name (decision 15); a deleted one is kept last (TPL-014).</summary>
     public IReadOnlyList<EditorChoice<Id<Template>?>> SlideTemplateChoices => slideTemplateChoices;
 
     /// <summary>TPL-010: the current slide's override. Boxes stay bound by name; any the Template lacks are flagged (TPL-027).</summary>
@@ -749,7 +749,7 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     public bool CategoryMissing => SelectedCategory is null;
 
-    /// <summary>"Category's default (…)" first, then every Template by name (SHOW-005).</summary>
+    /// <summary>"Category's default (…)" first, then every Template by name (SHOW-005); a deleted one is kept last (TPL-014).</summary>
     public IReadOnlyList<EditorChoice<Id<Template>?>> DefaultTemplateChoices => defaultTemplateChoices;
 
     public EditorChoice<Id<Template>?> SelectedDefaultTemplate
@@ -858,7 +858,7 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>The choice for an Id; a deleted Template falls back to the first ("default") entry, as resolution does.</summary>
+    /// <summary>The choice for an Id; a deleted Template has its own "Missing Template" entry (TPL-014).</summary>
     private static EditorChoice<Id<Template>?> Pick(IReadOnlyList<EditorChoice<Id<Template>?>> choices, Id<Template>? id) =>
         choices.FirstOrDefault(c => c.Value == id) ?? choices[0];
 
@@ -1173,11 +1173,12 @@ public sealed class ShowEditorViewModel : ObservableObject
     {
         var templates = library.TemplateSet.Templates.Values.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         string NameOf(Show show) => TemplateResolver.Resolve(NoSlide, show, library.TemplateSet).Template.Name;
-        List<EditorChoice<Id<Template>?>> With(string first) =>
-            [new(null, first), .. templates.Select(t => new EditorChoice<Id<Template>?>(t.Id, t.Name))];
+        string categoryDefault = NameOf(Show with { DefaultTemplateId = null }), showDefault = NameOf(Show);
 
-        Update(ref defaultTemplateChoices, With($"Category's default ({NameOf(Show with { DefaultTemplateId = null })})"), nameof(DefaultTemplateChoices));
-        Update(ref slideTemplateChoices, With($"Show default ({NameOf(Show)})"), nameof(SlideTemplateChoices));
+        Update(ref defaultTemplateChoices, TemplateChoiceList.Build($"Category's default ({categoryDefault})", templates, Show.DefaultTemplateId, categoryDefault),
+            nameof(DefaultTemplateChoices));
+        Update(ref slideTemplateChoices, TemplateChoiceList.Build($"Show default ({showDefault})", templates, CurrentSlide.TemplateOverrideId, showDefault),
+            nameof(SlideTemplateChoices));
         Update(ref categoryChoices, [.. library.Categories.Select(c => new EditorChoice<Id<Category>>(c.Id, c.Name))], nameof(CategoryChoices));
     }
 

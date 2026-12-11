@@ -40,7 +40,7 @@ public static partial class KitFiles
         ("Phone Remote", "Phone Remote"), ("Phone Remote", "Scan with each phone once."),
         ("Prompts and questions", "OK"), ("Prompts and questions", "Cancel"), ("Prompts and questions", "Save"), ("Prompts and questions", "Discard"),
         ("Prompts and questions", "Reload"), ("Prompts and questions", "Save as copy"), ("Prompts and questions", "Create"), ("Prompts and questions", "Close"),
-        ("Prompts and questions", "Edit the catalog song"), ("Prompts and questions", "Make a copy for this Service only"), ("Prompts and questions", "Auto-advance"),
+        ("Prompts and questions", "Edit the catalog song"), ("Prompts and questions", "Make a copy for this Service only"), ("Prompts and questions", "Auto-advance"), ("Prompts and questions", "Use for copyright"),
     ];
 
     [GeneratedRegex(@"\s+")]

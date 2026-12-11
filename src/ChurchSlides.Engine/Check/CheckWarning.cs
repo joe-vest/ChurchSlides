@@ -21,6 +21,7 @@ public static class CheckRules
     public const string MissingShow = "missing-show";
     public const string ScriptureBible = "scripture-bible";
     public const string ScriptureSlides = "scripture-slides";
+    public const string ScriptureReference = "scripture-reference";
     public const string Variable = "variable";
     public const string MissingMedia = "missing-media";
     public const string SongDetails = "song-details";
@@ -60,6 +61,9 @@ public sealed record CheckInput
 
     /// <summary>Whether a Scripture Item's Bible (its <c>BibleId</c> text) is in the Library.</summary>
     public Func<string, bool> BibleExists { get; init; } = _ => true;
+
+    /// <summary>Why a Scripture Item's reference can't be read in its Bible, or null (C11.2 decision 5).</summary>
+    public Func<ScriptureSpec, string?> ReferenceError { get; init; } = _ => null;
     public IReadOnlyList<LibraryProblem> LibraryProblems { get; init; } = [];
     public bool OutputFullScreen { get; init; } = true;
 

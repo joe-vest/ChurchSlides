@@ -190,7 +190,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | CCLI-001 | MUST | done |  |
 | CCLI-002 | MUST | done | No test named for it. |
 | CCLI-003 | MUST | done |  |
-| CCLI-004 | MUST | done |  |
+| CCLI-004 | MUST | done | Marking a box that slides use asks first (C11.2b) |
 | CCLI-005 | MUST | done | No test named for it. |
 | CCLI-010 | MUST | done |  |
 | CCLI-011 | MUST | done |  |
@@ -263,7 +263,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SCR-020 | MUST | done |  |
 | SCR-021 | MUST | done |  |
 | SCR-022 | MUST | done |  |
-| CHK-001 | MUST | done |  |
+| CHK-001 | MUST | done | Also an unreadable reference whose old slides stay (C11.2b) |
 | CHK-002 | MUST | done |  |
 | CHK-003 | SHOULD | done |  |
 | CHK-004 | SHOULD | done |  |
@@ -286,7 +286,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SVC-027 | MUST | done |  |
 | SVC-028 | SHOULD | done |  |
 | LIVE-017 | MUST | done |  |
-| TPL-014 | MUST | done |  |
+| TPL-014 | MUST | done | A deleted Template shows as "Missing Template" in every Template list (C11.2b) |
 | LIB-013 | MUST | done |  |
 | CAT-010 | MUST | done |  |
 | LIVE-018 | MUST | done |  |

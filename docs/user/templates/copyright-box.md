@@ -50,4 +50,5 @@ The first or last slide is the one you really show. If you skip the first slide 
 - *The line ends with "#" and no number.* Your church's license number is missing. [Type it in Settings](../ccli/ccli-setup.md).
 - *The line has gaps, or nothing after the "©".* Fill in [the song's authors and copyright](../shows/song-details.md).
 - *One song has no line, but others do.* Its first or last slide may use another Template. Look at the **Template** list above that slide in the Show Editor.
+- *ChurchSlides says that slides use the box.* The box holds words of your Shows. If you click **Use for copyright**, those words move to the first box. Click **Cancel**, then click **Add box** and use the new one.
 - *"A Template needs at least one box for slide text."* You selected **Copyright box** for the only box for words. Click **Add box** first, and use the new one.

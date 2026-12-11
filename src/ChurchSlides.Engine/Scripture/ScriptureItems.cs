@@ -79,7 +79,8 @@ public static class ScriptureItems
 
     /// <summary>
     /// The spec's Bible, its opened cache and the parsed reference, or the first error on the way: no Bible chosen, a
-    /// Bible not in the Library, a cache not ready, the parser's (shared with Insert Scripture, C7.3 decision 3).
+    /// Bible not in the Library, a cache not ready, the parser's (shared with Insert Scripture, C7.3 decision 3). Only the
+    /// parser's error comes with the Bible and its cache.
     /// </summary>
     internal static (Bible? Bible, BibleCache? Cache, Passage? Passage, string? Error) Look(ScriptureSpec spec, ScriptureSources sources)
     {
@@ -91,7 +92,23 @@ public static class ScriptureItems
         if (opened.Bible is not { } cache)
             return (null, null, null, opened.Error);
         var parsed = ReferenceParser.Parse(spec.Reference, cache.Index);
-        return parsed.Passage is { } passage ? (bible, cache, passage, null) : (null, null, null, parsed.Error);
+        return (bible, cache, parsed.Passage, parsed.Error);
+    }
+
+    /// <summary>
+    /// For one run of the pre-service check (CHK-001, C11.2 decision 5): why a spec's reference can't be read, or null.
+    /// A Bible that is missing or can't be opened isn't the reference's fault, so it gives null. Each Bible is opened
+    /// once, at the first question about it, because opening reads its whole file.
+    /// </summary>
+    public static Func<ScriptureSpec, string?> ReferenceErrors(ScriptureSources sources)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        var opened = new Dictionary<Id<Bible>, BibleCacheResult>();
+        var once = sources with
+        {
+            OpenBible = bible => opened.TryGetValue(bible.Id, out var result) ? result : opened[bible.Id] = sources.OpenBible(bible),
+        };
+        return spec => Look(spec, once) is { Cache: not null, Error: { } error } ? error : null;
     }
 
     /// <summary>
