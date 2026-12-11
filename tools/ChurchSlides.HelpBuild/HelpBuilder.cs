@@ -38,23 +38,22 @@ public static class HelpBuilder
     {
         var errors = new List<string>();
         var warnings = new List<string>();
-        var parts = ReadContents(sourceDir, errors);
-        var see = ReadYaml(sourceDir, IndexSeeFile, required: false, errors);
+        var guide = Read(sourceDir, errors);
         var templatePath = Path.Combine(sourceDir, PageTemplate);
-        foreach (var name in new[] { PageTemplate, StyleSheet }.Where(n => !File.Exists(Path.Combine(sourceDir, n))))
+        foreach (var name in new[] { PageTemplate, StyleSheet, Search.ScriptFile }.Where(n => !File.Exists(Path.Combine(sourceDir, n))))
             errors.Add($"{name}: missing");
 
-        var topics = ReadTopics(sourceDir, errors);
-        var byPath = topics.ToDictionary(t => t.Path);
-        var order = Order(parts, topics, byPath, errors);
+        var topics = guide.Topics;
         var byId = topics.GroupBy(t => t.Id).ToDictionary(g => g.Key, g => g.First());
+        var labels = WritingChecks.ReadLabels(sourceDir, errors);
         foreach (var topic in topics)
         {
             CheckLinks(sourceDir, topic, topics, errors);
             foreach (var id in topic.SeeAlso.Where(id => !byId.ContainsKey(id)))
                 errors.Add($"{topic.SourceFile}:{topic.SeeAlsoLine}: see-also names '{id}', which is no topic");
+            WritingChecks.Check(topic, labels, errors, warnings);
         }
-        var indexBody = IndexPage.Build(topics, see, IndexSeeFile, errors);
+        var indexBody = IndexPage.Build(topics, guide.See, IndexSeeFile, errors);
 
         var targets = new HashSet<string>(StringComparer.Ordinal) { "contents", "index-a-z" };
         foreach (var topic in topics)
@@ -64,8 +63,18 @@ public static class HelpBuilder
         }
 
         if (outDir is not null && errors.Count == 0)
-            Write(sourceDir, outDir, version, File.ReadAllText(templatePath), parts, topics, byPath, order, byId, indexBody);
+            Write(sourceDir, outDir, version, File.ReadAllText(templatePath), guide, byId, indexBody);
         return new BuildResult(errors, warnings, targets);
+    }
+
+    /// <summary>Reads the contents, the <i>see</i> entries and every topic, in contents order, adding what's wrong to <paramref name="errors"/>.</summary>
+    internal static Guide Read(string sourceDir, List<string> errors)
+    {
+        var parts = ReadContents(sourceDir, errors);
+        var see = ReadYaml(sourceDir, IndexSeeFile, required: false, errors);
+        var topics = ReadTopics(sourceDir, errors);
+        var byPath = topics.ToDictionary(t => t.Path);
+        return new Guide(parts, topics, byPath, Order(parts, topics, byPath, errors), see);
     }
 
     private static List<Part> ReadContents(string sourceDir, List<string> errors)
@@ -159,6 +168,9 @@ public static class HelpBuilder
             Index = List("index"),
             SeeAlso = List("see-also"),
             SeeAlsoLine = fields.TryGetValue("see-also", out var s) ? s.Line : 1,
+            TitleLine = fields["title"].Line,
+            SummaryLine = fields["summary"].Line,
+            Covers = List("covers"),
             Document = document,
             Anchors = anchors,
         };
@@ -239,9 +251,9 @@ public static class HelpBuilder
 
     private static bool IsExternal(string url) => url.Contains("://", StringComparison.Ordinal) || url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase);
 
-    private static void Write(string sourceDir, string outDir, string version, string template, List<Part> parts, List<Topic> topics,
-        Dictionary<string, Topic> byPath, List<Topic> order, Dictionary<string, Topic> byId, string indexBody)
+    private static void Write(string sourceDir, string outDir, string version, string template, Guide guide, Dictionary<string, Topic> byId, string indexBody)
     {
+        var (parts, topics, byPath, order, _) = guide;
         void Page(string path, string title, string summary, string breadcrumb, Topic? current, string body, string seeAlso, string prevNext)
         {
             var root = Topic.RootFor(path);
@@ -275,7 +287,9 @@ public static class HelpBuilder
         Page("contents", "Contents", "Every topic in the guide, in order.", Breadcrumb(null, "Contents", ""), null, Contents(parts, byPath), "", "");
         Page("index-a-z", "Index", "Words and where to find them, A to Z.", Breadcrumb(null, "Index", ""), null, indexBody, "", "");
 
-        File.Copy(Path.Combine(sourceDir, StyleSheet), Path.Combine(outDir, StyleSheet), overwrite: true);
+        foreach (var name in new[] { StyleSheet, Search.ScriptFile })
+            File.Copy(Path.Combine(sourceDir, name), Path.Combine(outDir, name), overwrite: true);
+        File.WriteAllText(Path.Combine(outDir, Search.DataFile), Search.Data(topics, guide.See));
         var images = Path.Combine(sourceDir, ImagesFolder);
         if (Directory.Exists(images))
             foreach (var image in Directory.EnumerateFiles(images, "*", SearchOption.AllDirectories))

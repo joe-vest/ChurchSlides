@@ -1,0 +1,2 @@
+# Bold phrases allowed besides the UI labels: one per line.
+Sample Library

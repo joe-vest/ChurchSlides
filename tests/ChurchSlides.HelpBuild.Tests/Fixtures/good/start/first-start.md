@@ -18,3 +18,7 @@ covers: [LIB-010]
 | Button | What it does |
 |---|---|
 | Choose folder | Picks a folder |
+
+## Result
+
+The Library opens.

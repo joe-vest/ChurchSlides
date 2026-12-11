@@ -305,7 +305,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SHOW-009 | SHOULD | done |  |
 | AUD-022 | SHOULD | done |  |
 | AUD-023 | SHOULD | done |  |
-| HLP-001 | SHOULD | done | C11.1a: the build, Help and shipping. Search box: C11.1b. |
+| HLP-001 | SHOULD | done | C11.1a: the build, Help and shipping. C11.1b: search box, kit files, writing checks, coverage report. |
 | HLP-002 | SHOULD | done | Anchors reaching the browser: RELEASE part 2 (church PC's browser). |
 | HLP-003 | SHOULD | done |  |
 

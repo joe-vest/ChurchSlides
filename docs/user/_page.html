@@ -14,6 +14,10 @@
     <a href="{{root}}contents.html">Contents</a>
     <a href="{{root}}index-a-z.html">Index</a>
   </nav>
+  <div class="search" id="help-search" data-root="{{root}}" hidden>
+    <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+    <ul class="results"></ul>
+  </div>
 </header>
 <div class="layout">
 <nav class="sidebar" aria-label="Contents">
@@ -30,5 +34,7 @@
 <nav class="prev-next">{{prev-next}}</nav>
 </main>
 </div>
+<script src="{{root}}search-data.js"></script>
+<script src="{{root}}search.js"></script>
 </body>
 </html>

@@ -5,6 +5,9 @@ namespace ChurchSlides.HelpBuild;
 /// <summary>A part of the contents (<c>contents.yml</c>): its title and its topics' paths, in order.</summary>
 internal sealed record Part(string Title, IReadOnlyList<string> Paths, int Line);
 
+/// <summary>The guide as read: its parts, its topics (by output path too), the topics in contents order, and the <i>see</i> entries.</summary>
+internal sealed record Guide(List<Part> Parts, List<Topic> Topics, Dictionary<string, Topic> ByPath, List<Topic> Order, IReadOnlyList<YamlEntry> See);
+
 /// <summary>
 /// One Markdown topic. <see cref="Path"/> is its output path without <c>.html</c> ("screens/show-editor"; Help home is
 /// "index"), which is also its F1 target.
@@ -22,6 +25,9 @@ internal sealed class Topic
     public required IReadOnlyList<string> Index { get; init; }
     public required IReadOnlyList<string> SeeAlso { get; init; }
     public required int SeeAlsoLine { get; init; }
+    public required int TitleLine { get; init; }
+    public required int SummaryLine { get; init; }
+    public required IReadOnlyList<string> Covers { get; init; }
     public required MarkdownDocument Document { get; init; }
     public required IReadOnlySet<string> Anchors { get; init; }
     public Part? Part { get; set; }

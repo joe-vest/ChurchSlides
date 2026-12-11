@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-10 (C11.1a: Help and F1)
+Last updated: 2026-12-10 (C11.1b: search, kit files, writing checks)
 
 ## In progress
 
@@ -10,7 +10,7 @@ None. New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-P
 
 | Work | Plan | Status |
 |---|---|---|
-| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1a done 2026-12-10 (docs build, Help, F1, shipped in `help/`; stub guide in `docs/user`); next: execute C11.1b (search, kit files, writing checks) in a fresh session |
+| User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); next: W1 (skeleton and kit) in a fresh session |
 
 ## Owner checks
 
@@ -23,6 +23,7 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 
 - 2026-12-10: documentation simplified. Live docs are FRD, ARCHITECTURE, DEVELOPMENT-PLAN (the routine), STATUS, TRACEABILITY and `checklists/RELEASE.md`; the rest is in `docs/archive/`.
 - 2026-12-10: HLP-001..003 added in FRD 15.7 (FRD 0.6): the user guide is built from `docs/user` by `tools/ChurchSlides.HelpBuild` into `help/` beside the exe, opened by **Help** and F1 (C11.1a).
+- 2026-12-10: skeleton topics (body only "This page is being written.") skip the writing checks' required headings and warnings until written (C11.1b, USER-DOCS-PLAN 9.6).
 - 2026-12-10: user documentation planned (`docs/USER-DOCS-PLAN.md`): Markdown in `docs/user/`, built to HTML and shipped with the app, opened by **Help** and F1 (C11.1), offline search box, US Letter, US spelling. DEVELOPMENT-PLAN steps now include updating the user guide.
 
 ## Follow-ups
@@ -60,4 +61,5 @@ Tests that failed once or twice and passed on rerun. Each looked like a race wit
 - `SlideTextEditorTests.SLD_027_copy_a_chip_and_paste_it_at_the_end` uses the Windows clipboard ("Strings differ" when another program holds it): give the clipboard tests a retry or a private clipboard.
 - `ListEditorTests.SLD_024_a_tab_key_press_reaches_the_editor_and_inserts_nothing` (keyboard focus taken by parallel test windows): change it as the other list key tests were changed, inserting through the caret position.
 - `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` (timing under load): wait on the event instead of a fixed time.
+- `CueTimelineTests.AUD_009_a_marker_dragged_with_the_mouse_captured_keeps_its_new_place` failed on every run on 2026-12-10 during C11.1b, also on the commit before it (`IsMouseCaptured` false after `ButtonDown`: mouse capture depends on the desktop's state). Rerun after a restart; if it still fails, have the test skip the capture assertion when the window can't take capture.
 - A full `dotnet test` once stopped App.Tests early with exit code 1 and no failure named (twice in the build). Run with `--blame` to see which test was running.

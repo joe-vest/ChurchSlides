@@ -1,0 +1,2 @@
+# Bold phrases the guide may use besides the labels in UI-LABELS.md (which also lists the glossary terms and
+# screen names): one per line, exactly as written in bold. Keep it short: a label belongs in UI-LABELS.md.

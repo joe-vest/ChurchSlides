@@ -5,44 +5,15 @@ namespace ChurchSlides.HelpBuild.Tests;
 /// <summary>The docs build (HLP-001, C11.1 decisions 2-6) against the small fixture guide in <c>Fixtures/good</c>.</summary>
 public sealed partial class HelpBuilderTests : IDisposable
 {
-    private readonly string root = Path.Combine(Path.GetTempPath(), "help-tests-" + Guid.NewGuid().ToString("N"));
-    private readonly string source;
-    private readonly string output;
+    private readonly FixtureGuide guide = new();
 
-    public HelpBuilderTests()
-    {
-        source = Path.Combine(root, "user");
-        output = Path.Combine(root, "help");
-        CopyFolder(Path.Combine(AppContext.BaseDirectory, "Fixtures", "good"), source);
-    }
+    public void Dispose() => guide.Dispose();
 
-    public void Dispose()
-    {
-        if (Directory.Exists(root))
-            Directory.Delete(root, recursive: true);
-    }
+    private BuildResult Build() => guide.Build();
 
-    private static void CopyFolder(string from, string to)
-    {
-        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
-        {
-            var target = Path.Combine(to, Path.GetRelativePath(from, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target);
-        }
-    }
+    private string Page(string path) => guide.Page(path);
 
-    private BuildResult Build() => HelpBuilder.Build(source, output, "9.8.7");
-
-    private string Page(string path) => File.ReadAllText(Path.Combine(output, path));
-
-    private void Change(string file, string from, string to)
-    {
-        var path = Path.Combine(source, file);
-        var text = File.ReadAllText(path);
-        Assert.Contains(from, text);
-        File.WriteAllText(path, text.Replace(from, to));
-    }
+    private void Change(string file, string from, string to) => guide.Change(file, from, to);
 
     [GeneratedRegex("""(?:href|src)="(?<url>[^"]*)" """, RegexOptions.IgnorePatternWhitespace)]
     private static partial Regex Url();
@@ -54,7 +25,7 @@ public sealed partial class HelpBuilderTests : IDisposable
 
         Assert.Empty(result.Errors);
         foreach (var page in new[] { "index.html", "start/first-start.html", "start/install.html", "screens/home.html", "contents.html", "index-a-z.html", "help.css", "images/pic.png" })
-            Assert.True(File.Exists(Path.Combine(output, page)), page);
+            Assert.True(File.Exists(Path.Combine(guide.Output, page)), page);
 
         var install = Page("start/install.html");
         Assert.Contains("ChurchSlides Help 9.8.7", install);
@@ -114,13 +85,13 @@ public sealed partial class HelpBuilderTests : IDisposable
         var result = Build();
 
         Assert.Contains(result.Errors, e => e.Contains(error, StringComparison.Ordinal));
-        Assert.False(Directory.Exists(output), "nothing is written when the guide has errors");
+        Assert.False(Directory.Exists(guide.Output), "nothing is written when the guide has errors");
     }
 
     [Fact]
     public void HLP_001_Build_fails_when_contents_and_files_disagree()
     {
-        File.WriteAllText(Path.Combine(source, "start", "extra.md"), "---\nid: extra\ntitle: Extra\nsummary: More.\ntype: task\n---\n");
+        File.WriteAllText(Path.Combine(guide.Source, "start", "extra.md"), "---\nid: extra\ntitle: Extra\nsummary: More.\ntype: task\n---\n");
         Change("contents.yml", "  - screens/home\n", "  - screens/home\n  - screens/catalog\n  - start/install\n");
 
         var errors = Build().Errors;
@@ -176,8 +147,8 @@ public sealed partial class HelpBuilderTests : IDisposable
     {
         Build();
 
-        var rooted = Directory.EnumerateFiles(output, "*.html", SearchOption.AllDirectories)
-            .SelectMany(f => Url().Matches(File.ReadAllText(f)).Select(m => (Page: Path.GetRelativePath(output, f), Url: m.Groups["url"].Value)))
+        var rooted = Directory.EnumerateFiles(guide.Output, "*.html", SearchOption.AllDirectories)
+            .SelectMany(f => Url().Matches(File.ReadAllText(f)).Select(m => (Page: Path.GetRelativePath(guide.Output, f), Url: m.Groups["url"].Value)))
             .Where(u => u.Url.StartsWith('/') || u.Url.StartsWith('\\') || (u.Url.Contains(':', StringComparison.Ordinal) && !u.Url.StartsWith("https://github.com/joe-vest/ChurchSlides", StringComparison.Ordinal)))
             .ToList();
 

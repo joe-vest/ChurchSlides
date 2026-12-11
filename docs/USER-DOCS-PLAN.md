@@ -427,6 +427,7 @@ Mechanical rules are checked by the build, not by memory. Besides the link check
 - **Words to avoid:** "item", "Service Item", "project", "playlist", "simply", "just", "easily", and British spellings ("colour", "licence", "cancelled") outside a quoted label.
 - **Bold labels exist:** every **bold** phrase is a label in `UI-LABELS.md`, a glossary term, a screen name, or on a short allow-list. A renamed button breaks the docs build, not the reader.
 - Warnings, not failures: sentences over 25 words, task topics over 12 steps (split them), topics with no `see-also`.
+- A **skeleton** topic, whose body is only "This page is being written." (headings allowed), skips the heading checks and the warnings until it's written (owner, 2026-12-10). `--report` lists the skeletons.
 
 C11.1's plan sizes this work and may split it (for example C11.1a: build tool, Help and F1; C11.1b: search, label list and the writing checks).
 

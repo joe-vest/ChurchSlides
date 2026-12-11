@@ -59,6 +59,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\tools\ChurchSlides.HelpBuild\ChurchSlides.HelpBuild.csproj" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
     <HelpSource Include="..\..\docs\user\**" />
+    <HelpSource Include="..\..\docs\user-work\UI-LABELS.md;..\..\docs\user-work\bold-allow.txt" />
   </ItemGroup>
 
   <PropertyGroup>

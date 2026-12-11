@@ -75,6 +75,13 @@ internal static class IndexPage
         return html.ToString();
     }
 
+    /// <summary>The top-level term of an index entry: "Placeholder" for "Placeholder: filling".</summary>
+    public static string Term(string entry)
+    {
+        var colon = entry.IndexOf(':', StringComparison.Ordinal);
+        return colon < 0 ? entry : entry[..colon].Trim();
+    }
+
     private static string Links(List<Topic> topics) =>
         topics.Count == 0 ? "" : ": " + string.Join(", ", topics.Distinct().Select(t => $"<a href=\"{Href(t, "")}\">{Encode(t.Title)}</a>"));
 
