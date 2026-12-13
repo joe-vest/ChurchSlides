@@ -149,7 +149,8 @@
                     <!-- The item list (decision 7): remove, move, drag and drop; right-click for item commands. -->
                     <DockPanel Grid.Column="0" Margin="0,0,12,0">
                         <TextBlock DockPanel.Dock="Top" Text="Shows" Style="{StaticResource ColumnHeading}" />
-                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <!-- Wraps onto a second row when the column is too narrow for every button (SVC-002). -->
+                        <WrapPanel x:Name="ItemButtons" DockPanel.Dock="Bottom" Margin="0,8,0,0">
                             <Button Content="New Show for this Service" Click="OnNewShow" Style="{StaticResource ToolButton}"
                                     ToolTip="A Show for this Service only, to fill in with Edit slides… (fills the selected Placeholder)" />
                             <Button Content="Add Placeholder…" Click="OnAddPlaceholder" Style="{StaticResource ToolButton}"
@@ -159,7 +160,7 @@
                             <Button Content="Remove" Click="OnRemove" IsEnabled="{Binding CanRemove}" Style="{StaticResource ToolButton}" ToolTip="Delete" />
                             <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
                             <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSelection}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
-                        </StackPanel>
+                        </WrapPanel>
                         <Grid>
                             <ListBox x:Name="ItemList" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource ItemTemplate}"
                                      SelectedIndex="{Binding ItemIndex, Mode=TwoWay}" HorizontalContentAlignment="Stretch"

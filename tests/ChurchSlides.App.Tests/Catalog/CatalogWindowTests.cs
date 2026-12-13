@@ -41,17 +41,7 @@ public sealed class CatalogWindowTests
         var window = new CatalogWindow(h.ViewModel) { Left = -20000, Top = -20000, ShowActivated = false, Width = width };
         window.Show();
         Dispatching.Until(() => window.IsLoaded);
-        window.UpdateLayout();
-
-        var content = (FrameworkElement)window.Content;
-        var buttons = FindAll<Button>(window.Buttons).ToList();
-        Assert.Equal(10, buttons.Count);
-        foreach (var button in buttons)
-        {
-            var bounds = button.TransformToAncestor(content).TransformBounds(new Rect(button.RenderSize));
-            Assert.True(button.ActualWidth + button.Margin.Left + button.Margin.Right >= button.DesiredSize.Width - 0.5 && bounds.Right <= content.ActualWidth + 0.5,
-                $"\"{button.Content}\" is cut off at {width}: {bounds.Right:0} of {content.ActualWidth:0}, width {button.ActualWidth:0}");
-        }
+        LayoutChecks.EveryButtonShowsInFull(window.Buttons, 10);
 
         window.Close();
     });
@@ -96,16 +86,5 @@ public sealed class CatalogWindowTests
     });
 
     private static T Find<T>(DependencyObject root)
-        where T : DependencyObject => FindAll<T>(root).FirstOrDefault() ?? throw new InvalidOperationException($"No {typeof(T).Name}");
-
-    private static IEnumerable<T> FindAll<T>(DependencyObject root)
-        where T : DependencyObject
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is T found) yield return found;
-            else foreach (var inner in FindAll<T>(child)) yield return inner;
-        }
-    }
+        where T : DependencyObject => LayoutChecks.Descendants<T>(root).FirstOrDefault() ?? throw new InvalidOperationException($"No {typeof(T).Name}");
 }

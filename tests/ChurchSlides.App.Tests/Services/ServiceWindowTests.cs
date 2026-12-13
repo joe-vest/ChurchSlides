@@ -45,6 +45,20 @@ public sealed class ServiceWindowTests
         Assert.False(window.IsVisible);
     });
 
+    [Theory]
+    [InlineData(1280.0)] // the opening width
+    [InlineData(900.0)] // the narrowest it can be made
+    public void SVC_002_every_button_under_the_shows_list_shows_in_full_at_the_opening_and_the_narrowest_width(double width) => OnUiThread(h =>
+    {
+        var window = new ServiceEditorWindow(h.Edit()) { Left = -20000, Top = -20000, ShowActivated = false, Width = width };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        LayoutChecks.EveryButtonShowsInFull(Find<FrameworkElement>(window, "ItemButtons"), 6);
+
+        window.Close();
+    });
+
     [Fact]
     public void VAR_007_the_service_editor_opens_on_variables_with_a_row_per_variable_and_the_caret_in_the_first_not_filled() => OnUiThread(h =>
     {
