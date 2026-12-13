@@ -62,7 +62,7 @@ The slides of the selected Show. Skipped slides fade and are marked "Skipped".
 
 ### The Catalog search
 
-On the right, "Add from the Catalog", or "Fill from the Catalog" while a Placeholder is selected. It works like the search in the [Catalog](catalog.md#search).
+On the right, "Add from the Catalog", or "Fill from the Catalog" while a Placeholder is selected. It works like the search in the [Catalog](catalog.md#search). Each Show takes two lines: its title, then how many slides it has, its Kind and its Category.
 
 | Control | What it does | More |
 |---|---|---|

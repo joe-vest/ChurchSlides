@@ -16,6 +16,56 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Command" Value="{Binding SortCommand}" />
         </Style>
+        <!-- The Catalog: one row a Show, in the header's columns. -->
+        <DataTemplate x:Key="TableRow" DataType="{x:Type catalog:ShowSearchRow}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="80" />
+                    <ColumnDefinition Width="100" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                <!-- C5.2e: every slide counted; ♪ audio, ⚡ Actions. -->
+                <TextBlock Grid.Column="1" Text="{Binding SlidesText}" Foreground="#5F6368" />
+                <TextBlock Grid.Column="2" Text="{Binding Marks}" Foreground="#1A73E8" Background="Transparent"
+                           ToolTip="{Binding MarksToolTip}" />
+                <TextBlock Grid.Column="3" Text="{Binding Kind}" Foreground="#5F6368" />
+                <TextBlock Grid.Column="4" Text="{Binding Category}" Foreground="#5F6368" TextTrimming="CharacterEllipsis" />
+                <!-- CAT-009: blank for a never-used Show. -->
+                <TextBlock Grid.Column="5" Text="{Binding LastUsedText}" Foreground="#5F6368" />
+                <TextBlock Grid.Column="6" Text="{Binding TimesUsedText}" Foreground="#5F6368" />
+                <TextBlock Grid.Column="7" Text="{Binding MatchNote}" Foreground="#1A73E8" FontStyle="Italic" />
+            </Grid>
+        </DataTemplate>
+        <!-- A narrow column (the Service Editor): the title on its own line, the rest below it, as in the Shows list (SVC-002). -->
+        <DataTemplate x:Key="TwoLineRow" DataType="{x:Type catalog:ShowSearchRow}">
+            <Grid Margin="0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Grid.ColumnSpan="4">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding MatchNote}" Foreground="#1A73E8" FontStyle="Italic" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBlock Grid.Row="1" Text="{Binding SlidesText}" Foreground="#5F6368" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Marks}" Foreground="#1A73E8" Background="Transparent"
+                           ToolTip="{Binding MarksToolTip}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Kind}" Foreground="#5F6368" />
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding Category}" Foreground="#5F6368" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
     <DockPanel>
         <!-- SVC-031: the Placeholder being filled. -->
@@ -33,18 +83,24 @@
         </TextBlock>
         <TextBox x:Name="Box" DockPanel.Dock="Top" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnBoxKey"
                  VerticalContentAlignment="Center" Padding="2,3" Margin="0,0,0,6" />
-        <!-- The filters on their own line, so three fit in the Service Editor's search column (CAT-008 added Tag). -->
+        <!-- The filters on their own line, so three fit in the Service Editor's search column (CAT-008 added Tag); each label wraps with its box. -->
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <TextBlock Text="Kind" Margin="0,0,6,0" VerticalAlignment="Center" />
-            <ComboBox Width="120" Margin="0,0,12,0" ItemsSource="{Binding Kinds}" DisplayMemberPath="Label"
-                      SelectedItem="{Binding Kind}" IsEnabled="{Binding CanChangeKind}" />
-            <TextBlock Text="Category" Margin="0,0,6,0" VerticalAlignment="Center" />
-            <ComboBox x:Name="CategoryBox" Width="150" Margin="0,0,12,0" ItemsSource="{Binding Categories}" DisplayMemberPath="Label"
-                      SelectedItem="{Binding Category}" IsEnabled="{Binding CanChangeCategory}" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Kind" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="KindBox" Width="120" Margin="0,0,12,0" ItemsSource="{Binding Kinds}" DisplayMemberPath="Label"
+                          SelectedItem="{Binding Kind}" IsEnabled="{Binding CanChangeKind}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Category" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="CategoryBox" Width="150" Margin="0,0,12,0" ItemsSource="{Binding Categories}" DisplayMemberPath="Label"
+                          SelectedItem="{Binding Category}" IsEnabled="{Binding CanChangeCategory}" />
+            </StackPanel>
             <!-- CAT-008: one tag at a time; locked to All while a Placeholder is filled (C10.2 decision 12). -->
-            <TextBlock Text="Tag" Margin="0,0,6,0" VerticalAlignment="Center" />
-            <ComboBox x:Name="TagBox" Width="130" ItemsSource="{Binding Tags}" DisplayMemberPath="Label"
-                      SelectedItem="{Binding Tag}" IsEnabled="{Binding CanChangeTag}" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Tag" Margin="0,0,6,0" VerticalAlignment="Center" />
+                <ComboBox x:Name="TagBox" Width="130" ItemsSource="{Binding Tags}" DisplayMemberPath="Label"
+                          SelectedItem="{Binding Tag}" IsEnabled="{Binding CanChangeTag}" />
+            </StackPanel>
         </WrapPanel>
         <!-- CAT-009: the Catalog's header row, in the rows' column widths. The right margin leaves room for the list's
              scroll bar, which the Catalog always shows. -->
@@ -70,42 +126,17 @@
                  VirtualizingPanel.IsVirtualizing="True">
             <ListBox.Style>
                 <Style TargetType="ListBox">
+                    <Setter Property="ItemTemplate" Value="{StaticResource TwoLineRow}" />
+                    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding UsageColumns}" Value="True">
+                            <Setter Property="ItemTemplate" Value="{StaticResource TableRow}" />
+                            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
                             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Visible" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </ListBox.Style>
-            <ListBox.ItemTemplate>
-                <DataTemplate DataType="{x:Type catalog:ShowSearchRow}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="70" />
-                            <ColumnDefinition Width="40" />
-                            <ColumnDefinition Width="110" />
-                            <ColumnDefinition Width="140" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="100" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                        <!-- C5.2e: every slide counted; ♪ audio, ⚡ Actions. -->
-                        <TextBlock Grid.Column="1" Text="{Binding SlidesText}" Foreground="#5F6368" />
-                        <TextBlock Grid.Column="2" Text="{Binding Marks}" Foreground="#1A73E8" Background="Transparent"
-                                   ToolTip="{Binding MarksToolTip}" />
-                        <TextBlock Grid.Column="3" Text="{Binding Kind}" Foreground="#5F6368" />
-                        <TextBlock Grid.Column="4" Text="{Binding Category}" Foreground="#5F6368" TextTrimming="CharacterEllipsis" />
-                        <!-- CAT-009: blank for a never-used Show; collapsed outside the Catalog. -->
-                        <TextBlock Grid.Column="5" Width="100" Text="{Binding LastUsedText}" Foreground="#5F6368"
-                                   Visibility="{Binding DataContext.UsageColumns, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Visible}}" />
-                        <TextBlock Grid.Column="6" Width="80" Text="{Binding TimesUsedText}" Foreground="#5F6368"
-                                   Visibility="{Binding DataContext.UsageColumns, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource Visible}}" />
-                        <TextBlock Grid.Column="7" Text="{Binding MatchNote}" Foreground="#1A73E8" FontStyle="Italic" />
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
         </ListBox>
     </DockPanel>
 </UserControl>

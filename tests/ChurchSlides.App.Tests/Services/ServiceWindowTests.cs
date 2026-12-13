@@ -59,6 +59,37 @@ public sealed class ServiceWindowTests
         window.Close();
     });
 
+    [Theory]
+    [InlineData(1280.0)] // the opening width
+    [InlineData(900.0)] // the narrowest it can be made
+    public void SVC_002_the_catalog_search_in_the_service_editor_fits_its_column_and_keeps_the_filters_with_their_labels(double width) => OnUiThread(h =>
+    {
+        var window = new ServiceEditorWindow(h.Edit()) { Left = -20000, Top = -20000, ShowActivated = false, Width = width };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        var list = Find<ListBox>(window, "List");
+        Dispatching.Until(() => list.Items.Count == 11);
+        window.UpdateLayout();
+
+        // No row wider than the list, and the slide counts start in one line down the list, whatever the title's length.
+        var scroll = LayoutChecks.Descendants<ScrollViewer>(list).First();
+        Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 0.5, $"The rows are {scroll.ExtentWidth:0} wide in a list of {scroll.ViewportWidth:0}");
+        var counts = LayoutChecks.Descendants<TextBlock>(list).Where(t => t.Text.EndsWith(" slides", StringComparison.Ordinal) || t.Text.EndsWith(" slide", StringComparison.Ordinal))
+            .Select(t => Math.Round(t.TranslatePoint(new Point(), list).X)).ToList();
+        Assert.Equal(11, counts.Count);
+        Assert.Single(counts.Distinct());
+
+        // Each filter's label is on the line of its box.
+        foreach (var (label, box) in new[] { ("Kind", "KindBox"), ("Category", "CategoryBox"), ("Tag", "TagBox") })
+        {
+            var text = LayoutChecks.Descendants<TextBlock>(window).First(t => t.Text == label && t.IsDescendantOf(Find<FrameworkElement>(window, "SearchView")));
+            var combo = Find<ComboBox>(window, box);
+            Assert.InRange(text.TranslatePoint(new Point(0, text.ActualHeight / 2), window).Y, combo.TranslatePoint(new Point(), window).Y, combo.TranslatePoint(new Point(0, combo.ActualHeight), window).Y);
+        }
+
+        window.Close();
+    });
+
     [Fact]
     public void VAR_007_the_service_editor_opens_on_variables_with_a_row_per_variable_and_the_caret_in_the_first_not_filled() => OnUiThread(h =>
     {
