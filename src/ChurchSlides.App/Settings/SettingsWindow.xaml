@@ -186,15 +186,15 @@
                         <TextBox Grid.Row="4" Grid.Column="1" Width="180" HorizontalAlignment="Left" Margin="0,6" Padding="2,3"
                                  Text="{Binding CcliLicense, UpdateSourceTrigger=PropertyChanged}" />
 
-                        <!-- CCLI report (CCLI-020, C6.1 decision 5): Service dates in the range, opened in Excel. -->
+                        <!-- CCLI report (CCLI-020, C6.1 decision 5): Service dates in the range, opened in Excel. Export CSV… wraps below when narrow. -->
                         <TextBlock Grid.Row="5" Text="CCLI report" Style="{StaticResource Label}" />
-                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,6">
+                        <WrapPanel x:Name="CcliReportRow" Grid.Row="5" Grid.Column="1" Margin="0,6">
                             <TextBlock Text="From" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <DatePicker SelectedDate="{Binding CcliReport.From}" Width="130" VerticalAlignment="Center" />
+                            <DatePicker SelectedDate="{Binding CcliReport.From}" MinWidth="130" VerticalAlignment="Center" />
                             <TextBlock Text="To" VerticalAlignment="Center" Margin="10,0,6,0" />
-                            <DatePicker SelectedDate="{Binding CcliReport.To}" Width="130" VerticalAlignment="Center" />
+                            <DatePicker SelectedDate="{Binding CcliReport.To}" MinWidth="130" VerticalAlignment="Center" />
                             <Button Content="Export CSV…" Command="{Binding CcliReport.ExportCommand}" VerticalAlignment="Center" Margin="10,0,0,0" />
-                        </StackPanel>
+                        </WrapPanel>
 
                         <!-- Copyright format (CCLI-004). -->
                         <TextBlock Grid.Row="6" Text="Copyright format" Style="{StaticResource Label}" />

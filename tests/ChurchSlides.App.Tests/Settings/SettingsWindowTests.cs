@@ -49,6 +49,26 @@ public sealed class SettingsWindowTests
         Assert.False(window.IsVisible);
     });
 
+    [Theory]
+    [InlineData(760.0)] // the opening width
+    [InlineData(620.0)] // the narrowest it can be made
+    public void CCLI_020_the_ccli_report_dates_and_export_button_show_in_full_at_the_opening_and_the_narrowest_width(double width) => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        using var h = new SettingsHarness();
+        h.Vm.CcliReport.From = new DateTime(2026, 12, 28); // the widest dates: two-digit month and day
+        h.Vm.CcliReport.To = new DateTime(2026, 12, 31);
+        var window = new SettingsWindow(h.Vm) { Left = -20000, Top = -20000, ShowActivated = false, Width = width };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        var row = Find<FrameworkElement>(window, "CcliReportRow");
+        LayoutChecks.EveryTextShowsInFull(row, 2);
+        LayoutChecks.EveryButtonShowsInFull(row, 3); // the two calendar buttons and Export CSV…
+
+        window.Close();
+    });
+
     [Fact]
     public void LIB_012_the_clean_up_unused_media_window_opens_scans_and_closes() => Sta.Run(() =>
     {
