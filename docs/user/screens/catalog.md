@@ -47,7 +47,7 @@ Double-click a Show, or select it and press <kbd>Enter</kbd>, to open it in the 
 
 ## Buttons
 
-The buttons along the bottom, from left to right. The ones that change a Show work on the Show you selected.
+Two rows of buttons along the bottom. The top row makes new Shows. The bottom row works on the Show you selected, with **Categories…** at its right.
 
 | Control | What it does | More |
 |---|---|---|

@@ -31,6 +31,31 @@ public sealed class CatalogWindowTests
         window.Close();
     });
 
+    [Theory]
+    [InlineData(860.0)] // the opening width
+    [InlineData(640.0)] // the narrowest it can be made
+    public void CAT_002_every_catalog_button_shows_in_full_at_the_opening_and_the_narrowest_width(double width) => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        using var h = new CatalogHarness();
+        var window = new CatalogWindow(h.ViewModel) { Left = -20000, Top = -20000, ShowActivated = false, Width = width };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        window.UpdateLayout();
+
+        var content = (FrameworkElement)window.Content;
+        var buttons = FindAll<Button>(window.Buttons).ToList();
+        Assert.Equal(10, buttons.Count);
+        foreach (var button in buttons)
+        {
+            var bounds = button.TransformToAncestor(content).TransformBounds(new Rect(button.RenderSize));
+            Assert.True(button.ActualWidth + button.Margin.Left + button.Margin.Right >= button.DesiredSize.Width - 0.5 && bounds.Right <= content.ActualWidth + 0.5,
+                $"\"{button.Content}\" is cut off at {width}: {bounds.Right:0} of {content.ActualWidth:0}, width {button.ActualWidth:0}");
+        }
+
+        window.Close();
+    });
+
     [Fact]
     public void CAT_002_the_categories_window_opens_lists_the_categories_and_closes() => Sta.Run(() =>
     {
@@ -71,16 +96,16 @@ public sealed class CatalogWindowTests
     });
 
     private static T Find<T>(DependencyObject root)
-        where T : DependencyObject => TryFind<T>(root) ?? throw new InvalidOperationException($"No {typeof(T).Name}");
+        where T : DependencyObject => FindAll<T>(root).FirstOrDefault() ?? throw new InvalidOperationException($"No {typeof(T).Name}");
 
-    private static T? TryFind<T>(DependencyObject root)
+    private static IEnumerable<T> FindAll<T>(DependencyObject root)
         where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             var child = VisualTreeHelper.GetChild(root, i);
-            if ((child as T ?? TryFind<T>(child)) is { } found) return found;
+            if (child is T found) yield return found;
+            else foreach (var inner in FindAll<T>(child)) yield return inner;
         }
-        return null;
     }
 }
