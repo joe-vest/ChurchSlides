@@ -114,17 +114,17 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `library/get-old-version-back` | W8 | reviewed | Try the Google Drive steps (below). |
 | `library/back-up-library` | W8 | reviewed |  |
 | `library/clean-up-media` | W8 | reviewed | Try it with a Library in Google Drive (below). |
-| `screens/home` | W2 | owner-checked | W9a adds the picture. |
-| `screens/output` | W9a | skeleton |  |
-| `screens/catalog` | W9a | skeleton |  |
-| `screens/categories` | W9a | skeleton |  |
-| `screens/services` | W9a | skeleton |  |
-| `screens/templates` | W9a | skeleton |  |
-| `screens/settings` | W9a | skeleton |  |
-| `screens/show-editor` | W9a | skeleton |  |
-| `screens/service-editor` | W9a | skeleton |  |
-| `screens/template-editor` | W9a | skeleton |  |
-| `screens/dialogs` | W9a | skeleton |  |
+| `screens/home` | W2 | owner-checked | W9a adds the picture (shot list below). |
+| `screens/output` | W9a | drafted | Picture to add (shot list below). |
+| `screens/catalog` | W9a | drafted | Picture to add (shot list below). |
+| `screens/categories` | W9a | drafted | Picture to add (shot list below). |
+| `screens/services` | W9a | drafted | Picture to add (shot list below). |
+| `screens/templates` | W9a | drafted | Picture to add (shot list below). |
+| `screens/settings` | W9a | drafted | Picture to add (shot list below). |
+| `screens/show-editor` | W9a | drafted | Picture to add (shot list below). |
+| `screens/service-editor` | W9a | drafted | Picture to add (shot list below). |
+| `screens/template-editor` | W9a | drafted | Picture to add (shot list below). |
+| `screens/dialogs` | W9a | drafted | Picture to add (shot list below). |
 | `reference/keyboard` | W2 | owner-checked |  |
 | `reference/tokens` | W9b | reviewed |  |
 | `reference/triggers-and-commands` | W9b | reviewed |  |
@@ -148,6 +148,37 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `troubleshooting/slow-start` | W4c | reviewed | Try the Google Drive setting (below). |
 | `troubleshooting/drafts-notice` | W4c | reviewed | |
 | `troubleshooting/report-a-problem` | W4c | reviewed |  |
+
+## Screenshots to take (W9a)
+
+For the owner. The pages are written without pictures, because the build fails on a missing file. Once a PNG is in `docs/user/images/`, the next session puts the line `![alt](../images/<file>)` at the top of the page (first line after the front matter, as in WRITING-GUIDE section 4), compresses it under 150 KB, and removes its row here.
+
+How to take them: the sample Library (**Create sample Library...** into an empty folder), Windows display scaling at 100%, each window at the size it opens at, unless the row says otherwise. Crop to the window, title bar included, with no desktop around it. Nothing drawn on the pictures. <kbd>Alt</kbd>+<kbd>Print Screen</kbd> copies the window in front; paste it into Paint and save as PNG.
+
+| File | Page | What's on screen | Alt text |
+|---|---|---|---|
+| `home.png` | `screens/home` | Home, maximized on a 1440×900 screen, Rehearsing "Sunday Service", on the first slide of Amazing Grace, Check panel closed | The Home screen rehearsing Sunday Service, on the first verse of Amazing Grace |
+| `output.png` | `screens/output` | The Output at 1440×900 with Amazing Grace, verse 1. Easier rendered by `RenderHarness` (USER-DOCS-PLAN 5.4) than shot on a projector | The Output on the projector, showing the first verse of Amazing Grace |
+| `catalog.png` | `screens/catalog` | The Catalog as it opens, nothing typed, sorted by title | The Catalog with the sample Library's Shows, sorted by title |
+| `categories.png` | `screens/categories` | Categories, with a song Category selected | The Categories window with the sample Library's Categories |
+| `services.png` | `screens/services` | Services, **Services** tab, "Sunday Service" selected | The Services window with Sunday Service in the list |
+| `templates.png` | `screens/templates` | Templates, with the Library's default Template selected so "Default for: Library" shows | The Templates window with the sample Library's Templates |
+| `settings.png` | `screens/settings` | Settings at the **Library** tab | Settings at the Library tab, with the sample Library's logo and CCLI license |
+| `show-editor.png` | `screens/show-editor` | Amazing Grace in the Show Editor, **Slides** tab, verse 1 selected, the cursor in its words | The Show Editor with the first slide of Amazing Grace |
+| `show-editor-audio.png` | `screens/show-editor` (under **Audio**) | "River of Grace", **Audio** tab, with a real MP3 added and a few Cues tapped | The Audio tab of the Show Editor, with the timeline and a Cue for each slide |
+| `show-editor-actions.png` | `screens/show-editor` (under **Actions**) | A Show with an auto-advance slide, **Actions** tab, that slide selected | The Actions tab of the Show Editor, with an Action that moves to the next slide |
+| `service-editor.png` | `screens/service-editor` | "Sunday Service" in the Service Editor, **Shows** tab, Amazing Grace selected | The Service Editor with the Shows of Sunday Service |
+| `service-editor-variables.png` | `screens/service-editor` (under **Variables**) | The same, **Variables** tab, `preacher` filled in | The Variables tab of the Service Editor, with the preacher filled in |
+| `template-editor.png` | `screens/template-editor` | The Library's default Template in the Template Editor, its "body" box selected | The Template Editor with the box for the words selected |
+| `new-show-from-text.png` | `screens/dialogs` and lesson 3 | New Show from text, with a short song pasted so **Preview** shows three slides | The New Show from text window, with pasted words and their slides in Preview |
+| `import-freeshow.png` | `screens/dialogs` | Import from FreeShow with a real FreeShow folder chosen. Skip it if no folder is at hand | The Import from FreeShow window, with a list of FreeShow shows |
+| `insert-scripture.png` | `screens/dialogs` | Insert Scripture, "Rom 8:28-30" typed, both check boxes selected | The Insert Scripture window, with a reference typed |
+| `clean-up-media.png` | `screens/dialogs` | Clean up unused media after a picture was added to a slide and the slide deleted, so the list has one file | The Clean up unused media window, listing one picture nothing uses |
+| `phone-remote.png` | `screens/dialogs` | The Phone Remote window with the remote on | The Phone Remote window with its QR code |
+| `quick-start-rehearse.png` | `start/quick-start-present` | Home a moment after **Rehearse**, the blue **Rehearse** button and the yellow frame on the slide | Home while rehearsing, with the slide on the Output framed in yellow |
+| `quick-start-fill.png` | `start/quick-start-prepare` | The Service Editor filling "Opening song", with "Fill from the Catalog" and **Fill** on the right | The Service Editor filling the Placeholder Opening song from the Catalog |
+
+The phone remote's QR code holds the access code. If the picture will be public, choose **Regenerate token…** after taking it.
 
 ## Steps to try in the app
 
@@ -182,11 +213,18 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `get-old-version-back`, steps 5 to 10: Google Drive's names "File information", "Manage versions", "Trash" and "Restore", whether a version downloads with the same file name, and whether ChurchSlides shows the older version by itself.
 - `clean-up-media`, step 5, with the Library in Google Drive (both "Mirror files" and online only): **Move to Recycle Bin** works, or the page shows "This Library's drive has no Recycle Bin…".
 - `file-locations`, "To remove a Bible": close ChurchSlides, move a Bible's two files out of `bibles`, open it again. The Bible is gone from **Settings ▸ Bibles**, no Library problem shows, and a reading that used it keeps its slides and warns "the Bible isn't in this Library".
+- `output`, "Where it goes": with no second display, the "ChurchSlides Output" window can be moved and resized, and the slide stays whole in it.
+- `service-editor`, "The Shows list": right-click a Catalog Song ▸ **Edit slides…** asks "Edit the catalog song" or "Make a copy for this Service only", as a double-click on its slide does.
+- `settings`, "This computer": after **Choose another folder…** and **Save**, the question offers "Restart now" and "Later", and "Restart now" is gray while presenting.
+- `dialogs`, "Phone Remote": the web address under the QR code can be selected and copied.
 
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
 
+- W9a (2026-12-13): the ten screen pages are drafted without pictures; the shot list above has what to take. When the pictures come, add each with the line at the top of its page (and under the **Audio**, **Actions** and **Variables** headings for the tab shots), then the two Quick start ones. Run the build: it fails on a missing image, so add a page's line only once its file is there.
+- W9a: the editors' pages open with a "Top of the window" table (**Undo**, **Redo**, **Save**), and the Show Editor and Service Editor split their main tab with `###` headings. "Questions ChurchSlides asks" in `dialogs` holds the prompts from `UI-LABELS.md`.
+- W9a: labels made in code and missing from `UI-LABELS.md`, so in quotes: "Add from the Catalog", "Fill from the Catalog", "Variables (… not filled)", "… skipped" (Service Editor), "Default for: …", "Open in the Template Editor: close it to rename or delete the Template." (Templates), "The Scripture Category is built in." (Categories), "Save the settings first", "Starts only with a Start Timer Action.", "(not installed on this computer)" (Settings), "No network found." (Phone Remote), "Save changes to "…"?" and the column names of the Catalog.
 - W9b (2026-12-11): the reference tables are written. W9a `settings` can link each control to `settings-list` (one row per setting, with what it starts as), and `show-editor` and `service-editor` the **Actions** tab to `triggers-and-commands`. Every Check message is quoted in `check-warnings`, grouped by what they're about (the panel lists them in another order, so the page doesn't claim one); if a message changes in `ItemRules.cs`, `SlideRules.cs`, `ActionCheckRules.cs` or `EnvironmentRules.cs`, change it there too.
 - W9b: labels made in code and missing from `UI-LABELS.md`, so in quotes: "Automatic" and the eight color names under **Title color** (`ShowEditorWindow.xaml.cs`, `SlideTitleColors.cs`), and "Automatic: the first display that isn't the main one" in **Output display** (`SettingsViewModel.cs`). W9a `show-editor` and `settings` need them.
 - W8 review (2026-12-11): facts for later batches. A second copy of a "service-state" file is a Library problem too, though it has no title. It holds only the Mode and the hidden warnings (W9b `file-locations`). **Clean up…** is gray for unsaved changes on the **Library**, **Variables** or **Timers** tab, not **This computer** (W9a `settings`).

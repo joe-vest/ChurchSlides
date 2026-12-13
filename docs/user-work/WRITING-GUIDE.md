@@ -253,3 +253,5 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Shared by every computer that uses this Library" and "Only for this computer" for where a setting applies, as Settings says it.
 - "The warning says" for the column that quotes a Check warning, "The red text says" for an error under a box.
 - "It starts as" for what a setting is in a new Library. Say before the table what the sample Library has instead.
+- "Top of the window" for the **Undo**, **Redo** and **Save** row of an editor, on its screen page. "Gray, with the tip "…"" for a turned-off control that explains itself.
+- "Opens from **…** in the …" as the first line under a window's heading in `dialogs`, so a reader who lands there knows how they got there.
