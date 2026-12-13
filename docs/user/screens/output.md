@@ -8,6 +8,8 @@ see-also: [projector-shows-desktop, home, start-and-stop-presenting, black-clear
 covers: [LIVE-001, LIVE-002, LIVE-010, LIVE-011, LIVE-012, LIVE-018, SLD-002, SLD-003]
 ---
 
+![The Output on the projector, showing the first verse of Amazing Grace](../images/output.png)
+
 The Output is what the congregation sees on the projector. It opens by itself when ChurchSlides starts, and closes with it.
 
 The Output has no buttons: you control it from [Home](home.md). The pages people need most:

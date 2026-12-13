@@ -8,6 +8,8 @@ see-also: [create-template, manage-templates, choose-template, template-editor, 
 covers: [TPL-002]
 ---
 
+![The Templates window with the sample Library's Templates](../images/templates.png)
+
 The Templates window lists every Template in your Library. To open it, click **Templates** on [Home](home.md). Every change here is saved at once.
 
 What people do most here:

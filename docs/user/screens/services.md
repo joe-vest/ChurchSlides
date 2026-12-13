@@ -8,6 +8,8 @@ see-also: [create-service, save-service-template, placeholders-and-service-templ
 covers: [SVC-003, SVC-004, SVC-030]
 ---
 
+![The Services window with Sunday Service in the list](../images/services.png)
+
 The Services window lists every Service, and the Service Templates that new ones start from. To open it, click **Services** on [Home](home.md). You can keep it open while you present.
 
 What people do most here:

@@ -8,6 +8,8 @@ see-also: [find-show, create-show, manage-shows, categories, show-editor]
 covers: [CAT-001, CAT-003, CAT-006, CAT-007, CAT-008, CAT-009, IMP-001, IMP-003]
 ---
 
+![The Catalog with the sample Library's Shows, sorted by title](../images/catalog.png)
+
 The Catalog holds every Show in your Library: songs, announcements and other Presentations. To open it, click **Catalog** on [Home](home.md).
 
 What people do most here:

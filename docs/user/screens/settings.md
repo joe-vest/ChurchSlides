@@ -8,6 +8,8 @@ see-also: [settings-list, ccli-setup, timers, import-bible, set-up-remote]
 covers: [SLD-001, SLD-004, SLD-021d, LIVE-001, LIVE-012, LIVE-030, TMR-001, VAR-009, SCR-004, REM-002, REM-003, CCLI-001, LIB-012]
 ---
 
+![Settings at the Library tab, with the sample Library's logo and CCLI license](../images/settings.png)
+
 Settings holds the choices for the whole Library and for this computer. To open it, click **Settings** on [Home](home.md). It opens at the **Library** tab.
 
 What people do most here:

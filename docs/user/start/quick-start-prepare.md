@@ -28,6 +28,8 @@ In this lesson you get a Service ready, the way you would each week. You start f
 
 Six places in the **Shows** list say "Empty Placeholder". Five of them need a Show, and one is for the Bible reading.
 
+![The Service Editor filling the Placeholder Opening song from the Catalog](../images/quick-start-fill.png)
+
 1. Click "Opening song" in the list. The search on the right is ready for you to type.
 2. Type "amazing", then click "Amazing Grace" in the results.
 3. Click **Fill**. "Amazing Grace" takes the Placeholder's place.

@@ -28,6 +28,8 @@ In this lesson you run a whole Service, from the countdown to the end. You use *
 
 The large list on Home is the whole Service. The slide with the thick yellow frame is on the Output.
 
+![Home while rehearsing, with the slide on the Output framed in yellow](../images/home.png)
+
 1. Wait a few seconds. "Service countdown" goes round its three slides by itself. Blue text in the toolbar says when the next one comes.
 2. Click **▶▶** to go to the next Show. "Welcome" is on the Output, and it stays there until you move on.
 3. Click **▶** for the next slide.

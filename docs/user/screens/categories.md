@@ -8,6 +8,8 @@ see-also: [manage-categories, choose-template, catalog, templates-explained]
 covers: [CAT-002, CAT-010, TPL-012]
 ---
 
+![The Categories window with the sample Library's Categories, Hymns selected](../images/categories.png)
+
 The Categories window keeps the list of Categories that sort your Shows, and the Template each one uses. To open it, click **Categories…** in the [Catalog](catalog.md). Every change here is saved at once.
 
 What people do most here:

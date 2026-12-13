@@ -8,6 +8,8 @@ see-also: [start-and-stop-presenting, move-through-slides, choose-service-to-pre
 covers: [LIVE-003, LIVE-004, LIVE-013, LIVE-016, LIVE-017, LIVE-042, LIVE-043, MODE-004, MODE-005, MODE-006, CHK-002, CHK-003, CHK-004, LIB-009, SAFE-004, SAFE-005, AUD-013, ACT-043, HLP-001]
 ---
 
+![The Home screen rehearsing Sunday Service, on the first verse of Amazing Grace](../images/home.png)
+
 Home is where you run a Service. It opens when ChurchSlides starts, and closing it closes ChurchSlides.
 
 What people do most here:

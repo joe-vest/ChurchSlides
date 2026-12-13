@@ -40,6 +40,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 |---|---|---|---|
 | F18 | Finish the user guide: W9a (10 screen pages, with the owner), W9b (8 reference pages), the volunteer test, W10 | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
+| F20 | The Service Editor's Catalog search (found 2026-12-13 in W9a's pictures): long titles run into the slide count ("Communion liturgy A2 slides"), and **Tag** wraps onto a line of its own. Then retake `service-editor.png` and `quick-start-fill.png` | SVC-002 | `ServiceEditorWindow.xaml`, `ShowSearchView` |
 
 **Deferred**
 - **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.

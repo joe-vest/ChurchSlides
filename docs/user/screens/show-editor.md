@@ -8,6 +8,8 @@ see-also: [edit-slide-text, arrange-slides, song-details, add-audio, actions]
 covers: [SHOW-001, SHOW-002, SHOW-003, SHOW-008, SHOW-009, SLD-026, AUD-008, AUD-009, ACT-001, ACT-002, SCR-022]
 ---
 
+![The Show Editor with the first slide of Amazing Grace](../images/show-editor.png)
+
 The Show Editor is where you change a Show: its slides, its song details, its audio and its Actions. To open it, double-click a Show in the [Catalog](catalog.md), or click **Edit slides…** in the [Service Editor](service-editor.md) for a Service's own copy.
 
 What people do most here:
@@ -101,6 +103,8 @@ The song details. A box is saved in the draft when you press <kbd>Enter</kbd> or
 
 The song's audio file and the Cues that make the slides follow it. The picture on the right shows the slide at the place you're playing.
 
+![The Audio tab of the Show Editor, with the timeline and a Cue for each slide](../images/show-editor-audio.png)
+
 | Control | What it does | More |
 |---|---|---|
 | **Audio file** | **Choose file…** picks an MP3, copied into the Library. **Remove** takes the audio, its Cues and its start Action away. | [Add audio to a Show](../audio/add-audio.md) |
@@ -116,6 +120,8 @@ The song's audio file and the Cues that make the slides follow it. The picture o
 ## Actions
 
 The list on the left starts with "Show", then has each slide. Click the one the Action belongs to, then add the Action on the right.
+
+![The Actions tab of the Show Editor, with an Action that moves to the next slide](../images/show-editor-actions.png)
 
 | Control | What it does | More |
 |---|---|---|

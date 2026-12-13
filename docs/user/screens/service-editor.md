@@ -8,6 +8,8 @@ see-also: [add-shows-to-service, fill-placeholder, arrange-service, fill-in-vari
 covers: [SVC-002, SVC-020, SVC-023, SVC-031, SVC-036, VAR-007, ACT-002, SCR-021]
 ---
 
+![The Service Editor with the Shows of Sunday Service](../images/service-editor.png)
+
 The Service Editor is where you build a Service: its Shows and Placeholders in order, this week's Variables, and its Actions. To open it, choose the Service on [Home](home.md) and click **Edit Service**, or double-click it in [Services](services.md).
 
 What people do most here:
@@ -87,6 +89,8 @@ Takes the place of the search while a Scripture reading is selected.
 ## Variables
 
 One row for each Variable the slides in this Service use. The tab says "Variables (2 not filled)" while some are empty. Press <kbd>Tab</kbd> to go to the next value.
+
+![The Variables tab of the Service Editor, with the preacher filled in](../images/service-editor-variables.png)
 
 | Control | What it does | More |
 |---|---|---|

@@ -14,6 +14,8 @@ These are the smaller windows that ChurchSlides opens for one job, and the quest
 
 Opens from **New Show from text…** in the [Catalog](catalog.md). It makes one Show from words you paste.
 
+![The New Show from text window, with pasted words and their slides in Preview](../images/new-show-from-text.png)
+
 | Control | What it does | More |
 |---|---|---|
 | **Paste the words here** | The box on the left for the words. An empty line starts a new slide. | [How the words become slides](../shows/new-show-from-text.md#how-the-words-become-slides) |
@@ -27,6 +29,8 @@ Opens from **New Show from text…** in the [Catalog](catalog.md). It makes one 
 ## Import from FreeShow
 
 Opens from **Import from FreeShow…** in the Catalog. It brings shows over from FreeShow, a category at a time.
+
+![The Import from FreeShow window, with a list of FreeShow shows](../images/import-freeshow.png)
 
 | Control | What it does | More |
 |---|---|---|
@@ -44,6 +48,8 @@ Opens from **Import from FreeShow…** in the Catalog. It brings shows over from
 
 Opens from **📖** or a right-click ▸ **Insert Scripture…** in the [Show Editor](show-editor.md#slides). It adds Bible verses as ordinary slides after the selected slide.
 
+![The Insert Scripture window, with a reference typed](../images/insert-scripture.png)
+
 | Control | What it does | More |
 |---|---|---|
 | **Bible** | The translation. The one you used last is already chosen. | [Import a Bible](../scripture/import-bible.md) |
@@ -57,6 +63,8 @@ Opens from **📖** or a right-click ▸ **Insert Scripture…** in the [Show Ed
 
 Opens from **Clean up…** on the [**Library** tab of Settings](settings.md#library). It lists the pictures and audio files that nothing in the Library uses.
 
+![The Clean up unused media window, listing files nothing uses, one of them ticked](../images/clean-up-media.png)
+
 | Control | What it does | More |
 |---|---|---|
 | The list | Each file's **Name**, **Size** and **Type**. Select the check box of each one to delete. | [Clean up unused pictures and audio](../library/clean-up-media.md) |
@@ -67,6 +75,8 @@ Opens from **Clean up…** on the [**Library** tab of Settings](settings.md#libr
 ## Phone Remote
 
 Opens from **📱 Remote** on [Home](home.md), which shows only while the phone remote is on. It shows the QR code that connects a phone.
+
+![The Phone Remote window with its QR code](../images/phone-remote.png)
 
 | In the window | What it means | More |
 |---|---|---|

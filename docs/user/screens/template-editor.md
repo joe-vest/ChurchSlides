@@ -8,6 +8,8 @@ see-also: [create-template, copyright-box, shadow-outline, template-pictures, te
 covers: [TPL-001, TPL-003, TPL-027, SLD-006, SLD-025, SLD-025a, SLD-033]
 ---
 
+![The Template Editor with the box for the words selected](../images/template-editor.png)
+
 The Template Editor is where you change a Template: its background, its boxes and how their words look. To open it, double-click a Template in [Templates](templates.md), or click **New** there.
 
 What people do most here:
