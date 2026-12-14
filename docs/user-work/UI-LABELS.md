@@ -178,11 +178,6 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - ⚠
 - A box on this slide has a problem
 - This slide has Actions (Actions tab)
-- Undo
-- Ctrl+Z
-- Redo
-- Ctrl+Y
-- Save
 - Slides
 - Font
 - Size (points of a 1080-line screen)
@@ -304,6 +299,11 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - The first slide shows when the audio starts
 - This Cue is outside the trim and never fires
 - Actions
+- Undo
+- Ctrl+Z
+- Redo
+- Ctrl+Y
+- Save
 
 ## Service Editor
 
@@ -314,10 +314,6 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Remove
 - Save as Service Template…
 - Keeps this Service's Shows, Placeholders and Variable names as the start of new Services
-- Undo
-- Redo
-- Save
-- Ctrl+S
 - Name
 - Date
 - Shows
@@ -360,6 +356,10 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Tab moves to the next value. Names, kinds and choices are kept in Settings ▸ Variables.
 - No slide in this Service uses a Variable.
 - Actions
+- Undo
+- Redo
+- Save
+- Ctrl+S
 - Add
 - Fill
 

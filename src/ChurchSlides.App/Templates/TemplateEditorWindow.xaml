@@ -47,8 +47,9 @@
 
     <!-- C3.1 decisions 3-8, sketch in docs/plans/C3.1.md. DataContext: TemplateEditorViewModel. -->
     <DockPanel>
-        <!-- Title row: Undo, Redo, Save. -->
-        <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
+        <!-- C11.3 decision 5: one row, the Background (decision 6, SLD-006: a color, or an image copied into the Library at Save),
+             then Undo, Redo and Save; no title text (the title bar has it). -->
+        <Border DockPanel.Dock="Top" Background="#303134" Padding="8,4">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
@@ -56,21 +57,16 @@
                     <Border Width="12" />
                     <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="16,3" ToolTip="Ctrl+S" />
                 </StackPanel>
-                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Background" Style="{StaticResource Label}" />
+                    <editing:ColorPicker x:Name="BackgroundPicker" ToolTip="A color background" />
+                    <Button Content="Choose image…" Click="OnChooseImage" Style="{StaticResource ToolButton}" ToolTip="A PNG, JPEG or BMP image, copied into the Library when you save" />
+                    <TextBlock Text="{Binding BackgroundDescription}" VerticalAlignment="Center" Margin="12,0" />
+                    <TextBlock Text="Fit" Style="{StaticResource Label}" Margin="12,0,6,0" />
+                    <ComboBox x:Name="FitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding BackgroundFit}"
+                              IsEnabled="{Binding BackgroundIsImage}" VerticalContentAlignment="Center" />
+                </StackPanel>
             </DockPanel>
-        </Border>
-
-        <!-- Background (decision 6, SLD-006): a color, or an image copied into the Library at Save. -->
-        <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Background" Style="{StaticResource Label}" />
-                <editing:ColorPicker x:Name="BackgroundPicker" ToolTip="A color background" />
-                <Button Content="Choose image…" Click="OnChooseImage" Style="{StaticResource ToolButton}" ToolTip="A PNG, JPEG or BMP image, copied into the Library when you save" />
-                <TextBlock Text="{Binding BackgroundDescription}" VerticalAlignment="Center" Margin="12,0" />
-                <TextBlock Text="Fit" Style="{StaticResource Label}" Margin="12,0,6,0" />
-                <ComboBox x:Name="FitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding BackgroundFit}"
-                          IsEnabled="{Binding BackgroundIsImage}" VerticalContentAlignment="Center" />
-            </StackPanel>
         </Border>
 
         <!-- Notices: draft restored, Template changed elsewhere. -->

@@ -305,6 +305,12 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <summary>The canvas aspect, for sizing the canvas.</summary>
     public CanvasAspect Aspect => library.Settings.Canvas;
 
+    /// <summary>
+    /// SLD-027, C11.3 decision 2: the Insert menu's entries are enabled only with the cursor in a Text Box (not with no
+    /// box or a picture selected).
+    /// </summary>
+    public bool CanInsert => SelectedTextBox is not null;
+
     /// <summary>TMR-009: Insert ▸ Timer is offered only in an empty box.</summary>
     public bool CanInsertTimer => SelectedTextBox is { } box && TokenRules.TimerMayBeInserted(box.Content);
 
@@ -314,6 +320,9 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     /// <summary>Draft restored, file changed elsewhere.</summary>
     public IReadOnlyList<string> Notices => [.. new[] { draftNotice, elsewhereNotice }.OfType<string>()];
+
+    /// <summary>The notice line under the tab row shows only while there is a notice (C11.3 decision 3).</summary>
+    public bool HasNotices => draftNotice is not null || elsewhereNotice is not null;
 
     private EditorCaret Caret => new(slideIndex, selectedBoxId, caret.Start, caret.End, selectedPicture);
 
@@ -1153,8 +1162,9 @@ public sealed class ShowEditorViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SaveToolTip), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
-                     nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer), nameof(CanUndo),
-                     nameof(CanRedo), nameof(Notices), nameof(Aspect), nameof(CurrentSlide), nameof(HasSlides), nameof(SlideLabel),
+                     nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer),
+                     nameof(CanUndo), nameof(CanRedo), nameof(Notices), nameof(HasNotices), nameof(Aspect), nameof(CurrentSlide),
+                     nameof(HasSlides), nameof(SlideLabel),
                      nameof(Pictures), nameof(SelectedPicture), nameof(IsPictureSelected), nameof(CanAddPicture), nameof(PictureFit),
                      nameof(CanSkip), nameof(SkipToolTip), nameof(SelectedSlideTemplate), nameof(HasSlideBackground),
                      nameof(SlideBackgroundIsImage), nameof(CanChooseSlideImage), nameof(SlideBackgroundDescription),

@@ -13,6 +13,7 @@ using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine.Tests;
 using ChurchSlides.Domain.Text;
 using ChurchSlides.Domain.Time;
+using ChurchSlides.Engine;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
 using ChurchSlides.Storage.Local;
@@ -351,6 +352,67 @@ public sealed class ShowEditorWindowTests : IDisposable
 
         window.Close();
         Assert.False(window.IsVisible);
+    });
+
+    [Fact]
+    public void SHOW_001_the_slide_list_buttons_are_two_rows_of_four_and_the_thumbnails_sit_centered_beside_the_scroll_bar() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        // Short enough that the four slides need the scroll bar, as most Shows do.
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, Height = 480, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        window.UpdateLayout();
+
+        var top = (UniformGrid)window.FindName("SlideButtonsTop");
+        var bottom = (UniformGrid)window.FindName("SlideButtonsBottom");
+        Assert.Equal((4, 4), (top.Columns, bottom.Columns));
+        Assert.Equal(["+", "⧉", "🗑"], top.Children.OfType<Button>().Where(b => b.IsVisible).Select(b => (string)b.Content)); // no Bible in the sample
+        Assert.Equal(["▲", "▼"], bottom.Children.OfType<Button>().Select(b => (string)b.Content));
+        var plus = top.Children.OfType<Button>().First();
+        var down = bottom.Children.OfType<Button>().Last();
+        Assert.Equal(plus.ActualWidth, down.ActualWidth, 0.5); // the buttons keep their size with 📖 hidden
+        LayoutChecks.EveryButtonShowsInFull(top, 4);
+
+        var list = (ListBox)window.FindName("SlideList");
+        var bar = FindAll<ScrollBar>(list).Single(b => b.Orientation == Orientation.Vertical);
+        Assert.True(bar.IsVisible);
+        var thumbnail = FindAll<Border>(list).First(b => b.Width == 160);
+        var left = thumbnail.TransformToAncestor(list).Transform(new Point(0, 0)).X;
+        var right = bar.TransformToAncestor(list).Transform(new Point(0, 0)).X - (left + thumbnail.ActualWidth);
+        Assert.True(Math.Abs(left - right) <= 1, $"{left:0.#} left of the thumbnail, {right:0.#} right of it");
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
+    public void SAFE_001_undo_redo_and_save_sit_in_the_tab_row_and_the_notice_line_shows_only_with_a_notice() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        var tabs = (TabControl)window.FindName("Tabs");
+        LayoutChecks.ButtonsSitInTheTabRow(tabs, "Undo", "Redo", "Save");
+        Assert.DoesNotContain(FindAll<TextBlock>(window), t => t.Text == vm.Title); // the title bar has it
+        var notices = (FrameworkElement)tabs.Template.FindName("NoticeLine", tabs);
+        Assert.Equal(Visibility.Collapsed, notices.Visibility);
+
+        vm.OnLibraryChanged(new LibraryChanges(new HashSet<Id<Service>>(), new HashSet<Id<Show>> { SampleLibrary.AmazingGraceId }, false, false, false));
+        Assert.Equal(Visibility.Visible, notices.Visibility);
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
     });
 
     private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject

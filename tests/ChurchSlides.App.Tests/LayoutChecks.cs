@@ -37,6 +37,23 @@ internal static class LayoutChecks
         }
     }
 
+    /// <summary>The buttons sit on the tab row: level with the tab headers, right of the last one (C11.3 decision 3).</summary>
+    public static void ButtonsSitInTheTabRow(TabControl tabs, params string[] contents)
+    {
+        tabs.UpdateLayout();
+        var window = Window.GetWindow(tabs)!;
+        var headers = tabs.Items.OfType<TabItem>().Select(t => t.TransformToAncestor(window).TransformBounds(new Rect(t.RenderSize))).ToList();
+        var buttons = Descendants<Button>(window).ToList();
+        foreach (var content in contents)
+        {
+            var button = buttons.Single(b => b.Content as string == content && b.IsVisible);
+            var bounds = button.TransformToAncestor(window).TransformBounds(new Rect(button.RenderSize));
+            var middle = (bounds.Top + bounds.Bottom) / 2;
+            Assert.True(middle > headers[0].Top && middle < headers[0].Bottom, $"\"{content}\" is at {bounds.Top:0}, not in the tab row ({headers[0].Top:0} to {headers[0].Bottom:0})");
+            Assert.True(bounds.Left > headers.Max(h => h.Right), $"\"{content}\" overlaps the tab headers");
+        }
+    }
+
     /// <summary>The text of every text box in the panel fits its box, with no part scrolled out of sight.</summary>
     public static void EveryTextShowsInFull(FrameworkElement panel, int count)
     {

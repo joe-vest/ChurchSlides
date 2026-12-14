@@ -237,6 +237,26 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SLD_027_insert_is_offered_only_with_the_cursor_in_a_text_box() => Run(vm =>
+    {
+        Assert.NotNull(vm.SelectedTextBox);
+        Assert.True(vm.CanInsert);
+
+        vm.SelectBox(null);
+        Assert.False(vm.CanInsert);
+        Assert.False(vm.CanInsertTimer);
+
+        prompts.Pictures.Enqueue(WideImage());
+        vm.AddPicture();
+        vm.SelectPicture(0);
+        Assert.True(vm.IsPictureSelected);
+        Assert.False(vm.CanInsert);
+
+        vm.SelectBox(vm.Boxes[0].Id);
+        Assert.True(vm.CanInsert);
+    });
+
+    [Fact]
     public void TMR_009_the_insert_timer_list_is_the_librarys_timers_a_to_z_and_only_in_an_empty_box() => Run(vm =>
     {
         Assert.Equal(["FiveMinutes", "ServiceStart"], vm.InsertTimerNames); // the sample library.json (C5.1c decision 9)
@@ -377,6 +397,7 @@ public sealed class ShowEditorViewModelTests : IDisposable
         Assert.Equal("Unsaved title", vm.Show.Title);
         Assert.True(vm.IsDirty);
         Assert.Contains(vm.Notices, n => n.Contains("draft", StringComparison.OrdinalIgnoreCase));
+        Assert.True(vm.HasNotices);
         vm.Undo();
         Assert.Equal("Unsaved title", vm.Show.Title); // restoring isn't an undo step
     });
@@ -407,6 +428,22 @@ public sealed class ShowEditorViewModelTests : IDisposable
         Assert.Contains(vm.Notices, n => n.Contains("changed elsewhere", StringComparison.OrdinalIgnoreCase));
         Assert.Equal("Mine", Plain(vm));
         Assert.Equal("Amazing Grace", vm.Show.Title);
+    });
+
+    [Fact]
+    public void SAFE_001_the_notice_line_shows_only_while_there_is_a_notice() => Run(vm =>
+    {
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+        Assert.False(vm.HasNotices);
+
+        vm.OnLibraryChanged(new LibraryChanges(new HashSet<Id<Service>>(), new HashSet<Id<Show>> { SongId }, false, false, false));
+        Assert.True(vm.HasNotices);
+        Assert.Contains(nameof(ShowEditorViewModel.HasNotices), changes);
+
+        vm.SetText(Text("Mine"), 0, 0);
+        Assert.True(vm.Save()); // the file itself didn't change: saved, and the notice goes
+        Assert.False(vm.HasNotices);
     });
 
     [Fact]

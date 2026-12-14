@@ -491,6 +491,8 @@ public partial class ShowEditorWindow : Window
         // Insert ▸ Variable (C3.2 decision 10) and Insert ▸ Timer (C5.1c decision 6): pick a name, or type one.
         FillNameMenu(VariableMenu, vm.InsertVariableNames, OnInsertVariable, "New Variable…", TokenChoice.Variable);
         FillNameMenu(TimerMenu, vm.InsertTimerNames, OnInsertTimer, "Other name…", TokenChoice.Timer);
+        foreach (var item in InsertMenu.Items.OfType<MenuItem>())
+            item.IsEnabled = vm.CanInsert; // C11.3 decision 2: greyed with no cursor in a Text Box
         TimerMenu.IsEnabled = vm.CanInsertTimer; // TMR-009
     }
 

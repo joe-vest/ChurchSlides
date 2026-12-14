@@ -100,17 +100,12 @@
 
     <!-- C2.5 decisions 6-9. DataContext: ServiceEditorViewModel. -->
     <DockPanel>
-        <!-- Top row: Name, Date, Undo, Redo, Save. -->
+        <!-- Top row: Name, Date, Save as Service Template… (Undo, Redo and Save are in the tab row, C11.3 decision 4). -->
         <Border DockPanel.Dock="Top" Background="#F1F3F4" Padding="12,8" BorderBrush="#DADCE0" BorderThickness="0,0,0,1">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Save as Service Template…" Click="OnSaveAsTemplate" Style="{StaticResource ToolButton}"
                             ToolTip="Keeps this Service's Shows, Placeholders and Variable names as the start of new Services" />
-                    <Border Width="12" />
-                    <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True" />
-                    <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="{Binding RedoToolTip}" ToolTipService.ShowOnDisabled="True" />
-                    <Border Width="12" />
-                    <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="18,3" Margin="0" ToolTip="Ctrl+S" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -137,6 +132,7 @@
             </ItemsControl>
         </Border>
 
+        <Grid>
         <TabControl x:Name="Tabs" Margin="8" Padding="8" SelectionChanged="OnTabChanged">
             <TabItem Header="Shows" app:HelpTopics.Anchor="shows">
                 <Grid>
@@ -318,5 +314,12 @@
                 <editing:ActionListView x:Name="ActionsView" />
             </TabItem>
         </TabControl>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0">
+            <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" Padding="10,1" ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True" />
+            <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" Padding="10,1" ToolTip="{Binding RedoToolTip}" ToolTipService.ShowOnDisabled="True" />
+            <Border Width="12" />
+            <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="18,1" Margin="0" ToolTip="Ctrl+S" />
+        </StackPanel>
+        </Grid>
     </DockPanel>
 </Window>

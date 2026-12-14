@@ -96,6 +96,33 @@ public sealed class TemplateWindowTests : IDisposable
     });
 
     [Fact]
+    public void TPL_001_the_header_is_one_row_with_the_background_and_undo_redo_save_and_no_title_text() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(System.IO.Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(System.IO.Path.Combine(root, "Local")), System.IO.Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var hymns = composition.Loaded.Templates.Single(t => t.Name == "Hymns").Id;
+        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, new FakeTemplatePrompts(), composition.InstalledFonts);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        window.UpdateLayout();
+
+        Assert.DoesNotContain(LayoutChecks.Descendants<TextBlock>(window), t => t.Text == vm.Title); // the title bar has it
+        double Middle(string content)
+        {
+            var button = LayoutChecks.Descendants<Button>(window).Single(b => b.Content as string == content);
+            var bounds = button.TransformToAncestor(window).TransformBounds(new Rect(button.RenderSize));
+            return (bounds.Top + bounds.Bottom) / 2;
+        }
+        var row = Middle("Choose image…");
+        foreach (var content in new[] { "Undo", "Redo", "Save" })
+            Assert.Equal(row, Middle(content), 1.0);
+
+        window.Close();
+    });
+
+    [Fact]
     public void SLD_033_a_template_picture_is_listed_outlined_and_drawn_in_the_preview() => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));

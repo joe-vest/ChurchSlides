@@ -38,6 +38,9 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] Details: Tags (add, suggestions, remove), CCLI number, copyright (CAT-008).
 - [ ] Audio tab: attach an MP3, waveform and ruler appear, tap Cues with Space while playing, drag a Cue and a trim marker, Volume slider (AUD-008..012, AUD-023). Rename the MP3 in the Library's `media/audio` folder: "Audio file missing" shows; rename it back and click the Show Editor: the notice goes and **Play** works (SAFE-006).
 - [ ] 📖 Insert Scripture makes slides in the Show (SCR-022).
+- [ ] Slide list buttons: two even rows (+ ⧉ 📖 🗑, then ▲ ▼); with no Bible, 🗑 sits third and the buttons keep their size. With the scroll bar showing, the gap left of a thumbnail matches the gap right of it (C11.3a, SHOW-001).
+- [ ] Undo, Redo and Save sit at the right end of the tab row in the Show Editor and the Service Editor, and in the Background row of the Template Editor; no editor repeats its title under the title bar. The Show Editor's notice line appears under the tabs only when there is a notice (draft restored, changed elsewhere) (C11.3a).
+- [ ] Insert ▾ still opens with no cursor in a Text Box (click outside every box, or select a picture), but every entry is greyed (C11.3a, SLD-027).
 
 **Catalog (CAT, IMP)**
 - [ ] Search by title and by lyric (title hits first), Kind, Category and Tag filters. Sort by each column header (Last used and Times used fill in after a moment; never-used Shows always below) (CAT-009).

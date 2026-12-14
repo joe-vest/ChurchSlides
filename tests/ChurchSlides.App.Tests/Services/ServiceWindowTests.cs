@@ -45,6 +45,18 @@ public sealed class ServiceWindowTests
         Assert.False(window.IsVisible);
     });
 
+    [Fact]
+    public void SVC_002_undo_redo_and_save_sit_in_the_tab_row() => OnUiThread(h =>
+    {
+        var window = new ServiceEditorWindow(h.Edit()) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        LayoutChecks.ButtonsSitInTheTabRow(Find<TabControl>(window, "Tabs"), "Undo", "Redo", "Save");
+
+        window.Close();
+    });
+
     [Theory]
     [InlineData(1280.0)] // the opening width
     [InlineData(900.0)] // the narrowest it can be made

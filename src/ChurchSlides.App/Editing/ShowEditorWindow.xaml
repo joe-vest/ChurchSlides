@@ -39,7 +39,7 @@
         </Style>
 
         <DataTemplate x:Key="SlideTemplate" DataType="{x:Type editing:EditorSlideRow}">
-            <StackPanel x:Name="Row" Margin="4">
+            <StackPanel x:Name="Row" Margin="4" HorizontalAlignment="Left">
                 <Border Background="Black" Width="160" Height="100">
                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
                 </Border>
@@ -63,38 +63,35 @@
         </DataTemplate>
     </Window.Resources>
 
-    <DockPanel>
-        <!-- Title row: Undo, Redo, Save (C2.3 decisions 13, 14). -->
-        <Border DockPanel.Dock="Top" Background="#303134" Padding="8,6">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Z" />
-                    <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" ToolTip="Ctrl+Y" />
-                    <Border Width="12" />
-                    <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="16,3" ToolTip="{Binding SaveToolTip}" />
-                </StackPanel>
-                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-            </DockPanel>
-        </Border>
-
-        <!-- Notices: draft restored, file changed elsewhere. -->
-        <Border DockPanel.Dock="Bottom" Background="#303134" Padding="8,4" MinHeight="24">
-            <ItemsControl ItemsSource="{Binding Notices}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}" Foreground="#FDD663" Margin="0,0,16,0" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
-        </Border>
-
+    <!-- C11.3 decision 3: Undo, Redo and Save at the right end of the tab row (laid over the tab strip), no title text
+         (the title bar has it), and the notice line under the tab row only while there is a notice. -->
+    <Grid>
         <!-- C2.4 decision 11: Slides, Details, Audio, Actions. -->
         <TabControl x:Name="Tabs" Background="#202124" BorderThickness="0" Padding="0" SelectionChanged="OnTabChanged" PreviewKeyDown="OnTabsKey">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel Background="{TemplateBinding Background}">
+                        <TabPanel DockPanel.Dock="Top" IsItemsHost="True" Margin="2,2,2,0" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
+                        <!-- Notices: draft restored, file changed elsewhere. -->
+                        <Border x:Name="NoticeLine" DockPanel.Dock="Top" Background="#303134" Padding="8,4"
+                                Visibility="{Binding HasNotices, Converter={StaticResource Visible}}">
+                            <ItemsControl ItemsSource="{Binding Notices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="#FDD663" Margin="0,0,16,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </Border>
+                        <ContentPresenter ContentSource="SelectedContent" Margin="{TemplateBinding Padding}" />
+                    </DockPanel>
+                </ControlTemplate>
+            </TabControl.Template>
             <TabItem Header="Slides" app:HelpTopics.Anchor="slides">
                 <DockPanel Background="#202124" TextElement.Foreground="#E8EAED">
                     <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
@@ -150,7 +147,7 @@
                             </StackPanel>
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
                             <Menu Background="Transparent" VerticalAlignment="Center">
-                                <MenuItem Header="Insert ▾" Foreground="#E8EAED" SubmenuOpened="OnInsertOpened">
+                                <MenuItem x:Name="InsertMenu" Header="Insert ▾" Foreground="#E8EAED" SubmenuOpened="OnInsertOpened">
                                     <!-- C3.2 decision 10: the names from the Library list and the slides, then New Variable…; filled on opening. -->
                                     <MenuItem x:Name="VariableMenu" Header="Variable" Foreground="Black" />
                                     <!-- C5.1c decision 6: the Library's Timers, then Other name…; filled on opening, enabled only in an empty box (TMR-009). -->
@@ -167,17 +164,23 @@
                     </Border>
 
                     <!-- Slides, with the list operations under them (C2.4 decision 12). -->
-                    <DockPanel DockPanel.Dock="Left" Width="196">
-                        <WrapPanel DockPanel.Dock="Bottom" Margin="4">
-                            <Button Content="+" Click="OnAddSlide" Style="{StaticResource ToolButton}" ToolTip="Add slide (after this one)" />
-                            <Button Content="⧉" Click="OnDuplicateSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Duplicate slide" />
-                            <!-- C7.3 decision 6, SCR-022. -->
-                            <Button Content="📖" Click="OnInsertScripture" Style="{StaticResource ToolButton}" ToolTip="Insert Scripture… (after this slide)"
-                                    Visibility="{Binding CanInsertScripture, Converter={StaticResource Visible}}" />
-                            <Button Content="🗑" Click="OnDeleteSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Delete slide" />
-                            <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
-                            <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
-                        </WrapPanel>
+                    <!-- 199: the gap left of a thumbnail equals the gap right of it with the scroll bar shown (C11.3 decision 1). -->
+                    <DockPanel DockPanel.Dock="Left" Width="199">
+                        <!-- C11.3 decision 1: two rows of four cells, so the buttons keep their size when 📖 is hidden. -->
+                        <StackPanel DockPanel.Dock="Bottom" Margin="4">
+                            <UniformGrid x:Name="SlideButtonsTop" Columns="4">
+                                <Button Content="+" Click="OnAddSlide" Style="{StaticResource ToolButton}" ToolTip="Add slide (after this one)" />
+                                <Button Content="⧉" Click="OnDuplicateSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Duplicate slide" />
+                                <!-- C7.3 decision 6, SCR-022. -->
+                                <Button Content="📖" Click="OnInsertScripture" Style="{StaticResource ToolButton}" ToolTip="Insert Scripture… (after this slide)"
+                                        Visibility="{Binding CanInsertScripture, Converter={StaticResource Visible}}" />
+                                <Button Content="🗑" Click="OnDeleteSlide" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Delete slide" />
+                            </UniformGrid>
+                            <UniformGrid x:Name="SlideButtonsBottom" Columns="4" Margin="0,4,0,0">
+                                <Button Content="▲" Click="OnMoveUp" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move up (Ctrl+Up)" />
+                                <Button Content="▼" Click="OnMoveDown" IsEnabled="{Binding HasSlides}" Style="{StaticResource ToolButton}" ToolTip="Move down (Ctrl+Down)" />
+                            </UniformGrid>
+                        </StackPanel>
                         <Grid>
                             <ListBox x:Name="SlideList" ItemsSource="{Binding Slides}" ItemTemplate="{StaticResource SlideTemplate}"
                                      SelectedIndex="{Binding SlideIndex, Mode=TwoWay}" Background="#202124" Foreground="#E8EAED" BorderThickness="0,0,1,0"
@@ -499,5 +502,11 @@
                 <editing:ActionListView x:Name="ActionsView" Background="#202124" Foreground="#E8EAED" Margin="8" />
             </TabItem>
         </TabControl>
-    </DockPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,8,0">
+            <Button Content="Undo" Click="OnUndo" IsEnabled="{Binding CanUndo}" Style="{StaticResource ToolButton}" Padding="8,1" ToolTip="Ctrl+Z" />
+            <Button Content="Redo" Click="OnRedo" IsEnabled="{Binding CanRedo}" Style="{StaticResource ToolButton}" Padding="8,1" ToolTip="Ctrl+Y" />
+            <Border Width="12" />
+            <Button Content="Save" Click="OnSave" Style="{StaticResource ToolButton}" Padding="16,1" ToolTip="{Binding SaveToolTip}" />
+        </StackPanel>
+    </Grid>
 </Window>
