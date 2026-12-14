@@ -50,6 +50,7 @@ public partial class ServiceEditorWindow : Window
         {
             autosave.Stop();
             SearchView.Chosen -= vm.AddSelectedShow;
+            vm.OnWindowClosed();
         };
     }
 

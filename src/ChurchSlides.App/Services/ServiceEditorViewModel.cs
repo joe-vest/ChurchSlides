@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -84,7 +85,9 @@ public sealed class ServiceEditorViewModel : ObservableObject
     private IReadOnlyList<ServiceEditorItemRow> items = [];
     private IReadOnlyList<ServiceEditorSlideRow> slides = [];
     private (ServiceItem? Item, Show? Show, ImmutableArray<Variable> Variables) slidesShown;
-    private IReadOnlyList<ServiceVariableRow> variables = [];
+    // One collection for the editor's life, emptied on close: WPF's binding engine keeps a closed window's collection
+    // views for a while, and a row's callback reaches this view-model and its window (PLT-005, as F23 for the Cue rows).
+    private readonly ObservableCollection<ServiceVariableRow> variables = [];
     private (ImmutableArray<ServiceItem> Items, ImmutableArray<Variable> Variables) variablesShown;
     private int itemIndex = -1;
     private string? draftNotice;
@@ -230,11 +233,7 @@ public sealed class ServiceEditorViewModel : ObservableObject
     // ---- Variables (VAR-007, C3.2 decisions 4-9) ----
 
     /// <summary>A row per Variable the slides use, in order of first use, then the Service's unused ones.</summary>
-    public IReadOnlyList<ServiceVariableRow> Variables
-    {
-        get => variables;
-        private set => SetProperty(ref variables, value);
-    }
+    public IReadOnlyList<ServiceVariableRow> Variables => variables;
 
     /// <summary>Used Variables that are empty or undefined.</summary>
     public int UnfilledCount => variables.Count(r => r.IsNotFilled);
@@ -684,6 +683,9 @@ public sealed class ServiceEditorViewModel : ObservableObject
         return EditorFlows.ConfirmClose(session, prompts, Service.Name, Save);
     }
 
+    /// <summary>The window closed: its Variables rows are let go, so nothing WPF keeps reaches the window (PLT-005).</summary>
+    public void OnWindowClosed() => variables.Clear();
+
     /// <summary>
     /// Decision 15: a change to this Service from elsewhere reloads it when there are no unsaved changes, else is only
     /// noted (Save then offers Reload or Save as copy). Our own saves are ignored. Show, Category and Template changes
@@ -847,7 +849,9 @@ public sealed class ServiceEditorViewModel : ObservableObject
         }
         else
         {
-            Variables = [.. domainRows.Select((r, i) => new ServiceVariableRow(r, UsedIn(r), i == firstUnused, (row, value) => SetVariable(row.Name, value)))];
+            variables.Clear();
+            for (var i = 0; i < domainRows.Length; i++)
+                variables.Add(new ServiceVariableRow(domainRows[i], UsedIn(domainRows[i]), i == firstUnused, (row, value) => SetVariable(row.Name, value)));
         }
         MarkVariables();
     }

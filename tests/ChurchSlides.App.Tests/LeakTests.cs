@@ -31,8 +31,8 @@ public sealed class LeakTestsCollection;
 /// Each window test lets the last <see cref="Spare"/> windows it closed stay reachable: the test thread's stack can hold
 /// the window opened last, and WPF's binding engine keeps the collection views of a recent window's lists until a
 /// cleanup that may not come. So a list whose rows call back into the view-model must not reach a closed window: the
-/// Show Editor's Cue rows are one collection, emptied when it closes (F23; they once kept every closed editor). A leak
-/// keeps every closed window, so the older ones still show it.
+/// Show Editor's Cue rows and the Service Editor's Variable rows are one collection each, emptied when the editor closes
+/// (F23; they once kept every closed editor). A leak keeps every closed window, so the older ones still show it.
 /// </remarks>
 [Collection(nameof(LeakTests))]
 public sealed class LeakTests : IDisposable
@@ -94,22 +94,31 @@ public sealed class LeakTests : IDisposable
         Assert.True(alive.Count == 0, $"{alive.Count} of {checkedRefs.Count} {what} still reachable: {string.Join(", ", alive)}");
     }
 
-    /// <summary>Opens a window through <paramref name="open"/>, waits until it has loaded, closes it, and gives it back weakly.</summary>
+    /// <summary>
+    /// Opens a window through <paramref name="open"/>, waits until it has loaded, lets <paramref name="use"/> work in it,
+    /// closes it, and gives it back weakly.
+    /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference[] OpenAndClose(Func<IEnumerable<Window>> windows, Action open)
+    private static WeakReference[] OpenAndClose(Func<IEnumerable<Window>> windows, Action open, Action<Window>? use = null)
     {
         var before = windows().ToHashSet();
         open();
         var window = Assert.Single(windows(), w => !before.Contains(w));
         Dispatching.Until(() => window.IsLoaded);
         Dispatching.For(20);
+        if (use is not null)
+        {
+            use(window);
+            Dispatching.For(20);
+        }
         var refs = new[] { new WeakReference(window), new WeakReference(window.DataContext) };
         window.Close();
         Assert.DoesNotContain(window, windows());
         return refs;
     }
 
-    private void EachWindow(Func<Composition, (Func<IEnumerable<Window>> Windows, Action Open, IDisposable Owner)> opener, string what) => OnUiThread(() =>
+    private void EachWindow(Func<Composition, (Func<IEnumerable<Window>> Windows, Action Open, IDisposable Owner)> opener, string what,
+        Action<Window>? use = null) => OnUiThread(() =>
     {
         using var composition = Build();
         var (windows, open, owner) = opener(composition);
@@ -117,7 +126,7 @@ public sealed class LeakTests : IDisposable
         {
             var refs = new List<WeakReference>();
             for (var i = 0; i < Times; i++)
-                refs.AddRange(OpenAndClose(windows, open));
+                refs.AddRange(OpenAndClose(windows, open, use));
             AssertReleased(refs, what, 2 * Spare);
         }
     });
@@ -150,7 +159,7 @@ public sealed class LeakTests : IDisposable
     {
         var services = new ServiceEditors(c, new ShowEditors(c, Log()));
         return (() => services.Windows, () => services.Open(SampleLibrary.ServiceId, Owner()), services);
-    }, "Service Editors");
+    }, "Service Editors", w => ((ServiceEditorWindow)w).VariablesTab.IsSelected = true); // its rows are built only when shown
 
     [Fact]
     public void PLT_005_each_window_is_released_after_closing_Templates() => EachWindow(c =>
