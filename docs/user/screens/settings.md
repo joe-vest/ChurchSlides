@@ -26,7 +26,7 @@ The first four tabs are "Shared by every computer that uses this Library". **Thi
 
 | Control | What it does | More |
 |---|---|---|
-| **Canvas** | The shape of every slide: **16:10**, **16:9** or **4:3**. ChurchSlides asks first, because slides stretch to the new shape. | [Every setting](../reference/settings-list.md#the-library-tab) |
+| **Canvas** | The shape of every slide: **16:10**, **16:9** or **4:3**. A line warns that slides will stretch to the new shape, and **Save** then asks first. Switching back brings the old look back. | [Every setting](../reference/settings-list.md#the-library-tab) |
 | **Logo** | The picture that **Logo** on Home shows. **Choose…** picks it, **Remove** takes it away. | [Black, Clear and Logo](../present/black-clear-logo.md) |
 | **Transition** | **Cut** changes slides at once. **Crossfade** fades from one to the next; the slider beside it sets how long. | [Every setting](../reference/settings-list.md#the-library-tab) |
 | **CCLI license** | Your church's CCLI license number. | [Set up CCLI details](../ccli/ccli-setup.md) |

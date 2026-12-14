@@ -24,7 +24,9 @@ The Output has no buttons: you control it from [Home](home.md). The pages people
 |---|---|
 | **Output display** in [Settings ▸ This computer](settings.md#this-computer) is "Automatic: the first display that isn't the main one" (as it starts) | Full screen on the first display that isn't the main one, usually the projector. |
 | **Output display** names a display that's connected | Full screen on that display. |
-| No second display, or the chosen one isn't connected | A window called "ChurchSlides Output" in the middle of your own screen, and a yellow message at the bottom of Home. You can move it. |
+| No second display, or the chosen one isn't connected | A window called "ChurchSlides Output" in the middle of your own screen, and a yellow message at the bottom of Home. You can move it and change its size. |
+
+The yellow message is "No second display found. The Output is in a window on the main display." or, when the chosen display isn't connected, "The Output display … isn't connected. The Output is in a window on the main display."
 
 Full screen, it has no frame and no mouse pointer, and stays in front of other windows. Plug the projector in or change **Output display**, and it moves without a restart.
 

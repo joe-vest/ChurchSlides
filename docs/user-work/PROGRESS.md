@@ -115,16 +115,16 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `library/back-up-library` | W8 | reviewed |  |
 | `library/clean-up-media` | W8 | reviewed | Try it with a Library in Google Drive (below). |
 | `screens/home` | W2 | owner-checked | |
-| `screens/output` | W9a | drafted | |
-| `screens/catalog` | W9a | drafted | |
-| `screens/categories` | W9a | drafted | |
-| `screens/services` | W9a | drafted | |
-| `screens/templates` | W9a | drafted | |
-| `screens/settings` | W9a | drafted | |
-| `screens/show-editor` | W9a | drafted | |
-| `screens/service-editor` | W9a | drafted | |
-| `screens/template-editor` | W9a | drafted | |
-| `screens/dialogs` | W9a | drafted | |
+| `screens/output` | W9a | owner-checked | |
+| `screens/catalog` | W9a | owner-checked | |
+| `screens/categories` | W9a | owner-checked | |
+| `screens/services` | W9a | owner-checked | |
+| `screens/templates` | W9a | owner-checked | |
+| `screens/settings` | W9a | owner-checked | |
+| `screens/show-editor` | W9a | owner-checked | |
+| `screens/service-editor` | W9a | owner-checked | |
+| `screens/template-editor` | W9a | owner-checked | |
+| `screens/dialogs` | W9a | owner-checked | |
 | `reference/keyboard` | W2 | owner-checked |  |
 | `reference/tokens` | W9b | reviewed |  |
 | `reference/triggers-and-commands` | W9b | reviewed |  |

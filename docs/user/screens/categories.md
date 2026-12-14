@@ -33,6 +33,6 @@ While this window is open, the other ChurchSlides windows wait. Click **Close** 
 
 | Control | What it does | More |
 |---|---|---|
-| **Default Template** | The Template for every Show in the selected Category, in every Service. "None" uses the Library's Template. "Missing Template (…)" means the Template was deleted. | [Give a Category another Template](../shows/manage-categories.md#give-a-category-another-template) |
+| **Default Template** | The Template for the Shows in the selected Category that have no Template of their own. "None (the Library default: …)" uses the Library's Template, named after the colon. "Missing Template (…)" means the Template was deleted. | [Give a Category another Template](../shows/manage-categories.md#give-a-category-another-template) |
 
 The Scripture Category gives Bible readings their look. You can rename it and choose its Template, but not delete it.
