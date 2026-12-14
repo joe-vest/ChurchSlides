@@ -44,7 +44,7 @@ public class OutputPlacementTests
 
         Assert.False(placement.FullScreen);
         Assert.Equal(Primary, placement.Display);
-        Assert.Contains(@"\\.\DISPLAY7", placement.Notice);
+        Assert.Equal(@"The Output display \\.\DISPLAY7 isn't connected. When you present, the Output opens in a window on the main display.", placement.Notice);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class OutputPlacementTests
 
         Assert.False(placement.FullScreen);
         Assert.Equal(new PixelRect(360, 225, 720, 450), placement.Bounds);
-        Assert.NotNull(placement.Notice);
+        Assert.Equal("No second display found. When you present, the Output opens in a window on the main display.", placement.Notice);
     }
 
     [Fact]

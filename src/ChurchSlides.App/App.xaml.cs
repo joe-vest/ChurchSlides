@@ -14,7 +14,7 @@ namespace ChurchSlides.App;
 
 /// <summary>
 /// Startup and shutdown (ARCH 4.3): one instance (a second start brings this one to the front), the log and exception guards (SAFE-006), the Library folder
-/// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window, with hotkeys on both.
+/// (LIB-010), then the <see cref="Composition"/>, the operator window and the Output window (shown only while presenting), with hotkeys on both.
 /// A new Library folder saved in Settings restarts the app (C2.6 decision 11): the new copy starts once the
 /// single-instance lock is released.
 /// </summary>
@@ -117,9 +117,8 @@ public partial class App : Application
 
         output = new OutputWindow(composition.OutputStage, composition.Placement);
         composition.PlacementChanged += output.Place;
+        composition.OutputShownChanged += shown => output.Visibility = shown ? Visibility.Visible : Visibility.Hidden; // only while presenting (LIVE-001, F20)
         KeyRouter.Attach(output, vm.Press); // hotkeys work whichever window has focus (LIVE-021)
-        output.ContentRendered += (_, _) => startup.Mark(StartupPhase.Output);
-        output.Show();
         if (composition.Placement.Notice is { } notice)
             log.Write(notice);
         SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;

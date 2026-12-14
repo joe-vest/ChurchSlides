@@ -497,6 +497,25 @@ public sealed class CompositionTests : IDisposable
         Assert.Single(placements); // nothing changed, nothing re-done
     });
 
+    [Fact]
+    public void LIVE_001_the_output_is_shown_only_while_presenting() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var shown = new List<bool>();
+        composition.OutputShownChanged += shown.Add;
+        var session = composition.Session!;
+        Assert.False(composition.IsOutputShown); // not from startup (F20)
+
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        Assert.True(composition.IsOutputShown);
+        session.SetMode(ServiceMode.Live, CommandOrigin.Operator);
+        Assert.True(composition.IsOutputShown);
+        session.StopPresenting(CommandOrigin.Operator);
+
+        Assert.False(composition.IsOutputShown);
+        Assert.Equal([true, false], shown); // Rehearse to Live keeps it open
+    });
+
     private static LibrarySettings SaveSettings(Composition composition, Func<LibrarySettings, LibrarySettings> change)
     {
         var settings = composition.Settings();

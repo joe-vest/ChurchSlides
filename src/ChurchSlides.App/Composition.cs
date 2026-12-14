@@ -203,6 +203,12 @@ public sealed class Composition : IDisposable
     public OutputStage NextPreview { get; }
     public OutputPlacement Placement { get; private set; }
 
+    /// <summary>The Output window is shown only while presenting, Rehearse or Live (LIVE-001, F20); the projector shows the desktop otherwise.</summary>
+    public bool IsOutputShown { get; private set; }
+
+    /// <summary><see cref="IsOutputShown"/> changed.</summary>
+    public event Action<bool>? OutputShownChanged;
+
     /// <summary>The connected displays, for the Settings window's Output display list (LIVE-001).</summary>
     public IReadOnlyList<DisplayInfo> Displays => displays;
 
@@ -577,6 +583,15 @@ public sealed class Composition : IDisposable
             figures.Start(clock.Now);
         else if (!state.IsPresenting)
             WriteFigures();
+        SetOutputShown(state.IsPresenting);
+    }
+
+    private void SetOutputShown(bool shown)
+    {
+        if (shown == IsOutputShown)
+            return;
+        IsOutputShown = shown;
+        OutputShownChanged?.Invoke(shown);
     }
 
     /// <summary>Each second from the <see cref="SecondTicker"/> (tests call it too). The session ignores ticks while not presenting.</summary>
@@ -613,6 +628,7 @@ public sealed class Composition : IDisposable
         usageLog?.Dispose();
         power.Set(false);
         Waveforms.SetPresenting(false);
+        SetOutputShown(false);
         Session = null;
         driver = null;
         recorder = null;

@@ -24,7 +24,7 @@ Version: ____ Date: ____ PC: ____
 Start with **Create sample Library** into an empty folder (rename `settings.json` first to get the offer, and put it back afterwards).
 
 **Present (LIVE, AS-02)**
-- [ ] The Output opens full screen on the second display (or in a window with a notice), black until **Go Live** or **Rehearse**. Clicking a slide before then only selects it.
+- [ ] No Output at startup (the notice shows if there's no second display); **Go Live** or **Rehearse** opens it full screen on the second display (or in a window), and stopping closes it. Clicking a slide before then only selects it.
 - [ ] Next, Previous, ◀◀ ▶▶, a slide click and an item header click all work, cross Show boundaries, pass over Skipped slides and the empty Placeholder, and stop at the ends. Keyboard and clicker work from Home and from the Output.
 - [ ] Black, Clear and Logo toggle and stay on while you navigate. Crossfades look smooth; Cut (Settings ▸ Library) appears at once.
 - [ ] Right-click a slide ▸ **Edit…** opens it in the Show Editor; **Skip** / **Include** greys the row at once (LIVE-042, LIVE-043). On a slide of the Scripture reading, **Skip** is gray and pointing at it shows why.
@@ -79,7 +79,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 Install the release the way the church PC will use it. Write figures next to the items.
 
 - [ ] Restart the PC. Start ChurchSlides (cold), close it, start it again (warm): ____ / ____ s. Copy both **Startup** lines: ____ (several thousand methods compiled means the precompiled code wasn't used on this CPU: report it).
-- [ ] The Output is full screen on the projector, the right size, black until presenting. Clicker: Next, Previous and its black key.
+- [ ] The projector shows the desktop until presenting; then the Output is full screen on it, the right size, and Home keeps the focus. Clicker: Next, Previous and its black key.
 - [ ] Open this week's Service after Drive has synced: everything is there and **Check** shows nothing missing (AS-01). Any fonts it reports as missing? ____
 - [ ] Present it as on a Sunday for 20 minutes (songs with audio, the reading, the sermon slides). Crossfades smooth? ____ Working set in the status bar: ____ MB (under 300, PLT-005). Stop and copy the **Presenting** line: ____
 - [ ] With **Cut** for a few slides: each appears at once; the Presenting line's p95 and max under 100 ms: ____ Set Crossfade back.

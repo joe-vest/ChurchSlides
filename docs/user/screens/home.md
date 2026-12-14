@@ -115,8 +115,8 @@ Yellow messages at the bottom of Home. Presenting goes on while they show.
 |---|---|---|
 | "Something went wrong and was written to the log at 10:42. Presenting goes on." | ChurchSlides had an error and carried on. The message goes away after a minute. | [Report a problem](../troubleshooting/report-a-problem.md) |
 | "ChurchSlides didn't close properly…" | The Service is open at the slide that was showing. Nothing is on the Output yet. | [If ChurchSlides closed unexpectedly](../present/after-a-crash.md) |
-| "No second display found…" | Windows sees only one display, so the Output is in a window. | [The projector shows the desktop](../troubleshooting/projector-shows-desktop.md) |
-| "The Output display … isn't connected…" | The display chosen in Settings is missing, so the Output is in a window. | [The projector shows the desktop](../troubleshooting/projector-shows-desktop.md) |
+| "No second display found…" | Windows sees only one display, so the Output opens in a window when you present. | [The projector shows the desktop](../troubleshooting/projector-shows-desktop.md) |
+| "The Output display … isn't connected…" | The display chosen in Settings is missing, so the Output opens in a window when you present. | [The projector shows the desktop](../troubleshooting/projector-shows-desktop.md) |
 | "The Library folder can't be reached…" | The folder was moved, or its drive is gone. You can finish the Service. | [Use another Library folder](../library/change-library-folder.md) |
 | "… was deleted from the Library…" | Someone deleted this Service, perhaps on another computer. You can finish presenting it. | [Get an older version of a file back](../library/get-old-version-back.md) |
 | "Audio file missing: …" or "Audio file can't be played: …" | The Show's audio can't start. | [No sound](../troubleshooting/no-sound.md) |

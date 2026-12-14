@@ -9,8 +9,8 @@ namespace ChurchSlides.App;
 
 /// <summary>
 /// The Output (LIVE-001, LIVE-002): borderless and topmost at the display's exact pixels, or a resizable window on the
-/// primary display. It hosts the <see cref="OutputStage"/> and can't be closed by itself (Alt+F4 does nothing; decision
-/// 10): it closes with the app. Not owned by any other window (ARCH 4.2).
+/// primary display. It hosts the <see cref="OutputStage"/>, is shown only while presenting (F20), and can't be closed by
+/// itself (Alt+F4 does nothing; decision 10): it closes with the app. Not owned by any other window (ARCH 4.2).
 /// </summary>
 public sealed class OutputWindow : Window
 {

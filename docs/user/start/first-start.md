@@ -37,12 +37,12 @@ Do this to learn ChurchSlides without touching your church's slides.
 
 ## Choose where the slides show
 
-The slides go to the first display that isn't the main one. That's usually the projector. With one display only, they open in a window. Do this if they're on the wrong one.
+When you present, the slides go to the first display that isn't the main one. That's usually the projector. With one display only, they open in a window. Do this if they're on the wrong one.
 
 1. On Home, click **Settings**.
 2. Click the **This computer** tab.
 3. In the **Output display** list, choose the projector. The line that ends in "(main)" is your main display.
-4. Click **Save**. The slides move there at once.
+4. Click **Save**. The slides go there the next time you present, or at once if you're presenting.
 
 ## Tips
 

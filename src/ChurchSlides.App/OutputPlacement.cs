@@ -26,9 +26,10 @@ public sealed record OutputPlacement(DisplayInfo Display, bool FullScreen, Pixel
         var primary = displays.FirstOrDefault(d => d.IsPrimary) ?? displays.FirstOrDefault() ?? NoDisplay;
         var b = primary.Bounds;
         var window = new PixelRect(b.X + b.Width / 4, b.Y + b.Height / 4, b.Width / 2, b.Height / 2);
+        const string Where = "When you present, the Output opens in a window on the main display."; // F20: shown from startup, before it opens
         var notice = chosen is null
-            ? "No second display found. The Output is in a window on the main display."
-            : $"The Output display {chosen} isn't connected. The Output is in a window on the main display.";
+            ? $"No second display found. {Where}"
+            : $"The Output display {chosen} isn't connected. {Where}";
         return new OutputPlacement(primary, false, window, notice);
     }
 }

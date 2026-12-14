@@ -1,7 +1,7 @@
 # Functional Requirements: ChurchSlides
 
-Version: 0.7 (draft)
-Date: 2026-12-11
+Version: 0.8 (draft)
+Date: 2026-12-14
 Changes: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -621,8 +621,8 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 
 | ID | Priority | Requirement |
 |---|---|---|
-| LIVE-001 | MUST | The Output is a borderless full-screen window on a display chosen in local settings. The choice is remembered per machine. The display list in Settings follows displays connected or disconnected while it is open. |
-| LIVE-002 | MUST | If the chosen display isn't connected, fall back to a resizable window on the primary display and show a notice. |
+| LIVE-001 | MUST | The Output is a borderless full-screen window on a display chosen in local settings. It opens when presenting starts (Go Live or Rehearse) and closes when presenting stops (LIVE-018). The choice is remembered per machine. The display list in Settings follows displays connected or disconnected while it is open. |
+| LIVE-002 | MUST | If the chosen display isn't connected, fall back to a resizable window on the primary display while presenting. Home shows a notice whether or not presenting has started. |
 | LIVE-003 | MUST | The operator UI shows a Preview of the **current** slide (exactly as on the Output, including Black/Logo/Clear state) and the **next** slide. |
 | LIVE-004 | MUST | The operator UI shows the entire Service as one scrollable list of items and their slides (Slide titles and thumbnails or text), with the current slide highlighted. While presenting, clicking any slide displays it immediately. While not presenting, clicking a slide only selects it (DEC-021). |
 
@@ -635,7 +635,7 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | LIVE-007 | MUST | At the last slide of the Service, Next does nothing (no wrap-around). Loops happen only through `GoToItem` / `GoToSlide` Actions. |
 | LIVE-008 | MUST | The "next slide" shown in the Preview and on the remote follows the same rules (crosses items, honors skips). It does **not** predict Action-driven jumps. |
 | LIVE-009 | MUST | Presentation starts only with Go Live or Rehearse (MODE-005). Starting fires `ServiceStarted`, then displays the selected slide, or the first displayable slide of the Service if none is selected. |
-| LIVE-018 | MUST | While not presenting (before Go Live or Rehearse, and after Stop presenting), the Output window stays open and shows black. |
+| LIVE-018 | MUST | While not presenting (before Go Live or Rehearse, and after Stop presenting), the Output window isn't shown: the Output display shows the desktop. |
 | LIVE-016 | MUST | Item-level navigation: **Next Show** and **Previous Show** go to the first displayable slide of the adjacent Service Item (skipping unfilled Placeholders and missing Shows). Clicking a Show header does the same for that Show. Shows and slides remain two visible levels in the operator UI (LIVE-004). The continuous Next/Previous of LIVE-005 is a convenience for moving through slides, not a flattening of the item level. The current position is always an item plus a slide. |
 | LIVE-017 | MUST | Skipped slides appear greyed with a **SKIPPED** badge in the operator UI. Clicking a Skipped slide still displays it (LIVE-004). Next and Previous from it move to the nearest non-skipped slide (LIVE-006). |
 
@@ -868,3 +868,4 @@ Add an entry when a requirement is added, reworded, raised, withdrawn or kept of
 - **0.5 (2026-12-07 to 12-10):** the owner's review of deferred items (Phase 10: Tags, title colors, fade and volume, usage figures, outline, unused media, imports), Q-001 and Q-007 resolved, standard fonts (SLD-021d/e, C10.9). Released as 1.1.0.
 - **0.6 (2026-12-10):** HLP-001..003 added (section 15.7): the user guide shipped as offline HTML, opened by **Help** and F1 (C11.1).
 - **0.7 (2026-12-11):** LIB-004 reworded to what the app does: a file from a newer version is never changed and can still be presented, but an editor shows a message instead of opening it read-only (owner, 2026-12-11; C11.2d).
+- **0.8 (2026-12-14):** LIVE-001, LIVE-002 and LIVE-018 reworded: the Output opens only while presenting, not from startup, and the no-second-display notice shows from startup (owner, 2026-12-14; F20).

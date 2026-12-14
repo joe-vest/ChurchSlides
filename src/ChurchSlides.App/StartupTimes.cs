@@ -7,7 +7,6 @@ public enum StartupPhase
     Settings,
     Library,
     MainWindow,
-    Output,
 }
 
 /// <summary>
@@ -27,6 +26,6 @@ public sealed class StartupTimes(Func<TimeSpan> sinceStart, Func<long> methodsCo
             return;
         written = true;
         var c = CultureInfo.InvariantCulture;
-        write(string.Create(c, $"Startup {marks.Values.Max().TotalSeconds:F1} s, {methodsCompiled():N0} methods compiled: settings {marks[StartupPhase.Settings].TotalSeconds:F1} s, Library {marks[StartupPhase.Library].TotalSeconds:F1} s, Home {marks[StartupPhase.MainWindow].TotalSeconds:F1} s, Output {marks[StartupPhase.Output].TotalSeconds:F1} s."));
+        write(string.Create(c, $"Startup {marks.Values.Max().TotalSeconds:F1} s, {methodsCompiled():N0} methods compiled: settings {marks[StartupPhase.Settings].TotalSeconds:F1} s, Library {marks[StartupPhase.Library].TotalSeconds:F1} s, Home {marks[StartupPhase.MainWindow].TotalSeconds:F1} s."));
     }
 }

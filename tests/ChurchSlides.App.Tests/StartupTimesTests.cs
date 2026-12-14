@@ -14,15 +14,13 @@ public sealed class StartupTimesTests
         times.Mark(StartupPhase.Settings);
         now = TimeSpan.FromSeconds(0.61);
         times.Mark(StartupPhase.Library);
-        now = TimeSpan.FromSeconds(2.38);
-        times.Mark(StartupPhase.Output); // the Output may render before the main window
         Assert.Empty(lines);
         now = TimeSpan.FromSeconds(2.44);
         times.Mark(StartupPhase.MainWindow);
         now = TimeSpan.FromSeconds(9);
         times.Mark(StartupPhase.MainWindow); // a second render is not startup
 
-        Assert.Equal(["Startup 2.4 s, 1,592 methods compiled: settings 0.1 s, Library 0.6 s, Home 2.4 s, Output 2.4 s."], lines);
+        Assert.Equal(["Startup 2.4 s, 1,592 methods compiled: settings 0.1 s, Library 0.6 s, Home 2.4 s."], lines);
     }
 
     [Fact]
@@ -34,9 +32,8 @@ public sealed class StartupTimesTests
 
         times.Mark(StartupPhase.Settings);
         times.Mark(StartupPhase.Library);
-        times.Mark(StartupPhase.MainWindow);
         count = 840;
-        times.Mark(StartupPhase.Output);
+        times.Mark(StartupPhase.MainWindow);
 
         Assert.Contains("840 methods compiled", Assert.Single(lines), StringComparison.Ordinal);
     }

@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23 added; F22 done)
+Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23 added; F22 and F20 done)
 
 ## In progress
 
@@ -29,6 +29,7 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 - 2026-12-11: projector controls are deferred; everything else waiting is to be done (Follow-ups, To do).
 - 2026-12-11: nobody uses the app yet; the work is toward its first real release. 1.1.1 is released after C11.2 and the finished user guide (F18).
 - 2026-12-11: Ctrl+↑ and Ctrl+↓ in the Show Editor's slide list stay as they are (confirms 2026-12-01): one click on a slide puts the cursor in its words.
+- 2026-12-14: the Output opens only while presenting (Rehearse or Live), not from startup; the projector shows the desktop otherwise. The no-second-display notice shows on Home from startup. LIVE-001, LIVE-002 and LIVE-018 reworded (FRD 0.8, F20).
 
 ## Follow-ups
 
@@ -40,7 +41,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 |---|---|---|---|
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
-| F20 | Open the Output only while in Rehearse or Live, not from startup (owner, 2026-12-14). Changes LIVE-001/LIVE-002 behavior and the no-second-display notice; settle the FRD wording first. Then update `screens/output` and the pages that say it opens at startup | LIVE-001, LIVE-002 | small fix or chunk |
 | F21 | Changes to the controls in the Show Editor (owner, 2026-12-14). Which controls and what changes are to be decided with the owner; then update `screens/show-editor` and the Shows pages that name them | SHOW-001 | to be decided |
 | F23 | Fix the flaky `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` (owner, 2026-12-14): find what holds closed Show Editors (4 to 12 of 14 still reachable, more than the three or so WPF is known to hold), fix the cause, not the test. See Known issues | PLT-005 | small fix |
 

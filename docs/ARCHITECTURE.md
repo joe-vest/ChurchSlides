@@ -117,7 +117,7 @@ As built (`App.OnStartup`, `Composition`):
 2. Load local settings from `%LOCALAPPDATA%\ChurchSlides\settings.json` (LIB-008). With no usable Library folder, `LibraryPrompt` offers **Choose folder** or **Create sample Library** (LIB-010: never a crash). Cancelling exits.
 3. Start the disk cache sweep on a background task (`CacheSweep`: images 300 MB, waveforms 50 MB; C9.2a).
 4. Build `Composition`: load and migrate the whole Library into `LoadedLibrary` (Shows, Services, Templates, categories, `library.json`, Bibles), fill `CatalogSearch` from the loaded Shows (synchronously; a linear index over a few thousand Shows), take the watcher's starting picture (`Monitor.Scan()`), then start `FolderWatcher`. Check `last-session.json`: if its `running` flag is still set, the last Service is reopened with its last slide **selected, not presenting** (SAFE-005, C9.1a); then the flag is set for this run.
-5. Show the Home window (`MainWindow`), then the Output window, which is black until Go Live or Rehearse (LIVE-018). Attach hotkeys to both (§11). Home shows a notice when drafts are left that differ from their Library object (SAFE-004) and a **Library problems (N)** button when files couldn't be loaded (LIB-009).
+5. Show the Home window (`MainWindow`), then create the Output window, shown only while presenting (LIVE-001, LIVE-018): `Composition.OutputShownChanged` shows and hides it. Attach hotkeys to both (§11). Home shows a notice when drafts are left that differ from their Library object (SAFE-004) and a **Library problems (N)** button when files couldn't be loaded (LIB-009).
 6. Start the phone remote if it's on for this computer (REM-002). The `StartupTimes` line records the time to each phase and the methods compiled at startup (PLT-002).
 
 On a clean exit the editors ask to save, Live asks first (MODE-007), and `Composition.Dispose` clears the `running` flag. There is no CCLI close flow: the log is written while Live (CCLI-010, C6.1).
@@ -183,7 +183,7 @@ Item-level moves are first-class commands (§6.1), not a side effect of slide mo
 
 The list is rebuilt whenever the Service or a referenced Show changes, and the cursor is re-anchored by `(ItemId, SlideId)` so edits during a presentation don't lose position (LIVE-040). If the current slide or item was removed (LIVE-041), the cursor remembers its old neighbours: the Output keeps the last frame, Next goes to the slide that followed it, and Previous to the one before it.
 
-**Not presenting.** Before Go Live or Rehearse, the session has a *selected* slide but no current slide. The Output shows black (LIVE-018). Starting presentation displays the selected slide, or the first displayable one (LIVE-009).
+**Not presenting.** Before Go Live or Rehearse, the session has a *selected* slide but no current slide. The Output window is hidden and its stage holds black (LIVE-018). Starting presentation displays the selected slide, or the first displayable one (LIVE-009).
 
 ---
 
@@ -276,7 +276,7 @@ OutputWindow
 
 As built (`OutputStage`), layers 0-2 belong to a **slide group**, one per displayed slide: there are two groups for Cut and crossfade, and on the Output a third that holds the next slide unseen at opacity 0, so a fade needn't upload it first (C2.2 decision 9, kept in C9.2b). A crossfade fades one whole group over the other, so a Timer fades with its slide. Layer 3 is one overlay shared by all groups. The Previews use the same `OutputStage`, without the resident group, scaled down in a `Viewbox`.
 
-Picture Boxes (SLD-030, SLD-033) are drawn into layer 1 below every Text Box, each decoded at its box's size, so Clear hides them with the text (C3.1M decision 2). Clear (LIVE-011) hides layers 1 and 2 and keeps layer 0, so the background must be available on its own (see §7.2). Logo with no logo set is the Black overlay (LIVE-012). When not presenting, the Output shows the Black overlay (LIVE-018).
+Picture Boxes (SLD-030, SLD-033) are drawn into layer 1 below every Text Box, each decoded at its box's size, so Clear hides them with the text (C3.1M decision 2). Clear (LIVE-011) hides layers 1 and 2 and keeps layer 0, so the background must be available on its own (see §7.2). Logo with no logo set is the Black overlay (LIVE-012). When not presenting, the Output window is hidden and its stage holds the Black overlay (LIVE-018).
 
 The same `SlideRenderer` builds this visual for the Output, the editor canvas, the operator Preview, and thumbnails, each at its own scale. This is the "one renderer" rule (SLD-026).
 
@@ -309,7 +309,7 @@ Timer tokens are laid out as **live text slots** in Layer 2:
 ### 7.5 Output display handling
 
 - Enumerate monitors via `EnumDisplayMonitors` (P/Invoke), identify the chosen one (stable device name), and position a borderless, topmost window to the monitor's exact **pixel** bounds. Per-monitor DPI v2 avoids scaling surprises.
-- If it's unavailable: resizable window on the primary display plus a notice (LIVE-002). Display hot-plug (`SystemEvents.DisplaySettingsChanged`) re-evaluates, and an open Settings window's display list follows (`Composition.DisplaysChanged`, LIVE-001).
+- If it's unavailable: resizable window on the primary display while presenting, plus a notice on Home from startup (LIVE-002). Display hot-plug (`SystemEvents.DisplaySettingsChanged`) re-evaluates, and an open Settings window's display list follows (`Composition.DisplaysChanged`, LIVE-001).
 - `SetThreadExecutionState` prevents sleep and screen blank while presenting.
 
 ---

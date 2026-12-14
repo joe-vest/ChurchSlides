@@ -3,12 +3,12 @@ id: start-and-stop-presenting
 title: Start and stop presenting
 summary: Start with Rehearse or Go Live, end Live with two clicks, and stop presenting.
 type: task
-index: [Go Live, Rehearse, "presenting: starting", "presenting: stopping", "Click again to end Live", "ending the service", "closing ChurchSlides while Live", Not presenting, "projector: black before you start"]
+index: [Go Live, Rehearse, "presenting: starting", "presenting: stopping", "Click again to end Live", "ending the service", "closing ChurchSlides while Live", Not presenting, "projector: desktop before you start"]
 see-also: [rehearse-and-live, move-through-slides, choose-service-to-present, black-clear-logo, projector-shows-desktop]
 covers: [MODE-005, MODE-006, MODE-007, LIVE-001, LIVE-002, LIVE-009, LIVE-018, TMR-017]
 ---
 
-Nothing reaches the congregation until you click **Go Live** or **Rehearse**. Until then the Output is black.
+Nothing reaches the congregation until you click **Go Live** or **Rehearse**: that's when the Output opens. Until then the projector shows the computer's desktop.
 
 ## Before you start
 
@@ -28,7 +28,7 @@ The slide is on the Output, and you can [move through the slides](move-through-s
 
 ## Stop presenting
 
-When you stop, the Output goes black, the audio fades out and Timers go back to the start.
+When you stop, the Output closes and the projector shows the desktop again. The audio fades out and Timers go back to the start.
 
 - To stop a rehearsal, click **Rehearse** once.
 - To end Live, click **Go Live**. "Click again to end Live" shows below the button. Click **Go Live** again within 10 seconds.
@@ -37,7 +37,7 @@ If you wait longer than 10 seconds, the message goes away and you're still Live.
 
 ## Close ChurchSlides
 
-Closing ChurchSlides closes the Output too, so the projector shows the computer's desktop. To keep the projector black, leave ChurchSlides open until the projector is off.
+If you're presenting, closing ChurchSlides closes the Output too.
 
 1. Close Home. If you're Live, ChurchSlides asks first.
 2. Click **Close** to end Live and close, or **Cancel** to carry on.
@@ -51,6 +51,7 @@ It doesn't ask while you rehearse.
 
 ## If something goes wrong
 
+- *The projector shows the desktop before you start.* That's as it should be. The Output opens when you click **Go Live** or **Rehearse**.
 - *A window called "ChurchSlides Output" covers part of Home.* Windows sees only one display. Click Home, and the window goes behind it.
 - *The button is lit, but the Output is black.* [**Black**](black-clear-logo.md) may be on. Click it again.
 - *Rehearse is gray.* You're Live. End Live first, then click **Rehearse**.

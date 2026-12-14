@@ -10,7 +10,9 @@ covers: [LIVE-001, LIVE-002, LIVE-018, SLD-002]
 
 ## What you see
 
-One of these:
+Before you click **Go Live** or **Rehearse**, the projector shows the Windows desktop, and that's as it should be. The Output opens when you start [presenting](../present/start-and-stop-presenting.md).
+
+While you present, one of these:
 
 - The projector shows the Windows desktop, or the same picture as your own screen.
 - The slides are in a small window on your own screen.
@@ -26,7 +28,7 @@ ChurchSlides puts the slides on the first display that *isn't* the main display 
 Try these in order, and stop when the slides are on the projector.
 
 1. Check that the projector is on and its cable is in at both ends.
-2. Check that ChurchSlides is open. If you closed it, the slides closed with it, so open it again.
+2. Check that you're presenting: **Go Live** or **Rehearse** is lit. If you closed ChurchSlides, open it again and start presenting.
 3. Press <kbd>Windows</kbd>+<kbd>P</kbd> and choose "Extend". With "Duplicate" or "PC screen only", Windows gives ChurchSlides one display.
 4. Look at the bottom of [Home](../screens/home.md#notices). If it still says "No second display found", Windows can't see the projector. Try another cable or port, or restart the projector.
 5. If Home is on the projector, make your own screen the main one. In Windows, open "Display settings", click your own screen, then select "Make this my main display". Close ChurchSlides and open it again.
@@ -36,9 +38,6 @@ The projector's line in that list has its number and size, such as "Display 2 ·
 
 ## If the projector is black
 
-A black projector is a different thing. The slides are in the right place, but nothing is showing yet:
-
-- You haven't started. Click [**Rehearse** or **Go Live**](../present/start-and-stop-presenting.md).
-- **Black** is on. Click [**Black**](../present/black-clear-logo.md) again to bring the slide back.
+A black projector while you present is a different thing. The slides are in the right place, but [**Black**](../present/black-clear-logo.md) is on. Click it again to bring the slide back.
 
 Black bars at the edges only mean that the projector and your slides have different shapes. To change the shape of the slides, see **Canvas** in [Settings](../screens/settings.md#library).

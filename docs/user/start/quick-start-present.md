@@ -20,8 +20,8 @@ In this lesson you run a whole Service, from the countdown to the end. You use *
 ### Start
 
 1. On [Home](../screens/home.md), look at the drop-down list at the top left. It says "Sunday Service". If not, choose it there.
-2. If a window called "ChurchSlides Output" covers part of Home, click Home. The window goes behind it.
-3. Click **Rehearse** at the top right. The button turns blue, and the Output shows the first slide, a countdown.
+2. Click **Rehearse** at the top right. The button turns blue, and the Output opens with the first slide, a countdown.
+3. If a window called "ChurchSlides Output" covers part of Home, click Home. The window goes behind it.
 4. A list of warnings opens on the right. The sample Service has some on purpose. Click **Check** in the toolbar to close the list.
 
 ### Move through the slides
@@ -48,7 +48,7 @@ The large list on Home is the whole Service. The slide with the thick yellow fra
 
 ### Stop
 
-1. Click **Rehearse** again. The Output goes black, and Home says "Not presenting".
+1. Click **Rehearse** again. The Output closes, and Home says "Not presenting".
 
 ## Result
 
