@@ -129,6 +129,18 @@ public sealed partial class HelpBuilderTests : IDisposable
     }
 
     [Fact]
+    public void HLP_001_Front_matter_list_items_in_double_quotes_lose_the_quotes_and_keep_their_commas()
+    {
+        var errors = new List<string>();
+        var entries = FrontMatter.Parse(
+            ["index: [\"Library: what it is\", \"PNG, JPEG and BMP\", backup, \"Changed elsewhere\": Reload]", "list: [\"open, a]"],
+            2, "t.md", allowBlockLists: false, errors);
+
+        Assert.Equal(["Library: what it is", "PNG, JPEG and BMP", "backup", "\"Changed elsewhere\": Reload"], entries[0].List);
+        Assert.Equal(["t.md:3: the list for 'list' has a \" with no closing \""], errors);
+    }
+
+    [Fact]
     public void HLP_001_Index_page_lists_entries_two_levels_and_see_entries()
     {
         Build();

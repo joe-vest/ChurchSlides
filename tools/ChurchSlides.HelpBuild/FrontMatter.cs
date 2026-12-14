@@ -86,8 +86,11 @@ internal static class FrontMatter
                     errors.Add($"{file}:{number}: the list for '{key}' has no closing ]");
                     continue;
                 }
-                var items = value[1..^1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-                entries.Add(new YamlEntry(key, null, items, number));
+                var items = SplitList(value[1..^1]);
+                if (items is null)
+                    errors.Add($"{file}:{number}: the list for '{key}' has a \" with no closing \"");
+                else
+                    entries.Add(new YamlEntry(key, null, items, number));
             }
             else if ("{&*!|>".Contains(value[0], StringComparison.Ordinal))
                 errors.Add($"{file}:{number}: unsupported YAML (expected key: value)");
@@ -95,5 +98,30 @@ internal static class FrontMatter
                 entries.Add(new YamlEntry(key, value, null, number));
         }
         return entries;
+    }
+
+    /// <summary>
+    /// The items of a <c>[a, b]</c> list: a comma inside double quotes doesn't split, and an item wholly in double quotes
+    /// loses them (<c>"Library: what it is"</c> is the term Library). Null when a quote isn't closed.
+    /// </summary>
+    private static List<string>? SplitList(string inner)
+    {
+        var items = new List<string>();
+        var start = 0;
+        var quoted = false;
+        for (var i = 0; i <= inner.Length; i++)
+        {
+            if (i < inner.Length && inner[i] == '"')
+                quoted = !quoted;
+            if (i < inner.Length && (inner[i] != ',' || quoted))
+                continue;
+            var item = inner[start..i].Trim();
+            if (item.Length >= 2 && item[0] == '"' && item[^1] == '"' && item.IndexOf('"', 1) == item.Length - 1)
+                item = item[1..^1].Trim();
+            if (item.Length > 0)
+                items.Add(item);
+            start = i + 1;
+        }
+        return quoted ? null : items;
     }
 }
