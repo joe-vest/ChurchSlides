@@ -28,17 +28,20 @@ public sealed class LeakTestsCollection;
 /// them; the app's own openers show theirs where Windows puts them.
 /// </summary>
 /// <remarks>
-/// Each window test lets the last <see cref="Spare"/> windows it closed stay reachable: the test thread's stack can hold
-/// the window opened last, and WPF's binding engine keeps the collection views of a recent window's lists until a
-/// cleanup that may not come. So a list whose rows call back into the view-model must not reach a closed window: the
-/// Show Editor's Cue rows and the Service Editor's Variable rows are one collection each, emptied when the editor closes
-/// (F23; they once kept every closed editor). A leak keeps every closed window, so the older ones still show it.
+/// Each window test lets the last <see cref="Spare"/> windows it closed stay reachable. The test thread's stack can hold
+/// the window opened last. A UI Automation client in another process (any listening on the PC) can hold the one before:
+/// it keeps a COM reference to a tab's item peer, which WPF holds strongly, and the peer reaches the window (F24, seen
+/// in full runs for the Services window, released when the client lets go). WPF's binding engine also keeps the
+/// collection views of a closed window's lists, so a list whose rows call back into the view-model must not reach the
+/// window: the Show Editor's Cue rows and the Service Editor's Variable rows are one collection each, emptied when the
+/// editor closes (F23; they once kept every closed editor). A leak keeps every closed window, so the older ones still
+/// show it.
 /// </remarks>
 [Collection(nameof(LeakTests))]
 public sealed class LeakTests : IDisposable
 {
     private const int Times = 10;
-    private const int Spare = 3;
+    private const int Spare = 2;
     private static readonly DisplayInfo OneDisplay = new(@"\\.\DISPLAY1", new PixelRect(0, 0, 640, 400), IsPrimary: true, RefreshHz: 60);
 
     private readonly string root = Path.Combine(Path.GetTempPath(), "churchslides-leaks-" + Guid.NewGuid().ToString("N"));

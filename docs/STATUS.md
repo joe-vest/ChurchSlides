@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23, F22 and F20 done; F24 added)
+Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done)
 
 ## In progress
 
@@ -42,7 +42,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
 | F21 | Changes to the controls in the Show Editor (owner, 2026-12-14). Which controls and what changes are to be decided with the owner; then update `screens/show-editor` and the Shows pages that name them | SHOW-001 | to be decided |
-| F24 | Find what keeps the Services window before last in memory (owner, 2026-12-14). With `LeakTests` allowing only the last window (`Spare = 1`), `PLT_005_each_window_is_released_after_closing_Services` failed in every one of 3 full App.Tests runs: "2 of 18 Services windows still reachable: 16, 17". Every other window test passed. Take a heap snapshot as for F23, fix the cause, then lower `Spare` | PLT-005 | small fix |
 
 **Deferred**
 - **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.
@@ -51,7 +50,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 - **Startup methods:** if the church PC's Startup line shows thousands of methods compiled, ReadyToRun for x86-64-v1 isn't being used on that CPU (`publish.ps1 -Check` imitates the old CPU only partly). Then compare a plain build (`docs/archive/plans/C9.3.md`).
 - **First pass slow after a start:** image content hashes are kept per run only (about 10 ms per 5 MB JPEG). Persist them if the first slides or thumbnails are slow after a restart.
 - **Copy editor typing lag:** each change in a Show Copy editor rebuilds that item's thumbnails in the Service Editor. Keep unchanged slides' thumbnails if it lags on the church PC.
-- **Memory growing while editing:** WPF's binding engine keeps the collection views of a closed window's lists until a cleanup that may not come, so a list whose rows call back into the view-model kept every closed editor. Fixed for the Show Editor's Cue rows (F23) and the Service Editor's Variable rows (2026-12-14): each is one `ObservableCollection`, emptied when the editor closes. If memory still climbs at church, look for other lists of rows with callbacks.
+- **Memory growing while editing:** WPF's binding engine keeps the collection views of a closed window's lists until a cleanup that may not come, so a list whose rows call back into the view-model kept every closed editor. Fixed for the Show Editor's Cue rows (F23) and the Service Editor's Variable rows (2026-12-14): each is one `ObservableCollection`, emptied when the editor closes. If memory still climbs at church, look for other lists of rows with callbacks. A UI Automation client in another process (a screen reader, for example) can also hold one closed window through a tab's automation peer until it lets go (F24, 2026-12-14); that is one window, not a climb.
 - **Search at startup:** the search index is filled on the UI thread during startup. Move it to a background task only if the Startup line shows the Library phase is slow.
 - **Audio device change:** whether sound follows a new default device mid-song is unchecked on hardware (RELEASE part 3).
 
