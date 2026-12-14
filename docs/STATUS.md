@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23, F22 and F20 done)
+Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23, F22 and F20 done; F24 added)
 
 ## In progress
 
@@ -42,6 +42,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
 | F21 | Changes to the controls in the Show Editor (owner, 2026-12-14). Which controls and what changes are to be decided with the owner; then update `screens/show-editor` and the Shows pages that name them | SHOW-001 | to be decided |
+| F24 | Find what keeps the Services window before last in memory (owner, 2026-12-14). With `LeakTests` allowing only the last window (`Spare = 1`), `PLT_005_each_window_is_released_after_closing_Services` failed in every one of 3 full App.Tests runs: "2 of 18 Services windows still reachable: 16, 17". Every other window test passed. Take a heap snapshot as for F23, fix the cause, then lower `Spare` | PLT-005 | small fix |
 
 **Deferred**
 - **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.
