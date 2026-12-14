@@ -3,7 +3,7 @@ id: file-locations
 title: Where things are kept
 summary: Where the program, your Library's folders, this computer's own data and the log file are kept.
 type: reference
-index: ["files: where they are", "folders: in the Library", "Library folder: what's in it", "program folder", "%LOCALAPPDATA%", "AppData", "settings.json", "library.json", "categories.json", shows, services, templates, "service-templates", "service-state", media, bibles, "logs: ccli", "app.log", drafts, cache, "last-session.json", "CCLI log: where it is", "log file: where it is", "Bible: removing"]
+index: ["file: where it is kept", "folders: in the Library", "Library folder: what's in it", "program folder", "%LOCALAPPDATA%", "AppData", "settings.json", "library.json", "categories.json", "folders: shows", "folders: services", "folders: templates", "folders: service-templates", "folders: service-state", "folders: media", "folders: bibles", "folders: logs", "app.log", "folders: drafts", "folders: cache", "draft: where it is kept", "last-session.json", "CCLI log: where it is", "log file: where it is", "Bible: removing"]
 see-also: [library-and-sync, back-up-library, library-problems, report-a-problem, install]
 covers: [LIB-001, LIB-002, LIB-008, CCLI-013]
 ---

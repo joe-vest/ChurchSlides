@@ -3,7 +3,7 @@ id: tokens
 title: Tokens
 summary: Every token you can put in a Text Box, such as a Variable, a Timer or the song's title, and what it shows.
 type: reference
-index: [tokens, "{{preacher}}", "{{timer:ServiceStart}}", "{{show.title}}", "{{show.authors}}", "{{show.copyright}}", "{{show.ccli}}", "{{church.ccliLicense}}", "braces: on a slide", "Variable: token", "Timer: token", "Timer: how the time looks", "countdown: format", "song details: on a slide", "CCLI license: on a slide", "Insert ▾: choices"]
+index: [token, "{{preacher}}", "braces: {{timer:ServiceStart}}", "{{show.title}}", "{{show.authors}}", "{{show.copyright}}", "{{show.ccli}}", "{{church.ccliLicense}}", "braces: on a slide", "Variable: token", "Timer: token", "Timer: how the time looks", "countdown: format", "song details: on a slide", "CCLI license: on a slide", "Insert ▾: choices"]
 see-also: [insert-tokens, fill-in-variables, show-timer, song-details, ccli-setup]
 covers: [SLD-027, VAR-002, VAR-005, VAR-010, TMR-009, CCLI-003]
 ---

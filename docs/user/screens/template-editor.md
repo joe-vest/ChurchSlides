@@ -3,7 +3,7 @@ id: template-editor
 title: Template Editor
 summary: Change how a Template looks: background, Text Boxes and fonts.
 type: screen
-index: [Template Editor, editing a Template, Boxes list, Add box, Copyright box, Position (% of the screen), Text defaults, Shadow, Outline, "Picture: …", "©" in the Boxes list, background of a Template]
+index: [Template Editor, editing a Template, Boxes list, Add box, Copyright box, Position (% of the screen), Text defaults, Shadow, Outline, "Boxes list: Picture: …", "©" in the Boxes list, background of a Template]
 see-also: [create-template, copyright-box, shadow-outline, template-pictures, templates]
 covers: [TPL-001, TPL-003, TPL-027, SLD-006, SLD-025, SLD-025a, SLD-033]
 ---

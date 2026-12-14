@@ -3,7 +3,7 @@ id: manage-categories
 title: Add, rename or remove Categories, and give a Category a default Template
 summary: Keep the Categories that sort your Shows tidy, and choose the Template each Category uses.
 type: task
-index: ["Category: adding", "Category: renaming", "Category: deleting", "Category: default Template", Categories…, Default Template, "Template: for a Category", "Scripture Category", "The Scripture Category is built in", "hymns: same look for all", "sorting Shows", folders]
+index: ["Category: adding", "Category: renaming", "Category: deleting", "Category: default Template", Categories…, Default Template, "Template: for a Category", "Scripture Category", "The Scripture Category is built in", "hymn: same look for all", "sorting Shows", folders]
 see-also: [templates-explained, manage-shows, find-show, choose-template, create-template]
 covers: [CAT-002, CAT-010, TPL-012]
 ---

@@ -3,7 +3,7 @@ id: insert-scripture-into-show
 title: Insert Scripture into a Show
 summary: Add Bible verses as ordinary slides to any Show, such as this week's sermon slides.
 type: task
-index: [Insert Scripture…, "📖 in the Show Editor", "Scripture: in a Show", "sermon slides: Bible verses", "Bible verses: in a sermon", "verses: adding to a Show", Reference, Verse numbers, Reference line, "This Template has no 'reference' box"]
+index: [Insert Scripture…, "📖 in the Show Editor", "Scripture: in a Show", "sermon slides: Bible verses", "Bible verses: in a sermon", "verse: adding to a Show", Reference, Verse numbers, Reference line, "This Template has no 'reference' box"]
 see-also: [add-scripture-reading, scripture-references, scripture-slides, import-bible, edit-slide-text]
 covers: [SCR-011, SCR-017, SCR-022]
 ---

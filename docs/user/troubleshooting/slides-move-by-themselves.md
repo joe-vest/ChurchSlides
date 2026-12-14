@@ -3,7 +3,7 @@ id: slides-move-by-themselves
 title: Slides move by themselves, or "Automation paused"
 summary: Find what is moving the slides on its own, and get Actions going again after a pause.
 type: troubleshooting
-index: ["slides: moving by themselves", "slides: changing too fast", "Automation paused for this Show", "Actions changed slides too quickly", "Action: finding the one that moves slides", "auto-advance: turning off", loop guard, "phone remote: someone else is using it"]
+index: ["slide: moving by themselves", "slide: changing too fast", "Automation paused for this Show", "Actions changed slides too quickly", "Action: finding the one that moves slides", "auto-advance: turning off", loop guard, "phone remote: someone else is using it"]
 see-also: [automation-while-presenting, automation-safety, actions, auto-advance, automation-explained]
 covers: [ACT-040, ACT-043, AUD-004]
 ---

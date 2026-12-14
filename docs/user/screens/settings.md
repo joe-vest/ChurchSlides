@@ -3,7 +3,7 @@ id: settings
 title: Settings
 summary: Change the settings for the Library and for this computer.
 type: screen
-index: [Settings, options, preferences, Canvas, Logo, Transition, Crossfade, CCLI license, Copyright format, Standard fonts, Variables tab, Timers tab, Bibles tab, This computer tab, Library folder, Output display, Phone remote, Port, Regenerate token…, Version, "Used in: …", "Not used by any Show", "Starts only with a Start Timer Action.", "Built-in plain", "Save the settings first", "(not installed on this computer)"]
+index: [Settings, options, preferences, Canvas, Logo, Transition, Crossfade, CCLI license, Copyright format, Standard fonts, Variables tab, Timers tab, Bibles tab, This computer tab, Library folder, Output display, Phone remote, Port, Regenerate token…, Version, "Used in: …", "Not used by any Show", "Starts only with a Start Timer Action", "Built-in plain", "Save the settings first", "not installed on this computer"]
 see-also: [settings-list, ccli-setup, timers, import-bible, set-up-remote]
 covers: [SLD-001, SLD-004, SLD-021d, LIVE-001, LIVE-012, LIVE-030, TMR-001, VAR-009, SCR-004, REM-002, REM-003, CCLI-001, LIB-012]
 ---

@@ -1,9 +1,9 @@
 ---
 id: check-the-service
 title: Check the Service before it starts
-summary: Find empty Placeholders, missing Shows and other problems before the service, and fix or dismiss each warning.
+summary: Find empty Placeholders, missing Shows and other problems before the service, and fix or hide each warning.
 type: task
-index: [Check, Check again, Show again, warnings, "warning: hiding", Dismiss for this Service, pre-service check, "Check panel: opens by itself", "problems: finding before the service", "Placeholder: not filled", "Sunday: before the service"]
+index: [Check, Check again, Show again, warning, "warning: hiding", Dismiss for this Service, pre-service check, "Check panel: opens by itself", "problems: finding before the service", "Placeholder: not filled", "Sunday: before the service"]
 see-also: [check-warnings, fill-placeholder, choose-service-to-present, weekly-routine, missing-show]
 covers: [CHK-001, CHK-002, CHK-003, CHK-004]
 ---

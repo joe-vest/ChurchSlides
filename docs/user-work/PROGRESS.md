@@ -21,7 +21,7 @@ In order. **Owner** marks a batch that needs the owner: `/docs-next` and `/docs-
 | W8 | Phone remote, CCLI, Library and computers, `install`, `first-start` (12) | | `/docs-run` |
 | W9a | Screen reference (10) and the screenshots | before: screenshots need the owner | by hand |
 | W9b | Reference tables (8) | | `/docs-run` or by hand |
-| W10 | final pass (USER-DOCS-PLAN 9.7): index *see* entries, cross-references, overlaps, phrasebook; Help home and glossary checked against the finished guide | before: the find-it test needs the owner | by hand |
+| W10 | final pass (USER-DOCS-PLAN 9.7): index *see* entries, cross-references, overlaps, phrasebook; Help home and glossary checked against the finished guide | before: the find-it test needs the owner. Done by hand 2026-12-14 except the volunteer and find-it tests | by hand |
 
 ## Topics
 
@@ -29,7 +29,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 
 | Topic | Batch | Status | Open points |
 |---|---|---|---|
-| `help-home` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. |
+| `help-home` | W10 | drafted | Checked in W10 against the finished guide: links and the 12 tasks agree; a link to the Glossary added. The owner reads it with the find-it test. |
 | `start/install` | W8 | reviewed | Agrees with `docs/install/Read me first.txt`. Try the setup steps (below). |
 | `start/first-start` | W8 | reviewed |  |
 | `start/quick-start` | W3 | reviewed | Only a computer with no Library offers **Create sample Library...**. The page says so; decide whether the app should offer it elsewhere too. |
@@ -134,7 +134,7 @@ In contents order. **Open points** holds what a later session or the owner must 
 | `reference/file-locations` | W9b | reviewed | Try removing a Bible by hand (below). |
 | `reference/slide-title-colors` | W9b | reviewed |  |
 | `reference/not-in-churchslides` | W9b | reviewed |  |
-| `reference/glossary` | W1 | drafted | Written in W1; W10 reviews it against the finished guide. Show Kind wrongly says the Kind decides what counts for CCLI: a CCLI number and no **Public Domain** decide it (CCLI-002). |
+| `reference/glossary` | W10 | drafted | Checked in W10 against the finished guide: Show Kind, Song and Live now say what CCLI logs as the topics do; Mode, Picture Box and the Service example corrected; Draft, Scripture reading and Token added. The owner reads it with the find-it test. |
 | `troubleshooting/troubleshooting` | W4c | reviewed |  |
 | `troubleshooting/projector-shows-desktop` | W2 | owner-checked | Try the steps on the projector (below). |
 | `troubleshooting/text-cut-off` | W4c | reviewed |  |
@@ -190,6 +190,9 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 ## Notes for the next session
 
 Short notes a writer leaves for later batches: wordings settled, labels missing from `UI-LABELS.md`, links to add once a topic is written. Remove a note once acted on.
+
+- W10 (2026-12-14), done by hand: `index-see.yml` filled with about 70 readers' words (playlist, setlist, lyrics words, blank, beamer, background music, macro, passage and more); the index's near-duplicates merged (plurals, labels with and without "…", full stops), and folder names in `file-locations` grouped under "folders"; ACT-005 (the order Triggers come in) added to `triggers-and-commands`, so every user-facing requirement is now covered; Troubleshooting links to `not-in-churchslides`; the phrasebook swept across the guide (one "dismiss" left in a summary, fixed). Every task's first step links its screen page except four that start outside the app (`install`, `quick-start`, `quick-start-new-song`, `get-old-version-back`), which is right. The overlapping pairs (for example `text-too-long` and `text-cut-off`, `use-keyboard-or-clicker` and `keyboard`) link each other and tell one task one way.
+- W10 still needs the owner: the first-time volunteer test (deferred from W3) and the find-it test (USER-DOCS-PLAN 10). Add the words volunteers use to `index-see.yml`; a word that already has its own index entries needs no line there.
 
 - W9a (2026-12-13): the ten screen pages are drafted, and their 19 pictures are in `docs/user/images/`: one at the top of each screen page, one under the **Audio**, **Actions** and **Variables** headings, five in `dialogs`, and one each in Quick start lessons 1 and 2 (`quick-start-present`, which reuses `home.png`, and `quick-start-prepare`). They were taken at 100% display scaling (or shrunk to match), the Output cropped to 1440×900, and each compressed under 150 KB. When a screen changes, retake its picture the same way; the alt text is in the page.
 - W9a: the editors' pages open with a "Top of the window" table (**Undo**, **Redo**, **Save**), and the Show Editor and Service Editor split their main tab with `###` headings. "Questions ChurchSlides asks" in `dialogs` holds the prompts from `UI-LABELS.md`.

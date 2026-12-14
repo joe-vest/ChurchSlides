@@ -3,7 +3,7 @@ id: how-it-fits-together
 title: How ChurchSlides is organized
 summary: How the Library, Catalog, Templates and Services fit together, and what each screen is for.
 type: concept
-index: ["ChurchSlides: how it is organized", overview, "screens: what each is for", "Library: what is in it", "Service: what is in it", which screen to use, where things are, big picture]
+index: ["ChurchSlides: how it is organized", overview, "screen: what each is for", "Library: what is in it", "Service: what is in it", which screen to use, where things are, big picture]
 see-also: [shows-and-slides, catalog-and-service-copies, templates-explained, placeholders-and-service-templates, quick-start]
 covers: [LIB-001, LIB-002, SVC-001, CAT-001]
 ---

@@ -3,7 +3,7 @@ id: quick-start
 title: Quick start
 summary: Three short lessons on the sample Library that take you from opening ChurchSlides to running a Service.
 type: task
-index: [Quick start, lessons, getting started, new here, beginner, training a volunteer, tutorial, practice, sample Library, Create sample Library]
+index: [Quick start, lessons, getting started, new here, beginner, training a volunteer, tutorial, practice, sample Library, Create sample Library...]
 see-also: [quick-start-present, sunday-card, how-it-fits-together, first-start, change-library-folder]
 covers: [LIB-010]
 ---

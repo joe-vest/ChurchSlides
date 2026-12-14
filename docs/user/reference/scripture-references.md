@@ -3,7 +3,7 @@ id: scripture-references
 title: Scripture references you can type
 summary: The forms of Bible reference ChurchSlides understands, with examples.
 type: reference
-index: ["Reference: forms", "Bible reference: typing", "verses: range", "chapters: range", "book names: short forms", abbreviations, semicolon, comma, "No book called", "could be", "This Bible has no", "has no verse 0", "ends before it starts", "isn't in this Bible", "can't be part of a reference", "Expected a number"]
+index: ["Reference: forms", "Bible reference: typing", "verse: range", "chapters: range", "book names: short forms", abbreviation, semicolon, comma, "No book called", "could be", "This Bible has no", "has no verse 0", "ends before it starts", "isn't in this Bible", "can't be part of a reference", "Expected a number"]
 see-also: [add-scripture-reading, insert-scripture-into-show, scripture-slides, import-bible]
 covers: [SCR-006, SCR-020]
 ---

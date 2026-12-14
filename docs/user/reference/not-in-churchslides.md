@@ -3,7 +3,7 @@ id: not-in-churchslides
 title: What ChurchSlides doesn't do
 summary: Things ChurchSlides leaves out on purpose, such as video and a stage display, and what to do instead.
 type: reference
-index: [video, "video background", camera, freeze, "stage display", "confidence monitor", "second output", NDI, MIDI, OSC, animations, "transitions: other kinds", "song sections", arrangements, "chorus: repeating", "text view of a song", "master volume", "sound device", "fade-in", "version history", "automation: turning off", "write-in songs", "CCLI: sending the report", "cloud sync", "user accounts", shapes, "copyright on Scripture"]
+index: [video, "video background", camera, freeze, "stage display", "confidence monitor", "second output", NDI, MIDI, OSC, animations, "Transition: other kinds", "song sections", arrangement, "chorus: repeating", "text view of a song", "master volume", "sound device", "fade-in", "version history", "automation: turning off", "write-in songs", "CCLI: sending the report", "cloud sync", "user accounts", shapes, "copyright on Scripture"]
 see-also: [how-it-fits-together, shows-and-slides, automation-safety, ccli-report, two-computers]
 covers: [LIVE-015, LIVE-033, AUD-002, SAFE-007, CCLI-024, ACT-044, SLD-009, FUT-001]
 ---

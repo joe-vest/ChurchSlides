@@ -3,7 +3,7 @@ id: shows-and-slides
 title: Shows, Songs and Presentations
 summary: What a Show is, why it is one plain list of slides, and how Songs and Presentations differ.
 type: concept
-index: [Show, Song, Presentation, "Show Kind: Song or Presentation", "Slide title: what it is for", "chorus: repeating", "verse: one slide each", "lyrics: how they are kept", "hymn: as a Show", "order of verses", arrangement, "slides: in a Show"]
+index: [Show, Song, Presentation, "Show Kind: Song or Presentation", "Slide title: what it is for", "chorus: repeating", "verse: one slide each", "lyrics: how they are kept", "hymn: as a Show", "order of verses", arrangement, "slide: in a Show"]
 see-also: [arrange-slides, create-show, catalog-and-service-copies, slide-title-colors, song-details]
 covers: [SHOW-001, SHOW-002, SHOW-004, SHOW-008, SHOW-009, CCLI-002, SVC-022]
 ---

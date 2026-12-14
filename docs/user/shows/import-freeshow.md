@@ -3,7 +3,7 @@ id: import-freeshow
 title: Import Shows from FreeShow
 summary: Bring your FreeShow shows into the Catalog in one go.
 type: task
-index: [FreeShow, Import from FreeShow…, "importing: from FreeShow", "songs: moving from FreeShow", "moving from another program", Select all, Select none, Keep bold and italic, Already in the Catalog, No slides, "Can't be read"]
+index: [FreeShow, Import from FreeShow…, "importing: from FreeShow", "song: moving from FreeShow", "moving from another program", Select all, Select none, Keep bold and italic, Already in the Catalog, No slides, "Can't be read"]
 see-also: [new-show-from-text, manage-shows, manage-categories, templates-explained, arrange-slides]
 covers: [IMP-001, IMP-002]
 ---

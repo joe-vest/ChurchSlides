@@ -1,2 +1,77 @@
 # See entries (USER-DOCS-PLAN 6.3): a reader's word, then the index term it points to.
 # For example:  Playlist: Service
+# A reader's word that already has its own index entries doesn't need a line here.
+# Add the words volunteers use in the first-time and find-it tests (USER-DOCS-PLAN 10).
+
+# Words for a Service
+Playlist: Service
+Setlist: Service
+Order of worship: Service
+Running order: Service
+Run sheet: Service
+Project: Service
+Running the service: presenting
+
+# Words for the Catalog and Shows
+Song library: Catalog
+Song database: Catalog
+Songbook: Catalog
+Deck: Show
+Presentation file: Show
+Genre: Category
+Keyword: Tag
+Section of a song: Slide title
+Song part: Slide title
+Group: Slide title
+Verse label: Slide title
+
+# Words for Templates and the look of slides
+Layout: Template
+Style: Template
+Master slide: Template
+Wallpaper: background
+Backdrop: background
+Font size: font
+Text size: font
+
+# Words for presenting
+Blank: Black
+Blackout: Black
+Hide the screen: Black
+Audience screen: Output
+Live screen: Output
+Second monitor: second screen
+Beamer: projector
+Dry run: Rehearse
+Next song: Next Show
+Remote: phone remote
+
+# Words for audio and automation
+Background music: audio
+Soundtrack: audio
+Music file: audio
+Sound: audio
+Stopwatch: Timer
+Countdown clock: Timer
+Timecode: Cue
+Marker: Cue
+Sync to music: Cue
+Macro: Action
+Repeat: loop
+Cycle: loop
+Merge field: Variable
+Fill-in field: Variable
+
+# Words for Scripture
+Bible version: Bible
+Passage: Scripture reading
+Readings: Scripture reading
+Lectionary: Scripture reading
+
+# Words for files and computers
+Database: Library
+Data folder: Library folder
+Shared drive: Google Drive
+Upgrade: update
+Download: install
+Song usage report: CCLI report

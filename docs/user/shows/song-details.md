@@ -3,7 +3,7 @@ id: song-details
 title: Fill in song details: authors, copyright and CCLI number
 summary: Fill in a Song's authors, copyright, CCLI number, copyright line placement and Tags.
 type: task
-index: [Details, Authors, Copyright, CCLI Song Number, Public Domain, Copyright placement, Tags, "Tag: adding to a Show", "Tag: removing from a Show", "song: details", "copyright: filling in", "copyright line: where it shows", "CCLI number: of a song", "hymn: public domain", "no CCLI number, and not marked public domain", "copyright and authors missing"]
+index: [Details, Authors, Copyright, CCLI Song Number, Public Domain, Copyright placement, Tag, "Tag: adding to a Show", "Tag: removing from a Show", "song: details", "copyright: filling in", "copyright line: where it shows", "CCLI number: of a song", "hymn: public domain", "no CCLI number, and not marked public domain", "copyright and authors missing"]
 see-also: [ccli-report, copyright-box, ccli-setup, new-show-from-text, find-show]
 covers: [SHOW-003, SHOW-004, CAT-008, CCLI-002, CCLI-005]
 ---

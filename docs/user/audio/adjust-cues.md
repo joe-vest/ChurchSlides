@@ -3,7 +3,7 @@ id: adjust-cues
 title: Adjust Cues on the timeline
 summary: Move a slide's Cue to the right moment by dragging, nudging or typing, and test it.
 type: task
-index: ["Cue: moving", "Cue: testing", "Cue: removing", "Cue: typing its time", timeline, waveform, Clear Cue, "nudging a Cue", "slides: too early or too late", "This Cue is outside the trim and never fires", "−0.1 and +0.1"]
+index: ["Cue: moving", "Cue: testing", "Cue: removing", "Cue: typing its time", timeline, waveform, Clear Cue, "nudging a Cue", "slide: too early or too late", "This Cue is outside the trim and never fires", "−0.1 and +0.1"]
 see-also: [tap-cues, add-audio, no-sound, audio-rules]
 covers: [AUD-005, AUD-007, AUD-009, AUD-010, AUD-011, AUD-012]
 ---

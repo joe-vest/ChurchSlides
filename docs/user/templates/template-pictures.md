@@ -3,7 +3,7 @@ id: template-pictures
 title: Put a logo on every slide of a Template
 summary: Add a picture to a Template so it appears on every slide that uses it.
 type: task
-index: ["logo: on every slide", "picture: on every slide", "Template: adding a picture", "picture: in a Template", "church logo", "watermark", "Add picture…", "Fit: of a picture in a Template", "Picture:"]
+index: ["logo: on every slide", "picture: on every slide", "Template: adding a picture", "picture: in a Template", "church logo", "watermark", "Add picture…", "Fit: of a picture in a Template", "Boxes list: Picture"]
 see-also: [slide-pictures, create-template, choose-template, black-clear-logo, clean-up-media]
 covers: [SLD-033]
 ---

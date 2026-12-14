@@ -3,7 +3,7 @@ id: clean-up-media
 title: Clean up unused pictures and audio
 summary: Find the pictures and audio files nothing uses any more, and delete them to save space.
 type: task
-index: [Clean up unused media, Unused media, "Clean up…", Move to Recycle Bin, Select all, Select none, "pictures: deleting unused ones", "audio: deleting unused files", "Every file in media is used.", "This Library's drive has no Recycle Bin", disk space, Library too large, Recycle Bin]
+index: [Clean up unused media, Unused media, "Clean up…", Move to Recycle Bin, Select all, Select none, "picture: deleting unused ones", "audio: deleting unused files", "Every file in media is used.", "This Library's drive has no Recycle Bin", disk space, Library too large, Recycle Bin]
 see-also: [back-up-library, slide-pictures, add-audio, library-problems, library-and-sync]
 covers: [LIB-003, LIB-012]
 ---

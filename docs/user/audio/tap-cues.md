@@ -3,7 +3,7 @@ id: tap-cues
 title: Time the slides to the audio by tapping
 summary: Play the song and tap a key at each slide change, so the slides follow the music.
 type: task
-index: ["Cue: tapping", "Cue: making", "Cue: starting over", "slides: following the music", "slides: in time with a recording", "tapping Cues", "Space bar: tapping Cues", "timing slides to a song", "lyrics: following the audio", "Audio cues need every slide", "chorus: sung more than once"]
+index: ["Cue: tapping", "Cue: making", "Cue: starting over", "slide: following the music", "slide: in time with a recording", "tapping Cues", "Space bar: tapping Cues", "timing slides to a song", "lyrics: following the audio", "Audio cues need every slide", "chorus: sung more than once"]
 see-also: [adjust-cues, add-audio, audio-rules, audio-while-presenting, arrange-slides]
 covers: [AUD-004, AUD-005, AUD-006, AUD-007, AUD-008, SVC-025]
 ---

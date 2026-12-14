@@ -3,7 +3,7 @@ id: auto-advance
 title: Make slides advance by themselves
 summary: Have a slide move on to the next one after a few seconds.
 type: task
-index: [Auto-advance…, No auto-advance, "slides: moving on by themselves", "slides: timed", "seconds: before the next slide", "⏵ 8 s", "announcements: moving on by themselves", slideshow, "Action: moving to the next slide"]
+index: [Auto-advance…, No auto-advance, "slide: moving on by themselves", "slide: timed", "seconds: before the next slide", "⏵ 8 s", "announcements: moving on by themselves", slideshow, "Action: moving to the next slide"]
 see-also: [recipe-announcement-loop, actions, automation-while-presenting, slides-move-by-themselves, tap-cues]
 covers: [ACT-013, ACT-020]
 ---

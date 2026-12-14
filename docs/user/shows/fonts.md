@@ -3,7 +3,7 @@ id: fonts
 title: Choose fonts that work on every computer
 summary: Keep a list of your church's standard fonts and spot a font that one computer doesn't have.
 type: task
-index: [Standard fonts, "font: standard", "font: adding to the list", "font: not installed", "not installed on this computer", "fonts: the same on every computer", "typeface", "font list: order"]
+index: [Standard fonts, "font: standard", "font: adding to the list", "font: not installed", "not installed on this computer", "font: the same on every computer", "typeface", "font list: order"]
 see-also: [wrong-font, edit-slide-text, create-template, check-the-service, two-computers]
 covers: [SLD-021, SLD-021d, SLD-021e]
 ---

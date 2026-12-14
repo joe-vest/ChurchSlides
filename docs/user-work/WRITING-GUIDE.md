@@ -41,7 +41,7 @@ covers: [SVC-031, SVC-033, SVC-036]
 - `id` is the file name. `type`: `task`, `concept`, `screen`, `reference`, `troubleshooting`.
 - `title`: a task starts with a verb; a troubleshooting title says what the reader sees.
 - `summary`: one sentence, under 25 words, saying what the reader gets (not what the screen is). No abbreviations with full stops ("e.g.") because the check counts them as sentence ends.
-- `index`: the entries for the A–Z index. `Term: subterm` makes two levels. Include the app's words for the task, every button the topic is about, every message it explains, and the words a reader might use instead ("blank screen", "lyrics", "hymn").
+- `index`: the entries for the A–Z index. `Term: subterm` makes two levels. Put an entry in double quotes when it has a colon or a comma; the quotes don't show. Use one form of a term across the guide: the singular (`slide: timed`, not `slides: timed`) and a label exactly as `UI-LABELS.md` has it, `…` included. Include the app's words for the task, every button the topic is about, every message it explains, and the words a reader might use instead ("blank screen", "lyrics", "hymn").
 - `see-also`: 2 to 5 topic ids, best first. The build makes the *See also* box from it: don't write one by hand.
 - `covers`: the FRD requirement IDs the topic documents. W1 filled it in; correct it if the topic ends up covering more or less. Never shown to readers.
 

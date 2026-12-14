@@ -3,7 +3,7 @@ id: dialogs
 title: Other windows
 summary: The smaller windows: new Shows from text, FreeShow import, Scripture, unused media and the phone remote.
 type: screen
-index: [New Show from text, Import from FreeShow, Insert Scripture, Clean up unused media, Phone Remote window, QR code, "Scan with each phone once.", "No network found.", "Save changes to …?", Save, Discard, Reload, Save as copy, Edit the catalog song, Make a copy for this Service only, questions ChurchSlides asks]
+index: [New Show from text…, Import from FreeShow…, Insert Scripture…, Clean up unused media, Phone Remote window, QR code, "Scan with each phone once.", "No network found", "Save changes to …?", Save, Discard, Reload, Save as copy, Edit the catalog song, Make a copy for this Service only, questions ChurchSlides asks]
 see-also: [new-show-from-text, import-freeshow, insert-scripture-into-show, clean-up-media, use-remote]
 covers: [IMP-001, IMP-002, IMP-003, SCR-022, LIB-012, REM-003]
 ---

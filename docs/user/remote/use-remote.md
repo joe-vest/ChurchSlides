@@ -3,7 +3,7 @@ id: use-remote
 title: Use the phone remote
 summary: Move through slides, blank the screen and jump to a Show from your phone.
 type: task
-index: ["phone remote: using", "phone remote: jumping to a Show", "phone remote: blanking the screen", "phone: moving the slides", "Controls: on the phone", "Slides: on the phone", "Next: on the phone", "Previous: on the phone", "Black: from the phone", "Clear: from the phone", "Logo: from the phone", Not presenting, No Service open, "Reconnecting", remote control]
+index: ["phone remote: using", "phone remote: jumping to a Show", "phone remote: blanking the screen", "phone: moving the slides", "Controls: on the phone", "slide: on the phone", "Next: on the phone", "Previous: on the phone", "Black: from the phone", "Clear: from the phone", "Logo: from the phone", Not presenting, No Service open, "Reconnecting", remote control]
 see-also: [set-up-remote, remote-wont-connect, move-through-slides, black-clear-logo, use-keyboard-or-clicker]
 covers: [REM-005, REM-006, REM-008, REM-009, REM-011, MODE-004, SHOW-009]
 ---

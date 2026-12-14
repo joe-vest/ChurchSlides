@@ -54,6 +54,8 @@ Many problems come from outside ChurchSlides: a cable, a Windows setting, a font
 
 ## Fix
 
+If you're looking for something ChurchSlides leaves out on purpose, such as video, see [What ChurchSlides doesn't do](../reference/not-in-churchslides.md).
+
 If your problem isn't in the lists:
 
 1. During a service, keep going. Yellow messages on [Home](../screens/home.md#notices) don't stop the slides.

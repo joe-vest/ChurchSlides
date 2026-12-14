@@ -3,7 +3,7 @@ id: scripture-slides
 title: How Scripture slides are made
 summary: How a reference becomes evenly filled slides, how to edit them, and what Regenerate does.
 type: concept
-index: ["Scripture slides: how they are made", "verses: how many on a slide", "verse: too long for one slide", "Regenerate: what it does", Reference line, "Scripture slides: editing", "Scripture: text size", "Scripture: which Template", "Bible: copyright notice"]
+index: ["Scripture slides: how they are made", "verse: how many on a slide", "verse: too long for one slide", "Regenerate: what it does", Reference line, "Scripture slides: editing", "Scripture: text size", "Scripture: which Template", "Bible: copyright notice"]
 see-also: [add-scripture-reading, scripture-references, insert-scripture-into-show, import-bible, templates-explained]
 covers: [SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013, SCR-016, SCR-017, SCR-018, SCR-019, SCR-020]
 ---

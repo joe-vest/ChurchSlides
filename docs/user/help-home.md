@@ -45,6 +45,6 @@ covers: [HLP-001, HLP-002, HLP-003]
 - [Reference](reference/keyboard.md): keys, tokens, warnings and settings in tables
 - [Troubleshooting](troubleshooting/troubleshooting.md): fixes, listed by what you see
 
-The Contents link at the top of each page lists every topic, and the Index lists the words people use.
+The Contents link at the top of each page lists every topic, and the Index lists the words people use. The [Glossary](reference/glossary.md) explains the words ChurchSlides uses.
 
 In any screen, press <kbd>F1</kbd> to open its page in this guide. If the guide's files are missing, ChurchSlides says which folder it looked in.

@@ -3,7 +3,7 @@ id: show-editor
 title: Show Editor
 summary: Edit a Show's Slides, details, audio and Actions.
 type: screen
-index: [Show Editor, editing a song, editing slides, Slides tab, Details tab, Audio tab, Actions tab, formatting toolbar, Insert ▾, Slide title, Title color, Auto-advance…, Add Text Box, Add picture…, Detach, Reattach, Trim start, Trim end, Volume, Cue, "No slides.", "Skipped", ⚡ and ⏵ marks]
+index: [Show Editor, editing a song, editing slides, Slides tab, Details tab, Audio tab, Actions tab, formatting toolbar, Insert ▾, Slide title, Title color, Auto-advance…, Add Text Box, Add picture…, Detach, Reattach, Trim start, Trim end, Volume, Cue, "No slides", "Skipped", ⚡ and ⏵ marks]
 see-also: [edit-slide-text, arrange-slides, song-details, add-audio, actions]
 covers: [SHOW-001, SHOW-002, SHOW-003, SHOW-008, SHOW-009, SLD-026, AUD-008, AUD-009, ACT-001, ACT-002, SCR-022]
 ---

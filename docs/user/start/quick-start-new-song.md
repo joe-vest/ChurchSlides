@@ -3,7 +3,7 @@ id: quick-start-new-song
 title: Lesson 3: Add a new song
 summary: Make a Song from pasted lyrics, fill in its CCLI details, fix a slide and add it to a Service.
 type: task
-index: [Quick start: adding a song, lyrics: pasting (lesson), "song: adding a new one (lesson)", hymn: adding (lesson), CCLI details: lesson]
+index: ["Quick start: adding a song", "lyrics: pasting (lesson)", "song: adding a new one (lesson)", "hymn: adding (lesson)", "CCLI details: lesson"]
 see-also: [new-show-from-text, song-details, edit-slide-text, add-shows-to-service, catalog-and-service-copies]
 covers: [IMP-003, SHOW-003]
 ---

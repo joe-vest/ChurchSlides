@@ -3,6 +3,7 @@ id: glossary
 title: Glossary
 summary: The words ChurchSlides uses, in plain language, each with a link to the page that explains it.
 type: reference
+index: [glossary, "words: what they mean", terms]
 see-also: [how-it-fits-together, shows-and-slides, templates-explained]
 ---
 
@@ -34,6 +35,10 @@ One thing an Action does, such as Next slide, Black or Start Timer. See [Trigger
 
 A moment in a song's audio when a given slide must appear, so the slides follow the music. See [Time the slides to the audio by tapping](../audio/tap-cues.md) and [Adjust Cues on the timeline](../audio/adjust-cues.md).
 
+## Draft
+
+Your unsaved changes in an editor. ChurchSlides keeps them on this computer every 30 seconds, so they come back after a crash. They reach the Library only when you click **Save**. See [Saving, drafts and undo](../concepts/saving-and-undo.md).
+
 ## Home
 
 The main window, where you choose a Service, start presenting, watch the Preview and control the Output. Its title bar says ChurchSlides. See [Start and stop presenting](../present/start-and-stop-presenting.md) and [Home](../screens/home.md).
@@ -44,11 +49,11 @@ The one folder that holds everything ChurchSlides keeps: Shows, Services, Templa
 
 ## Live
 
-The Mode for a real service. It works the same as Rehearse, but it also logs the songs for your CCLI report. See [Rehearse and Go Live](../concepts/rehearse-and-live.md).
+The Mode for a real service. It works the same as Rehearse, but **Go Live** also logs every song in the Service for your CCLI report. See [Rehearse and Go Live](../concepts/rehearse-and-live.md).
 
 ## Mode
 
-How a Service is being presented: Rehearse or Live. The Home screen always shows which one is on. See [Rehearse and Go Live](../concepts/rehearse-and-live.md).
+How a Service is being presented: Rehearse or Live. On Home, **Go Live** is red while you're Live, and **Rehearse** is blue while you rehearse. See [Rehearse and Go Live](../concepts/rehearse-and-live.md).
 
 ## Modified for this Service
 
@@ -60,7 +65,7 @@ The full-screen window on the projector: what the congregation sees. See [Output
 
 ## Picture Box
 
-A picture placed on a slide or a Template, such as a logo. Pictures always sit below the text. See [Put a picture or logo on a slide](../shows/slide-pictures.md) and [Put a logo on every slide of a Template](../templates/template-pictures.md).
+A picture placed on a slide or a Template, such as a logo. Pictures always sit behind the words. See [Put a picture or logo on a slide](../shows/slide-pictures.md) and [Put a logo on every slide of a Template](../templates/template-pictures.md).
 
 ## Placeholder
 
@@ -78,9 +83,13 @@ The view on the Home screen of the slide on the Output now and the slide that co
 
 The Mode for practice. Everything works as in Live, but no songs are logged for your CCLI report. See [Rehearse and Go Live](../concepts/rehearse-and-live.md).
 
+## Scripture reading
+
+Bible verses in a Service, made from a reference you type, such as Romans 8:28–39. ChurchSlides makes the slides from the Bible you choose. See [Add a Scripture reading](../prepare/add-scripture-reading.md) and [How Scripture slides are made](../scripture/scripture-slides.md).
+
 ## Service
 
-One dated order of service, such as Sunday Morning on 7 December: its Shows and Placeholders in order, its Variables and its Actions. See [Create, duplicate, rename or delete a Service](../prepare/create-service.md), [Services](../screens/services.md) and [Service Editor](../screens/service-editor.md).
+One dated order of service, such as the sample Library's Sunday Service: its Shows and Placeholders in order, its Variables and its Actions. See [Create, duplicate, rename or delete a Service](../prepare/create-service.md), [Services](../screens/services.md) and [Service Editor](../screens/service-editor.md).
 
 ## Service Editor
 
@@ -104,7 +113,7 @@ The window where you edit one Show: its slides and their text, its details, audi
 
 ## Show Kind
 
-Whether a Show is a Song or a Presentation. The Kind decides whether ChurchSlides asks before you change a Show in a Service, and whether it counts for CCLI. See [Shows, Songs and Presentations](../concepts/shows-and-slides.md).
+Whether a Show is a Song or a Presentation. The Kind decides whether ChurchSlides asks before you change a Show in a Service, and where the copyright line starts. It doesn't decide what goes in your CCLI report: any Show with a CCLI number counts, unless it's marked **Public Domain**. See [Shows, Songs and Presentations](../concepts/shows-and-slides.md).
 
 ## Slide
 
@@ -116,7 +125,7 @@ A short name for a slide, such as "Verse 1a" or "Chorus". It shows in the editor
 
 ## Song
 
-A Show with words to sing. Songs carry authors, copyright and a CCLI number, and are logged for your CCLI report when presented Live. See [Shows, Songs and Presentations](../concepts/shows-and-slides.md) and [Fill in song details](../shows/song-details.md).
+A Show with words to sing. Songs carry authors, copyright and a CCLI number, which your CCLI report uses. See [Shows, Songs and Presentations](../concepts/shows-and-slides.md) and [Fill in song details](../shows/song-details.md).
 
 ## Tag
 
@@ -141,6 +150,10 @@ A place for text on a slide. It follows its Template's box, or keeps its own pla
 ## Timer
 
 A countdown, such as ServiceStart counting down to 10:00, set up once for the whole Library. Once started it keeps running whatever slide is showing. See [Create a Timer](../automation/timers.md) and [Show a countdown on a slide](../automation/show-timer.md).
+
+## Token
+
+A name in double braces, such as `{{preacher}}`, that ChurchSlides fills in on the slide while you present. **Insert ▾** in the Show Editor puts one in. See [Tokens](tokens.md) and [Insert a Variable, Timer or song detail into a slide](../shows/insert-tokens.md).
 
 ## Trigger
 

@@ -3,7 +3,7 @@ id: services
 title: Services
 summary: Open, add and remove Services and Service Templates.
 type: screen
-index: [Services window, Service: list of, list of Sundays, Service Templates tab, "Service Template: renaming", "Service Template: deleting", New Service, Duplicate Service, "Make one with Save as Service Template in a Service"]
+index: [Services window, "Service: list of", list of Sundays, Service Templates tab, "Service Template: renaming", "Service Template: deleting", New Service, Duplicate Service, "Make one with Save as Service Template in a Service"]
 see-also: [create-service, save-service-template, placeholders-and-service-templates, service-editor]
 covers: [SVC-003, SVC-004, SVC-030]
 ---

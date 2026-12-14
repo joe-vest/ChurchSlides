@@ -3,7 +3,7 @@ id: automation-explained
 title: Timers, Actions and Cues
 summary: How Timers, Actions and audio Cues make things happen on their own, and what your clicks do to them.
 type: concept
-index: [automation, "Timer: how it works", "Action: how it works", "Cue: how it works", Trigger, Command, "slides: moving by themselves", countdown, "delay, of an Action", "audio: when you click another Show", blue text in the toolbar]
+index: [automation, "Timer: how it works", "Action: how it works", "Cue: how it works", Trigger, Command, "slide: moving by themselves", countdown, "delay, of an Action", "audio: when you click another Show", blue text in the toolbar]
 see-also: [actions, timers, tap-cues, automation-while-presenting, audio-rules]
 covers: [ACT-001, ACT-002, ACT-003, ACT-004, ACT-015, ACT-044, TMR-004, TMR-013, TMR-017, AUD-004, AUD-006, AUD-014, AUD-017]
 ---

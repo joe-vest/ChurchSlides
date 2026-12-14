@@ -3,7 +3,7 @@ id: find-show
 title: Find a Show in the Catalog
 summary: Search the Catalog by title, words or CCLI number, filter it, and see when each Show was last used.
 type: task
-index: ["Catalog: searching", "search: in the Catalog", "Show: finding", "song: finding", "lyrics: searching", "CCLI number: searching by", Last used, Times used, "Catalog: sorting", "Kind: filtering the Catalog", "Category: filtering the Catalog", "Tag: filtering the Catalog", "♪ and ⚡ in the Catalog", "songs: when last sung"]
+index: ["Catalog: searching", "search: in the Catalog", "Show: finding", "song: finding", "lyrics: searching", "CCLI number: searching by", Last used, Times used, "Catalog: sorting", "Kind: filtering the Catalog", "Category: filtering the Catalog", "Tag: filtering the Catalog", "♪ and ⚡ in the Catalog", "song: when last sung"]
 see-also: [create-show, manage-shows, add-shows-to-service, manage-categories, song-details]
 covers: [CAT-001, CAT-003, CAT-004, CAT-006, CAT-008, CAT-009]
 ---

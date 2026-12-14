@@ -3,7 +3,7 @@ id: recipe-announcement-loop
 title: Recipe: loop announcements until the operator moves on
 summary: Keep the announcement slides cycling until you press Next Show.
 type: task
-index: ["recipe: looping announcements", "announcements: going round", "announcements: looping", "loop: announcements", "slides: repeating", "slideshow: going round", "Go to slide: back to the first", "loop: stopping"]
+index: ["recipe: looping announcements", "announcements: going round", "announcements: looping", "loop: announcements", "slide: repeating", "slideshow: going round", "Go to slide: back to the first", "loop: stopping"]
 see-also: [auto-advance, recipe-countdown-loop, actions, automation-while-presenting]
 covers: [ACT-013, ACT-020, ACT-022]
 ---

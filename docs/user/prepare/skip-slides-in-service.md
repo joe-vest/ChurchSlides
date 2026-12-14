@@ -3,7 +3,7 @@ id: skip-slides-in-service
 title: Skip slides for this Service only
 summary: Leave out some slides of a Show in one Service, and put the Catalog's choices back later.
 type: task
-index: [Skip, Include, Skipped, "verse: leaving out", "verses: singing only some", "song: making it shorter", "slide: hiding in one Service", Reset to catalog defaults, "Skipping isn't available for a song with audio cues", "Cues: why slides can't be skipped"]
+index: [Skip, Include, Skipped, "verse: leaving out", "verse: singing only some", "song: making it shorter", "slide: hiding in one Service", Reset to catalog defaults, "Skipping isn't available for a song with audio cues", "Cue: why slides can't be skipped"]
 see-also: [skip-slides-by-default, edit-show-in-service, fix-slide-during-service, catalog-and-service-copies, arrange-service]
 covers: [SVC-021, SVC-025, SVC-027, SVC-028]
 ---

@@ -3,7 +3,7 @@ id: fill-placeholder
 title: Fill a Placeholder
 summary: Choose the Show for an empty slot in a Service, such as this week's opening song.
 type: task
-index: [Placeholder: filling, Placeholder: emptying again, Fill, New Show for this Service, Clear to Placeholder, Empty Placeholder, opening song, choosing a song for a slot, hymn: choosing this week's, sermon slides, Communion liturgy: choosing this week's]
+index: ["Placeholder: filling", "Placeholder: emptying again", Fill, New Show for this Service, Clear to Placeholder, Empty Placeholder, opening song, choosing a song for a slot, "hymn: choosing this week's", sermon slides, "Communion liturgy: choosing this week's"]
 see-also: [placeholders-and-service-templates, add-placeholder, add-shows-to-service, edit-show-in-service, check-the-service]
 covers: [SVC-031, SVC-032, SVC-033, SVC-034, SVC-036]
 ---

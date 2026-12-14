@@ -3,7 +3,7 @@ id: categories
 title: Categories
 summary: Add, rename and remove the Categories that sort Shows in the Catalog.
 type: screen
-index: [Categories, Category: list of, Category: default Template, Scripture Category, "The Scripture Category is built in.", hymns and worship songs: sorting, Default Template]
+index: [Categories, "Category: list of", "Category: default Template", Scripture Category, "The Scripture Category is built in", "hymns and worship songs: sorting", Default Template]
 see-also: [manage-categories, choose-template, catalog, templates-explained]
 covers: [CAT-002, CAT-010, TPL-012]
 ---

@@ -3,7 +3,7 @@ id: catalog
 title: Catalog
 summary: Find, open, add and remove the Shows in your Library.
 type: screen
-index: [Catalog, song list, list of songs, Shows: list of all, search for a song, "Last used", "Times used", "in lyrics", "CCLI number", ♪ and ⚡ marks, New Song, New Presentation, Categories…]
+index: [Catalog, song list, list of songs, "Show: list of all", search for a song, "Last used", "Times used", "in lyrics", "CCLI number", ♪ and ⚡ marks, New Song, New Presentation, Categories…]
 see-also: [find-show, create-show, manage-shows, categories, show-editor]
 covers: [CAT-001, CAT-003, CAT-006, CAT-007, CAT-008, CAT-009, IMP-001, IMP-003]
 ---

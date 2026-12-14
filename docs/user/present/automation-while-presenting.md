@@ -3,7 +3,7 @@ id: automation-while-presenting
 title: When slides move by themselves
 summary: What the pending Action note, running Timers and "Automation paused" mean while you present, and what to do.
 type: task
-index: ["slides: moving by themselves", "Action: waiting", "Next slide in 5 s", blue text in the toolbar, "Automation paused for this Show", "loop: stopping", "announcements: stopping the loop", "countdown: while presenting", "Timer: while presenting", "Cue: while presenting"]
+index: ["slide: moving by themselves", "Action: waiting", "Next slide in 5 s", blue text in the toolbar, "Automation paused for this Show", "loop: stopping", "announcements: stopping the loop", "countdown: while presenting", "Timer: while presenting", "Cue: while presenting"]
 see-also: [automation-explained, slides-move-by-themselves, move-through-slides, audio-while-presenting, automation-safety]
 covers: [ACT-040, ACT-043, AUD-017, TMR-004]
 ---

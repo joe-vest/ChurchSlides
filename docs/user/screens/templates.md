@@ -3,7 +3,7 @@ id: templates
 title: Templates
 summary: Open, add and remove the Templates that set how Slides look.
 type: screen
-index: [Templates window, Template: list of, "Default for: …", "Open in the Template Editor: close it to rename or delete the Template.", look of slides, slide design, theme]
+index: [Templates window, "Template: list of", "Default for: …", "Open in the Template Editor: close it to rename or delete the Template.", look of slides, slide design, theme]
 see-also: [create-template, manage-templates, choose-template, template-editor, templates-explained]
 covers: [TPL-002]
 ---
