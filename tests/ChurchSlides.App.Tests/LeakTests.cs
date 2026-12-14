@@ -28,11 +28,11 @@ public sealed class LeakTestsCollection;
 /// them; the app's own openers show theirs where Windows puts them.
 /// </summary>
 /// <remarks>
-/// Each window test lets the last <see cref="Spare"/> windows it closed stay reachable. A heap snapshot showed why: WPF's
-/// binding engine keeps the collection view of a plain list bound in a recent window (the Show Editor's Cue rows, the
-/// Service Editor's Variable rows) until its next cleanup, and the row's callback reaches the window; the test thread's
-/// stack can also hold the window opened last. Both are bounded and let go later. A leak keeps every closed window, so
-/// the older ones still show it.
+/// Each window test lets the last <see cref="Spare"/> windows it closed stay reachable: the test thread's stack can hold
+/// the window opened last, and WPF's binding engine keeps the collection views of a recent window's lists until a
+/// cleanup that may not come. So a list whose rows call back into the view-model must not reach a closed window: the
+/// Show Editor's Cue rows are one collection, emptied when it closes (F23; they once kept every closed editor). A leak
+/// keeps every closed window, so the older ones still show it.
 /// </remarks>
 [Collection(nameof(LeakTests))]
 public sealed class LeakTests : IDisposable

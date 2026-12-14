@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23 added; F22 and F20 done)
+Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23, F22 and F20 done)
 
 ## In progress
 
@@ -42,7 +42,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
 | F21 | Changes to the controls in the Show Editor (owner, 2026-12-14). Which controls and what changes are to be decided with the owner; then update `screens/show-editor` and the Shows pages that name them | SHOW-001 | to be decided |
-| F23 | Fix the flaky `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` (owner, 2026-12-14): find what holds closed Show Editors (4 to 12 of 14 still reachable, more than the three or so WPF is known to hold), fix the cause, not the test. See Known issues | PLT-005 | small fix |
 
 **Deferred**
 - **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.
@@ -51,7 +50,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 - **Startup methods:** if the church PC's Startup line shows thousands of methods compiled, ReadyToRun for x86-64-v1 isn't being used on that CPU (`publish.ps1 -Check` imitates the old CPU only partly). Then compare a plain build (`docs/archive/plans/C9.3.md`).
 - **First pass slow after a start:** image content hashes are kept per run only (about 10 ms per 5 MB JPEG). Persist them if the first slides or thumbnails are slow after a restart.
 - **Copy editor typing lag:** each change in a Show Copy editor rebuilds that item's thumbnails in the Service Editor. Keep unchanged slides' thumbnails if it lags on the church PC.
-- **Memory growing while editing:** WPF's binding engine holds a recently closed editor through plain lists bound in it (the Show Editor's Cue rows, the Service Editor's Variable rows), bounded at about the last three windows. If memory climbs at church, expose those rows as one long-lived `ObservableCollection`.
+- **Memory growing while editing:** WPF's binding engine keeps the collection views of a closed window's lists until a cleanup that may not come, and a row whose callback reaches the view-model then keeps the window. F23 (2026-12-14) found this kept every closed Show Editor through its Cue rows; they are now one `ObservableCollection`, emptied when the editor closes. The Service Editor's Variable rows are still a plain list replaced on each change; if memory climbs at church, give them the same treatment.
 - **Search at startup:** the search index is filled on the UI thread during startup. Move it to a background task only if the Startup line shows the Library phase is slow.
 - **Audio device change:** whether sound follows a new default device mid-song is unchecked on hardware (RELEASE part 3).
 
@@ -69,6 +68,5 @@ Found during earlier work, out of scope there, still open. Each says what would 
 Tests that failed once or twice and passed on rerun. Each looked like a race with other test windows or programs, not a code fault. If one fails again, apply the fix named.
 
 - `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` (timing under load, once). Its code has no wait and runs synchronously, and it passed 50 runs of `CompositionTests` with every core kept busy (C11.2e), so the cause is unknown. If it fails again, keep the message and the stack.
-- `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` fails now and then in a full App.Tests run (found 2026-12-11 in C11.2a; 2 of 6 runs on the commit before it, so it's older): "4 of 14" and "12 of 14 Show Editors still reachable". 12 is more than the three windows or so that WPF is known to hold (Follow-ups, "Memory growing while editing"), so find out what holds them before loosening the test. Failed 2 of 20 full runs on 2026-12-11 (C11.2e). To be fixed as F23.
 - `CompositionTests.PLT_006_stopping_writes_the_presenting_summary_with_its_figures` timed out once at its 5 s wait for the first slide, in 50 runs with every core kept busy on purpose (C11.2e); never in a normal run. If it fails without such load, give the wait more time.
 - A full `dotnet test` once stopped App.Tests early with exit code 1 and no failure named (twice in the build). Run with `--blame` to see which test was running.

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ChurchSlides.Domain;
@@ -84,7 +85,9 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
     private readonly Action<Show> change;
     private readonly IEditorPrompts prompts;
     private readonly EditorAudioTools? tools;
-    private IReadOnlyList<CueRow> rows = [];
+    // One collection for the editor's life, emptied on Dispose: WPF's binding engine keeps a closed window's collection
+    // views for a while, and a row's callback reaches this view-model and its window (F23, PLT-005).
+    private readonly ObservableCollection<CueRow> rows = [];
     private LibraryRelativePath? lengthPath;
     private TimeSpan? length;
     private AudioTrack? playingTrack;
@@ -219,11 +222,7 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
 
     // ---- Cues (decisions 2, 6, 7, 10) ----
 
-    public IReadOnlyList<CueRow> Rows
-    {
-        get => rows;
-        private set => SetProperty(ref rows, value);
-    }
+    public IReadOnlyList<CueRow> Rows => rows;
 
     public IReadOnlyList<TimelineCue> Markers { get; private set; } = [];
 
@@ -398,6 +397,7 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
     {
         Stop();
         CancelRead();
+        rows.Clear();
         if (tools is null) return;
         tools.Player.Ended -= OnEnded;
         tools.Player.BlockedChanged -= OnBlockedChanged;
@@ -439,7 +439,10 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
     {
         var slides = Show.Slides;
         if (rows.Count != slides.Length || rows.Where((r, i) => r.SlideId != slides[i].Id).Any())
-            Rows = [.. slides.Select((s, i) => new CueRow(i + 1, s.Id, TypeCue))];
+        {
+            rows.Clear();
+            for (var i = 0; i < slides.Length; i++) rows.Add(new CueRow(i + 1, slides[i].Id, TypeCue));
+        }
 
         var markers = new List<TimelineCue>();
         for (var i = 0; i < slides.Length; i++)
