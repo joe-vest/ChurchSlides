@@ -31,6 +31,27 @@ public sealed class CatalogWindowTests
         window.Close();
     });
 
+    [Fact]
+    public void CAT_003_SVC_002_the_show_search_box_shows_a_search_symbol_before_the_typed_words() => Sta.Run(() =>
+    {
+        // One search view serves the Catalog and the Service Editor's Catalog search (F22).
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        using var h = new CatalogHarness();
+        var window = new CatalogWindow(h.ViewModel) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        var box = LayoutChecks.Descendants<TextBox>(window).Single(b => b.Name == "Box");
+        var symbol = LayoutChecks.Descendants<System.Windows.Shapes.Path>(window).Single(p => p.Name == "SearchSymbol");
+        Assert.True(symbol.IsVisible);
+        Assert.False(symbol.IsHitTestVisible); // a click on it goes to the box
+        var bounds = symbol.TransformToVisual(box).TransformBounds(new Rect(symbol.RenderSize));
+        Assert.True(bounds.Left >= 0 && bounds.Top >= 0 && bounds.Bottom <= box.ActualHeight, $"symbol at {bounds}, box {box.RenderSize}");
+        Assert.True(bounds.Right < box.Padding.Left, $"symbol ends at {bounds.Right}, words start at {box.Padding.Left}");
+
+        window.Close();
+    });
+
     [Theory]
     [InlineData(860.0)] // the opening width
     [InlineData(640.0)] // the narrowest it can be made

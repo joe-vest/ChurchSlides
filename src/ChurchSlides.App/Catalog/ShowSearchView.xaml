@@ -81,8 +81,14 @@
                 </Style>
             </TextBlock.Style>
         </TextBlock>
-        <TextBox x:Name="Box" DockPanel.Dock="Top" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnBoxKey"
-                 VerticalContentAlignment="Center" Padding="2,3" Margin="0,0,0,6" />
+        <!-- F22: a search symbol (a magnifying glass) inside the box, before the typed words; clicks go through to the box. -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+            <TextBox x:Name="Box" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="OnBoxKey"
+                     VerticalContentAlignment="Center" Padding="22,3,2,3" />
+            <Path x:Name="SearchSymbol" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0"
+                  Stroke="#5F6368" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                  Data="M 1,5.5 A 4.5,4.5 0 1 1 10,5.5 A 4.5,4.5 0 1 1 1,5.5 M 8.8,8.8 L 13,13" />
+        </Grid>
         <!-- The filters on their own line, so three fit in the Service Editor's search column (CAT-008 added Tag); each label wraps with its box. -->
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <StackPanel Orientation="Horizontal">

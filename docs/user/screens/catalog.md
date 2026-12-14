@@ -25,7 +25,7 @@ The search at the top is ready to type in when the Catalog opens.
 
 | Control | What it does | More |
 |---|---|---|
-| The search box at the top | Finds Shows by title, by words on their slides, or by CCLI number, as you type. | [Find a Show in the Catalog](../shows/find-show.md) |
+| The search box at the top, with a magnifying glass | Finds Shows by title, by words on their slides, or by CCLI number, as you type. | [Find a Show in the Catalog](../shows/find-show.md) |
 | **Kind** | Shows only Songs or only Presentations, or "All". | [Find a Show in the Catalog](../shows/find-show.md) |
 | **Category** | Shows only the Shows in one Category, or "All". | [Find a Show in the Catalog](../shows/find-show.md) |
 | **Tag** | Shows only the Shows with one Tag, or "All". | [Fill in song details](../shows/song-details.md) |

@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23 added)
+Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F23 added; F22 done)
 
 ## In progress
 
@@ -42,7 +42,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
 | F20 | Open the Output only while in Rehearse or Live, not from startup (owner, 2026-12-14). Changes LIVE-001/LIVE-002 behavior and the no-second-display notice; settle the FRD wording first. Then update `screens/output` and the pages that say it opens at startup | LIVE-001, LIVE-002 | small fix or chunk |
 | F21 | Changes to the controls in the Show Editor (owner, 2026-12-14). Which controls and what changes are to be decided with the owner; then update `screens/show-editor` and the Shows pages that name them | SHOW-001 | to be decided |
-| F22 | Every search box gets a search symbol (owner, 2026-12-14): the Catalog, the Service Editor's Catalog search, and any other search box. Then retake the pictures that show them | CAT-003, SVC-002 | small fix |
 | F23 | Fix the flaky `LeakTests.PLT_005_each_window_is_released_after_closing_Show_Editor` (owner, 2026-12-14): find what holds closed Show Editors (4 to 12 of 14 still reachable, more than the three or so WPF is known to hold), fix the cause, not the test. See Known issues | PLT-005 | small fix |
 
 **Deferred**

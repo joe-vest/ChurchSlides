@@ -66,7 +66,7 @@ On the right, "Add from the Catalog", or "Fill from the Catalog" while a Placeho
 
 | Control | What it does | More |
 |---|---|---|
-| The search box, **Kind**, **Category** and **Tag** | Find the Show you want. While you fill a Placeholder, they're set to what it asks for. | [Add Shows to a Service](../prepare/add-shows-to-service.md) |
+| The search box (with a magnifying glass), **Kind**, **Category** and **Tag** | Find the Show you want. While you fill a Placeholder, they're set to what it asks for. | [Add Shows to a Service](../prepare/add-shows-to-service.md) |
 | **Add** | Adds the Show you found below the selected Show. <kbd>Enter</kbd> or a double-click does the same. | [Add Shows to a Service](../prepare/add-shows-to-service.md) |
 | **Fill** | Takes the place of **Add** while a Placeholder is selected, and fills it. | [Fill a Placeholder](../prepare/fill-placeholder.md) |
 | **New Show for this Service** | The same as the button below the Shows list. | [Change a Show for one Service only](../prepare/edit-show-in-service.md) |
