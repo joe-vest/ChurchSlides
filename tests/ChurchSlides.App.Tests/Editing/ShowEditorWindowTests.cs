@@ -294,11 +294,17 @@ public sealed class ShowEditorWindowTests : IDisposable
         var textSettings = (FrameworkElement)window.FindName("TextSettings");
         var pictureSettings = (FrameworkElement)window.FindName("PictureSettings");
         Assert.Single(vm.Pictures); // the sample logo (C3.1M decision 12)
-        Assert.Empty(overlay.Children.OfType<Thumb>());
         Assert.False(pictureSettings.IsVisible);
 
+        // C11.3 decision 14: eight handles around the selected picture.
         vm.SelectPicture(0);
-        Dispatching.Until(() => overlay.Children.OfType<Thumb>().Count() == 2);
+        var handles = overlay.Children.OfType<System.Windows.Shapes.Rectangle>().Where(r => r.Tag is BoxHandle).ToList();
+        Assert.Equal(8, handles.Count);
+        var stage = (FrameworkElement)window.FindName("Stage");
+        var corner = handles.Single(r => r.Tag is BoxHandle.BottomRight);
+        var picture = vm.Pictures[0].Geometry;
+        Assert.Equal((picture.X + picture.Width) * stage.Width, Canvas.GetLeft(corner) + corner.Width / 2, 1.0);
+        Assert.Equal((picture.Y + picture.Height) * stage.Height, Canvas.GetTop(corner) + corner.Height / 2, 1.0);
         Assert.False(textSettings.IsVisible);
         Assert.True(pictureSettings.IsVisible);
         Assert.DoesNotContain(FindAll<SlideTextEditor>(window), e => e.IsVisible);
@@ -488,6 +494,56 @@ public sealed class ShowEditorWindowTests : IDisposable
         window.UpdateLayout();
         Assert.True(pane.IsVisible);
         Assert.False(((TextBox)window.FindName("LabelBox")).IsEnabled);
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
+    public void SLD_020_TPL_023_the_box_commands_are_toolbar_symbols_and_right_click_menus_and_delete_deletes_a_box_selected_whole() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        var editor = Assert.Single(FindAll<SlideTextEditor>(window));
+        Dispatching.Until(() => editor.IsVisible);
+        var overlay = (Canvas)window.FindName("Overlay");
+
+        // C11.3 decision 10: Add Text Box and Add picture… are symbols; the row under the canvas keeps only the flags.
+        Assert.Equal("Add Text Box", ((Button)window.FindName("AddBoxButton")).ToolTip);
+        var pictureTip = Assert.IsType<StackPanel>(((Button)window.FindName("AddPictureButton")).ToolTip);
+        Assert.Equal("Add picture…", ((TextBlock)pictureTip.Children[0]).Text);
+        Assert.DoesNotContain(FindAll<Button>(window), b => b.Content is "Add Text Box" or "Add picture…" or "Delete box" or "Detach" or "Reattach");
+
+        // Decision 15: a box that follows the Template has its handles too.
+        Assert.False(vm.SelectedBox!.IsDetached);
+        Assert.Equal(8, overlay.Children.OfType<System.Windows.Shapes.Rectangle>().Count(r => r.Tag is BoxHandle));
+
+        // Decision 11: the menus.
+        var boxMenu = (ContextMenu)window.Resources["BoxMenu"];
+        Assert.Equal(["Delete box", "Detach", "Reattach"], boxMenu.Items.OfType<MenuItem>().Select(i => (string)i.Header));
+        var textMenu = Assert.IsType<ContextMenu>(editor.ContextMenu);
+        Assert.Equal([ApplicationCommands.Cut, ApplicationCommands.Copy, ApplicationCommands.Paste], textMenu.Items.OfType<MenuItem>().Take(3).Select(i => i.Command));
+        Assert.Contains(textMenu.Items.OfType<MenuItem>(), i => (string)i.Header == "Delete box");
+
+        ((Button)window.FindName("AddBoxButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        var added = vm.SelectedBox!.Id;
+        Assert.Contains(vm.CurrentSlide.TextBoxes, b => b.Id == added);
+
+        void Delete() => window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, 0, Key.Delete) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        Delete(); // the cursor is in its text: not deleted here
+        Assert.Contains(vm.CurrentSlide.TextBoxes, b => b.Id == added);
+
+        vm.SelectBox(added, allText: true); // a click on its frame (decision 13)
+        Assert.True(vm.IsBoxSelectedWhole);
+        Assert.True(editor.IsVisible); // its words still show
+        Assert.False(editor.IsKeyboardFocusWithin);
+        Delete();
+        Assert.DoesNotContain(vm.CurrentSlide.TextBoxes, b => b.Id == added);
 
         prompts.Close.Enqueue(CloseChoice.Discard);
         window.Close();

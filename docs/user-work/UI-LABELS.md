@@ -174,6 +174,11 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 
 ## Show Editor
 
+- Delete box
+- Detach
+- Stop following the Template, so the box can be moved on this slide only
+- Reattach
+- Follow the Template's box again
 - Skipped
 - ⚠
 - A box on this slide has a problem
@@ -218,6 +223,9 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Copyright
 - CCLI number
 - Church CCLI license
+- Add Text Box
+- Add picture…
+- A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text.
 - +
 - Add slide (after this one)
 - ⧉
@@ -246,13 +254,6 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - A color background for this slide
 - Choose image…
 - A PNG, JPEG or BMP image for this slide, copied into the Library
-- Add Text Box
-- Add picture…
-- A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text.
-- Delete box
-- Delete the selected Text Box or picture
-- Detach
-- Reattach
 - No slides.
 - Add slide
 - Details
@@ -365,6 +366,10 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 
 ## Template Editor
 
+- Rename…
+- Remove
+- Copyright box
+- The box that shows the copyright notice (one per Template)
 - Undo
 - Ctrl+Z
 - Redo
@@ -379,10 +384,6 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Add box
 - Add picture…
 - A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text.
-- Rename…
-- Remove
-- Copyright box
-- The box that shows the copyright notice (one per Template)
 - Boxes
 - Position (% of the screen)
 - X

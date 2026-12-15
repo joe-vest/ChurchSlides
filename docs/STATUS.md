@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-14 (W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; F21's list agreed, C11.3a and C11.3b done)
+Last updated: 2026-12-15 (W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; F21's list agreed, C11.3a to C11.3c done)
 
 ## In progress
 
@@ -11,7 +11,7 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
-| C11.3 Editor controls (F21), parts a to d | `docs/plans/C11.3.md` | agreed 2026-12-14; C11.3a done 2026-12-14 (slide list buttons, Insert ▾ greyed, header rows and notices); C11.3b done 2026-12-14 (symbol buttons and drop-downs, the Slide pane); next: C11.3c (Execute, fresh session) |
+| C11.3 Editor controls (F21), parts a to d | `docs/plans/C11.3.md` | agreed 2026-12-14; C11.3a done 2026-12-14 (slide list buttons, Insert ▾ greyed, header rows and notices); C11.3b done 2026-12-14 (symbol buttons and drop-downs, the Slide pane); C11.3c done 2026-12-15 (box commands as symbols and right-click menus, Delete, move and resize by frame and eight handles, the Detach question); next: C11.3d (the guide pages and screenshots) |
 
 ## Owner checks
 
@@ -31,6 +31,7 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 - 2026-12-11: nobody uses the app yet; the work is toward its first real release. 1.1.1 is released after C11.2 and the finished user guide (F18).
 - 2026-12-11: Ctrl+↑ and Ctrl+↓ in the Show Editor's slide list stay as they are (confirms 2026-12-01): one click on a slide puts the cursor in its words.
 - 2026-12-14: the Output opens only while presenting (Rehearse or Live), not from startup; the projector shows the desktop otherwise. The no-second-display notice shows on Home from startup. LIVE-001, LIVE-002 and LIVE-018 reworded (FRD 0.8, F20).
+- 2026-12-14: a box that follows the Template can be moved or resized; on drop it asks "Detach this box from the Template?" (Detach or Cancel). TPL-023 reworded (FRD 0.9, C11.3 decision 16).
 
 ## Follow-ups
 

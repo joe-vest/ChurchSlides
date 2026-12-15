@@ -212,5 +212,7 @@ internal sealed class FakeServicePrompts : IServicePrompts
 
     public string? AskAutoAdvance(string seconds) => throw new NotSupportedException("Auto-advance is in the Show editor.");
 
+    public bool AskDetachOnMove() => throw new NotSupportedException("Boxes are moved in the Show editor.");
+
     public void ShowError(string message) => Errors.Add(message);
 }

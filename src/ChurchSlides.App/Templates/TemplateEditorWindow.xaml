@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:editing="clr-namespace:ChurchSlides.App.Editing"
         Title="{Binding Title}" Height="760" Width="1240"
-        Background="#202124" Foreground="#E8EAED" FontSize="13">
+        Background="#202124" Foreground="#E8EAED" FontSize="13" PreviewKeyDown="OnWindowKey">
     <Window.Resources>
         <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
@@ -25,11 +25,14 @@
             <Setter Property="MinWidth" Value="28" />
         </Style>
 
-        <Style x:Key="SideButton" TargetType="Button">
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Margin" Value="0,4,0,0" />
-            <Setter Property="Padding" Value="8,3" />
-        </Style>
+        <!-- C11.3 decision 11: right-click a box on the canvas or its row in the Boxes list. Rename… and Copyright box are
+             for Text Boxes only; Copyright box goes through the same question as before (C11.2 decision 7). -->
+        <ContextMenu x:Key="BoxMenu" Foreground="Black">
+            <MenuItem Tag="Rename" Header="Rename…" Click="OnRenameBox" />
+            <MenuItem Header="Remove" Click="OnRemoveBox" InputGestureText="Delete" />
+            <MenuItem Tag="Copyright" Header="Copyright box" IsCheckable="True" Click="OnCopyrightItem"
+                      ToolTip="The box that shows the copyright notice (one per Template)" />
+        </ContextMenu>
 
         <Style x:Key="Heading" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -91,22 +94,28 @@
         </Border>
 
         <!-- Boxes (decisions 7, 8). -->
+        <!-- C11.3 decisions 10, 11: Add box and Add picture… as symbols at the top; the other commands on the right-click menu. -->
         <DockPanel DockPanel.Dock="Left" Width="190" Margin="8">
-            <StackPanel DockPanel.Dock="Bottom">
-                <Button Content="Add box" Click="OnAddBox" Style="{StaticResource SideButton}" />
-                <!-- C3.1M decision 10: a picture on every slide that uses this Template, always below the text. -->
-                <Button Content="Add picture…" Click="OnAddPicture" Style="{StaticResource SideButton}"
-                        ToolTip="A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text." />
-                <Button Content="Rename…" Click="OnRenameBox" Style="{StaticResource SideButton}"
-                        Visibility="{Binding IsTextBoxSelected, Converter={StaticResource Visible}}" />
-                <Button Content="Remove" Click="OnRemoveBox" Style="{StaticResource SideButton}" />
-                <CheckBox Content="Copyright box" IsChecked="{Binding IsCopyrightBox}" Foreground="#E8EAED" Margin="0,10,0,0" Focusable="False"
-                          ToolTip="The box that shows the copyright notice (one per Template)"
-                          Visibility="{Binding IsTextBoxSelected, Converter={StaticResource Visible}}" />
-            </StackPanel>
-            <TextBlock DockPanel.Dock="Top" Text="Boxes" Style="{StaticResource Heading}" Margin="0,0,0,4" />
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="AddBoxButton" Click="OnAddBox" Style="{StaticResource ToolButton}" ToolTip="Add box">
+                        <Path Data="{StaticResource Icon.TextBox}" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <!-- C3.1M decision 10: a picture on every slide that uses this Template, always below the text. -->
+                    <Button x:Name="AddPictureButton" Click="OnAddPicture" Style="{StaticResource ToolButton}" Margin="2,0,0,0">
+                        <Button.ToolTip>
+                            <StackPanel>
+                                <TextBlock Text="Add picture…" FontWeight="SemiBold" />
+                                <TextBlock Text="A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text." />
+                            </StackPanel>
+                        </Button.ToolTip>
+                        <Path Data="{StaticResource Icon.Picture}" Style="{StaticResource IconPath}" />
+                    </Button>
+                </StackPanel>
+                <TextBlock Text="Boxes" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
             <ListBox x:Name="BoxList" ItemsSource="{Binding Boxes}" SelectedIndex="{Binding SelectedBoxIndex, Mode=TwoWay}"
-                     Background="#202124" Foreground="#E8EAED" BorderBrush="#3C4043" />
+                     Background="#202124" Foreground="#E8EAED" BorderBrush="#3C4043" PreviewMouseRightButtonUp="OnBoxListRightClick" />
         </DockPanel>
 
         <!-- The selected box: position and text defaults (decision 4). Text fields commit on Enter or on leaving them. -->
@@ -189,7 +198,8 @@
         <Grid x:Name="CanvasArea" Margin="12" SizeChanged="OnCanvasAreaSized" ClipToBounds="True">
             <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
                 <Image x:Name="Picture" Stretch="Fill" />
-                <Canvas x:Name="Overlay" Background="Transparent" />
+                <!-- Focusable, so Delete reaches the window after a click on a box (C11.3 decision 12). -->
+                <Canvas x:Name="Overlay" Background="Transparent" Focusable="True" FocusVisualStyle="{x:Null}" />
             </Grid>
         </Grid>
     </DockPanel>

@@ -20,7 +20,7 @@ namespace ChurchSlides.App.Editing;
 /// <summary>
 /// The Show editor window (C2.3c, sketch in docs/archive/plans/C2.3.md). Thin: behavior is in <see cref="ShowEditorViewModel"/>
 /// and <see cref="SlideTextEditor"/>. Shows the rendered slide (SLD-026), lays the editor over the selected Text Box,
-/// draws box outlines, flags and the drag handles of a detached box, autosaves on a timer and on losing focus.
+/// draws box outlines, flags, frames and the selected box's handles (C11.3 decision 14), autosaves on a timer and on losing focus.
 /// Every toolbar action first takes the editor's pending typing pause, so it lands as its own undo step.
 /// </summary>
 public partial class ShowEditorWindow : Window
@@ -35,6 +35,7 @@ public partial class ShowEditorWindow : Window
     private readonly SlideTextEditor editor = new();
     private readonly DispatcherTimer autosave;
     private readonly DispatcherTimer audioTick;
+    private readonly BoxHandles handles;
     private PreRenderWindow? renders;
     private Size canvas;
     private RenderModel? pictureModel;
@@ -76,9 +77,15 @@ public partial class ShowEditorWindow : Window
             Swatches.Children.Add(swatch);
         }
 
+        handles = new BoxHandles(Overlay, () => canvas);
         editor.Visibility = Visibility.Collapsed;
         Panel.SetZIndex(editor, 10);
         Overlay.Children.Add(editor);
+        // C11.3 decisions 11, 13: a click inside a box selected as a whole puts the cursor in its text; a right-click
+        // there shows the editor's own commands and the box's.
+        editor.PreviewMouseDown += (_, _) => vm.EnterText();
+        editor.ContextMenu = (ContextMenu)Resources["TextMenu"];
+        editor.ContextMenuOpening += (_, _) => ShowBindingItems(editor.ContextMenu);
         editor.TextPaused += (_, _) =>
         {
             var (start, end) = editor.Caret;
@@ -162,6 +169,7 @@ public partial class ShowEditorWindow : Window
         editor.FlushPause();
         action();
         SyncFormat();
+        if (vm.IsBoxSelectedWhole && editor.IsKeyboardFocusWithin) Overlay.Focus(); // a toolbar command focuses the editor
     }
 
     // ---- Canvas ----
@@ -204,13 +212,18 @@ public partial class ShowEditorWindow : Window
         }
     }
 
-    private Rect ToCanvas(RectRelative g) => new(g.X * canvas.Width, g.Y * canvas.Height, g.Width * canvas.Width, g.Height * canvas.Height);
+    private Rect ToCanvas(RectRelative g) => handles.ToCanvas(g);
 
-    /// <summary>Outlines for every box, a flag mark, and the Detached badge and handles of the selected box (decisions 7, 12).</summary>
+    /// <summary>
+    /// Outlines, frames and flag marks for every box; the selected one's handles and Detached badge (C2.3 decisions 7, 12;
+    /// C11.3 decisions 13 to 15). A click inside a box puts the cursor in its text; its frame selects it as a whole and
+    /// moves it.
+    /// </summary>
     private void DrawOverlay()
     {
         foreach (var old in Overlay.Children.OfType<UIElement>().Where(c => c != editor).ToList())
             Overlay.Children.Remove(old);
+        handles.Clear();
         if (canvas.Width < 2) return;
 
         foreach (var box in vm.Boxes)
@@ -219,8 +232,6 @@ public partial class ShowEditorWindow : Window
             var selected = box.Id == vm.SelectedBox?.Id;
             var outline = new Rectangle
             {
-                Width = Math.Max(1, r.Width),
-                Height = Math.Max(1, r.Height),
                 Fill = Brushes.Transparent,
                 Stroke = box.HasFlag ? Brushes.Red : selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8)) : new SolidColorBrush(Color.FromArgb(0x60, 0xFF, 0xFF, 0xFF)),
                 StrokeThickness = box.HasFlag || selected ? 2 : 1,
@@ -234,39 +245,43 @@ public partial class ShowEditorWindow : Window
                 e.Handled = true;
                 Do(() => vm.SelectBox(id));
             };
-            Place(outline, r.X, r.Y);
-
-            // The outline itself (a band about 8 px wide, over the editor's edge): selects all the box's text.
-            var frame = new Rectangle
-            {
-                Width = r.Width + 8,
-                Height = r.Height + 8,
-                Stroke = Brushes.Transparent,
-                StrokeThickness = 8,
-                Cursor = Cursors.Hand,
-                ToolTip = "Click the outline to select all the text in this box",
-            };
-            Panel.SetZIndex(frame, 15);
-            frame.MouseLeftButtonDown += (_, e) =>
-            {
-                e.Handled = true;
-                Do(() => vm.SelectBox(id, allText: true));
-            };
-            Place(frame, r.X - 4, r.Y - 4);
+            void SelectWhole() => Do(() => vm.SelectBox(id, allText: true));
+            outline.MouseRightButtonUp += (_, e) => OpenBoxMenu(e, SelectWhole);
+            BoxHandles.Lay(outline, r);
+            Overlay.Children.Add(outline);
+            var frame = handles.AddFrame(box.Geometry, SelectWhole, 15);
+            frame.MouseRightButtonUp += (_, e) => OpenBoxMenu(e, SelectWhole);
 
             if (box.HasFlag)
                 Place(Badge("⚠ " + box.Flags, Color.FromRgb(0xC5, 0x22, 0x1F)), r.X, Math.Max(0, r.Y - 20));
-            if (selected && box.IsDetached)
-                AddHandles(r);
+            if (!selected) continue;
+            if (box.IsDetached)
+                Place(Badge("Detached", Color.FromRgb(0x19, 0x67, 0xD2)), r.Right - 70, Math.Max(0, r.Y - 30));
+            // While dragging, the outline, the frame and the words in the editor follow the mouse.
+            handles.Select(box.Geometry, MoveBox, to =>
+            {
+                BoxHandles.Lay(outline, to);
+                BoxHandles.Lay(frame, BoxHandles.Frame(to));
+                if (editor.Visibility == Visibility.Visible) BoxHandles.Lay(editor, to);
+            });
         }
 
         foreach (var picture in vm.Pictures)
             AddPicture(picture);
     }
 
+    /// <summary>A drop: a bound box asks first and may stay where it was (C11.3 decision 15).</summary>
+    private bool MoveBox(RectRelative geometry)
+    {
+        var moved = false;
+        Do(() => moved = vm.MoveBox(geometry));
+        return moved;
+    }
+
     /// <summary>
     /// A slide's own picture: an outline above the Text Box outlines and below the editor, so it takes clicks first except
-    /// inside the Text Box being typed in (C3.1M decision 9). The selected one has the move bar and resize grip.
+    /// inside the Text Box being typed in (C3.1M decision 9). While dragging only its outline follows; the picture moves
+    /// on drop (C11.3 question 4). Shift on a corner keeps its shape.
     /// </summary>
     private void AddPicture(EditorPicture picture)
     {
@@ -274,8 +289,6 @@ public partial class ShowEditorWindow : Window
         var selected = picture.Index == vm.SelectedPicture?.Index;
         var outline = new Rectangle
         {
-            Width = Math.Max(1, r.Width),
-            Height = Math.Max(1, r.Height),
             Fill = Brushes.Transparent,
             Stroke = selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8)) : new SolidColorBrush(Color.FromArgb(0x90, 0xFD, 0xD6, 0x63)),
             StrokeThickness = selected ? 2 : 1,
@@ -285,23 +298,60 @@ public partial class ShowEditorWindow : Window
         };
         Panel.SetZIndex(outline, 5);
         var index = picture.Index;
+        void Select() => Do(() => vm.SelectPicture(index));
         outline.MouseLeftButtonDown += (_, e) =>
         {
             e.Handled = true;
-            Do(() => vm.SelectPicture(index));
+            Select();
         };
-        Place(outline, r.X, r.Y);
+        outline.MouseRightButtonUp += (_, e) => OpenBoxMenu(e, Select);
+        BoxHandles.Lay(outline, r);
+        Overlay.Children.Add(outline);
+        var frame = handles.AddFrame(picture.Geometry, Select, 15);
+        frame.MouseRightButtonUp += (_, e) => OpenBoxMenu(e, Select);
         if (selected)
-            BoxHandles.Add(Overlay, r, moved => Do(() => vm.MovePicture(Relative(moved))));
+        {
+            handles.Select(picture.Geometry, g =>
+            {
+                Do(() => vm.MovePicture(g));
+                return true;
+            }, to =>
+            {
+                BoxHandles.Lay(outline, to);
+                BoxHandles.Lay(frame, BoxHandles.Frame(to));
+            }, keepShape: true);
+        }
     }
 
-    private void AddHandles(Rect r)
+    /// <summary>The right-click menu of a box or picture (C11.3 decision 11): it is selected first, as a whole.</summary>
+    private void OpenBoxMenu(MouseButtonEventArgs e, Action select)
     {
-        Place(Badge("Detached", Color.FromRgb(0x19, 0x67, 0xD2)), r.Right - 70, Math.Max(0, r.Y - 30));
-        BoxHandles.Add(Overlay, r, moved => Do(() => vm.MoveBox(Relative(moved))));
+        e.Handled = true;
+        if (handles.IsDragging) return;
+        select();
+        if (!vm.IsPictureSelected && vm.SelectedBox is null) return;
+        var menu = (ContextMenu)Resources["BoxMenu"];
+        ShowBindingItems(menu);
+        menu.PlacementTarget = Overlay;
+        menu.Placement = PlacementMode.MousePoint;
+        menu.IsOpen = true;
     }
 
-    private RectRelative Relative(Rect r) => new(r.X / canvas.Width, r.Y / canvas.Height, r.Width / canvas.Width, r.Height / canvas.Height);
+    /// <summary>Detach or Reattach, whichever applies to the selected Text Box; neither for a picture.</summary>
+    private void ShowBindingItems(ContextMenu menu)
+    {
+        var box = vm.IsPictureSelected ? null : vm.SelectedBox;
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            var shown = item.Tag switch
+            {
+                "Detach" => box is { IsDetached: false },
+                "Reattach" => box is { IsDetached: true },
+                _ => true,
+            };
+            item.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
 
     private static Border Badge(string text, Color color) => new()
     {
@@ -336,6 +386,7 @@ public partial class ShowEditorWindow : Window
         if (vm.SelectedTextBox is not { } box || vm.SelectedBox is not { } shown || canvas.Width < 2)
         {
             editor.Visibility = Visibility.Collapsed;
+            if (vm.IsPictureSelected) Overlay.Focus(); // so Delete reaches the window (C11.3 decision 12)
             return;
         }
         var r = ToCanvas(shown.Geometry);
@@ -344,9 +395,28 @@ public partial class ShowEditorWindow : Window
         editor.Visibility = Visibility.Visible;
         editor.Load(box.Content, vm.SelectedDefaults, box, r.Size, canvas.Height);
         editor.Select(caret.Start, caret.End);
-        editor.Focus();
+        if (vm.IsBoxSelectedWhole)
+            Overlay.Focus(); // selected as a whole: no cursor in its text (C11.3 decision 13)
+        else
+            editor.Focus();
         SyncFormat();
         SyncBoxSettings();
+    }
+
+    /// <summary>
+    /// Esc during a drag puts the box back; Delete outside a text field deletes the box selected as a whole or the
+    /// selected picture (C11.3 decisions 12, 14).
+    /// </summary>
+    private void OnWindowKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && handles.Cancel())
+        {
+            e.Handled = true;
+            return;
+        }
+        if (e.Key != Key.Delete || Keyboard.Modifiers != ModifierKeys.None || !ReferenceEquals(Tabs.SelectedItem, SlidesTab)) return;
+        if (Keyboard.FocusedElement is TextBoxBase) return; // the cursor is in text: Delete deletes text
+        Do(() => e.Handled = vm.PressDelete());
     }
 
     // ---- Toolbar ----

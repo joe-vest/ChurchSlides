@@ -53,6 +53,9 @@ public interface IEditorPrompts
     /// <summary>Insert Scripture (SCR-022, C7.3 decision 7): true when the dialog's Insert made slides; false when cancelled.</summary>
     bool AskInsertScripture(InsertScriptureViewModel dialog);
 
+    /// <summary>A Template-bound box was moved or resized (C11.3 decision 15, TPL-023): true for Detach, false for Cancel.</summary>
+    bool AskDetachOnMove();
+
     void ShowError(string message);
 }
 
@@ -183,6 +186,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     private int slideIndex;
     private Id<SlideTextBox>? selectedBoxId;
     private int? selectedPicture;
+    private bool selectedWhole;
     private (int Start, int End) caret;
     private string? draftNotice;
     private string? elsewhereNotice;
@@ -282,6 +286,7 @@ public sealed class ShowEditorViewModel : ObservableObject
             slideIndex = index;
             selectedBoxId = CurrentSlide.TextBoxes.FirstOrDefault()?.Id;
             selectedPicture = null;
+            selectedWhole = false;
             caret = (0, 0);
             history.Record(Show, Caret); // so undoing the next change comes back here
             Refresh(reloadEditor: true);
@@ -315,7 +320,13 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// SLD-027, C11.3 decision 2: the Insert menu's entries are enabled only with the cursor in a Text Box (not with no
     /// box or a picture selected).
     /// </summary>
-    public bool CanInsert => SelectedTextBox is not null;
+    public bool CanInsert => SelectedTextBox is not null && !selectedWhole;
+
+    /// <summary>
+    /// C11.3 decision 13: the selected Text Box is selected as a whole (a click on its frame), not with the cursor in
+    /// its text. The toolbar then formats all its text and Delete deletes the box.
+    /// </summary>
+    public bool IsBoxSelectedWhole => selectedWhole && SelectedTextBox is not null;
 
     /// <summary>TMR-009: Insert ▸ Timer is offered only in an empty box.</summary>
     public bool CanInsertTimer => SelectedTextBox is { } box && TokenRules.TimerMayBeInserted(box.Content);
@@ -362,11 +373,32 @@ public sealed class ShowEditorViewModel : ObservableObject
     public void SelectBox(Id<SlideTextBox>? id, bool allText = false)
     {
         if (id is not null && CurrentSlide.TextBoxes.All(b => b.Id != id)) return;
-        if (id == selectedBoxId && !allText && selectedPicture is null) return;
+        if (id == selectedBoxId && !allText && selectedPicture is null && !selectedWhole) return;
         selectedBoxId = id;
         selectedPicture = null;
+        selectedWhole = allText && id is not null;
         caret = (0, allText && SelectedTextBox is { } box ? RichTextEdit.Length(box.Content) : 0);
         Refresh(reloadEditor: true);
+    }
+
+    /// <summary>A click inside the box selected as a whole: the cursor goes in its text (C11.3 decision 13).</summary>
+    public void EnterText()
+    {
+        if (!selectedWhole) return;
+        selectedWhole = false;
+        OnPropertyChanged(nameof(IsBoxSelectedWhole));
+        OnPropertyChanged(nameof(CanInsert));
+    }
+
+    /// <summary>
+    /// The Delete key outside a text field (C11.3 decision 12): deletes the box selected as a whole or the selected
+    /// picture. False when the cursor is in a Text Box's text, where Delete deletes text.
+    /// </summary>
+    public bool PressDelete()
+    {
+        if (!IsBoxSelectedWhole && !IsPictureSelected) return false;
+        DeleteBox();
+        return true;
     }
 
     // ---- Text (from the editor) ----
@@ -446,6 +478,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         };
         selectedBoxId = box.Id;
         selectedPicture = null;
+        selectedWhole = false;
         caret = (0, 0);
         ChangeSlide(CurrentSlide with { TextBoxes = CurrentSlide.TextBoxes.Add(box) });
     }
@@ -469,6 +502,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         if (SelectedTextBox is not { } box) return;
         var remaining = CurrentSlide.TextBoxes.Remove(box);
         selectedBoxId = remaining.FirstOrDefault()?.Id;
+        selectedWhole = false;
         caret = (0, 0);
         ChangeSlide(CurrentSlide with { TextBoxes = remaining });
     }
@@ -485,13 +519,19 @@ public sealed class ShowEditorViewModel : ObservableObject
         if (SelectedTextBox is { IsDetached: true } box) ChangeBox(TextBoxBinding.Reattach(box, CurrentTemplate()));
     }
 
-    /// <summary>Moves or resizes a detached box (canvas fractions). A bound box refuses (TPL-021): false.</summary>
+    /// <summary>
+    /// Moves or resizes the selected box (canvas fractions), kept inside the canvas. A box that follows the Template
+    /// (TPL-021) asks first (C11.3 decision 15): Detach detaches and moves it as one change; Cancel changes nothing (false).
+    /// </summary>
     public bool MoveBox(RectRelative geometry)
     {
-        if (SelectedTextBox is not { IsDetached: true } box) return false;
-        var w = Math.Clamp(geometry.Width, 0.02, 1);
-        var h = Math.Clamp(geometry.Height, 0.02, 1);
-        ChangeBox(box with { Geometry = new RectRelative(Math.Clamp(geometry.X, 0, 1 - w), Math.Clamp(geometry.Y, 0, 1 - h), w, h) });
+        if (SelectedTextBox is not { } box) return false;
+        if (!box.IsDetached)
+        {
+            if (!prompts.AskDetachOnMove()) return false;
+            box = TextBoxBinding.Detach(box, CurrentTemplate());
+        }
+        ChangeBox(box with { Geometry = TemplateEditing.Clamp(geometry) });
         return true;
     }
 
@@ -551,6 +591,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         if (index is { } i && (i < 0 || i >= CurrentSlide.PictureBoxes.Length)) return;
         if (index == selectedPicture) return;
         selectedPicture = index;
+        selectedWhole = false;
         if (index is not null) selectedBoxId = null;
         caret = (0, 0);
         Refresh(reloadEditor: true);
@@ -1145,6 +1186,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         slideIndex = Math.Clamp(target.SlideIndex, 0, Math.Max(0, Show.Slides.Length - 1));
         selectedBoxId = target.Box;
         selectedPicture = target.Picture;
+        selectedWhole = false;
         caret = (target.Start, target.End);
     }
 
@@ -1189,7 +1231,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SaveToolTip), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
-                     nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(HAlignChoices), nameof(VAlignChoices), nameof(SpacingChoices), nameof(CanvasModel), nameof(CanInsertTimer),
+                     nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(HAlignChoices), nameof(VAlignChoices), nameof(SpacingChoices), nameof(CanvasModel), nameof(CanInsertTimer), nameof(CanInsert), nameof(IsBoxSelectedWhole),
                      nameof(CanUndo), nameof(CanRedo), nameof(Notices), nameof(HasNotices), nameof(Aspect), nameof(CurrentSlide),
                      nameof(HasSlides), nameof(SlideLabel),
                      nameof(Pictures), nameof(SelectedPicture), nameof(IsPictureSelected), nameof(CanAddPicture), nameof(PictureFit),

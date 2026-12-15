@@ -44,6 +44,8 @@ public class WindowPrompts(Window? owner) : IEditorPrompts
     public bool AskInsertScripture(InsertScriptureViewModel dialog) =>
         new InsertScriptureWindow(dialog) { Owner = Owner is { IsLoaded: true } ? Owner : null }.ShowDialog() == true;
 
+    public bool AskDetachOnMove() => Choose("Detach this box from the Template?", "Detach", "Cancel") == 0;
+
     public virtual string? ChooseImage() => OpenImage("Choose the background image");
 
     public string? ChoosePicture() => OpenImage("Choose a picture");

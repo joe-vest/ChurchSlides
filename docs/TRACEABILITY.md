@@ -54,7 +54,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SLD-007 | MUST | done |  |
 | SLD-008 | SHOULD | done |  |
 | SLD-009 | MUST | done | No test named for it. |
-| SLD-020 | MUST | done |  |
+| SLD-020 | MUST | done | C11.3c: Add Text Box as a toolbar symbol; Delete box on the right-click menu and the Delete key with the box selected by its frame |
 | SLD-021 | MUST | done |  |
 | SLD-021a | SHOULD | done |  |
 | SLD-021b | SHOULD | done |  |
@@ -72,7 +72,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SLD-029 | COULD | not built | Kept off (owner, 2026-12-07) |
 | SLD-030 | SHOULD | done |  |
 | SLD-031 | SHOULD | done | **Add picture…** asks with its own title, "Choose a picture" (C11.2c) |
-| SLD-032 | SHOULD | done |  |
+| SLD-032 | SHOULD | done | C11.3c: moved by the frame, resized by eight handles (`BoxHandles`, `BoxDrag`), Shift on a corner keeps the shape; Delete and the right-click menu delete it |
 | SLD-033 | SHOULD | done |  |
 | TPL-001 | MUST | done |  |
 | TPL-002 | MUST | done |  |
@@ -84,7 +84,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | TPL-020 | MUST | done | No test named for it. |
 | TPL-021 | MUST | done |  |
 | TPL-022 | MUST | done |  |
-| TPL-023 | MUST | done |  |
+| TPL-023 | MUST | done | C11.3c: Detach and Reattach on the box's right-click menu; moving or resizing a bound box asks to detach (`IEditorPrompts.AskDetachOnMove`), Detach and the move as one undo step |
 | TPL-024 | MUST | done |  |
 | TPL-025 | SHOULD | done |  |
 | TPL-026 | MUST | done |  |

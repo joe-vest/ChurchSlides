@@ -139,5 +139,7 @@ internal sealed class FakeTemplatePrompts : ITemplateEditorPrompts
 
     public bool AskInsertScripture(InsertScriptureViewModel dialog) => throw new NotSupportedException("The Template editor has no Insert Scripture.");
 
+    public bool AskDetachOnMove() => throw new NotSupportedException("A Template Box has nothing to detach from.");
+
     public string? AskAutoAdvance(string seconds) => throw new NotSupportedException("The Template editor has no Actions.");
 }

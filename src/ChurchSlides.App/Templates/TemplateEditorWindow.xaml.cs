@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -29,6 +30,7 @@ public partial class TemplateEditorWindow : Window
     private readonly ImageCache images;
     private readonly FileLog log;
     private readonly DispatcherTimer autosave;
+    private readonly BoxHandles handles;
     private PixelSize? pixels;
     private Size canvas;
     private RenderModel? pictureModel;
@@ -42,6 +44,7 @@ public partial class TemplateEditorWindow : Window
         this.images = images;
         this.log = log;
         DataContext = vm;
+        handles = new BoxHandles(Overlay, () => canvas);
 
         FontMenu.Attach(FontBox, fontMenu); // SLD-021e
         SizeBox.ItemsSource = FontSizeSteps.Sizes;
@@ -193,14 +196,16 @@ public partial class TemplateEditorWindow : Window
         }
     }
 
-    private Rect ToCanvas(RectRelative g) => new(g.X * canvas.Width, g.Y * canvas.Height, g.Width * canvas.Width, g.Height * canvas.Height);
+    private Rect ToCanvas(RectRelative g) => handles.ToCanvas(g);
 
-    private RectRelative Relative(Rect r) => new(r.X / canvas.Width, r.Y / canvas.Height, r.Width / canvas.Width, r.Height / canvas.Height);
-
-    /// <summary>An outline per box and picture (click to select); the selected one has the move and resize handles.</summary>
+    /// <summary>
+    /// An outline per box and picture (click to select), each with a frame that moves it; the selected one has the eight
+    /// resize handles (C11.3 decision 14). Right-click opens the box's menu (decision 11).
+    /// </summary>
     private void DrawOverlay()
     {
         Overlay.Children.Clear();
+        handles.Clear();
         if (canvas.Width < 2) return;
 
         // One outline per row of the list: the Text Boxes, then the pictures (C3.1M decision 10).
@@ -209,12 +214,10 @@ public partial class TemplateEditorWindow : Window
         for (var i = 0; i < rows.Count; i++)
         {
             var index = i;
-            var r = ToCanvas(geometries[i]);
+            var g = geometries[i];
             var selected = i == vm.SelectedBoxIndex;
             var outline = new Rectangle
             {
-                Width = Math.Max(1, r.Width),
-                Height = Math.Max(1, r.Height),
                 Fill = Brushes.Transparent,
                 Stroke = selected ? new SolidColorBrush(Color.FromRgb(0x8A, 0xB4, 0xF8))
                     : rows[i].IsPicture ? new SolidColorBrush(Color.FromArgb(0x90, 0xFD, 0xD6, 0x63)) : new SolidColorBrush(Color.FromArgb(0x90, 0xFF, 0xFF, 0xFF)),
@@ -225,17 +228,81 @@ public partial class TemplateEditorWindow : Window
             };
             // The others stay clickable inside the selected one; pictures above boxes, as in the Show editor (decision 9).
             Panel.SetZIndex(outline, (selected ? 0 : 1) + (rows[i].IsPicture ? 2 : 0));
+            void Select()
+            {
+                Do(() => vm.SelectedBoxIndex = index);
+                Overlay.Focus(); // so Delete removes it (C11.3 decision 12)
+            }
             outline.MouseLeftButtonDown += (_, e) =>
             {
                 e.Handled = true;
-                Do(() => vm.SelectedBoxIndex = index);
+                Select();
             };
-            Canvas.SetLeft(outline, r.X);
-            Canvas.SetTop(outline, r.Y);
+            outline.MouseRightButtonUp += (_, e) => OpenBoxMenu(e, Select);
+            BoxHandles.Lay(outline, ToCanvas(g));
             Overlay.Children.Add(outline);
-            if (selected)
-                BoxHandles.Add(Overlay, r, moved => Do(() => vm.MoveBox(Relative(moved))));
+            var frame = handles.AddFrame(g, Select, 15);
+            frame.MouseRightButtonUp += (_, e) => OpenBoxMenu(e, Select);
+            if (!selected) continue;
+            handles.Select(g, moved =>
+            {
+                Do(() => vm.MoveBox(moved));
+                return true;
+            }, to =>
+            {
+                BoxHandles.Lay(outline, to);
+                BoxHandles.Lay(frame, BoxHandles.Frame(to));
+            }, keepShape: rows[i].IsPicture);
         }
+    }
+
+    /// <summary>The box's menu (C11.3 decision 11): Rename… and Copyright box for a Text Box, Remove for both.</summary>
+    private void OpenBoxMenu(MouseButtonEventArgs e, Action select)
+    {
+        e.Handled = true;
+        if (handles.IsDragging) return;
+        select();
+        foreach (var item in BoxMenu.Items.OfType<MenuItem>())
+        {
+            item.Visibility = item.Tag is null || vm.IsTextBoxSelected ? Visibility.Visible : Visibility.Collapsed;
+            if (Equals(item.Tag, "Copyright")) item.IsChecked = vm.IsTextBoxSelected && vm.IsCopyrightBox;
+        }
+        BoxMenu.PlacementTarget = Overlay;
+        BoxMenu.Placement = PlacementMode.MousePoint;
+        BoxMenu.IsOpen = true;
+    }
+
+    internal ContextMenu BoxMenu => (ContextMenu)Resources["BoxMenu"];
+
+    private void OnRenameBox(object sender, RoutedEventArgs e) => Do(vm.RenameBox);
+
+    private void OnRemoveBox(object sender, RoutedEventArgs e) => Do(vm.RemoveBox);
+
+    /// <summary>The menu's Copyright box: the same setter as the old check box, so the C11.2 question still comes (CCLI-004).</summary>
+    private void OnCopyrightItem(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item) Do(() => vm.IsCopyrightBox = item.IsChecked);
+    }
+
+    /// <summary>A right-click on a row of the Boxes list selects it and opens its menu.</summary>
+    private void OnBoxListRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ListReorder.RowAt(BoxList, e.OriginalSource) is not { } row) return;
+        var index = BoxList.ItemContainerGenerator.IndexFromContainer(row);
+        OpenBoxMenu(e, () => Do(() => vm.SelectedBoxIndex = index));
+    }
+
+    /// <summary>Esc during a drag puts the box back; Delete outside a text field removes the selected box (C11.3 decisions 12, 14).</summary>
+    private void OnWindowKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && handles.Cancel())
+        {
+            e.Handled = true;
+            return;
+        }
+        if (e.Key != Key.Delete || Keyboard.Modifiers != ModifierKeys.None || Keyboard.FocusedElement is TextBoxBase) return;
+        e.Handled = true;
+        Do(vm.RemoveBox);
     }
 
     // ---- Buttons and fields ----
@@ -251,10 +318,6 @@ public partial class TemplateEditorWindow : Window
     private void OnAddBox(object sender, RoutedEventArgs e) => Do(vm.AddBox);
 
     private void OnAddPicture(object sender, RoutedEventArgs e) => Do(vm.AddPicture);
-
-    private void OnRenameBox(object sender, RoutedEventArgs e) => Do(vm.RenameBox);
-
-    private void OnRemoveBox(object sender, RoutedEventArgs e) => Do(vm.RemoveBox);
 
     private void OnFontChosen(object? sender, EventArgs e)
     {

@@ -153,12 +153,76 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
-    public void TPL_021_a_bound_box_refuses_moves() => Run(vm =>
+    public void TPL_021_a_bound_box_keeps_the_template_geometry_when_the_detach_question_is_cancelled() => Run(vm =>
     {
+        var before = vm.SelectedBox!.Geometry;
+        prompts.Detaches.Enqueue(false);
+
         Assert.False(vm.MoveBox(new RectRelative(0.1, 0.1, 0.5, 0.5)));
 
+        Assert.Equal(["detach"], prompts.Asked);
         Assert.Null(vm.CurrentSlide.TextBoxes[0].Geometry);
+        Assert.False(vm.SelectedBox!.IsDetached);
+        Assert.Equal(before, vm.SelectedBox.Geometry);
         Assert.False(vm.IsDirty);
+        Assert.False(vm.CanUndo);
+    });
+
+    [Fact]
+    public void TPL_023_moving_a_bound_box_asks_and_detach_detaches_and_moves_it_in_one_undo_step() => Run(vm =>
+    {
+        var moved = new RectRelative(0.1, 0.1, 0.5, 0.5);
+        prompts.Detaches.Enqueue(true);
+
+        Assert.True(vm.MoveBox(moved));
+        Assert.Equal(["detach"], prompts.Asked);
+        Assert.True(vm.SelectedBox!.IsDetached);
+        Assert.Equal(moved, vm.CurrentSlide.TextBoxes[0].Geometry);
+        Assert.Equal("Body", vm.CurrentSlide.TextBoxes[0].TemplateBoxName); // Reattach knows where to go back to
+
+        Assert.True(vm.MoveBox(new RectRelative(0.2, 0.2, 0.5, 0.5))); // detached now: no question
+        Assert.Single(prompts.Asked);
+
+        vm.Undo();
+        vm.Undo();
+        Assert.False(vm.SelectedBox!.IsDetached);
+        Assert.Null(vm.CurrentSlide.TextBoxes[0].Geometry);
+        Assert.False(vm.CanUndo);
+    });
+
+    [Fact]
+    public void SLD_020_delete_with_a_box_selected_whole_deletes_it_and_with_the_cursor_in_text_does_not() => Run(vm =>
+    {
+        var box = vm.CurrentSlide.TextBoxes[0];
+        Assert.False(vm.IsBoxSelectedWhole);
+        Assert.False(vm.PressDelete());
+        Assert.Contains(vm.CurrentSlide.TextBoxes, b => b.Id == box.Id);
+
+        vm.SelectBox(box.Id, allText: true); // a click on its frame
+        Assert.True(vm.IsBoxSelectedWhole);
+        Assert.False(vm.CanInsert); // C11.3 decision 2: no cursor in the box
+
+        vm.EnterText(); // a click inside: the cursor goes in the text
+        Assert.False(vm.IsBoxSelectedWhole);
+        Assert.True(vm.CanInsert);
+        Assert.False(vm.PressDelete());
+
+        vm.SelectBox(box.Id, allText: true);
+        Assert.True(vm.PressDelete());
+        Assert.DoesNotContain(vm.CurrentSlide.TextBoxes, b => b.Id == box.Id);
+        Assert.False(vm.IsBoxSelectedWhole);
+    });
+
+    [Fact]
+    public void SLD_020_choosing_another_slide_or_box_ends_the_whole_box_selection() => Run(vm =>
+    {
+        vm.SelectBox(vm.CurrentSlide.TextBoxes[0].Id, allText: true);
+        vm.AddTextBox();
+        Assert.False(vm.IsBoxSelectedWhole);
+
+        vm.SelectBox(vm.CurrentSlide.TextBoxes[0].Id, allText: true);
+        vm.SlideIndex = 1;
+        Assert.False(vm.IsBoxSelectedWhole);
     });
 
     [Fact]
@@ -726,6 +790,19 @@ public sealed class ShowEditorViewModelTests : IDisposable
         vm.SelectBox(vm.CurrentSlide.TextBoxes[0].Id);
         vm.DeleteBox();
         Assert.Equal(boxes - 1, vm.CurrentSlide.TextBoxes.Length);
+    });
+
+    [Fact]
+    public void SLD_032_delete_with_a_picture_selected_deletes_it() => Run(vm =>
+    {
+        var boxes = vm.CurrentSlide.TextBoxes.Length;
+        prompts.Pictures.Enqueue(WideImage());
+        vm.AddPicture();
+        Assert.True(vm.IsPictureSelected);
+
+        Assert.True(vm.PressDelete());
+        Assert.Empty(vm.CurrentSlide.PictureBoxes);
+        Assert.Equal(boxes, vm.CurrentSlide.TextBoxes.Length);
     });
 
     [Fact]

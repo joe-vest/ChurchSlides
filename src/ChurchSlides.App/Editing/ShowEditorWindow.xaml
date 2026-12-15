@@ -4,7 +4,7 @@
         xmlns:app="clr-namespace:ChurchSlides.App"
         xmlns:editing="clr-namespace:ChurchSlides.App.Editing"
         Title="{Binding Title}" Height="820" Width="1280"
-        Background="#202124" Foreground="#E8EAED" FontSize="13">
+        Background="#202124" Foreground="#E8EAED" FontSize="13" PreviewKeyDown="OnWindowKey">
     <Window.Resources>
         <ResourceDictionary>
         <ResourceDictionary.MergedDictionaries>
@@ -46,6 +46,25 @@
             <Setter Property="Width" Value="360" />
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
+
+        <!-- C11.3 decision 11: right-click a Text Box's frame or a picture. Detach or Reattach shows when it applies
+             (found by its Tag). -->
+        <ContextMenu x:Key="BoxMenu" Foreground="Black">
+            <MenuItem Header="Delete box" Click="OnDeleteBox" InputGestureText="Delete" />
+            <MenuItem Tag="Detach" Header="Detach" Click="OnDetach" ToolTip="Stop following the Template, so the box can be moved on this slide only" />
+            <MenuItem Tag="Reattach" Header="Reattach" Click="OnReattach" ToolTip="Follow the Template's box again" />
+        </ContextMenu>
+
+        <!-- Right-click in the text being typed: the editor's own commands, then the box's. -->
+        <ContextMenu x:Key="TextMenu" Foreground="Black">
+            <MenuItem Command="ApplicationCommands.Cut" />
+            <MenuItem Command="ApplicationCommands.Copy" />
+            <MenuItem Command="ApplicationCommands.Paste" />
+            <Separator />
+            <MenuItem Header="Delete box" Click="OnDeleteBox" />
+            <MenuItem Tag="Detach" Header="Detach" Click="OnDetach" ToolTip="Stop following the Template, so the box can be moved on this slide only" />
+            <MenuItem Tag="Reattach" Header="Reattach" Click="OnReattach" ToolTip="Follow the Template's box again" />
+        </ContextMenu>
 
         <DataTemplate x:Key="SlideTemplate" DataType="{x:Type editing:EditorSlideRow}">
             <StackPanel x:Name="Row" Margin="4" HorizontalAlignment="Left">
@@ -102,7 +121,7 @@
                     </DockPanel>
                 </ControlTemplate>
             </TabControl.Template>
-            <TabItem Header="Slides" app:HelpTopics.Anchor="slides">
+            <TabItem x:Name="SlidesTab" Header="Slides" app:HelpTopics.Anchor="slides">
                 <DockPanel Background="#202124" TextElement.Foreground="#E8EAED">
                     <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
                     <!-- C11.3 decision 9: Slide, at the right end, opens and closes the Slide pane; it works with no slides too. -->
@@ -182,6 +201,19 @@
                                     <MenuItem Header="Church CCLI license" Tag="ChurchLicense" Click="OnInsert" Foreground="Black" />
                                 </MenuItem>
                             </Menu>
+                            <!-- C11.3 decision 10: the add commands as symbols. -->
+                            <Button x:Name="AddBoxButton" Click="OnAddBox" Style="{StaticResource ToolButton}" ToolTip="Add Text Box">
+                                <Path Data="{StaticResource Icon.TextBox}" Style="{StaticResource IconPath}" />
+                            </Button>
+                            <Button x:Name="AddPictureButton" Click="OnAddPicture" IsEnabled="{Binding CanAddPicture}" Style="{StaticResource ToolButton}">
+                                <Button.ToolTip>
+                                    <StackPanel>
+                                        <TextBlock Text="Add picture…" FontWeight="SemiBold" />
+                                        <TextBlock Text="A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text." />
+                                    </StackPanel>
+                                </Button.ToolTip>
+                                <Path Data="{StaticResource Icon.Picture}" Style="{StaticResource IconPath}" />
+                            </Button>
                         </StackPanel>
                         </DockPanel>
                     </Border>
@@ -267,20 +299,9 @@
                         </ScrollViewer>
                     </Border>
 
-                    <!-- Box commands (C2.3 decision 7) and the selected box's flags (decision 12). -->
+                    <!-- The selected box's flags (C2.3 decision 12); its commands are on its right-click menu (C11.3 decision 11). -->
                     <Border DockPanel.Dock="Bottom" Padding="12,6">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" IsEnabled="{Binding HasSlides}">
-                                <Button Content="Add Text Box" Click="OnAddBox" Style="{StaticResource ToolButton}" />
-                                <Button Content="Add picture…" Click="OnAddPicture" IsEnabled="{Binding CanAddPicture}" Style="{StaticResource ToolButton}"
-                                        ToolTip="A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text." />
-                                <Button Content="Delete box" Click="OnDeleteBox" Style="{StaticResource ToolButton}" ToolTip="Delete the selected Text Box or picture" />
-                                <Button Content="Detach" Click="OnDetach" Style="{StaticResource ToolButton}" />
-                                <Button Content="Reattach" Click="OnReattach" Style="{StaticResource ToolButton}" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding SelectedBox.Flags}" Foreground="#F28B82" Margin="16,0,0,0" VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" />
-                        </DockPanel>
+                        <TextBlock x:Name="FlagLine" Text="{Binding SelectedBox.Flags}" Foreground="#F28B82" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </Border>
 
                     <!-- The canvas: the rendered slide, box outlines and the editor over the selected box (C2.3 decision 3). -->
@@ -288,7 +309,8 @@
                         <Grid x:Name="CanvasArea" Margin="12" SizeChanged="OnCanvasAreaSized" ClipToBounds="True">
                             <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
                                 <Image x:Name="Picture" Stretch="Fill" />
-                                <Canvas x:Name="Overlay" Background="Transparent" MouseLeftButtonDown="OnCanvasClick" />
+                                <!-- Focusable, so a box selected as a whole takes the keys (Delete) with no cursor in its text (C11.3 decision 13). -->
+                                <Canvas x:Name="Overlay" Background="Transparent" MouseLeftButtonDown="OnCanvasClick" Focusable="True" FocusVisualStyle="{x:Null}" />
                             </Grid>
                         </Grid>
                         <!-- A Show with no slides (decision 12). -->

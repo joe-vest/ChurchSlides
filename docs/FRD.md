@@ -1,7 +1,7 @@
 # Functional Requirements: ChurchSlides
 
-Version: 0.8 (draft)
-Date: 2026-12-14
+Version: 0.9 (draft)
+Date: 2026-12-15
 Changes: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -386,7 +386,7 @@ Library/
 | TPL-020 | MUST | A Text Box is either **bound** to a Template Box by name, or **detached**. |
 | TPL-021 | MUST | A bound Text Box takes its geometry and default formatting from the resolved Template's matching box. |
 | TPL-022 | MUST | A detached Text Box keeps its own geometry. It still uses the Template's defaults for any formatting it doesn't set itself. |
-| TPL-023 | MUST | Detaching is an explicit user action ("Detach from template"), and a detached box shows a visible badge in the editor. A "Reattach" action restores binding and discards the box's own geometry. A detached Text Box remembers the name of the Template Box it came from. That is how it gets its defaults (TPL-022) and how Reattach knows where to go back to. Detaching copies the box's current position, so the box doesn't move when detached. |
+| TPL-023 | MUST | Detaching is an explicit user action: **Detach** on the box's right-click menu, or **Detach** in the question asked when a bound box is moved or resized. A detached box shows a visible badge in the editor. A "Reattach" action restores binding and discards the box's own geometry. A detached Text Box remembers the name of the Template Box it came from. That is how it gets its defaults (TPL-022) and how Reattach knows where to go back to. Detaching copies the box's current position, so the box doesn't move when detached. |
 | TPL-024 | MUST | Inline range formatting (SLD-021) always belongs to the text and survives Template changes. Template defaults apply only to text without explicit formatting. |
 | TPL-025 | SHOULD | A "Clear formatting" action on a Text Box or selection removes inline formatting so Template defaults apply again. |
 | TPL-026 | MUST | New slides created in a Show get one bound Text Box for each Template Box of the resolved Template, except the copyright box. |
@@ -869,3 +869,4 @@ Add an entry when a requirement is added, reworded, raised, withdrawn or kept of
 - **0.6 (2026-12-10):** HLP-001..003 added (section 15.7): the user guide shipped as offline HTML, opened by **Help** and F1 (C11.1).
 - **0.7 (2026-12-11):** LIB-004 reworded to what the app does: a file from a newer version is never changed and can still be presented, but an editor shows a message instead of opening it read-only (owner, 2026-12-11; C11.2d).
 - **0.8 (2026-12-14):** LIVE-001, LIVE-002 and LIVE-018 reworded: the Output opens only while presenting, not from startup, and the no-second-display notice shows from startup (owner, 2026-12-14; F20).
+- **0.9 (2026-12-15):** TPL-023 reworded: a box is detached by **Detach** on its right-click menu, or by **Detach** in the question asked when a bound box is moved or resized (owner, 2026-12-14; C11.3 decision 16).

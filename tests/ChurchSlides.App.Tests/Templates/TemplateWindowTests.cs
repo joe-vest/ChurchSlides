@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
@@ -77,7 +78,7 @@ public sealed class TemplateWindowTests : IDisposable
 
         Dispatching.Until(() => window.FindName("Picture") is Image { Source: not null });
         var overlay = (Canvas)window.FindName("Overlay");
-        Assert.Equal(2, overlay.Children.OfType<Rectangle>().Count());
+        Assert.Equal(2, overlay.Children.OfType<Rectangle>().Count(r => r.Fill == Brushes.Transparent)); // the outlines
         Assert.Equal(0, ((ListBox)window.FindName("BoxList")).SelectedIndex);
 
         // SLD-021c: the size buttons step the box default.
@@ -156,6 +157,50 @@ public sealed class TemplateWindowTests : IDisposable
     });
 
     [Fact]
+    public void TPL_001_CCLI_004_the_box_commands_are_symbols_and_a_right_click_menu_and_delete_removes_the_selected_box() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(System.IO.Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(System.IO.Path.Combine(root, "Local")), System.IO.Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var hymns = composition.Loaded.Templates.Single(t => t.Name == "Hymns").Id;
+        var fake = new FakeTemplatePrompts();
+        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake, composition.InstalledFonts);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        // C11.3 decisions 10, 11: Add box and Add picture… are symbols; Rename…, Remove and Copyright box are on the menu only.
+        Assert.Equal("Add box", ((Button)window.FindName("AddBoxButton")).ToolTip);
+        Assert.DoesNotContain(LayoutChecks.Descendants<Button>(window), b => b.Content is "Add box" or "Add picture…" or "Rename…" or "Remove");
+        Assert.DoesNotContain(LayoutChecks.Descendants<CheckBox>(window), c => c.Content is "Copyright box");
+        Assert.Equal(["Rename…", "Remove", "Copyright box"], window.BoxMenu.Items.OfType<MenuItem>().Select(i => (string)i.Header));
+        var overlay = (Canvas)window.FindName("Overlay");
+        Assert.Equal(8, overlay.Children.OfType<Rectangle>().Count(r => r.Tag is BoxHandle));
+
+        var count = vm.Boxes.Count;
+        ((Button)window.FindName("AddBoxButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Assert.Equal(count + 1, vm.Boxes.Count);
+        var added = vm.SelectedBoxIndex;
+
+        // The menu's Copyright box asks with the count, as the check box did (C11.2 decision 7).
+        vm.SelectedBoxIndex = vm.Boxes.ToList().FindIndex(b => b.Name == "Body");
+        var copyright = window.BoxMenu.Items.OfType<MenuItem>().Single(i => Equals(i.Tag, "Copyright"));
+        fake.Confirms.Enqueue(false);
+        copyright.IsChecked = true;
+        copyright.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Contains("use the box \"Body\"", Assert.Single(fake.Confirmations), StringComparison.Ordinal);
+        Assert.False(vm.IsCopyrightBox);
+
+        // Decision 12: Delete removes the selected box (the new one, which no slide uses, goes at once).
+        vm.SelectedBoxIndex = added;
+        window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, 0, Key.Delete) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        Assert.Equal(count, vm.Boxes.Count);
+
+        fake.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
     public void SLD_033_a_template_picture_is_listed_outlined_and_drawn_in_the_preview() => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
@@ -172,8 +217,8 @@ public sealed class TemplateWindowTests : IDisposable
         vm.AddPicture();
 
         var overlay = (Canvas)window.FindName("Overlay");
-        Assert.Equal(3, overlay.Children.OfType<Rectangle>().Count());
-        Assert.Equal(2, overlay.Children.OfType<Thumb>().Count()); // on the picture
+        Assert.Equal(3, overlay.Children.OfType<Rectangle>().Count(r => r.Fill == Brushes.Transparent)); // the outlines
+        Assert.Equal(8, overlay.Children.OfType<Rectangle>().Count(r => r.Tag is BoxHandle)); // on the picture
         Assert.Equal(2, ((ListBox)window.FindName("BoxList")).SelectedIndex);
         Assert.True(((FrameworkElement)window.FindName("PictureFitBox")).IsVisible);
         Assert.False(((FrameworkElement)window.FindName("FontBox")).IsVisible);
