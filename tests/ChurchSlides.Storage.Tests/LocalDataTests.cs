@@ -115,6 +115,25 @@ public class LocalDataTests
         Assert.DoesNotContain("lastBibleId", File.ReadAllText(temp.Combine("settings.json")));
     }
 
+    // ---- LIB-008: the Show Editor's Slide pane, open or closed on this computer (C11.3 decision 9) ----
+
+    [Fact]
+    public void LIB_008_the_slide_pane_state_round_trips_and_an_old_file_loads_it_open()
+    {
+        using var temp = new TempFolder();
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("settings.json"), """{ "schemaVersion": 1, "libraryPath": "D:\\Lib" }""");
+        var store = new LocalSettingsStore(new LocalDataPaths(temp.Path));
+
+        Assert.True(store.Load().SlidePaneOpen);
+        store.Save(store.Load() with { SlidePaneOpen = false });
+        Assert.False(store.Load().SlidePaneOpen);
+        Assert.Contains("\"slidePaneOpen\": false", File.ReadAllText(temp.Combine("settings.json")));
+        store.Save(store.Load() with { SlidePaneOpen = true });
+        Assert.True(store.Load().SlidePaneOpen);
+        Assert.DoesNotContain("slidePaneOpen", File.ReadAllText(temp.Combine("settings.json"))); // the default isn't written
+    }
+
     // ---- REM-002 / REM-003: the phone remote (C8.1 decision 7) ----
 
     [Fact]

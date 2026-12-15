@@ -196,6 +196,8 @@ public sealed class ShowEditorViewModel : ObservableObject
     private string tagText = "";
     private IReadOnlyList<string> tagSuggestions = [];
     private string? selectedSuggestion;
+    private readonly SlidePaneSetting? slidePane;
+    private bool isSlidePaneOpen;
 
     public ShowEditorViewModel(
         ShowEditSession session,
@@ -213,6 +215,7 @@ public sealed class ShowEditorViewModel : ObservableObject
     /// <param name="audio">The Audio tab's player, file lengths and import (C4.2); null turns playback and Choose file… off.</param>
     /// <param name="scripture">The Library's Bibles for Insert Scripture (C7.3 decision 5); null turns it off.</param>
     /// <param name="tagsInUse">The Catalog's tags, for suggestions and spelling (CAT-008, C10.2 decision 8); null means none.</param>
+    /// <param name="slidePane">Where the Slide pane's open state is kept on this computer (C11.3 decision 9); null: open, not kept.</param>
     public ShowEditorViewModel(
         IShowEditTarget target,
         LoadedLibrary library,
@@ -222,8 +225,11 @@ public sealed class ShowEditorViewModel : ObservableObject
         Func<string, MediaImport>? importImage = null,
         EditorAudioTools? audio = null,
         ScriptureEditing? scripture = null,
-        Func<IReadOnlyList<string>>? tagsInUse = null)
+        Func<IReadOnlyList<string>>? tagsInUse = null,
+        SlidePaneSetting? slidePane = null)
     {
+        this.slidePane = slidePane;
+        isSlidePaneOpen = slidePane?.IsOpen ?? true;
         this.scripture = scripture;
         this.tagsInUse = tagsInUse ?? (() => []);
         this.target = target;
@@ -323,6 +329,27 @@ public sealed class ShowEditorViewModel : ObservableObject
 
     /// <summary>The notice line under the tab row shows only while there is a notice (C11.3 decision 3).</summary>
     public bool HasNotices => draftNotice is not null || elsewhereNotice is not null;
+
+    /// <summary>
+    /// The Slide pane (Slide title, Template, Background) on the right of the Slides tab (C11.3 decision 9, LIB-008).
+    /// Toggling it is kept on this computer for the next Show Editor; it isn't a change to the Show.
+    /// </summary>
+    public bool IsSlidePaneOpen
+    {
+        get => isSlidePaneOpen;
+        set
+        {
+            if (!SetProperty(ref isSlidePaneOpen, value)) return;
+            slidePane?.Remember(value);
+        }
+    }
+
+    /// <summary>The Align drop-down (C11.3 decision 8, SLD-023): "Template (…)" first, the box's value checked.</summary>
+    public BoxSettingChoices<HorizontalAlign> HAlignChoices => BoxSettingChoices.HAlign(SelectedTextBox?.HAlign, SelectedDefaults.HAlign);
+
+    public BoxSettingChoices<VerticalAlign> VAlignChoices => BoxSettingChoices.VAlign(SelectedTextBox?.VAlign, SelectedDefaults.VAlign);
+
+    public BoxSettingChoices<double> SpacingChoices => BoxSettingChoices.LineSpacing(SelectedTextBox?.LineSpacing, SelectedDefaults.LineSpacing);
 
     private EditorCaret Caret => new(slideIndex, selectedBoxId, caret.Start, caret.End, selectedPicture);
 
@@ -1162,7 +1189,7 @@ public sealed class ShowEditorViewModel : ObservableObject
         foreach (var name in new[]
                  {
                      nameof(Show), nameof(ShowId), nameof(IsDirty), nameof(Title), nameof(SaveToolTip), nameof(SlideIndex), nameof(Boxes), nameof(SelectedBox),
-                     nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(CanvasModel), nameof(CanInsertTimer),
+                     nameof(SelectedTextBox), nameof(SelectedDefaults), nameof(HAlignChoices), nameof(VAlignChoices), nameof(SpacingChoices), nameof(CanvasModel), nameof(CanInsertTimer),
                      nameof(CanUndo), nameof(CanRedo), nameof(Notices), nameof(HasNotices), nameof(Aspect), nameof(CurrentSlide),
                      nameof(HasSlides), nameof(SlideLabel),
                      nameof(Pictures), nameof(SelectedPicture), nameof(IsPictureSelected), nameof(CanAddPicture), nameof(PictureFit),

@@ -6,6 +6,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using ChurchSlides.App.Editing;
 using ChurchSlides.App.Templates;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Rendering.Tests;
 using ChurchSlides.Storage;
@@ -119,6 +120,38 @@ public sealed class TemplateWindowTests : IDisposable
         foreach (var content in new[] { "Undo", "Redo", "Save" })
             Assert.Equal(row, Middle(content), 1.0);
 
+        window.Close();
+    });
+
+    [Fact]
+    public void SLD_023_align_vertical_and_line_spacing_are_symbols_in_one_row_with_no_template_entry() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(System.IO.Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(System.IO.Path.Combine(root, "Local")), System.IO.Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var hymns = composition.Loaded.Templates.Single(t => t.Name == "Hymns").Id;
+        var fake = new FakeTemplatePrompts();
+        var vm = new TemplateEditorViewModel(composition.EditTemplate(hymns, out _)!, composition.Templates(_ => true), composition.Loaded, fake, composition.InstalledFonts);
+        var window = new TemplateEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        vm.SelectedBoxIndex = vm.Boxes.ToList().FindIndex(b => !b.IsPicture);
+        window.UpdateLayout();
+
+        var drops = new[] { "HAlignDrop", "VAlignDrop", "SpacingDrop" }.Select(n => (SymbolDropDown)window.FindName(n)).ToList();
+        Assert.Single(drops.Select(d => d.TransformToAncestor(window).Transform(new Point(0, 0)).Y).Distinct());
+        Assert.DoesNotContain(LayoutChecks.Descendants<TextBlock>(window), t => t.Text is "Align" or "Vertical" or "Line spacing");
+
+        var vertical = drops[1];
+        Assert.Equal(BoxSettingChoices.IconOf(vm.VAlign), vertical.ShownIcon);
+        vertical.IsChecked = true;
+        var items = vertical.Menu.Items.OfType<MenuItem>().ToList();
+        Assert.Equal(["Top", "Middle", "Bottom"], items.Select(i => (string)i.Tag));
+        items[0].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Equal(VerticalAlign.Top, vm.VAlign);
+        Assert.Equal("Icon.AlignTop", vertical.ShownIcon);
+
+        fake.Close.Enqueue(CloseChoice.Discard);
         window.Close();
     });
 

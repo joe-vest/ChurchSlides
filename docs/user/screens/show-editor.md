@@ -63,7 +63,7 @@ It works on the words you selected in the large slide, or on the whole box if yo
 | **A▲** and **A▼** | Make the words larger or smaller. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |
 | The color button and **▾** | The color of the words. Click one, or type its code, such as "#FFD700", and click **Set**. **Template default** takes your color off again. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |
 | **B**, **I** and **U** | Bold, italic and underline. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |
-| **• Bullets** and **1. Numbering** | Make the lines into a list. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |
+| The Bullets and Numbering buttons | Make the lines into a list. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |
 | **⇤** and **⇥** | Move a list line out or in. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |
 | **Clear formatting** | Takes your formatting off, so the words follow the Template again. | [Take formatting off again](../shows/edit-slide-text.md#take-formatting-off-again) |
 | The lists that start with "Align", "Vertical" and "Spacing" | Where the words sit in the box, side to side and top to bottom, and the space between lines. | [What the toolbar does](../shows/edit-slide-text.md#what-the-toolbar-does) |

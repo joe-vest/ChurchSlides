@@ -302,6 +302,9 @@ public sealed class Composition : IDisposable
     /// </summary>
     public Services.ScriptureEditing ScriptureEditing() => new(BibleSources, new LocalSettingsStore(paths));
 
+    /// <summary>The Show Editor's Slide pane state on this computer (C11.3 decision 9).</summary>
+    public Editing.SlidePaneSetting SlidePane() => new(new LocalSettingsStore(paths));
+
     private ScriptureSources BibleSources() =>
         ScriptureSources.For(Loaded, Library.Layout, paths.BibleCacheFolder, SlideMeasure.Overflowing(Loaded.Settings.Canvas));
 

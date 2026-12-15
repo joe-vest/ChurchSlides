@@ -44,7 +44,7 @@ These change whole paragraphs, also when you selected only a part:
 
 | Control | What it does |
 |---|---|
-| **• Bullets** and **1. Numbering** | Make a list, or end it. For a new line with no bullet or number, press <kbd>Shift</kbd>+<kbd>Enter</kbd>. |
+| The Bullets and Numbering buttons | Make a list, or end it. For a new line with no bullet or number, press <kbd>Shift</kbd>+<kbd>Enter</kbd>. |
 | **⇥** and **⇤** | Indent more or less, up to four levels. <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> do the same. |
 
 The lists that start with "Align", "Vertical" and "Spacing" change the whole Text Box. They set left or right, top or bottom, and the space between lines. "Template" in their names means that the box follows its Template.

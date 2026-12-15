@@ -25,8 +25,6 @@ namespace ChurchSlides.App.Editing;
 /// </summary>
 public partial class ShowEditorWindow : Window
 {
-    private static readonly double[] Spacings = [0.8, 1.0, 1.2, 1.5, 2.0];
-
     /// <summary>The drag and drop format of a slide being moved in the list: its index.</summary>
     private const string SlideFormat = "ChurchSlides.SlideIndex";
 
@@ -55,9 +53,11 @@ public partial class ShowEditorWindow : Window
 
         FontMenu.Attach(FontBox, fontMenu); // SLD-021e
         SizeBox.ItemsSource = FontSizeSteps.Sizes;
-        HAlignBox.ItemsSource = new[] { "Align: Template", "Left", "Center", "Right" };
-        VAlignBox.ItemsSource = new[] { "Vertical: Template", "Top", "Middle", "Bottom" };
-        SpacingBox.ItemsSource = new[] { "Spacing: Template" }.Concat(Spacings.Select(s => s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
+        // C11.3 decision 8: each entry as the view-model lists it; the first is the Template's value.
+        HAlignDrop.Chosen += i => Do(() => vm.SetHAlign(vm.HAlignChoices.Entries[i].Value));
+        VAlignDrop.Chosen += i => Do(() => vm.SetVAlign(vm.VAlignChoices.Entries[i].Value));
+        SpacingDrop.Chosen += i => Do(() => vm.SetLineSpacing(vm.SpacingChoices.Entries[i].Value));
+        SyncBoxSettings();
         KindBox.ItemsSource = new[] { new EditorChoice<ShowKind>(ShowKind.Song, "Song"), new EditorChoice<ShowKind>(ShowKind.Presentation, "Presentation") };
         PlacementBox.ItemsSource = new[]
         {
@@ -145,7 +145,7 @@ public partial class ShowEditorWindow : Window
             case nameof(ShowEditorViewModel.IsPictureSelected):
                 TextSettings.Visibility = vm.IsPictureSelected ? Visibility.Collapsed : Visibility.Visible;
                 break;
-            case nameof(ShowEditorViewModel.SelectedTextBox):
+            case nameof(ShowEditorViewModel.HAlignChoices):
                 SyncBoxSettings();
                 break;
             case nameof(ShowEditorViewModel.SlideBackgroundColor):
@@ -376,18 +376,9 @@ public partial class ShowEditorWindow : Window
 
     private void SyncBoxSettings()
     {
-        syncing = true;
-        try
-        {
-            var box = vm.SelectedTextBox;
-            HAlignBox.SelectedIndex = box?.HAlign is { } h ? (int)h + 1 : 0;
-            VAlignBox.SelectedIndex = box?.VAlign is { } v ? (int)v + 1 : 0;
-            SpacingBox.SelectedIndex = box?.LineSpacing is { } s ? Math.Max(0, Array.IndexOf(Spacings, s) + 1) : 0;
-        }
-        finally
-        {
-            syncing = false;
-        }
+        HAlignDrop.Show(vm.HAlignChoices);
+        VAlignDrop.Show(vm.VAlignChoices);
+        SpacingDrop.Show(vm.SpacingChoices);
     }
 
     private void OnUndo(object sender, RoutedEventArgs e) => Do(vm.Undo);
@@ -465,24 +456,6 @@ public partial class ShowEditorWindow : Window
     private void OnIncreaseIndent(object sender, RoutedEventArgs e) => Do(() => editor.ChangeIndent(1));
 
     private void OnClearFormatting(object sender, RoutedEventArgs e) => Do(editor.ClearFormatting);
-
-    private void OnHAlign(object sender, SelectionChangedEventArgs e)
-    {
-        var i = HAlignBox.SelectedIndex;
-        if (!syncing && i >= 0) Do(() => vm.SetHAlign(i == 0 ? null : (HorizontalAlign)(i - 1)));
-    }
-
-    private void OnVAlign(object sender, SelectionChangedEventArgs e)
-    {
-        var i = VAlignBox.SelectedIndex;
-        if (!syncing && i >= 0) Do(() => vm.SetVAlign(i == 0 ? null : (VerticalAlign)(i - 1)));
-    }
-
-    private void OnSpacing(object sender, SelectionChangedEventArgs e)
-    {
-        var i = SpacingBox.SelectedIndex;
-        if (!syncing && i >= 0) Do(() => vm.SetLineSpacing(i == 0 ? null : Spacings[i - 1]));
-    }
 
     private void OnInsertOpened(object sender, RoutedEventArgs e)
     {

@@ -47,9 +47,10 @@ public partial class TemplateEditorWindow : Window
         SizeBox.ItemsSource = FontSizeSteps.Sizes;
         FitBox.ItemsSource = Enum.GetValues<BackgroundFit>().Select(f => new EditorChoice<BackgroundFit>(f, f.ToString())).ToList();
         PictureFitBox.ItemsSource = FitBox.ItemsSource;
-        HAlignBox.ItemsSource = Enum.GetValues<HorizontalAlign>().Select(a => new EditorChoice<HorizontalAlign>(a, a.ToString())).ToList();
-        VAlignBox.ItemsSource = Enum.GetValues<VerticalAlign>().Select(a => new EditorChoice<VerticalAlign>(a, a.ToString())).ToList();
-        SpacingBox.ItemsSource = new[] { 0.8, 1.0, 1.2, 1.5, 2.0 }.Select(s => new EditorChoice<double>(s, s.ToString("0.0", CultureInfo.CurrentCulture))).ToList();
+        // C11.3 decision 8: the entries as BoxSettingChoices lists them; no Template entry here.
+        HAlignDrop.Chosen += i => Do(() => vm.HAlign = BoxSettingChoices.HAlign(vm.HAlign).Entries[i].Value!.Value);
+        VAlignDrop.Chosen += i => Do(() => vm.VAlign = BoxSettingChoices.VAlign(vm.VAlign).Entries[i].Value!.Value);
+        SpacingDrop.Chosen += i => Do(() => vm.LineSpacing = BoxSettingChoices.LineSpacing(vm.LineSpacing).Entries[i].Value!.Value);
         TextColor.Chosen += hex => Do(() => vm.ColorHex = hex);
         ShadowPicker.Chosen += hex => Do(() => vm.ShadowColor = hex);
         OutlinePicker.Chosen += hex => Do(() => vm.OutlineColor = hex);
@@ -120,6 +121,9 @@ public partial class TemplateEditorWindow : Window
             ShadowPicker.Color = vm.ShadowColor;
             OutlinePicker.Color = vm.OutlineColor;
             BackgroundPicker.Color = vm.BackgroundIsImage ? null : vm.BackgroundColor;
+            HAlignDrop.Show(BoxSettingChoices.HAlign(vm.HAlign));
+            VAlignDrop.Show(BoxSettingChoices.VAlign(vm.VAlign));
+            SpacingDrop.Show(BoxSettingChoices.LineSpacing(vm.LineSpacing));
         }
         finally
         {

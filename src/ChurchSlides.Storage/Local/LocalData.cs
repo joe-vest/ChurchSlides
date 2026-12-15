@@ -52,6 +52,9 @@ public sealed record LocalSettings
     /// <summary>The first-time firewall note was shown (REM-010).</summary>
     public bool RemoteNoteShown { get; init; }
 
+    /// <summary>The Show Editor's Slide pane is open (C11.3 decision 9). Open by default; every Show Editor opens the way the last one was left.</summary>
+    public bool SlidePaneOpen { get; init; } = true;
+
     public const int DefaultRemotePort = 8088;
 }
 
@@ -84,6 +87,7 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
                 RemotePort = file.RemotePort ?? LocalSettings.DefaultRemotePort,
                 RemoteToken = file.RemoteToken,
                 RemoteNoteShown = file.RemoteNoteShown ?? false,
+                SlidePaneOpen = file.SlidePaneOpen ?? true,
             };
         }
         catch (JsonException)
@@ -103,6 +107,7 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
             RemotePort = settings.RemotePort == LocalSettings.DefaultRemotePort ? null : settings.RemotePort,
             RemoteToken = settings.RemoteToken,
             RemoteNoteShown = settings.RemoteNoteShown ? true : null,
+            SlidePaneOpen = settings.SlidePaneOpen ? null : false,
         };
         return LocalFiles.Write(_writer, paths.SettingsFile, JsonSerializer.SerializeToUtf8Bytes(file, LocalJsonContext.Default.LocalSettingsFile));
     }
@@ -125,6 +130,9 @@ internal sealed record LocalSettingsFile
     public int? RemotePort { get; init; }
     public string? RemoteToken { get; init; }
     public bool? RemoteNoteShown { get; init; }
+
+    /// <summary>Optional, added in C11.3b; absent means open.</summary>
+    public bool? SlidePaneOpen { get; init; }
 }
 
 internal static class LocalFiles

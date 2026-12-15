@@ -5,6 +5,10 @@
         Title="{Binding Title}" Height="760" Width="1240"
         Background="#202124" Foreground="#E8EAED" FontSize="13">
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="../Editing/EditorIcons.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="Visible" />
 
         <Style x:Key="ToolButton" TargetType="Button">
@@ -43,6 +47,7 @@
             <Setter Property="Margin" Value="0,2,12,2" />
             <Setter Property="HorizontalContentAlignment" Value="Right" />
         </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
     <!-- C3.1 decisions 3-8, sketch in docs/plans/C3.1.md. DataContext: TemplateEditorViewModel. -->
@@ -155,23 +160,12 @@
                     <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" Style="{StaticResource ToolToggle}" ToolTip="Bold" />
                     <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" Style="{StaticResource ToolToggle}" ToolTip="Italic" />
                 </StackPanel>
-                <Grid Margin="0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="Align" Style="{StaticResource Label}" />
-                    <ComboBox Grid.Column="1" x:Name="HAlignBox" SelectedValuePath="Value" SelectedValue="{Binding HAlign}" Margin="0,2" />
-                    <TextBlock Grid.Row="1" Text="Vertical" Style="{StaticResource Label}" />
-                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="VAlignBox" SelectedValuePath="Value" SelectedValue="{Binding VAlign}" Margin="0,2" />
-                    <TextBlock Grid.Row="2" Text="Line spacing" Style="{StaticResource Label}" />
-                    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="SpacingBox" SelectedValuePath="Value" SelectedValue="{Binding LineSpacing}" Margin="0,2" />
-                </Grid>
+                <!-- C11.3 decision 8: Align, Vertical and Line spacing as symbols in one row; these are the Template's own values. -->
+                <StackPanel Orientation="Horizontal" Margin="0,4">
+                    <editing:SymbolDropDown x:Name="HAlignDrop" ToolTip="Align" Margin="0,0,2,0" />
+                    <editing:SymbolDropDown x:Name="VAlignDrop" ToolTip="Vertical" />
+                    <editing:SymbolDropDown x:Name="SpacingDrop" ToolTip="Line spacing" />
+                </StackPanel>
                 <!-- SLD-025 (decision 12): a drop shadow behind this box's text, drawn when the slide is pre-rendered. -->
                 <StackPanel Orientation="Horizontal" Margin="0,4">
                     <CheckBox Content="Shadow" IsChecked="{Binding Shadow}" VerticalAlignment="Center" Foreground="#E8EAED" Focusable="False"

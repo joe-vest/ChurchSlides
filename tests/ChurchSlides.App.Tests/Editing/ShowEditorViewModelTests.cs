@@ -181,6 +181,49 @@ public sealed class ShowEditorViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SLD_023_the_drop_downs_follow_the_box_and_choosing_template_clears_the_override() => Run(vm =>
+    {
+        var defaults = vm.SelectedDefaults;
+        Assert.Equal($"Template ({defaults.HAlign})", vm.HAlignChoices.Entries[0].Name);
+        Assert.Equal(0, vm.HAlignChoices.Checked);
+        Assert.Equal(BoxSettingChoices.IconOf(defaults.VAlign), vm.VAlignChoices.ShownIcon);
+
+        vm.SetHAlign(vm.HAlignChoices.Entries.Single(e => e.Value == HorizontalAlign.Left).Value);
+        vm.SetLineSpacing(vm.SpacingChoices.Entries.Single(e => e.Value == 1.5).Value);
+        Assert.Equal(HorizontalAlign.Left, vm.HAlignChoices.CheckedEntry.Value);
+        Assert.Equal("Icon.AlignLeft", vm.HAlignChoices.ShownIcon);
+        Assert.Equal(1.5, vm.SpacingChoices.CheckedEntry.Value);
+
+        vm.SetHAlign(vm.HAlignChoices.Entries[0].Value);
+        vm.SetLineSpacing(vm.SpacingChoices.Entries[0].Value);
+        Assert.Equal((null, null), (vm.CurrentSlide.TextBoxes[0].HAlign, vm.CurrentSlide.TextBoxes[0].LineSpacing));
+        Assert.Equal((0, 0), (vm.HAlignChoices.Checked, vm.SpacingChoices.Checked));
+        Assert.False(vm.IsDirty);
+    });
+
+    [Fact]
+    public void LIB_008_the_slide_pane_state_is_read_at_opening_and_written_on_toggling_and_a_second_editor_opens_the_same_way() => Sta.Run(() =>
+    {
+        var store = new LocalSettingsStore(new LocalDataPaths(Path.Combine(root, "Local")));
+        var pane = new SlidePaneSetting(store);
+        var loaded = LoadedLibrary.Load(library);
+        ShowEditorViewModel Open() =>
+            new(new CatalogShowTarget(ShowEditSession.Open(library, drafts, SongId, clock, null, out _)!), loaded, prompts, slidePane: pane);
+
+        var first = Open();
+        Assert.True(first.IsSlidePaneOpen); // open at first (C11.3 question 2)
+        first.IsSlidePaneOpen = false;
+        Assert.False(store.Load().SlidePaneOpen);
+        Assert.False(first.IsDirty); // a machine-local choice, not a change to the Show
+
+        var second = Open();
+        Assert.False(second.IsSlidePaneOpen);
+        second.IsSlidePaneOpen = true;
+        Assert.True(store.Load().SlidePaneOpen);
+        Assert.True(new ShowEditorViewModel(new CatalogShowTarget(ShowEditSession.Open(library, drafts, SongId, clock, null, out _)!), loaded, prompts).IsSlidePaneOpen);
+    });
+
+    [Fact]
     public void SLD_023_line_spacing_is_kept_between_0_8_and_2() => Run(vm =>
     {
         vm.SetLineSpacing(5);

@@ -1,0 +1,33 @@
+<!-- C11.3 decision 6: the editors' symbol icons, drawn as paths on a 16 by 16 grid in Word's shapes (no icon font). Shared by
+     the Show Editor and the Template Editor. IconPath draws one in the text color of the button or menu it sits in. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="IconPath" TargetType="Path">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}" />
+    </Style>
+
+    <!-- Horizontal alignment: four lines, the short ones to the left, centered or to the right. -->
+    <Geometry x:Key="Icon.AlignLeft">M1,3H15V4H1Z M1,6H10V7H1Z M1,9H15V10H1Z M1,12H10V13H1Z</Geometry>
+    <Geometry x:Key="Icon.AlignCenter">M1,3H15V4H1Z M4,6H12V7H4Z M1,9H15V10H1Z M4,12H12V13H4Z</Geometry>
+    <Geometry x:Key="Icon.AlignRight">M1,3H15V4H1Z M6,6H15V7H6Z M1,9H15V10H1Z M6,12H15V13H6Z</Geometry>
+
+    <!-- Vertical alignment: a box with the text at its top, middle or bottom. -->
+    <Geometry x:Key="Icon.AlignTop">F0 M1,1H15V15H1Z M2,2H14V14H2Z M4,4H12V5H4Z M4,6H12V7H4Z</Geometry>
+    <Geometry x:Key="Icon.AlignMiddle">F0 M1,1H15V15H1Z M2,2H14V14H2Z M4,6H12V7H4Z M4,9H12V10H4Z</Geometry>
+    <Geometry x:Key="Icon.AlignBottom">F0 M1,1H15V15H1Z M2,2H14V14H2Z M4,9H12V10H4Z M4,11H12V12H4Z</Geometry>
+
+    <!-- Line spacing: lines with an up and down arrow beside them. -->
+    <Geometry x:Key="Icon.LineSpacing">M7,3H15V4H7Z M7,6H15V7H7Z M7,9H15V10H7Z M7,12H15V13H7Z M3,1L5.5,4H0.5Z M2.5,4H3.5V12H2.5Z M3,15L5.5,12H0.5Z</Geometry>
+
+    <!-- Bullets: dots with lines. Numbering: 1 and 2 with lines. -->
+    <Geometry x:Key="Icon.Bullets">M1,3.5A1.5,1.5 0 1 0 4,3.5A1.5,1.5 0 1 0 1,3.5Z M6,3H15V4H6Z M1,7.5A1.5,1.5 0 1 0 4,7.5A1.5,1.5 0 1 0 1,7.5Z M6,7H15V8H6Z M1,11.5A1.5,1.5 0 1 0 4,11.5A1.5,1.5 0 1 0 1,11.5Z M6,11H15V12H6Z</Geometry>
+    <Geometry x:Key="Icon.Numbering">M2,2H3V7H2Z M1,3H2V4H1Z M1,9H4V10H1Z M3,10H4V11H3Z M1,11H4V12H1Z M1,12H2V13H1Z M1,13H4V14H1Z M6,4H15V5H6Z M6,11H15V12H6Z</Geometry>
+
+    <!-- Clear formatting: an A with an eraser at its foot. -->
+    <Geometry x:Key="Icon.ClearFormatting">F1 M0.5,14L4.5,2H6.5L10.5,14H8.9L7.9,11H3.1L2.1,14Z M3.6,9.5H7.4L5.5,3.8Z M9,12.5L12,9.5L15.5,13L12.5,16Z</Geometry>
+</ResourceDictionary>

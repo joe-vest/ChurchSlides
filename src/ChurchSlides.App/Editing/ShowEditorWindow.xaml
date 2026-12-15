@@ -6,6 +6,10 @@
         Title="{Binding Title}" Height="820" Width="1280"
         Background="#202124" Foreground="#E8EAED" FontSize="13">
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="EditorIcons.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="Visible" />
 
         <Style x:Key="ToolButton" TargetType="Button">
@@ -30,6 +34,11 @@
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,0,12,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="PaneLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10,0,3" />
+            <Setter Property="Foreground" Value="#9AA0A6" />
         </Style>
 
         <Style x:Key="Field" TargetType="FrameworkElement">
@@ -61,6 +70,7 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
     <!-- C11.3 decision 3: Undo, Redo and Save at the right end of the tab row (laid over the tab strip), no title text
@@ -95,8 +105,12 @@
             <TabItem Header="Slides" app:HelpTopics.Anchor="slides">
                 <DockPanel Background="#202124" TextElement.Foreground="#E8EAED">
                     <!-- Formatting toolbar across the top (owner, 2026-11-30); disabled while the Show has no slides. -->
-                    <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4" IsEnabled="{Binding HasSlides}">
-                        <StackPanel Orientation="Horizontal">
+                    <!-- C11.3 decision 9: Slide, at the right end, opens and closes the Slide pane; it works with no slides too. -->
+                    <Border DockPanel.Dock="Top" Background="#2A2B2E" Padding="8,4">
+                        <DockPanel>
+                        <ToggleButton x:Name="SlidePaneButton" DockPanel.Dock="Right" Content="Slide" IsChecked="{Binding IsSlidePaneOpen}"
+                                      Style="{StaticResource ToolToggle}" ToolTip="Slide title, Template and Background" />
+                        <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasSlides}">
                             <ComboBox x:Name="FontBox" Width="170" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Font"
                                       IsTextSearchEnabled="True" DropDownClosed="OnFontChosen" KeyDown="OnFontKey" />
                             <ComboBox x:Name="SizeBox" Width="64" IsEditable="True" Style="{StaticResource ToolCombo}" ToolTip="Size (points of a 1080-line screen)"
@@ -128,11 +142,18 @@
                                 <TextBlock Text="U" TextDecorations="Underline" />
                             </ToggleButton>
                             <!-- C3.1L decision 8: lists over every paragraph the selection touches. -->
-                            <ToggleButton x:Name="BulletsButton" Content="• Bullets" Click="OnBullets" Style="{StaticResource ToolToggle}" ToolTip="Bullets (Ctrl+Shift+L)" />
-                            <ToggleButton x:Name="NumberingButton" Content="1. Numbering" Click="OnNumbering" Style="{StaticResource ToolToggle}" ToolTip="Numbering (Ctrl+Shift+N)" />
+                            <!-- C11.3 decisions 6, 7: symbols with their names in the tooltips. -->
+                            <ToggleButton x:Name="BulletsButton" Click="OnBullets" Style="{StaticResource ToolToggle}" ToolTip="Bullets (Ctrl+Shift+L)">
+                                <Path Data="{StaticResource Icon.Bullets}" Style="{StaticResource IconPath}" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="NumberingButton" Click="OnNumbering" Style="{StaticResource ToolToggle}" ToolTip="Numbering (Ctrl+Shift+N)">
+                                <Path Data="{StaticResource Icon.Numbering}" Style="{StaticResource IconPath}" />
+                            </ToggleButton>
                             <Button x:Name="DecreaseIndentButton" Content="⇤" Click="OnDecreaseIndent" Style="{StaticResource ToolButton}" ToolTip="Decrease indent (Shift+Tab)" />
                             <Button x:Name="IncreaseIndentButton" Content="⇥" Click="OnIncreaseIndent" Style="{StaticResource ToolButton}" ToolTip="Increase indent (Tab)" />
-                            <Button Content="Clear formatting" Click="OnClearFormatting" Style="{StaticResource ToolButton}" />
+                            <Button x:Name="ClearFormattingButton" Click="OnClearFormatting" Style="{StaticResource ToolButton}" ToolTip="Clear formatting">
+                                <Path Data="{StaticResource Icon.ClearFormatting}" Style="{StaticResource IconPath}" />
+                            </Button>
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
                             <!-- C3.1M decision 9: a selected picture shows its Fit here in place of the text settings. -->
                             <StackPanel x:Name="PictureSettings" Orientation="Horizontal" Visibility="{Binding IsPictureSelected, Converter={StaticResource Visible}}">
@@ -140,10 +161,11 @@
                                 <ComboBox x:Name="PictureFitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding PictureFit}"
                                           Style="{StaticResource ToolCombo}" ToolTip="How the picture sits in its box" />
                             </StackPanel>
+                            <!-- C11.3 decision 8: the icon of the value in effect; the list starts with the Template's value. -->
                             <StackPanel x:Name="TextSettings" Orientation="Horizontal">
-                            <ComboBox x:Name="HAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Horizontal alignment of the box" SelectionChanged="OnHAlign" />
-                            <ComboBox x:Name="VAlignBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Vertical alignment of the box" SelectionChanged="OnVAlign" />
-                            <ComboBox x:Name="SpacingBox" Width="130" Style="{StaticResource ToolCombo}" ToolTip="Line spacing of the box" SelectionChanged="OnSpacing" />
+                                <editing:SymbolDropDown x:Name="HAlignDrop" ToolTip="Align" />
+                                <editing:SymbolDropDown x:Name="VAlignDrop" ToolTip="Vertical" />
+                                <editing:SymbolDropDown x:Name="SpacingDrop" ToolTip="Line spacing" />
                             </StackPanel>
                             <Border Width="1" Background="#5F6368" Margin="8,2" />
                             <Menu Background="Transparent" VerticalAlignment="Center">
@@ -161,6 +183,7 @@
                                 </MenuItem>
                             </Menu>
                         </StackPanel>
+                        </DockPanel>
                     </Border>
 
                     <!-- Slides, with the list operations under them (C2.4 decision 12). -->
@@ -213,6 +236,37 @@
                         </Grid>
                     </DockPanel>
 
+                    <!-- The Slide pane (C11.3 decision 9): the slide's title and Template (C2.4 decision 15, SHOW-002, TPL-010) and its
+                         background (C3.1 decision 13, SLD-006: the Template's, a color, or an image copied into the Library).
+                         Disabled while the Show has no slides; the canvas shrinks to make room. -->
+                    <Border x:Name="SlidePane" DockPanel.Dock="Right" Width="280" BorderThickness="1,0,0,0" BorderBrush="#3C4043"
+                            Visibility="{Binding IsSlidePaneOpen, Converter={StaticResource Visible}}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="12,0,12,12" IsEnabled="{Binding HasSlides}">
+                                <TextBlock Text="Slide title" Style="{StaticResource PaneLabel}" />
+                                <TextBox x:Name="LabelBox" Text="{Binding SlideLabel, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey"
+                                         ToolTip="For the operator only (for example Verse 1 or Chorus); never shown on the screen" />
+                                <TextBlock Text="Template" Style="{StaticResource PaneLabel}" />
+                                <ComboBox ItemsSource="{Binding SlideTemplateChoices}" SelectedItem="{Binding SelectedSlideTemplate}"
+                                          VerticalContentAlignment="Center" ToolTip="This slide's Template" />
+                                <TextBlock Text="Background" Style="{StaticResource PaneLabel}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Template" Command="{Binding ClearSlideBackgroundCommand}" Style="{StaticResource ToolButton}" Margin="0,0,2,0"
+                                            ToolTip="Use the Template's background" />
+                                    <editing:ColorPicker x:Name="SlideBackgroundPicker" ToolTip="A color background for this slide" />
+                                    <Button Content="Choose image…" Click="OnChooseSlideImage" Style="{StaticResource ToolButton}"
+                                            IsEnabled="{Binding CanChooseSlideImage}" ToolTip="A PNG, JPEG or BMP image for this slide, copied into the Library" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding SlideBackgroundDescription}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="Fit" Style="{StaticResource FieldLabel}" Margin="0,0,6,0" />
+                                    <ComboBox x:Name="SlideFitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding SlideBackgroundFit}"
+                                              IsEnabled="{Binding SlideBackgroundIsImage}" Style="{StaticResource ToolCombo}" Margin="0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
                     <!-- Box commands (C2.3 decision 7) and the selected box's flags (decision 12). -->
                     <Border DockPanel.Dock="Bottom" Padding="12,6">
                         <DockPanel>
@@ -228,30 +282,6 @@
                                        TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                     </Border>
-
-                    <!-- Label and slide Template (C2.4 decision 15, SHOW-002, TPL-010). -->
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,8,12,0" IsEnabled="{Binding HasSlides}">
-                        <TextBlock Text="Slide title" Style="{StaticResource FieldLabel}" />
-                        <TextBox x:Name="LabelBox" Width="220" Text="{Binding SlideLabel, UpdateSourceTrigger=LostFocus}" KeyDown="OnFieldKey"
-                                 ToolTip="For the operator only (for example Verse 1 or Chorus); never shown on the screen" />
-                        <TextBlock Text="Template" Style="{StaticResource FieldLabel}" Margin="24,0,12,0" />
-                        <ComboBox Width="240" ItemsSource="{Binding SlideTemplateChoices}" SelectedItem="{Binding SelectedSlideTemplate}"
-                                  Style="{StaticResource ToolCombo}" ToolTip="This slide's Template" />
-                    </StackPanel>
-
-                    <!-- Slide background (C3.1 decision 13, SLD-006): the Template's, a color, or an image copied into the Library. -->
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,6,12,0" IsEnabled="{Binding HasSlides}">
-                        <TextBlock Text="Background" Style="{StaticResource FieldLabel}" />
-                        <Button Content="Template" Command="{Binding ClearSlideBackgroundCommand}" Style="{StaticResource ToolButton}"
-                                ToolTip="Use the Template's background" />
-                        <editing:ColorPicker x:Name="SlideBackgroundPicker" ToolTip="A color background for this slide" />
-                        <Button Content="Choose image…" Click="OnChooseSlideImage" Style="{StaticResource ToolButton}"
-                                IsEnabled="{Binding CanChooseSlideImage}" ToolTip="A PNG, JPEG or BMP image for this slide, copied into the Library" />
-                        <TextBlock Text="{Binding SlideBackgroundDescription}" VerticalAlignment="Center" Margin="12,0" />
-                        <TextBlock Text="Fit" Style="{StaticResource FieldLabel}" Margin="12,0,6,0" />
-                        <ComboBox x:Name="SlideFitBox" Width="100" SelectedValuePath="Value" SelectedValue="{Binding SlideBackgroundFit}"
-                                  IsEnabled="{Binding SlideBackgroundIsImage}" Style="{StaticResource ToolCombo}" />
-                    </StackPanel>
 
                     <!-- The canvas: the rendered slide, box outlines and the editor over the selected box (C2.3 decision 3). -->
                     <Grid>

@@ -41,6 +41,9 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] Slide list buttons: two even rows (+ ⧉ 📖 🗑, then ▲ ▼); with no Bible, 🗑 sits third and the buttons keep their size. With the scroll bar showing, the gap left of a thumbnail matches the gap right of it (C11.3a, SHOW-001).
 - [ ] Undo, Redo and Save sit at the right end of the tab row in the Show Editor and the Service Editor, and in the Background row of the Template Editor; no editor repeats its title under the title bar. The Show Editor's notice line appears under the tabs only when there is a notice (draft restored, changed elsewhere) (C11.3a).
 - [ ] Insert ▾ still opens with no cursor in a Text Box (click outside every box, or select a picture), but every entry is greyed (C11.3a, SLD-027).
+- [ ] The toolbar symbols read as Word's: Bullets, Numbering, Clear formatting, and the Align, Vertical and Line spacing buttons; each tooltip names it (C11.3b).
+- [ ] Align, Vertical and Line spacing: the button shows the icon in effect; the list starts with "Template (…)" naming the Template's value, the current entry checked. In the Template Editor the three sit in one row with no Template entry (C11.3b, SLD-023).
+- [ ] **Slide** at the right of the Show Editor's toolbar opens and closes the Slide pane (Slide title, Template, Background); the slide grows into the room. A new Show Editor opens the pane the way the last one was left, also after a restart (C11.3b, LIB-008).
 
 **Catalog (CAT, IMP)**
 - [ ] Search by title and by lyric (title hits first), Kind, Category and Tag filters. Sort by each column header (Last used and Times used fill in after a moment; never-used Shows always below) (CAT-009).

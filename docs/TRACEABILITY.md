@@ -24,7 +24,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | LIB-005 | MUST | done |  |
 | LIB-006 | MUST | done |  |
 | LIB-007 | MUST | done |  |
-| LIB-008 | MUST | done |  |
+| LIB-008 | MUST | done | C11.3b: the Show Editor's Slide pane, open or closed, is kept in `settings.json` (`slidePaneOpen`) |
 | LIB-009 | SHOULD | done |  |
 | LIB-010 | MUST | done |  |
 | LIB-011 | SHOULD | done |  |
@@ -62,7 +62,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | SLD-021d | SHOULD | done |  |
 | SLD-021e | SHOULD | done |  |
 | SLD-022 | MUST | done | No test named for it. |
-| SLD-023 | SHOULD | done |  |
+| SLD-023 | SHOULD | done | C11.3b: Align, Vertical and Line spacing as symbol drop-downs (`BoxSettingChoices`); the Show Editor's first entry names the Template's value |
 | SLD-024 | SHOULD | done |  |
 | SLD-025 | SHOULD | done |  |
 | SLD-025a | SHOULD | done |  |

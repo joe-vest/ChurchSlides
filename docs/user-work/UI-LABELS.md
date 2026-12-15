@@ -179,6 +179,8 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - A box on this slide has a problem
 - This slide has Actions (Actions tab)
 - Slides
+- Slide
+- Slide title, Template and Background
 - Font
 - Size (points of a 1080-line screen)
 - A▲
@@ -196,9 +198,7 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Italic (Ctrl+I)
 - Underline (Ctrl+U)
 - U
-- • Bullets
 - Bullets (Ctrl+Shift+L)
-- 1. Numbering
 - Numbering (Ctrl+Shift+N)
 - ⇤
 - Decrease indent (Shift+Tab)
@@ -207,9 +207,9 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Clear formatting
 - Fit
 - How the picture sits in its box
-- Horizontal alignment of the box
-- Vertical alignment of the box
-- Line spacing of the box
+- Align
+- Vertical
+- Line spacing
 - Insert ▾
 - Variable
 - Timer
@@ -237,13 +237,6 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Go to the next slide after some seconds
 - No auto-advance
 - Insert Scripture…
-- Add Text Box
-- Add picture…
-- A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text.
-- Delete box
-- Delete the selected Text Box or picture
-- Detach
-- Reattach
 - Slide title
 - For the operator only (for example Verse 1 or Chorus); never shown on the screen
 - Template
@@ -253,6 +246,13 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - A color background for this slide
 - Choose image…
 - A PNG, JPEG or BMP image for this slide, copied into the Library
+- Add Text Box
+- Add picture…
+- A PNG, JPEG or BMP picture (a logo, for example), copied into the Library. Pictures are always below the text.
+- Delete box
+- Delete the selected Text Box or picture
+- Detach
+- Reattach
 - No slides.
 - Add slide
 - Details

@@ -415,6 +415,84 @@ public sealed class ShowEditorWindowTests : IDisposable
         window.Close();
     });
 
+    [Fact]
+    public void SLD_023_SLD_024_the_toolbar_has_symbols_with_tooltips_and_the_align_drop_down_sets_the_box() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!, composition.Loaded, prompts);
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        // C11.3 decisions 6, 7: symbols, each named in its tooltip, drawn from EditorIcons.xaml.
+        foreach (var (name, tip) in new[] { ("BulletsButton", "Bullets (Ctrl+Shift+L)"), ("NumberingButton", "Numbering (Ctrl+Shift+N)"), ("ClearFormattingButton", "Clear formatting") })
+        {
+            var button = (ContentControl)window.FindName(name);
+            Assert.Equal(tip, button.ToolTip);
+            Assert.NotNull(Assert.IsType<System.Windows.Shapes.Path>(button.Content).Data);
+        }
+
+        // Decision 8: the button shows the value in effect; the list starts with the Template's value.
+        var align = (SymbolDropDown)window.FindName("HAlignDrop");
+        Assert.Equal(vm.HAlignChoices.ShownIcon, align.ShownIcon);
+        align.IsChecked = true;
+        Assert.True(align.Menu.IsOpen);
+        var items = align.Menu.Items.OfType<MenuItem>().ToList();
+        Assert.Equal(vm.HAlignChoices.Entries.Select(e => e.Name), items.Select(i => (string)i.Tag));
+        Assert.True(items[0].IsChecked);
+        Assert.StartsWith("Template (", (string)items[0].Tag);
+        items.Single(i => (string)i.Tag == "Left").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Equal(HorizontalAlign.Left, vm.SelectedTextBox!.HAlign);
+        Assert.Equal("Icon.AlignLeft", align.ShownIcon);
+        Assert.False(align.IsChecked);
+        Assert.False(align.Menu.IsOpen);
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
+    [Fact]
+    public void LIB_008_the_slide_button_opens_and_closes_the_slide_pane_and_the_slide_takes_the_room() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var log = new FileLog(Path.Combine(root, "Local", "logs", "app.log"));
+        using var composition = new Composition(new LocalDataPaths(Path.Combine(root, "Local")), Path.Combine(root, "Library"), new FakeClock(), [OneDisplay], log);
+        var prompts = new FakePrompts();
+        var vm = new ShowEditorViewModel(new CatalogShowTarget(composition.EditShow(SampleLibrary.AmazingGraceId, out _)!), composition.Loaded, prompts, slidePane: composition.SlidePane());
+        var window = new ShowEditorWindow(vm, composition.RenderThread, composition.Images, log, composition.FontMenu) { Left = -20000, Top = -20000, ShowActivated = false };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        window.UpdateLayout();
+
+        var pane = (FrameworkElement)window.FindName("SlidePane");
+        var button = (ToggleButton)window.FindName("SlidePaneButton");
+        var stage = (FrameworkElement)window.FindName("Stage");
+        Assert.True(pane.IsVisible); // open at first (question 2)
+        Assert.Contains(FindAll<TextBlock>(pane), t => t.Text == "Slide title");
+        var narrow = stage.Width;
+
+        button.IsChecked = false;
+        window.UpdateLayout();
+        Assert.False(pane.IsVisible);
+        Assert.True(stage.Width > narrow, $"{stage.Width} wide with the pane closed, {narrow} with it open");
+        Assert.False(new LocalSettingsStore(new LocalDataPaths(Path.Combine(root, "Local"))).Load().SlidePaneOpen);
+
+        // With no slides the pane is disabled but Slide still opens it.
+        while (vm.HasSlides) vm.DeleteSlide();
+        window.UpdateLayout();
+        Assert.True(button.IsEnabled);
+        button.IsChecked = true;
+        window.UpdateLayout();
+        Assert.True(pane.IsVisible);
+        Assert.False(((TextBox)window.FindName("LabelBox")).IsEnabled);
+
+        prompts.Close.Enqueue(CloseChoice.Discard);
+        window.Close();
+    });
+
     private static IEnumerable<T> FindAll<T>(DependencyObject parent) where T : DependencyObject
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
