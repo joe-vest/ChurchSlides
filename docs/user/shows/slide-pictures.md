@@ -19,10 +19,10 @@ Put a logo, a photo or a drawing on one slide, beside or behind the words. In th
 ## Steps
 
 1. In the [Show Editor](../screens/show-editor.md#slides), click the slide in the list on the left.
-2. Click **Add picture…** below the slide.
+2. Click **Add picture…** in the toolbar above the slide. It's the frame with a hill and a sun.
 3. In the window that opens, choose the file. The picture appears in the middle of the slide, with a blue frame.
-4. To move the picture, drag the bar along its top edge.
-5. To change its size, drag the small square at its bottom right corner.
+4. To move the picture, drag its frame. The pointer is a four-way arrow there.
+5. To change its size, drag one of the eight small squares around it. Hold <kbd>Shift</kbd> while you drag a corner to keep its shape.
 6. Click **Save**.
 
 ## Result
@@ -44,7 +44,7 @@ When a picture is selected, a **Fit** list shows in the toolbar above the slide.
 ChurchSlides doesn't ask first, but **Undo** brings the picture back.
 
 1. On the large slide, click the picture.
-2. Click **Delete box** below the slide.
+2. Press <kbd>Delete</kbd>. Or right-click the picture ▸ **Delete box**.
 3. Click **Save**.
 
 ## Tips

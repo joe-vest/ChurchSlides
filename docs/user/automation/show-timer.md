@@ -18,11 +18,11 @@ Show the congregation how long it is until the service starts. A Timer needs a T
 ## Steps
 
 1. In the [Show Editor](../screens/show-editor.md#slides), click the slide in the list on the left.
-2. Click **Add Text Box** below the slide. An empty box appears in the middle of the slide.
+2. Click **Add Text Box** in the toolbar above the slide. An empty box appears in the middle of the slide.
 3. Click **Insert ▾** ▸ **Timer** in the toolbar, and choose the Timer. The token appears in the box, such as `{{timer:ServiceStart}}`.
 4. Press <kbd>Ctrl</kbd>+<kbd>A</kbd> to select the token.
 5. Choose a large size in the toolbar, and a font or color if you like.
-6. Drag the box to its place by the bar along its top edge. To change its size, drag the small square at its bottom right corner.
+6. Drag the box to its place by its frame. To change its size, drag one of the eight small squares around it.
 7. Click **Save**.
 
 ## Result

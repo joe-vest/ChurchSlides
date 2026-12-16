@@ -49,6 +49,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] Moving or resizing a box that follows the Template asks "Detach this box from the Template?": **Detach** moves it and shows the Detached badge, one Undo puts it back; **Cancel** puts it back unchanged (C11.3c, TPL-023).
 - [ ] Delete deletes a box selected by its frame, or a selected picture; with the cursor in text it deletes text. In the Template Editor it removes the selected box unless a text field has the cursor (C11.3c).
 - [ ] Right-click a box's frame or a picture in the Show Editor: Delete box, then Detach or Reattach. Right-click in the text being typed: Cut, Copy, Paste, then the same box entries. Template Editor: right-click a box on the canvas or in the Boxes list for Rename…, Remove and Copyright box (a check mark on the copyright box). Add Text Box and Add picture… are symbols on the toolbar; Add box and Add picture… at the top of the Boxes list (C11.3c).
+- [ ] The guide (F1 in each editor) matches the windows: the pictures of the Show Editor, Service Editor and Template Editor, the Slide pane, the symbol buttons named by their tips, and the right-click menus of boxes (C11.3d, HLP-001).
 
 **Catalog (CAT, IMP)**
 - [ ] Search by title and by lyric (title hits first), Kind, Category and Tag filters. Sort by each column header (Last used and Times used fill in after a moment; never-used Shows always below) (CAT-009).

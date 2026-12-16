@@ -3,9 +3,9 @@ id: keyboard
 title: Keyboard shortcuts
 summary: Every key that works while presenting, in the editors and while tapping Cues.
 type: reference
-index: [keys, hotkeys, shortcuts, clicker keys, "Page Down", "Space bar", "Esc key", "F1", "undo: key", "save: key", "bold: key", "line break: key", "indent: key"]
+index: [keys, hotkeys, shortcuts, clicker keys, "Page Down", "Space bar", "Esc key", "F1", "undo: key", "save: key", "bold: key", "line break: key", "indent: key", "Delete key: boxes", "Shift key: picture shape"]
 see-also: [use-keyboard-or-clicker, move-through-slides, edit-slide-text, tap-cues]
-covers: [LIVE-020, LIVE-021, LIVE-022, AUD-008, HLP-002, SAFE-003, SLD-021a, SLD-021b, SLD-021c, SLD-024]
+covers: [LIVE-020, LIVE-021, LIVE-022, AUD-008, HLP-002, SAFE-003, SLD-021a, SLD-021b, SLD-021c, SLD-024, SLD-020, SLD-032]
 ---
 
 In any ChurchSlides window, <kbd>F1</kbd> opens this guide at the page for that window.
@@ -45,6 +45,16 @@ These work in lists. Click the list first.
 | <kbd>↑</kbd> or <kbd>↓</kbd> | The search in the Catalog and the Service Editor | Goes to the Show above or below, while you type |
 | <kbd>Enter</kbd> | The search in the Service Editor | Adds the Show, or [fills the Placeholder](../prepare/fill-placeholder.md) |
 | <kbd>Enter</kbd> | Catalog, Services and Templates | Opens the selected one to edit |
+
+## Moving and resizing boxes
+
+These work on the large slide in the Show Editor and on the picture of the slide in the Template Editor.
+
+| Key | What it does |
+|---|---|
+| <kbd>Delete</kbd> | Deletes the selected box or picture, when the cursor isn't in its words. In the Show Editor, click the box's frame first. |
+| <kbd>Shift</kbd> while you drag a corner of a picture | Keeps the picture's shape |
+| <kbd>Esc</kbd> while you drag | Puts the box back where it was |
 
 ## Typing slide text
 

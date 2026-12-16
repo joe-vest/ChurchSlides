@@ -35,7 +35,7 @@ Try these on the same slide, in this order. Stop when the red frame goes away.
 
 1. Look for empty lines at the end of the text, and delete them.
 2. Select all the words, and click **A▼** once or twice. Much smaller text is hard to read from the back.
-3. In the list that starts with "Spacing", choose a smaller number, such as "0.8".
+3. Click **Line spacing** in the toolbar and choose a smaller number, such as "0.8".
 4. If the slide has free space around the box, [detach the box and make it bigger](text-boxes.md).
 5. Click **Save**.
 

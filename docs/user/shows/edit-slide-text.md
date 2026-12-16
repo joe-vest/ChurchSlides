@@ -44,17 +44,17 @@ These change whole paragraphs, also when you selected only a part:
 
 | Control | What it does |
 |---|---|
-| The Bullets and Numbering buttons | Make a list, or end it. For a new line with no bullet or number, press <kbd>Shift</kbd>+<kbd>Enter</kbd>. |
+| The Bullets and Numbering buttons, with dots and with numbers | Make a list, or end it. For a new line with no bullet or number, press <kbd>Shift</kbd>+<kbd>Enter</kbd>. |
 | **⇥** and **⇤** | Indent more or less, up to four levels. <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> do the same. |
 
-The lists that start with "Align", "Vertical" and "Spacing" change the whole Text Box. They set left or right, top or bottom, and the space between lines. "Template" in their names means that the box follows its Template.
+The **Align**, **Vertical** and **Line spacing** buttons change the whole Text Box. They set left or right, top or bottom, and the space between lines. Each shows a symbol for its setting; click it and choose. The first choice, such as "Template (Center)", makes the box follow its Template, and names what the Template has.
 
 ## Take formatting off again
 
 Formatting you add to words stays, even if [the Template](../concepts/templates-explained.md) changes later. This gives the words the Template's look again.
 
 1. Select the words. To clear the whole box, click in the words without selecting any.
-2. Click **Clear formatting**. Lists and indents stay.
+2. Click **Clear formatting**, the A with an eraser. Lists and indents stay.
 3. Click **Save**.
 
 ## Tips

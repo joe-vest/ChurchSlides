@@ -17,10 +17,10 @@ New Templates and those in the sample Library already have one. Do this for a Te
 1. On [Home](../screens/home.md), click **Templates**.
 2. In the [Templates](../screens/templates.md) window, double-click the Template your songs use, such as "Worship". The [Template Editor](../screens/template-editor.md) opens.
 3. Look in the **Boxes** list for a name with "©" after it. If there is one, click it and go to step 6.
-4. Click **Add box**. A new box appears in the middle.
-5. Select **Copyright box** below the list. The box now shows a sample line.
-6. To move the box to the bottom of the slide, drag the bar along its top edge.
-7. To make it wide and low, drag the small square at its bottom right corner.
+4. Click **Add box** above the list. It's the frame with lines in it. A new box appears in the middle.
+5. Right-click the new box in the list ▸ **Copyright box**. The box now shows a sample line.
+6. To move the box to the bottom of the slide, drag its frame.
+7. To make it wide and low, drag the small squares at its sides.
 8. Under **Text defaults** on the right, choose a small size, such as 24.
 9. Saving changes every song that uses the Template, in every Service. When you're ready, click **Save**.
 
@@ -42,13 +42,13 @@ The first or last slide is the one you really show. If you skip the first slide 
 
 - The line has the title, the authors, the copyright and your church's CCLI license number. You can [change the wording](../ccli/ccli-setup.md) for all songs at once in **Settings**.
 - Keep the box for the words clear of the copyright box, so that a long verse doesn't run into the line.
-- To have no copyright line at all with this Template, click the box with "©" in the list, then click **Remove** and **Save**. ChurchSlides doesn't ask first, but **Undo** brings the box back.
+- To have no copyright line at all with this Template, right-click the box with "©" in the list ▸ **Remove**, then click **Save**. ChurchSlides doesn't ask first, but **Undo** brings the box back.
 
 ## If something goes wrong
 
 - *Check says "the copyright notice doesn't fit its box".* Make the box wider or higher, or the text smaller.
 - *The line ends with "#" and no number.* Your church's license number is missing. [Type it in Settings](../ccli/ccli-setup.md).
 - *The line has gaps, or nothing after the "©".* Fill in [the song's authors and copyright](../shows/song-details.md).
-- *One song has no line, but others do.* Its first or last slide may use another Template. Look at the **Template** list above that slide in the Show Editor.
+- *One song has no line, but others do.* Its first or last slide may use another Template. Look at the **Template** list in the Slide pane of the Show Editor.
 - *ChurchSlides says that slides use the box.* The box holds words of your Shows. If you click **Use for copyright**, those words move to the first box. Click **Cancel**, then click **Add box** and use the new one.
 - *"A Template needs at least one box for slide text."* You selected **Copyright box** for the only box for words. Click **Add box** first, and use the new one.

@@ -24,6 +24,8 @@ Your changes are a draft until you click **Save**: a ● after the title in the 
 
 ## Top of the window
 
+**Name**, **Date** and **Save as Service Template…** are in the top row. **Undo**, **Redo** and **Save** are at the right end of the row of tabs below it.
+
 | Control | What it does | More |
 |---|---|---|
 | **Name** and **Date** | The Service's name and date. The Services list and Home sort by the date. | [Rename or delete a Service](../prepare/create-service.md#rename-or-delete-a-service) |

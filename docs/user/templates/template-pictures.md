@@ -18,10 +18,10 @@ Add your church's logo to a [Template](../concepts/templates-explained.md), and 
 
 1. On [Home](../screens/home.md), click **Templates**.
 2. In the [Templates](../screens/templates.md) window, double-click the Template, such as "Plain". The [Template Editor](../screens/template-editor.md) opens.
-3. Click **Add picture…** below the **Boxes** list.
+3. Click **Add picture…** above the **Boxes** list. It's the frame with a hill and a sun.
 4. In the window that opens, choose the file. The picture appears in the middle of the slide, with a blue frame.
-5. To move the picture, drag the bar along its top edge.
-6. To change its size, drag the small square at its bottom right corner.
+5. To move the picture, drag its frame.
+6. To change its size, drag one of the eight small squares around it. Hold <kbd>Shift</kbd> while you drag a corner to keep its shape.
 7. Saving changes every slide that uses the Template, in every Service. When you're ready, click **Save**.
 
 ## Result
@@ -35,7 +35,7 @@ In the **Boxes** list, the picture is below the boxes for words, with a name suc
 This takes it off every slide that uses the Template, in every Service. ChurchSlides doesn't ask first, but **Undo** brings the picture back.
 
 1. In the Template Editor, click the picture in the **Boxes** list.
-2. Click **Remove**.
+2. Press <kbd>Delete</kbd>. Or right-click it ▸ **Remove**.
 3. Click **Save**.
 
 ## Tips

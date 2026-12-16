@@ -232,7 +232,10 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "The large slide" for the slide you edit in the Show Editor; "the list on the left" for its slides. "The box's frame" for a Text Box's outline.
 - "A red frame" and "a red "⚠" in the list" for text that doesn't fit. "Split the slide" for putting half the words on a second one.
 - "Click the slide in the list a second time" before <kbd>Ctrl</kbd>+<kbd>↑</kbd> or <kbd>Ctrl</kbd>+<kbd>↓</kbd> in the Show Editor: after one click, the keys work in the words.
-- "Drag the bar along its top edge" to move a Text Box or picture, "drag the small square at its bottom right corner" to resize it.
+- "Drag its frame" to move a Text Box or picture (the pointer is a four-way arrow there), "drag one of the eight small squares around it" to resize it. "Click the box's frame" to select the whole box.
+- A symbol button is named by its tip, in bold when the tip is a label (**Align**, **Clear formatting**, **Add Text Box**), with what it looks like the first time on a page: "the frame with lines in it". "The Bullets and Numbering buttons" in plain text, since their tips carry the shortcut.
+- "Right-click the box ▸ **Delete box**" for a box's commands; they are only on its right-click menu.
+- "The Slide pane on the right" for **Slide title**, **Template** and **Background** in the Show Editor. "If the pane is closed, click **Slide** at the right end of the toolbar."
 - "A token" for what **Insert ▾** puts in the words; "the real words" for what it shows while presenting.
 - "Its own background" or "its own Template" for a slide that doesn't follow the Template or the Show.
 - "Mark a slide" for **Skip** in the Catalog's Show, "skip a slide" for **Skip** in a Service.
@@ -253,5 +256,5 @@ How things are said, so every page says them the same way. Add a line whenever y
 - "Shared by every computer that uses this Library" and "Only for this computer" for where a setting applies, as Settings says it.
 - "The warning says" for the column that quotes a Check warning, "The red text says" for an error under a box.
 - "It starts as" for what a setting is in a new Library. Say before the table what the sample Library has instead.
-- "Top of the window" for the **Undo**, **Redo** and **Save** row of an editor, on its screen page. "Gray, with the tip "…"" for a turned-off control that explains itself.
+- "Top of the window" for the heading of an editor's **Undo**, **Redo** and **Save**, on its screen page. In the Show Editor and the Service Editor they are "at the right end of the row of tabs". "Gray, with the tip "…"" for a turned-off control that explains itself.
 - "Opens from **…** in the …" as the first line under a window's heading in `dialogs`, so a reader who lands there knows how they got there.

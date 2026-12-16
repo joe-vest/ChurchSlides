@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-15 (W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; F21's list agreed, C11.3a to C11.3c done)
+Last updated: 2026-12-15 (W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
 
 ## In progress
 
@@ -11,7 +11,6 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
-| C11.3 Editor controls (F21), parts a to d | `docs/plans/C11.3.md` | agreed 2026-12-14; C11.3a done 2026-12-14 (slide list buttons, Insert ▾ greyed, header rows and notices); C11.3b done 2026-12-14 (symbol buttons and drop-downs, the Slide pane); C11.3c done 2026-12-15 (box commands as symbols and right-click menus, Delete, move and resize by frame and eight handles, the Detach question); next: C11.3d (the guide pages and screenshots) |
 
 ## Owner checks
 
@@ -37,23 +36,13 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 
 Found during earlier work, out of scope there, still open. Each says what would trigger doing it.
 
-**To do** (owner, 2026-12-11: all of these). F1 to F17 (F8 was dropped) were done in C11.2 (`docs/plans/C11.2.md`). Remove a line when it's done.
+**To do** (owner, 2026-12-11: all of these). F1 to F17 (F8 was dropped) were done in C11.2 (`docs/plans/C11.2.md`), F21 in C11.3 (`docs/plans/C11.3.md`). Remove a line when it's done.
 
 | # | What | Requirement | Part |
 |---|---|---|---|
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
-| F21 | Changes to the controls in the Show Editor, Template Editor and Service Editor (owner, 2026-12-14). Agreed list below; then update `screens/show-editor`, `screens/template-editor`, `screens/service-editor` and the pages that name the controls | SHOW-001 | chunk C11.3, `docs/plans/C11.3.md` |
-
-**F21 agreed list** (owner, 2026-12-14). Each change applies to the editors named.
-
-1. **Slide list buttons** (Show Editor): two even rows, + ⧉ 📖 🗑 on top and ▲ ▼ below, in place of one row with ▼ wrapping alone. Then narrow the list so the gap left of the thumbnail matches the gap to its right.
-2. **Symbol buttons as in Microsoft Word** for Bullets, Numbering, Clear formatting, Align, Vertical and Spacing (Show Editor toolbar), and for Align, Vertical and Line spacing (Template Editor, the selected box's panel). Align, Vertical and Spacing become narrow buttons that drop down. Each keeps its "Template" choice; the button shows the value in effect, the Template's own value when it is on Template, and the dropdown names it, such as "Template (Center)". Each has a tooltip with its name.
-3. **Slide pane** (Show Editor): Slide title, Template and Background move to a pane docked on the right, opened and closed by a **Slide** button. It pushes the slide narrower rather than covering it, and remembers whether it was open.
-4. **Insert ▾** (Show Editor) stays clickable; with no cursor in a Text Box every entry in its list is greyed out. No tooltip.
-5. **Box commands:** Add Text Box and Add picture… become symbol buttons on the toolbar (Show Editor); Add box and Add picture… become symbol buttons (Template Editor). Delete box and whichever of Detach or Reattach applies move to the box's right-click menu (Show Editor); Rename…, Remove and Copyright box move to the box's right-click menu only, out of the panel (Template Editor). <kbd>Delete</kbd> deletes a selected box.
-6. **Standard move and resize** (Show Editor and Template Editor, the shared `BoxHandles`): drag the frame to move a box, the inside stays for typing; eight handles resize it; the box follows the mouse live; <kbd>Shift</kbd> keeps a picture's shape while resizing. In the Show Editor an attached box can be dragged or resized too: on drop a dialog asks "Detach this box from the Template?" with **Detach** (move and detach, one undo step) or **Cancel** (put it back). No "Don't ask again".
-7. **Header row:** Show Editor: Undo, Redo and Save move to the tab row, right-aligned, and the header row goes; the notice line (draft brought back, changed elsewhere) shows under the tabs only when needed. Service Editor: Undo, Redo and Save move to the tab row; Name, Date and Save as Service Template… keep their row; there is no title text to remove (owner, 2026-12-14). Template Editor (no tabs): the row stays for Background, Fit, Undo, Redo and Save; the duplicate title text goes.
+| F25 | Retake `docs/user/images/show-editor-audio.png` with a real MP3 on "River of Grace": it still has the header row from before C11.3, and the sample has no audio file | HLP-001 | by the owner |
 
 **Deferred**
 - **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.

@@ -3,7 +3,7 @@ id: template-editor
 title: Template Editor
 summary: Change how a Template looks: background, Text Boxes and fonts.
 type: screen
-index: [Template Editor, editing a Template, Boxes list, Add box, Copyright box, Position (% of the screen), Text defaults, Shadow, Outline, "Boxes list: Picture: …", "©" in the Boxes list, background of a Template]
+index: [Template Editor, editing a Template, Boxes list, Add box, Add picture…, "Rename…", Remove, Copyright box, "box: moving and resizing", "right-click menu: of a box", Position (% of the screen), Text defaults, Shadow, Outline, "Boxes list: Picture: …", "©" in the Boxes list, background of a Template]
 see-also: [create-template, copyright-box, shadow-outline, template-pictures, templates]
 covers: [TPL-001, TPL-003, TPL-027, SLD-006, SLD-025, SLD-025a, SLD-033]
 ---
@@ -32,19 +32,19 @@ Saving changes every slide that uses the Template, in every Service. Until you c
 
 ## Boxes
 
-The list on the left has every box in the Template. The box for the words is "body" in a new Template; the copyright box has a "©", and a picture starts with "Picture: …".
+The list on the left has every box in the Template. The box for the words is "body" in a new Template; the copyright box has a "©", and a picture starts with "Picture: …". The two symbol buttons above it add boxes. Right-click a box, in the list or on the picture of the slide, for the rest.
 
 | Control | What it does | More |
 |---|---|---|
-| **Add box** | Adds a box for words. Only slides made after this get it. | [Add another box](../templates/create-template.md#add-another-box) |
-| **Add picture…** | Adds a picture, such as a logo, to every slide that uses the Template. Pictures are always below the words. | [Put a logo on every slide of a Template](../templates/template-pictures.md) |
-| **Rename…** | Renames the selected box. ChurchSlides asks first if Shows use it. To rename the Template, use **Rename** in Templates. | [Add another box](../templates/create-template.md#add-another-box) |
-| **Remove** | Removes the selected box. ChurchSlides asks first if Shows use it. | [Take the picture off again](../templates/template-pictures.md#take-the-picture-off-again) |
-| **Copyright box** | Makes the selected box the one that shows the copyright line. A Template has one. | [Show the copyright line on songs](../templates/copyright-box.md) |
+| **Add box** | The frame with lines in it. Adds a box for words. Only slides made after this get it. | [Add another box](../templates/create-template.md#add-another-box) |
+| **Add picture…** | The frame with a hill and a sun. Adds a picture, such as a logo, to every slide that uses the Template. Pictures are always below the words. | [Put a logo on every slide of a Template](../templates/template-pictures.md) |
+| Right-click a box ▸ **Rename…** | Renames a box for words. ChurchSlides asks first if Shows use it. To rename the Template, use **Rename** in Templates. | [Add another box](../templates/create-template.md#add-another-box) |
+| Right-click a box ▸ **Remove** | Removes the box. ChurchSlides asks first if Shows use it. <kbd>Delete</kbd> does the same for the selected box. | [Take the picture off again](../templates/template-pictures.md#take-the-picture-off-again) |
+| Right-click a box ▸ **Copyright box** | Makes a box for words the one that shows the copyright line. A Template has one. A check mark shows which it is. | [Show the copyright line on songs](../templates/copyright-box.md) |
 
 ## The picture of the slide
 
-The middle shows the slide as the Output would, with sample words. Drag the bar along a box's top edge to move it, and the small square at its bottom right corner to resize it.
+The middle shows the slide as the Output would, with sample words. Click a box to select it. Drag its frame to move it, and one of the eight small squares around it to resize it. Hold <kbd>Shift</kbd> on a corner to keep a picture's shape.
 
 ## The selected box
 
@@ -55,6 +55,6 @@ On the right. For a picture, only **Position (% of the screen)** and **Fit** sho
 | **Position (% of the screen)** | **X** and **Y** are the box's left and top edges, **W** and **H** its width and height. | [Create or edit a Template](../templates/create-template.md) |
 | **Fit** | How the selected picture sits in its box. | [Put a logo on every slide of a Template](../templates/template-pictures.md) |
 | **Text defaults** | The font, size, color, **B** and **I** for the box's words. The font list marks a font this computer doesn't have. | [What the text defaults do](../templates/create-template.md#what-the-text-defaults-do) |
-| **Align**, **Vertical** and **Line spacing** | Where the words sit in the box, and the space between lines. | [What the text defaults do](../templates/create-template.md#what-the-text-defaults-do) |
+| **Align**, **Vertical** and **Line spacing** | Where the words sit in the box, and the space between lines. Each button shows the setting; click it for the list. | [What the text defaults do](../templates/create-template.md#what-the-text-defaults-do) |
 | **Shadow** | A soft dark shadow behind the words, with its color beside it. | [Add a shadow or outline to text](../templates/shadow-outline.md) |
 | **Outline** | A line around the letters, with its color and **Width**. | [Add a shadow or outline to text](../templates/shadow-outline.md) |

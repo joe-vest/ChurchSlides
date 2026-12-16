@@ -18,7 +18,7 @@ Make a Show that you'll use in more than one Service. If you have the words to a
 4. Choose a Category. It decides [how the slides look](../concepts/templates-explained.md) and where you find the Show later.
 5. Click **New Song** or **New Presentation** in the same window. The Show is now in the Catalog, and the [Show Editor](../screens/show-editor.md#slides) opens with one empty slide.
 6. On the large slide, click inside the frame and [type the words](edit-slide-text.md).
-7. In the **Slide title** box above, type a name for the slide, such as "Verse 1". The congregation never sees it.
+7. In **Slide title**, in the Slide pane on the right, type a name for the slide, such as "Verse 1". The congregation never sees it.
 8. Click **+** below the list of slides to add the next slide. [Type and name it](arrange-slides.md) the same way, and go on until you have all your slides.
 9. For a song, click the **Details** tab and fill in [the authors, copyright and CCLI number](song-details.md).
 10. Click **Save**.

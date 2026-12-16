@@ -24,7 +24,7 @@ Each slide uses the first Template it finds, looking in this order:
 - *A Template is followed, not copied.* Change a Template, and every slide that uses it changes when you click **Save**. That includes a slide on the Output.
 - *Your own formatting always wins.* If you made a word red on a slide, it stays red whatever the Template says. **Clear formatting** gives it the Template's look again.
 - *A Text Box follows the Template's box of the same name.* It takes its place and its text style from there.
-- *A detached Text Box keeps its own place.* **Detach** lets you move it. It still uses the Template's font, size and color.
+- *A detached Text Box keeps its own place.* When you move a box, ChurchSlides asks first whether to **Detach** it. It still uses the Template's font, size and color.
 - *Shadow and outline come only from the Template.* You can't set them on one slide.
 - *Nothing gets lost.* If the new Template has no box of that name, the text goes in its first box. The Show Editor and the [pre-service check](../present/check-the-service.md) point it out.
 - *There's always a Template.* If one is deleted, its slides use the next one in the order. If there's none at all, they're plain white on black.

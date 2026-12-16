@@ -33,7 +33,7 @@ The Show has its new slides and order. Services that use it from the Catalog hav
 The *Slide title* tells you where you are while presenting. It's on Home, in the editors and on the phone remote, but never on the Output.
 
 1. In the list on the left, click the slide.
-2. Type a name in the **Slide title** box, such as "Verse 2", and press <kbd>Enter</kbd>. The title gets [a color that fits it](../reference/slide-title-colors.md), such as blue for a verse.
+2. In the Slide pane on the right, type a name in **Slide title**, such as "Verse 2", and press <kbd>Enter</kbd>. If the pane is closed, click **Slide** at the right end of the toolbar first. The title gets [a color that fits it](../reference/slide-title-colors.md), such as blue for a verse.
 3. For another color, right-click the slide ▸ **Title color** and choose one. Every slide in the Show with the same title gets it. "Automatic" goes back to the usual color.
 4. Click **Save**.
 
@@ -45,7 +45,7 @@ The *Slide title* tells you where you are while presenting. It's on Home, in the
 
 ## If something goes wrong
 
-- *You deleted the wrong slide.* Click **Undo** at the top until it's back. This works until you close the window, even after you save. Then click **Save** again.
+- *You deleted the wrong slide.* Click **Undo**, at the right of the tabs, until it's back. This works until you close the window, even after you save. Then click **Save** again.
 - *Title color is gray.* The slide has no title. Type one first.
 - *The window says "No slides."* You deleted the last one. Click **Add slide**.
 - *The song's slides no longer follow its audio.* A new or copied slide has no Cue, and deleting a slide deletes its Cue. [Set the missing Cues](../audio/adjust-cues.md).

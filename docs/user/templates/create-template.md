@@ -22,8 +22,8 @@ A [Template](../concepts/templates-explained.md) sets the background of your sli
 3. For a background picture, click **Choose image…** at the top and choose the file. The **Fit** list beside it sets [how the picture fills the slide](../shows/slide-background.md#how-a-picture-fills-the-slide).
 4. For a background color, click the color button beside **Background** and choose one.
 5. In the **Boxes** list on the left, click the box for the words. In a new Template it's called "body".
-6. To move the box, drag the bar along its top edge.
-7. To change its size, drag the small square at its bottom right corner.
+6. To move the box, drag its frame on the picture of the slide.
+7. To change its size, drag one of the eight small squares around it.
 8. Under **Text defaults** on the right, choose the font, the size and the color. [The table below](#what-the-text-defaults-do) has the rest.
 9. Your changes reach every slide that uses this Template, in every Service, also on the Output. When you're ready, click **Save**.
 10. Close the window. A Template can't be renamed while it's open.
@@ -43,7 +43,7 @@ They count for the box you selected, so set each box by itself. The words in the
 | The size list, **A▲** and **A▼** | Change the size. The text takes up the same part of the slide on every screen. |
 | The color button, with a **▾** | Changes the color. Click one, or type its code, such as "#FFD700", and click **Set**. |
 | **B** and **I** | Bold and italic, on or off |
-| **Align** | Puts the words at the left, in the center or at the right |
+| **Align** | Puts the words at the left, in the center or at the right. Like the next two, it's a button with a symbol for its setting; click it and choose. |
 | **Vertical** | Puts the words at the top, in the middle or at the bottom of the box |
 | **Line spacing** | Sets the space between lines |
 | **Shadow** and **Outline** | Make words [easier to read on a picture](shadow-outline.md) |
@@ -52,8 +52,8 @@ They count for the box you selected, so set each box by itself. The words in the
 
 Do this for a second text in its own place, such as the reference line of a [Bible reading](../scripture/scripture-slides.md).
 
-1. In the Template Editor, click **Add box** below the **Boxes** list. A box called "box 2" appears in the middle.
-2. Click **Rename…**, type a name and click **OK**. For the reference line, the name must be "reference".
+1. In the Template Editor, click **Add box** above the **Boxes** list. A box called "box 2" appears in the middle.
+2. Right-click it in the list ▸ **Rename…**, type a name and click **OK**. For the reference line, the name must be "reference".
 3. Drag the box to its place, and set its text.
 4. Click **Save**.
 
