@@ -142,6 +142,9 @@ public sealed class AudioTabViewModel : ObservableObject, IDisposable
     public IReadOnlyList<string> Notices =>
         [.. new[] { IsFileMissing ? $"Audio file missing: {Audio!.MediaPath}" : null, playNotice, skipNote }.OfType<string>()];
 
+    /// <summary>Said in the timeline's empty waveform area when the file is missing, or null (SAFE-006, F26).</summary>
+    public string? TimelineMessage => IsFileMissing ? "Audio file missing" : null;
+
     public bool CanChooseFile => tools is not null;
 
     /// <summary>Choose file…: the MP3 is copied into the Library and attached, or replaces the file keeping the Cues (decision 8).</summary>

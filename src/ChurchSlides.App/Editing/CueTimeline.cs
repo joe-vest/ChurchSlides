@@ -107,6 +107,9 @@ public sealed class CueTimeline : FrameworkElement
         }
     }
 
+    /// <summary>Said in the middle while there is no <see cref="Length"/>, such as "Audio file missing" (SAFE-006), or null.</summary>
+    public string? Message { get; set; }
+
     /// <summary>The selected row's slide, drawn brighter.</summary>
     public Id<Slide>? Selected { get; set; }
 
@@ -289,7 +292,11 @@ public sealed class CueTimeline : FrameworkElement
         var width = ActualWidth;
         var height = ActualHeight;
         dc.DrawRectangle(Track, null, new Rect(0, 0, width, height));
-        if (Length is null) return;
+        if (Length is null)
+        {
+            DrawMessage(dc, width, height);
+            return;
+        }
 
         var top = 2 * LabelRowHeight + 2;
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -319,6 +326,14 @@ public sealed class CueTimeline : FrameworkElement
             };
             dc.DrawText(text, new Point(x + 3, y + 1));
         }
+    }
+
+    private void DrawMessage(DrawingContext dc, double width, double height)
+    {
+        if (string.IsNullOrEmpty(Message)) return;
+        var text = new FormattedText(Message, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face, 13, TrimBrush,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        dc.DrawText(text, new Point((width - text.Width) / 2, (height - text.Height) / 2));
     }
 
     private static string Label(TimelineCue cue) => string.IsNullOrWhiteSpace(cue.Label)

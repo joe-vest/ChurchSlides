@@ -629,6 +629,20 @@ public sealed class AudioTabViewModelTests : IDisposable
     });
 
     [Fact]
+    public void SAFE_006_the_empty_waveform_area_says_the_file_is_missing() => Run((vm, tab) =>
+    {
+        Assert.Null(tab.TimelineMessage); // no audio yet
+
+        missing.Add("media/audio/amazing-grace.mp3");
+        Attach(tab);
+        Assert.Equal("Audio file missing", tab.TimelineMessage);
+
+        missing.Clear(); // the sync tool brings the file
+        tab.LookAgain();
+        Assert.Null(tab.TimelineMessage); // the waveform shows
+    });
+
+    [Fact]
     public void SAFE_006_a_missing_file_is_not_read_and_has_no_peaks() => Run((vm, tab) =>
     {
         missing.Add("media/audio/amazing-grace.mp3");

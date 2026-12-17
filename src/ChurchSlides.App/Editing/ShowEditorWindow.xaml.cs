@@ -747,6 +747,7 @@ public partial class ShowEditorWindow : Window
             Timeline.Markers = AudioVm.Markers;
             Timeline.Selected = AudioVm.SelectedRow?.SlideId;
             Timeline.Peaks = AudioVm.Peaks;
+            Timeline.Message = AudioVm.TimelineMessage;
             Timeline.InvalidateVisual();
         }
         if (all || property is nameof(AudioTabViewModel.IsPlaying) or nameof(AudioTabViewModel.Position))

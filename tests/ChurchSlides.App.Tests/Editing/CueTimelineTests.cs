@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using ChurchSlides.App.Editing;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
@@ -181,6 +183,32 @@ public sealed class CueTimelineTests
 
         Assert.Equal(0, seeks);
     });
+
+    [Fact]
+    public void SAFE_006_without_a_length_the_message_is_drawn_in_the_middle() => Sta.Run(() =>
+    {
+        var timeline = Build();
+        timeline.Length = null;
+        var blank = MiddleInk(timeline);
+
+        timeline.Message = "Audio file missing";
+
+        Assert.Equal(0, blank);
+        Assert.True(MiddleInk(timeline) > 0);
+    });
+
+    /// <summary>How many pixels in the middle band differ from the bare track.</summary>
+    private static int MiddleInk(CueTimeline timeline)
+    {
+        timeline.InvalidateVisual();
+        timeline.UpdateLayout();
+        var bitmap = new RenderTargetBitmap(816, 96, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(timeline);
+        var pixels = new int[816 * 96];
+        bitmap.CopyPixels(pixels, 816 * 4, 0);
+        var track = pixels[816 * 95]; // a bottom corner: bare track
+        return pixels.Skip(816 * 30).Take(816 * 36).Count(p => p != track);
+    }
 
     // ---- Time ruler (C5.2g decision 1) ----
 
