@@ -42,6 +42,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 |---|---|---|---|
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
+| F26 | Show Editor, Audio tab: when the Show's audio file is missing, the empty waveform area says "Audio file missing" too, not just the notice line, so the blank strip doesn't look like a failed draw (owner, 2026-12-17, seen on the sample's "River of Grace", whose MP3 isn't included) | SAFE-006 | small fix |
 
 **Deferred**
 - **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.
