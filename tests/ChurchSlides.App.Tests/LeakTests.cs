@@ -35,13 +35,16 @@ public sealed class LeakTestsCollection;
 /// collection views of a closed window's lists, so a list whose rows call back into the view-model must not reach the
 /// window: the Show Editor's Cue rows and the Service Editor's Variable rows are one collection each, emptied when the
 /// editor closes (F23; they once kept every closed editor). A leak keeps every closed window, so the older ones still
-/// show it.
+/// show it. The Show Editor gets <see cref="ShowEditorSpare"/>: since C11.3a such a client holds the last four, by the
+/// same path. It stayed at four after 5, 10, 20 and 30 editors, and all were let go once a Catalog window had opened and
+/// closed (F27).
 /// </remarks>
 [Collection(nameof(LeakTests))]
 public sealed class LeakTests : IDisposable
 {
     private const int Times = 10;
     private const int Spare = 2;
+    private const int ShowEditorSpare = 4;
     private static readonly DisplayInfo OneDisplay = new(@"\\.\DISPLAY1", new PixelRect(0, 0, 640, 400), IsPrimary: true, RefreshHz: 60);
 
     private readonly string root = Path.Combine(Path.GetTempPath(), "churchslides-leaks-" + Guid.NewGuid().ToString("N"));
@@ -121,7 +124,7 @@ public sealed class LeakTests : IDisposable
     }
 
     private void EachWindow(Func<Composition, (Func<IEnumerable<Window>> Windows, Action Open, IDisposable Owner)> opener, string what,
-        Action<Window>? use = null) => OnUiThread(() =>
+        Action<Window>? use = null, int spare = Spare) => OnUiThread(() =>
     {
         using var composition = Build();
         var (windows, open, owner) = opener(composition);
@@ -130,7 +133,7 @@ public sealed class LeakTests : IDisposable
             var refs = new List<WeakReference>();
             for (var i = 0; i < Times; i++)
                 refs.AddRange(OpenAndClose(windows, open, use));
-            AssertReleased(refs, what, 2 * Spare);
+            AssertReleased(refs, what, 2 * spare);
         }
     });
 
@@ -148,7 +151,7 @@ public sealed class LeakTests : IDisposable
     {
         var shows = new ShowEditors(c, Log());
         return (() => shows.Windows, () => shows.Open(SampleLibrary.AmazingGraceId, Owner()), shows);
-    }, "Show Editors");
+    }, "Show Editors", spare: ShowEditorSpare);
 
     [Fact]
     public void PLT_005_each_window_is_released_after_closing_Services() => EachWindow(c =>
