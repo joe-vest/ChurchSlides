@@ -336,9 +336,10 @@ public class SlideTextEditorTests
         var paused = 0;
         editor.TextPaused += (_, _) => paused++;
         editor.Select(3, 3);
-        host.Type("d");
-        host.Type("e");
-        Assert.Equal(0, paused);
+        var typing = System.Diagnostics.Stopwatch.StartNew();
+        host.Type("d", "e"); // with no wait between them: a stall there would make two pauses
+        AssertRich(Doc(P(T("abcde"))), editor.Model);
+        Assert.True(paused == 0 || typing.ElapsedMilliseconds >= 290, "reported before 300 ms");
         Dispatching.Until(() => paused > 0, 2000);
         Dispatching.For(400);
         Assert.Equal(1, paused);

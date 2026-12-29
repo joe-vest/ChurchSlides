@@ -42,11 +42,12 @@ internal sealed class EditorHost : IDisposable
         return Editor;
     }
 
-    /// <summary>Types as the keyboard would. The control inserts typed text at Background priority, so this waits for it.</summary>
-    public void Type(string text)
+    /// <summary>Types as the keyboard would. The control inserts typed text at Background priority, so this waits for it, once for all the keys.</summary>
+    public void Type(params string[] keys)
     {
         Editor.Focus();
-        TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, Editor, text));
+        foreach (var text in keys)
+            TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, Editor, text));
         Run();
     }
 
