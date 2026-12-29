@@ -56,9 +56,9 @@ public sealed class ProjectorControl(Func<string, IProjector>? connect, Action<A
             next.Add(new(wanted.Name, port, projector));
         }
         Connected = next;
+        StatusChanged?.Invoke(); // before closing: ProjectorDriver asks one that goes for its picture back
         foreach (var gone in before.Where(b => !next.Any(n => n.Projector == b.Projector)))
             Close(gone.Projector);
-        StatusChanged?.Invoke();
     }
 
     /// <summary>Closes both at the same time, so one that doesn't react costs 2 s, not 4.</summary>

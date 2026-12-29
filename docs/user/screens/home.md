@@ -3,9 +3,9 @@ id: home
 title: Home
 summary: Run the Service: choose it, go Live, move through the Slides and control the screen.
 type: screen
-index: [Home, main window, operator screen, toolbar, Current, Next, Go Live, Rehearse, "Click again to end Live", SKIPPED badge, Not presenting, Check panel, yellow messages, "messages: on Home", ChurchSlides didn't close properly, Something went wrong, "Library folder can't be reached", memory and CPU figures]
+index: [Home, main window, operator screen, toolbar, Current, Next, Go Live, Rehearse, "Click again to end Live", Projectors button, SKIPPED badge, Not presenting, Check panel, yellow messages, "messages: on Home", ChurchSlides didn't close properly, Something went wrong, "Library folder can't be reached", memory and CPU figures]
 see-also: [start-and-stop-presenting, move-through-slides, choose-service-to-present, output, keyboard]
-covers: [LIVE-003, LIVE-004, LIVE-013, LIVE-016, LIVE-017, LIVE-042, LIVE-043, MODE-004, MODE-005, MODE-006, CHK-002, CHK-003, CHK-004, LIB-009, SAFE-004, SAFE-005, AUD-013, ACT-043, HLP-001]
+covers: [LIVE-003, LIVE-004, LIVE-013, LIVE-016, LIVE-017, LIVE-042, LIVE-043, MODE-004, MODE-005, MODE-006, CHK-002, CHK-003, CHK-004, LIB-009, SAFE-004, SAFE-005, AUD-013, ACT-043, HLP-001, PRJ-002, PRJ-004]
 ---
 
 ![The Home screen rehearsing Sunday Service, on the first verse of Amazing Grace](../images/home.png)
@@ -48,6 +48,7 @@ The buttons along the top, from left to right. Some show only when you need them
 | **Play** | Goes to the Show's first slide and plays its audio. Shows only when the current Show has audio. | [Play, restart and stop a song's audio](../present/audio-while-presenting.md) |
 | **Restart** | Plays the audio again from the top and goes back to its first slide. Takes the place of **Play** while audio plays. | [Play, restart and stop a song's audio](../present/audio-while-presenting.md) |
 | **Stop** | Stops the audio. The slides stay where they are. Shows only while audio plays. | [Play, restart and stop a song's audio](../present/audio-while-presenting.md) |
+| **Projectors** | Opens or closes a panel that turns each projector on or off and blanks it. Shows only when a projector is set up on this computer. | [Turn the projectors on and off, or blank one](../present/control-projectors.md) |
 | **Go Live** | Starts presenting and logs songs for CCLI. Red while you're Live. To end Live, click it twice: after the first click you see "Click again to end Live" for 10 seconds. | [Start and stop presenting](../present/start-and-stop-presenting.md) |
 | **Rehearse** | Starts presenting without logging songs. Blue while you rehearse. Click it again to stop. | [Rehearse and Go Live](../concepts/rehearse-and-live.md) |
 
@@ -122,6 +123,7 @@ Yellow messages at the bottom of Home. Presenting goes on while they show.
 | "Audio file missing: …" or "Audio file can't be played: …" | The Show's audio can't start. | [No sound](../troubleshooting/no-sound.md) |
 | "Audio stopped: …" | The sound device changed, or the audio failed. | [No sound](../troubleshooting/no-sound.md) |
 | "Automation paused for this Show…" | Actions changed the slides too fast, so they're stopped until you go to another Show. | [Slides move by themselves](../troubleshooting/slides-move-by-themselves.md) |
+| A message that starts with a projector's name, such as "Front projector: …" | That projector doesn't answer, or didn't do what you asked. | [Turn the projectors on and off, or blank one](../present/control-projectors.md) |
 | "Unsaved changes are waiting: …" | You have changes that were never saved. | ["Unsaved changes" notice at startup](../troubleshooting/drafts-notice.md) |
 
 The gray text at the bottom right shows how hard the computer is working. You can ignore it, unless you [report a problem](../troubleshooting/report-a-problem.md).

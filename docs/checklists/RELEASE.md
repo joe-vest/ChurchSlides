@@ -77,6 +77,9 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] With no port chosen, Settings ▸ Projectors says "Not set up" twice, and the app starts and closes as before (C11.5a, PRJ-001).
 - [ ] With the old ProjectorController in Debug mode as a projector on the other end of a serial line: the state is right with it answering, echoing (Off) and closed (Problem, then back by itself when it opens again). **Test** blanks it for 3 seconds. Swapping the two ports and saving keeps both connected (C11.5a, PRJ-001, PRJ-002).
 - [ ] With an adapter switched off or unplugged: Settings, Home and closing the app never freeze (C11.5a, PRJ-005).
+- [ ] With no port chosen, Home has no **Projectors** button. With one, the panel opens under it, its buttons are readable, and after a click in it the arrow keys still move the slides (C11.5b, PRJ-001, PRJ-002).
+- [ ] Against the Debug mode projector: **Turn on**, **Turn off** (two clicks), **Blank** and **Show picture**; **Black** on, off and on quickly ends blank, and off ends with the picture; closing the app with **Black** on leaves the picture showing (C11.5b, PRJ-002 to PRJ-004).
+- [ ] The development-PC baseline (`CHURCHSLIDES_BASELINE`) or the **Presenting** line with both projectors connected, against without: slide change ____ / ____ ms, working set ____ / ____ MB (C11.5b, PLT-005, PLT-006).
 
 **Check, CCLI, remote, recovery (CHK, CCLI, REM, SAFE)**
 - [ ] **Check** on Home lists the sample's planted problems (Missing show "Song from another computer", and so on); a row click opens the place; × dismisses; Show again brings it back (CHK-001..004).
@@ -109,7 +112,8 @@ Install the release the way the church PC will use it. Write figures next to the
 - [ ] After a restart, do the first slides or thumbnails take noticeably long the first time? ____
 - [ ] Working set after starting: ____ MB; after an hour of editing (open and close Shows and the Service Editor): ____ MB. Still climbing? ____
 - [ ] Projectors (close ProjectorController first: only one program can use a port). Settings ▸ Projectors: each shows the right state at start, and the right one goes blank with **Test**. State right after using its own remote, on and off: ____ While cooling down, what does it say? ____ (C11.5a, PRJ-001, PRJ-002)
-- [ ] Unplug a projector's adapter during Rehearse: the slides carry on, Settings ▸ Projectors shows a problem, and it reconnects when plugged in again: ____ ChurchSlides must not close (C11.5a, PRJ-005).
+- [ ] Unplug a projector's adapter during Rehearse: the slides carry on, Home shows ⚠ and a yellow message, and it reconnects when plugged in again: ____ ChurchSlides must not close (C11.5a, PRJ-005).
+- [ ] Projectors panel, each projector: seconds from **Turn on** to "On": ____ / ____; from **Turn off** to "Off": ____ / ____. **Black** during Live: seconds to dark ____ and back ____; is the gray glow gone? ____ Is a blank still there after turning it off and on? ____ (C11.5b, PRJ-002, PRJ-003)
 - [ ] Phone remote on the church Wi-Fi (the first-time firewall prompt: allow on private networks).
 - [ ] Rehearse, then Go Live part way: one CCLI log; stop and Go Live again: still one (AS-07).
 

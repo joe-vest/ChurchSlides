@@ -24,6 +24,7 @@
     <Compile Include="..\ChurchSlides.Rendering.Tests\Sta.cs" Link="Shared\Sta.cs" />
     <Compile Include="..\ChurchSlides.Rendering.Tests\Dispatching.cs" Link="Shared\Dispatching.cs" />
     <Compile Include="..\ChurchSlides.Engine.Tests\FakeAudioPlayer.cs" Link="Shared\FakeAudioPlayer.cs" />
+    <Compile Include="..\ChurchSlides.Engine.Tests\FakeProjector.cs" Link="Shared\FakeProjector.cs" />
   </ItemGroup>
 
   <ItemGroup>

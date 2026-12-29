@@ -35,6 +35,7 @@ public static partial class KitFiles
     private static readonly (string Screen, string Label)[] CodeLabels =
     [
         ("Home", "Play"), ("Home", "Restart"), ("Home", "Library problems"),
+        ("Home", "Turn on"), ("Home", "Turn off"), ("Home", "Blank"), ("Home", "Show picture"),
         ("Service Editor", "Add"), ("Service Editor", "Fill"),
         ("First start (Library prompt)", "Choose folder..."), ("First start (Library prompt)", "Create sample Library..."), ("First start (Library prompt)", "Exit"),
         ("Phone Remote", "Phone Remote"), ("Phone Remote", "Scan with each phone once."),

@@ -1,4 +1,5 @@
 using ChurchSlides.Engine;
+using ChurchSlides.Engine.Tests;
 using ChurchSlides.Storage.Local;
 
 namespace ChurchSlides.App.Tests;
@@ -65,7 +66,7 @@ public sealed class ProjectorControlTests
         var changes = 0;
         control.StatusChanged += () => changes++;
 
-        made[1].Set(new(ProjectorState.On));
+        made[1].Set(ProjectorState.On);
         Assert.Equal(0, changes);
         Assert.Single(posted)();
 
@@ -84,29 +85,5 @@ public sealed class ProjectorControlTests
         control.Dispose();
 
         Assert.All(made, m => Assert.True(m.Closed.IsSet));
-    }
-
-    private sealed class FakeProjector(string port) : IProjector
-    {
-        public string Port => port;
-        public ManualResetEventSlim Closed { get; } = new();
-        public int Tests { get; private set; }
-        public ProjectorStatus Status { get; private set; } = ProjectorStatus.Connecting;
-
-        public event Action? StatusChanged;
-
-        public void Set(ProjectorStatus status)
-        {
-            Status = status;
-            StatusChanged?.Invoke();
-        }
-
-        public void SetPower(bool on) { }
-
-        public void SetBlank(bool blank) { }
-
-        public void Test() => Tests++;
-
-        public void Dispose() => Closed.Set();
     }
 }

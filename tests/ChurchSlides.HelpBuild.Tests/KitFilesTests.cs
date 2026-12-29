@@ -53,7 +53,7 @@ public sealed class KitFilesTests
         var labels = KitFiles.UiLabels([("MainWindow", main), ("ZebraView", unknown)], frd);
 
         var home = Section(labels, "Home");
-        Assert.Equal(["ChurchSlides", "Go Live", "Start presenting", "Search_all", "Next…", "Pause", "Play", "Restart", "Library problems"], home);
+        Assert.Equal(["ChurchSlides", "Go Live", "Start presenting", "Search_all", "Next…", "Pause", "Play", "Restart", "Library problems", "Turn on", "Turn off", "Blank", "Show picture"], home);
         Assert.Equal(["Extra"], Section(labels, "ZebraView"));
         Assert.Contains("Choose folder...", Section(labels, "First start (Library prompt)"));
         Assert.Equal(["Library", "Show Kind"], Section(labels, "Glossary terms"));

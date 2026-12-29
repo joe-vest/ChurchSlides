@@ -60,6 +60,17 @@ public sealed class ProjectorLink : IProjector
 
     public ProjectorStatus Status => status;
 
+    public bool IsBlankChanging
+    {
+        get
+        {
+            lock (gate)
+            {
+                return isTesting || wantedBlank is not null;
+            }
+        }
+    }
+
     public event Action? StatusChanged;
 
     /// <summary>Connects to the InFocus projector on <paramref name="port"/>, in the background.</summary>
@@ -350,9 +361,9 @@ public sealed class ProjectorLink : IProjector
             next = lineProblem is not null ? new(ProjectorState.Problem, lineProblem)
                 : isOn is not { } on ? ProjectorStatus.Connecting
                 : change is { } c ? new(c.On ? ProjectorState.WarmingUp : ProjectorState.CoolingDown)
-                : failure is not null ? new(ProjectorState.Problem, failure.Text)
+                : failure is not null ? new(ProjectorState.Problem, failure.Text, Steady(on))
                 : wantedPower is { } wanted && wanted != on ? new(wanted ? ProjectorState.WarmingUp : ProjectorState.CoolingDown)
-                : new(!on ? ProjectorState.Off : isBlank ? ProjectorState.Blank : ProjectorState.On);
+                : new(Steady(on));
         }
         if (next == status)
             return;
@@ -360,6 +371,8 @@ public sealed class ProjectorLink : IProjector
         log($"Projector on {port}: {next.State}{(next.Problem is { } problem ? $" ({problem})" : "")}");
         StatusChanged?.Invoke();
     }
+
+    private ProjectorState Steady(bool on) => !on ? ProjectorState.Off : isBlank ? ProjectorState.Blank : ProjectorState.On;
 
     /// <summary>The last thing the thread does: a picture hidden by a Test, or one asked back just now, is shown again.</summary>
     private void Close()

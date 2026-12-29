@@ -4,7 +4,7 @@ Every FRD requirement with its status at the current release. Tests carry the ID
 
 Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused), **in progress** (part of an open chunk). When a change adds or alters a requirement, add or update its row in the same commit.
 
-At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added (C11.4b), done; PRJ-001 to PRJ-005 added (C11.5a), PRJ-001 done, the rest with C11.5b.
+At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added (C11.4b), done; PRJ-001 to PRJ-005 added (C11.5a), done (C11.5b).
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -312,10 +312,10 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | HLP-002 | SHOULD | done | Anchors reaching the browser: RELEASE part 2 (church PC's browser). |
 | HLP-003 | SHOULD | done |  |
 | PRJ-001 | SHOULD | done | C11.5a. The projectors themselves: RELEASE part 3. |
-| PRJ-002 | SHOULD | in progress | C11.5a: state and power in the connection, the state in Settings. The Home panel comes with C11.5b. |
-| PRJ-003 | SHOULD | in progress | C11.5a: the connection can blank. Black comes with C11.5b. |
-| PRJ-004 | SHOULD | in progress | C11.5a: the connection can blank. The button comes with C11.5b. |
-| PRJ-005 | MUST | in progress | C11.5a: the connection never holds up the app. The Output with a failing projector comes with C11.5b. |
+| PRJ-002 | SHOULD | done | C11.5a: state and power in the connection, the state in Settings. C11.5b: the Projectors button, panel and notices on Home. The projectors themselves: RELEASE part 3. |
+| PRJ-003 | SHOULD | done | C11.5b: `ProjectorDriver` follows Black. The projectors themselves: RELEASE part 3. |
+| PRJ-004 | SHOULD | done | C11.5b: **Blank** and **Show picture** in the panel. The projectors themselves: RELEASE part 3. |
+| PRJ-005 | MUST | done | C11.5a: the connection never holds up the app. C11.5b: the Output is told the same with a failing projector. Unplugging a real adapter: RELEASE part 3. |
 
 ## Acceptance scenarios (FRD section 25)
 

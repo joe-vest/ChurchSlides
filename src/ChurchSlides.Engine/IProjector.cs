@@ -2,10 +2,22 @@ namespace ChurchSlides.Engine;
 
 public enum ProjectorState { Connecting, Off, WarmingUp, On, Blank, CoolingDown, Problem }
 
-/// <summary>What a projector is doing (PRJ-002). <paramref name="Problem"/> is the reason in plain words, only with <see cref="ProjectorState.Problem"/>.</summary>
-public sealed record ProjectorStatus(ProjectorState State, string? Problem = null)
+/// <summary>
+/// What a projector is doing (PRJ-002). <paramref name="Problem"/> is the reason in plain words, only with
+/// <see cref="ProjectorState.Problem"/>. <paramref name="Actual"/> goes with it when a command failed but the projector
+/// answers: the state it is in all the same, so the command can be tried again.
+/// </summary>
+public sealed record ProjectorStatus(ProjectorState State, string? Problem = null, ProjectorState? Actual = null)
 {
     public static ProjectorStatus Connecting { get; } = new(ProjectorState.Connecting);
+
+    /// <summary>The state the projector is in, or null while it doesn't answer.</summary>
+    public ProjectorState? Known => State switch
+    {
+        ProjectorState.Problem => Actual,
+        ProjectorState.Connecting => null,
+        _ => State,
+    };
 }
 
 /// <summary>
@@ -19,6 +31,9 @@ public interface IProjector : IDisposable
 
     /// <summary><see cref="Status"/> changed. Raised on the projector's own thread.</summary>
     event Action? StatusChanged;
+
+    /// <summary>A blank or a picture asked for, or a Test, isn't through yet, so <see cref="Status"/> isn't the last word on it.</summary>
+    bool IsBlankChanging { get; }
 
     void SetPower(bool on);
 

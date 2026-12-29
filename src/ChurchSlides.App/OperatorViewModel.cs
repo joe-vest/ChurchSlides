@@ -103,6 +103,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         CheckCommand = new RelayCommand(() => IsCheckOpen = !IsCheckOpen, () => session is not null);
         Problems = new LibraryProblemsViewModel(() => composition.Library.Monitor.Problems, composition.Library.Layout.Root);
         ProblemsCommand = new RelayCommand(() => IsProblemsOpen = !IsProblemsOpen);
+        Projectors = new ProjectorsViewModel(composition.Projectors, composition.ProjectorDriver, composition.Clock);
+        Projectors.PropertyChanged += OnProjectors;
 
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
@@ -270,6 +272,14 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The Projectors button and its panel (PRJ-002, PRJ-004).</summary>
+    public ProjectorsViewModel Projectors { get; }
+
+    private void OnProjectors(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProjectorsViewModel.Notices)) OnPropertyChanged(nameof(Notices));
+    }
+
     /// <summary>The watcher saw problem files come or go: the list and count follow, and the panel closes with none left.</summary>
     private void OnProblemsChanged()
     {
@@ -421,10 +431,10 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Output fallback (LIVE-002), Library unavailable, Service deleted, an audio file missing or the device changed,
     /// Actions paused for the current item, reopened after a crash (SAFE-005), drafts waiting (SAFE-004), an error caught
-    /// and logged (SAFE-006).
+    /// and logged (SAFE-006), a projector with a problem (PRJ-002).
     /// </summary>
     public IReadOnlyList<string> Notices =>
-        [.. new[] { errorNotice, reopenNotice, placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null, draftsNotice }.OfType<string>()];
+        [.. new[] { errorNotice, reopenNotice, placementNotice, unavailableNotice, deletedNotice, audio.Notice, actionsPaused ? ActionsPausedNotice : null, draftsNotice }.OfType<string>(), .. Projectors.Notices];
 
     private bool CurrentItemHasAudio => State is { Current: { } current, CurrentRemoved: false } && Row(current.ItemId)?.HasAudio == true;
 
@@ -474,6 +484,8 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
         if (errors is not null)
             errors.Caught -= ShowError;
         Check.OpenRequested -= OpenWarning;
+        Projectors.PropertyChanged -= OnProjectors;
+        Projectors.Dispose();
         Detach();
     }
 
@@ -636,6 +648,7 @@ public sealed class OperatorViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(Notices));
         }
         NotifyEndLiveArmed();
+        Projectors.Tick();
     }
 
     /// <summary>Whole seconds, rounded up so it never shows 0 while waiting: "5 s", "1:30", "1:00:00".</summary>

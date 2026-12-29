@@ -5,7 +5,7 @@ summary: Hide the slide with Black, take the words off with Clear, or show your 
 type: task
 index: [Black, Clear, Logo, blank screen, black screen, "screen: blanking", "words: hiding", "lyrics: hiding", "projector: hiding the slide", "logo: showing", "logo: choosing the picture"]
 see-also: [move-through-slides, use-keyboard-or-clicker, start-and-stop-presenting, settings, projector-shows-desktop]
-covers: [LIVE-010, LIVE-011, LIVE-012, LIVE-013, LIVE-014, LIVE-032]
+covers: [LIVE-010, LIVE-011, LIVE-012, LIVE-013, LIVE-014, LIVE-032, PRJ-003]
 ---
 
 Use these when the congregation shouldn't see the slide for a while, such as during a prayer.
@@ -41,6 +41,7 @@ The logo is the same for every computer that uses your Library.
 
 ## Tips
 
+- If the projectors are [set up in ChurchSlides](set-up-projectors.md), **Black** also makes them dark, with no gray glow. **Clear** and **Logo** don't.
 - Only one can be on. If **Black** is on and you click **Logo**, the logo takes its place.
 - Audio, Timers and Actions carry on while the slide is hidden. An Action can also bring the slide back, if it's made to. To stop the music, click [**Stop**](audio-while-presenting.md).
 - The change fades if **Transition** in Settings is **Crossfade**. With **Cut** it's instant.

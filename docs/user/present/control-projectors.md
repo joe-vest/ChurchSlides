@@ -1,58 +1,54 @@
 ---
 id: control-projectors
-title: Set up the projectors
-summary: Connect ChurchSlides to one or two InFocus projectors through their serial ports, and see whether they answer.
+title: Turn the projectors on and off, or blank one
+summary: Turn each projector on or off from Home, blank one by itself, and see what the signs on the Projectors button mean.
 type: task
-index: ["projector: setting up", "projector: finding its port", "projector: testing", "projector: doesn't answer", "InFocus", "serial port", "COM port", "Bluetooth adapter", "RS-232", "Projectors tab", Test, "Not set up", "Connecting…", "Warming up…", "Cooling down…"]
-see-also: [settings, settings-list, projector-shows-desktop]
-covers: [PRJ-001, PRJ-002, PRJ-005]
+index: [Projectors, "Projectors button", Turn on, Turn off, Blank, Show picture, "Click again to turn off", "projector: turning on", "projector: turning off", "projector: blanking", "projector: warming up", "projector: doesn't answer", "Warming up…", "Cooling down…", "yellow messages"]
+see-also: [set-up-projectors, black-clear-logo, home, projector-shows-desktop]
+covers: [PRJ-002, PRJ-003, PRJ-004, PRJ-005]
 ---
 
-ChurchSlides can connect to up to two InFocus projectors and show whether each one is on. You set this up once, on the computer that is connected to them.
+You can do this at any time, presenting or not.
 
 ## Before you start
 
-- Each projector needs a serial (RS-232) connection to this computer: a cable, or a Bluetooth adapter on the projector.
-- A Bluetooth adapter must be paired with this computer in Windows. Set it to 9600 baud, 8 data bits, no parity, 1 stop bit and no flow control.
-- Close any other program that controls the projectors. Only one program can use a port.
+- [Set up the projectors](set-up-projectors.md) on this computer. **Projectors** shows in the toolbar only after that.
 
 ## Steps
 
-1. Find each projector's port, such as COM7. [Find the port](#find-the-port) shows how.
-2. On [Home](../screens/home.md), click **Settings**.
-3. Click the [**Projectors**](../screens/settings.md#projectors) tab.
-4. In **Name**, type a name you'll recognize, such as "Front".
-5. In **Port**, choose the projector's port.
-6. Do the same in the other box if you have two projectors.
-7. Click **Save**. The line below each name says "Connecting…", then the projector's state.
-8. Turn the projector on with its own remote, and wait until the line says "On".
-9. Click **Test**. That projector goes blank for 3 seconds.
+1. On [Home](../screens/home.md), click **Projectors** in the toolbar. A panel opens below it, with a line for each projector.
+2. Click **Turn on** beside the projector. It says "Warming up…", then "On".
+3. To hide the picture of one projector, click **Blank** beside it. To bring it back, click **Show picture**.
+4. To turn a projector off, click **Turn off**, then click it again while it says "Click again to turn off". You have 10 seconds.
+5. Click **Projectors** again to close the panel.
 
 ## Result
 
-ChurchSlides knows both projectors and shows their state. It connects to them by itself each time it starts.
+The projector does what you asked, and its sign on the **Projectors** button changes.
 
-## Find the port
+## What the signs mean
 
-For a Bluetooth adapter:
+The button has a sign for each projector. Point at the button to see the same in words.
 
-1. In Windows, open the Bluetooth settings and look for "More Bluetooth settings".
-2. Click "COM Ports" in the window that opens.
-3. Find the adapter's line that says "Outgoing". Its port is the one you need, not the "Incoming" one.
-
-For a cable, open Device Manager in Windows and look under "Ports (COM & LPT)".
+| Sign | State |
+|---|---|
+| ● | On |
+| ■ | Blank: on, but dark |
+| ○ | Off |
+| ▲ | Warming up |
+| ▼ | Cooling down |
+| … | Connecting |
+| ⚠ | A problem. A yellow message at the bottom of Home says what it is. |
 
 ## Tips
 
-- If **Test** blanks the wrong projector, swap the two ports, not the names. Then click **Save**.
-- To stop using a projector, choose "None" in **Port** and click **Save**.
+- [**Black**](black-clear-logo.md) blanks both projectors for you. A projector you blanked yourself stays blank when you turn **Black** off.
+- You can still use the projector's own remote. ChurchSlides shows the change within about 10 seconds.
+- ChurchSlides never turns a projector on or off by itself. Turn them off before you go home.
 
 ## If something goes wrong
 
-- *It says that the port "is in use by another program".* Close the other program that controls the projectors. ChurchSlides tries again by itself.
-- *It says that the port "doesn't connect".* Check that the projector has power at the wall and that the adapter's light is on.
-- *It says "The projector doesn't answer".* Check that you chose the "Outgoing" port, and that the adapter is set up as described above.
-- *The port says "(not connected)".* Windows doesn't have that port now. Connect the adapter, then close Settings and open it again.
-- *Test is gray.* Click **Save** first.
-
-A projector that doesn't answer never holds up the slides.
+- *Turn on or Turn off is gray.* The projector is warming up, cooling down or not answering. Wait until its line changes.
+- *Blank is gray.* The projector isn't on, or **Black** is on. Point at the button to see which.
+- *It says "Problem" and that the projector refused or didn't do something.* Click the button again.
+- *It says that the port or the projector doesn't answer.* See what to check in [Set up the projectors](set-up-projectors.md#if-something-goes-wrong). ChurchSlides tries again by itself, and the slides carry on.

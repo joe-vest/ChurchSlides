@@ -198,7 +198,7 @@
         <Border x:Name="Toolbar" DockPanel.Dock="Top" Background="#303134" Padding="8,6" Panel.ZIndex="1">
             <DockPanel>
                 <!-- Right edge: Go Live and Rehearse light up as the Mode indicator; pressing the lit one stops (MODE-005, G1a). -->
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Panel.ZIndex="1">
                     <!-- After the first press on the lit Go Live, the label hangs below the button over the content (a zero-height
                          Canvas, the toolbar above it in Z order), so the toolbar never changes height (MODE-006, C5.2h decision 5). -->
                     <Grid>
@@ -212,6 +212,64 @@
                     </Grid>
                     <Button Content="Rehearse" Command="{Binding RehearseCommand}" Tag="{Binding IsRehearsing}" Style="{StaticResource RehearseButton}" />
                 </StackPanel>
+                <!-- Only with a projector set up (PRJ-002, C11.5 decisions 11 and 12): a sign per projector, and the panel hangs below
+                     the button over the content, as the Go Live label does, so it stays in this window and takes no focus. On the
+                     right, because the buttons on the left are clipped in a narrow window, and a panel among them with them. -->
+                <Grid DockPanel.Dock="Right" Margin="0,0,12,0" DataContext="{Binding Projectors}"
+                      Visibility="{Binding HasProjectors, Converter={StaticResource Visible}}">
+                    <Button Command="{Binding ToggleCommand}" Style="{StaticResource ToolButton}" ToolTip="{Binding Tip}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Projectors" />
+                            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type app:ProjectorRow}">
+                                        <TextBlock Text="{Binding Sign}" Width="16" Margin="4,0,0,0" TextAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#3C4043" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding State}" Value="On">
+                                                            <Setter Property="Foreground" Value="#137333" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="Problem">
+                                                            <Setter Property="Foreground" Value="#C5221F" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Button>
+                    <Canvas VerticalAlignment="Bottom" Height="0">
+                        <Border x:Name="ProjectorsPanel" Canvas.Right="2" Canvas.Top="8" Background="#303134" BorderBrush="#5F6368" BorderThickness="1"
+                                CornerRadius="3" Padding="12,8" Visibility="{Binding IsOpen, Converter={StaticResource Visible}}">
+                            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type app:ProjectorRow}">
+                                        <DockPanel Margin="0,4">
+                                            <Button DockPanel.Dock="Right" Content="{Binding BlankLabel}" Command="{Binding BlankCommand}" Style="{StaticResource ToolButton}"
+                                                    Width="100" VerticalAlignment="Center" ToolTip="{Binding BlankTip}" ToolTipService.ShowOnDisabled="True" />
+                                            <Button DockPanel.Dock="Right" Content="{Binding PowerLabel}" Command="{Binding PowerCommand}" Style="{StaticResource ToolButton}"
+                                                    Width="160" VerticalAlignment="Center" />
+                                            <StackPanel Width="220" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding StateText}" Foreground="#BDC1C6" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </Canvas>
+                </Grid>
                 <!-- The audio indicator, always visible (AUD-013, C4.1 decision 10): grey ♪ with nothing playing; the playing
                      Show, its time, Restart and Stop while playing, from any item; Play on a current item with audio. -->
                 <StackPanel x:Name="AudioIndicator" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">

@@ -60,9 +60,9 @@ Only for this computer, and kept outside the Library too. There's one box for ea
 
 | Setting | What it does | It starts as | More |
 |---|---|---|---|
-| **Name** | What you call the projector | "Front" and "Rear" | [Set up the projectors](../present/control-projectors.md) |
-| **Port** | The serial port the projector is connected to. Both projectors can't have the same one. | "None" | [Find the port](../present/control-projectors.md#find-the-port) |
-| **Test** | Not a setting: shows the projector's state now, and blanks one that is on for 3 seconds | | [Set up the projectors](../present/control-projectors.md) |
+| **Name** | What you call the projector | "Front" and "Rear" | [Set up the projectors](../present/set-up-projectors.md) |
+| **Port** | The serial port the projector is connected to. Both projectors can't have the same one. | "None" | [Find the port](../present/set-up-projectors.md#find-the-port) |
+| **Test** | Not a setting: shows the projector's state now, and blanks one that is on for 3 seconds | | [Set up the projectors](../present/set-up-projectors.md) |
 
 ## What isn't in Settings
 

@@ -86,6 +86,7 @@ public sealed class Composition : IDisposable
         if (editorAudio is not null)
             EditorAudio = new EditorAudio(editorAudio, dispatcher);
         Projectors = new ProjectorControl(connectProjector, action => dispatcher.BeginInvoke(action));
+        Projectors.StatusChanged += () => ProjectorDriver.Update([.. Projectors.Connected.Select(p => p.Projector)]);
         Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
 
@@ -226,6 +227,9 @@ public sealed class Composition : IDisposable
     /// <summary>The projectors set up on this computer (PRJ-001).</summary>
     public ProjectorControl Projectors { get; }
 
+    /// <summary>Blanks the projectors with Black or by themselves (PRJ-003, PRJ-004).</summary>
+    public ProjectorDriver ProjectorDriver { get; } = new();
+
     /// <summary>The Audio tab's waveforms, read only while no service is presenting (C5.2g decision 3).</summary>
     public EditorWaveforms Waveforms { get; }
 
@@ -252,6 +256,7 @@ public sealed class Composition : IDisposable
         var session = new PresentationSession(service, Loaded.FindShow, () => Loaded.Settings.Timers, e => log.Error("Presentation listener failed", e), clock, audio);
         Session = session;
         driver = new OutputDriver(session, models, () => Loaded.Settings, OutputStage, CurrentPreview, NextPreview);
+        ProjectorDriver.Follow(session); // after the Output, which goes black first (PRJ-003)
         recorder = new ServiceStateRecorder(session, Library.ServiceStates, log.Write);
         lastSessionRecorder = new LastSessionRecorder(session, lastSession, clock, log.Write); // SAFE-005
         usageLog = new UsageLogRecorder(session, Library.UsageLogs, Loaded.FindShow, clock, log.Write); // CCLI-010
@@ -640,6 +645,7 @@ public sealed class Composition : IDisposable
         WriteFigures(); // exit while presenting
         EditorAudio?.SetBlocked(false);
         driver?.Dispose();
+        ProjectorDriver.Follow(null); // a blank that Black caused ends (C11.5 decision 17)
         recorder?.Dispose();
         lastSessionRecorder?.Dispose();
         usageLog?.Dispose();

@@ -19,7 +19,7 @@ What people do most here:
 - [Create a Timer](../automation/timers.md)
 - [Import a Bible](../scripture/import-bible.md)
 - [Set up the phone remote](../remote/set-up-remote.md)
-- [Set up the projectors](../present/control-projectors.md)
+- [Set up the projectors](../present/set-up-projectors.md)
 
 The first four tabs are "Shared by every computer that uses this Library". **This computer** and **Projectors** are "Only for this computer". [Every setting](../reference/settings-list.md) has one row for each, with what it starts as.
 
@@ -95,9 +95,9 @@ One box for each of up to two InFocus projectors. The line at the bottom of a bo
 
 | Control | What it does | More |
 |---|---|---|
-| **Name** | What you call the projector, such as "Front". | [Set up the projectors](../present/control-projectors.md) |
-| **Port** | The serial port the projector is connected to, or "None". | [Find the port](../present/control-projectors.md#find-the-port) |
-| **Test** | Asks the projector for its state. If it's on, it goes blank for 3 seconds. Gray until a port is chosen and saved. | [Set up the projectors](../present/control-projectors.md) |
+| **Name** | What you call the projector, such as "Front". | [Set up the projectors](../present/set-up-projectors.md) |
+| **Port** | The serial port the projector is connected to, or "None". | [Find the port](../present/set-up-projectors.md#find-the-port) |
+| **Test** | Asks the projector for its state. If it's on, it goes blank for 3 seconds. Gray until a port is chosen and saved. | [Set up the projectors](../present/set-up-projectors.md) |
 
 ## Save and close
 

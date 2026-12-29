@@ -92,7 +92,7 @@ public sealed class SettingsProjectorRow : ObservableObject
     }
 
     /// <summary>The saved port's projector, live.</summary>
-    public string StateText => saved.Port is { } p && projectors.StatusOf(p) is { } status ? Describe(status) : "Not set up";
+    public string StateText => saved.Port is { } p && projectors.StatusOf(p) is { } status ? ProjectorRow.Describe(status) : "Not set up";
 
     /// <summary>The settings as they stand here. An empty name keeps the saved one.</summary>
     public ProjectorSettings Edited => new(name.Trim() is { Length: > 0 } typed ? typed : saved.Name, port.Value);
@@ -126,15 +126,4 @@ public sealed class SettingsProjectorRow : ObservableObject
         Refresh();
         changed();
     }
-
-    private static string Describe(ProjectorStatus status) => status.State switch
-    {
-        ProjectorState.Connecting => "Connecting…",
-        ProjectorState.Off => "Off",
-        ProjectorState.WarmingUp => "Warming up…",
-        ProjectorState.On => "On",
-        ProjectorState.Blank => "Blank",
-        ProjectorState.CoolingDown => "Cooling down…",
-        _ => $"Problem: {status.Problem}",
-    };
 }

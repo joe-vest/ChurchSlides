@@ -1,3 +1,5 @@
+using ChurchSlides.Domain;
+using ChurchSlides.Domain.Model;
 using ChurchSlides.Engine;
 
 namespace ChurchSlides.Projectors.Tests;
@@ -237,6 +239,37 @@ public sealed class ProjectorLinkTests
     }
 
     [Fact]
+    public void PRJ_003_Black_on_off_and_on_quickly_leaves_the_projector_following_Black()
+    {
+        Start(on: true);
+        var service = new Service { Id = Id<Service>.New(), Name = "Sunday", Date = new DateOnly(2026, 12, 27) };
+        var session = new PresentationSession(service, _ => null, () => [], e => throw e, clock);
+        var driver = new ProjectorDriver();
+        driver.Follow(session);
+        driver.Update([link]);
+        link.StatusChanged += () => driver.Update([link]);
+        session.StartPresenting(ServiceMode.Live, CommandOrigin.Operator);
+
+        void Black() => session.ToggleScreen(ScreenState.Black, CommandOrigin.Operator);
+        Black();
+        Black();
+        Black();
+        Work();
+        Assert.Equal(["(BSS3)", "(BLK1)"], projector.Commands);
+
+        Black();
+        Work();
+        Assert.Equal(ProjectorState.On, State);
+        Assert.False(driver.HasOwnBlank(link));
+
+        Black();
+        Work();
+        session.StopPresenting(CommandOrigin.Operator);
+        Work();
+        Assert.Equal(ProjectorState.On, State);
+    }
+
+    [Fact]
     public void PRJ_003_a_blank_asked_for_while_warming_up_comes_after_it_and_one_for_a_projector_that_is_off_is_dropped()
     {
         Start(on: false);
@@ -265,6 +298,30 @@ public sealed class ProjectorLinkTests
         Assert.Equal(ProjectorState.Problem, State);
         Assert.Equal("The projector didn't blank", link.Status.Problem);
         Assert.Equal(2, projector.Commands.Count(c => c == "(BLK1)"));
+        Assert.Equal(ProjectorState.On, link.Status.Known); // it answers, so Blank can be tried again (C11.5b)
+        Assert.False(link.IsBlankChanging);
+    }
+
+    [Fact]
+    public void PRJ_004_a_blank_is_changing_until_the_projector_says_so_and_through_a_test()
+    {
+        Start(on: true);
+        Assert.False(link.IsBlankChanging);
+
+        link.SetBlank(true);
+        Assert.True(link.IsBlankChanging);
+        Work();
+        Assert.False(link.IsBlankChanging);
+        link.SetBlank(false);
+        Work();
+
+        link.Test();
+        Run(2);
+        Assert.Equal(ProjectorState.Blank, State);
+        Assert.True(link.IsBlankChanging);
+        Run(3);
+        Assert.Equal(ProjectorState.On, State);
+        Assert.False(link.IsBlankChanging);
     }
 
     [Fact]
@@ -358,6 +415,7 @@ public sealed class ProjectorLinkTests
         projector.IsSilent = true;
         Run(6);
         Assert.Equal(new ProjectorStatus(ProjectorState.Problem, "The projector doesn't answer on COM7"), link.Status);
+        Assert.Null(link.Status.Known);
 
         projector.IsSilent = false;
         link.Test();

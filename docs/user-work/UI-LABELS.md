@@ -15,6 +15,7 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Audio playing
 - Go Live
 - Rehearse
+- Projectors
 - Audio
 - Stop
 - The next Action waiting for its time
@@ -52,6 +53,10 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Play
 - Restart
 - Library problems
+- Turn on
+- Turn off
+- Blank
+- Show picture
 
 ## Catalog
 
