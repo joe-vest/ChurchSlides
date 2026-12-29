@@ -17,7 +17,7 @@ A Windows desktop app (.NET 10, WPF) for building and running church service sli
 2. **Use glossary names** (FRD section 3) for classes, files and UI labels: Library, Catalog, Show, Slide, TextBox, Template, Service, ServiceItem, Variable, Timer, Action, Cue. No synonyms such as Project, Section, Group. Four collide with .NET/WPF types, so their C# names are `TriggeredAction` (Action), `CountdownTimer` (Timer), `ActionTrigger` (Trigger) and `SlideTextBox` (Text Box). The Slide title is `Label` in code and files. UI labels keep the glossary words. In the UI a Service Item is called a Show (or a Placeholder); `ServiceItem` stays the code and file name. Screens have proper names (FRD section 3, Screens): Home, Catalog, Services, Templates, Settings, Show Editor, Service Editor, Template Editor, Output; title bars and UI text use them.
 3. **Reference requirement IDs** (for example `AUD-017`) in tests, and in commit messages. Name tests so the ID is findable.
 4. **Dependency rule** (enforced by `tests/ChurchSlides.Architecture.Tests`):
-   `Domain` ← `Storage`, `Scripture` ← `Engine` ← `Audio`, `Rendering`, `Remote` ← `App`.
+   `Domain` ← `Storage`, `Scripture` ← `Engine` ← `Audio`, `Projectors`, `Rendering`, `Remote` ← `App`.
    `Domain`, `Storage`, `Scripture` and `Engine` must stay free of WPF, Windows-only APIs and ASP.NET.
 5. **Headless first.** Logic lives in `Domain`/`Storage`/`Engine` and is tested test-first with `dotnet test`. WPF views stay thin. Behavior goes in view-models that are unit tested.
 6. **Memory discipline.** No full-resolution images in memory during presentation. Bounded caches. No Electron/CEF/WebView2.

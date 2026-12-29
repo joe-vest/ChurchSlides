@@ -70,6 +70,22 @@ public sealed class SettingsWindowTests
     });
 
     [Fact]
+    public void PRJ_001_the_projectors_tab_shows_both_rows_in_full_at_the_narrowest_width() => Sta.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        using var h = new SettingsHarness();
+        var window = new SettingsWindow(h.Vm) { Left = -20000, Top = -20000, ShowActivated = false, Width = 620 };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+
+        Find<TabControl>(window, "Tabs").SelectedItem = window.FindName("ProjectorsTab");
+        Dispatching.Until(() => TryFind<ItemsControl>(window, "ProjectorList") is { Items.Count: 2, IsLoaded: true });
+        LayoutChecks.EveryButtonShowsInFull(Find<ItemsControl>(window, "ProjectorList"), 2); // Test, twice
+
+        window.Close();
+    });
+
+    [Fact]
     public void LIB_012_the_clean_up_unused_media_window_opens_scans_and_closes() => Sta.Run(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));

@@ -15,7 +15,7 @@ namespace ChurchSlides.App.Settings;
 
 /// <summary>
 /// The Settings window (C2.6 decisions 2-11): the Library, Variables and Timers tabs (library.json, shared by every computer)
-/// and the This computer tab (settings.json). One Save for both; no draft and no undo (decision 3). A chosen logo is copied into the
+/// and the This computer and Projectors tabs (settings.json). One Save for both; no draft and no undo (decision 3). A chosen logo is copied into the
 /// Library only at Save (decision 6). Library changes from elsewhere reload a clean form or show a notice on a dirty
 /// one (decision 7). Use on the UI thread.
 /// </summary>
@@ -49,6 +49,7 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly Func<bool> isPresenting;
     private readonly ISettingsPrompts prompts;
     private readonly IRemoteSwitch remote;
+    private readonly IProjectorSwitch projectorSwitch;
 
     private SettingsSnapshot snapshot = null!;
     private LocalSettings savedLocal = null!;
@@ -89,7 +90,9 @@ public sealed class SettingsViewModel : ObservableObject
         CcliReportViewModel ccliReport,
         SettingsBiblesViewModel bibles,
         IRemoteSwitch remote,
-        InstalledFonts installedFonts)
+        InstalledFonts installedFonts,
+        IProjectorSwitch projectors,
+        Func<IReadOnlyList<string>> serialPorts)
     {
         this.operations = operations;
         this.loaded = loaded;
@@ -101,6 +104,7 @@ public sealed class SettingsViewModel : ObservableObject
         this.isPresenting = isPresenting;
         this.prompts = prompts;
         this.remote = remote;
+        projectorSwitch = projectors;
         CcliReport = ccliReport;
         Bibles = bibles;
 
@@ -115,6 +119,7 @@ public sealed class SettingsViewModel : ObservableObject
         CleanUpMediaCommand = new RelayCommand(() => CleanUpMediaRequested?.Invoke(), () => !IsLibraryDirty);
         Timers = new SettingsTimersViewModel(Library, EditTimers, () => loaded.Shows, prompts);
         Fonts = new SettingsFontsViewModel(Library, EditFonts, installedFonts);
+        Projectors = new SettingsProjectorsViewModel(projectors, serialPorts, Changed);
 
         LoadLibrary(operations.Load());
         LoadLocal(localStore.Load());
@@ -280,6 +285,9 @@ public sealed class SettingsViewModel : ObservableObject
     /// <summary>Settings ▸ Bibles (C7.2b): saved at once, outside this window's Save.</summary>
     public SettingsBiblesViewModel Bibles { get; }
 
+    /// <summary>The Projectors tab (PRJ-001, C11.5 decision 8): only for this computer.</summary>
+    public SettingsProjectorsViewModel Projectors { get; }
+
     private VariableDefinition? Selected => selectedVariable is { } name ? ServiceVariables.Find(Library(), name) : null;
 
     // The This computer tab.
@@ -352,7 +360,7 @@ public sealed class SettingsViewModel : ObservableObject
     private bool IsRemoteDirty => remoteEnabled != savedLocal.RemoteEnabled || remotePort != savedLocal.RemotePort
         || remoteAppPassword != (savedLocal.RemoteAppPassword ?? "") || newToken;
 
-    private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay || IsRemoteDirty;
+    private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay || IsRemoteDirty || Projectors.IsDirty;
 
     private string SavedFolder => savedLocal.LibraryPath ?? openFolder;
 
@@ -434,6 +442,11 @@ public sealed class SettingsViewModel : ObservableObject
             prompts.ShowError(PortRangeText);
             return false;
         }
+        if (Projectors.Refusal is { } refusal)
+        {
+            prompts.ShowError(refusal);
+            return false;
+        }
 
         var folderChanged = !SameFolder(libraryFolder, SavedFolder);
         var display = outputDisplay?.Value;
@@ -441,6 +454,7 @@ public sealed class SettingsViewModel : ObservableObject
         // Read again: the Service Editor may have remembered a Bible since this window opened (C7.2 decision 14).
         var local = localStore.Load() with { LibraryPath = folderChanged ? libraryFolder : savedLocal.LibraryPath, OutputDisplay = display };
         var remoteChanged = IsRemoteDirty;
+        var projectorsChanged = Projectors.IsDirty;
         var showNote = remoteEnabled && !local.RemoteNoteShown;
         local = local with
         {
@@ -449,6 +463,8 @@ public sealed class SettingsViewModel : ObservableObject
             RemoteAppPassword = remoteAppPassword.Length == 0 ? null : remoteAppPassword,
             RemoteToken = newToken || (remoteEnabled && local.RemoteToken is null) ? Remote.RemoteAccess.NewToken() : local.RemoteToken,
             RemoteNoteShown = local.RemoteNoteShown || showNote,
+            Projector1 = Projectors.First.Edited,
+            Projector2 = Projectors.Second.Edited,
         };
         var result = localStore.Save(local);
         if (result.Outcome != SaveOutcome.Saved)
@@ -459,9 +475,11 @@ public sealed class SettingsViewModel : ObservableObject
 
         savedLocal = local;
         newToken = false;
+        Projectors.Load(local);
         Changed();
         if (displayChanged) setOutputDisplay(display);
         if (remoteChanged) remote.Apply(local);
+        if (projectorsChanged) projectorSwitch.Apply(local);
         if (showNote) prompts.ShowNote(RemoteNoteText(oldWindows: !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)));
         if (folderChanged && prompts.AskRestart(canRestartNow: !isPresenting())) RestartRequested?.Invoke();
         return true;
@@ -526,6 +544,7 @@ public sealed class SettingsViewModel : ObservableObject
         remotePort = local.RemotePort;
         remoteAppPassword = local.RemoteAppPassword ?? "";
         newToken = false;
+        Projectors.Load(local);
         OnPropertyChanged(nameof(RemoteEnabled));
         OnPropertyChanged(nameof(RemotePort));
         OnPropertyChanged(nameof(RemoteAppPassword));

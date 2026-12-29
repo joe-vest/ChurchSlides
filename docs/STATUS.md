@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.2.0** (2026-12-29, on GitHub): every chunk to C11.4 is done, shipped as a per-user installer and a zip. Before it: 1.1.0 (2026-12-10, C0.1 to C10.9). The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-29 (1.2.0 released; C11.4 done: a program with the App password can read and move the slides and get their pictures, so Sermon Prompter can be started from `docs/APP-API.md`; F27 done: the Show Editor leak test allows four closed editors, held by a UI Automation client and not a leak; F26 done: the Audio tab's empty waveform area says "Audio file missing"; F25 done: the Audio tab picture retaken; W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
+Last updated: 2026-12-29 (C11.5a done: the connection to the projectors and Settings ▸ Projectors; 1.2.0 released; C11.4 done: a program with the App password can read and move the slides and get their pictures, so Sermon Prompter can be started from `docs/APP-API.md`; F27 done: the Show Editor leak test allows four closed editors, held by a UI Automation client and not a leak; F26 done: the Audio tab's empty waveform area says "Audio file missing"; F25 done: the Audio tab picture retaken; W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
 
 ## In progress
 
@@ -11,7 +11,7 @@ New work is a chunk numbered from **C11.5**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/archive/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
-| Projector controls: power, state and blank for two InFocus projectors (PRJ-001 to PRJ-005) | `docs/plans/C11.5.md` | Plan agreed 2026-12-29; next: C11.5a (connection, protocol, Settings ▸ Projectors), then C11.5b (Home panel, Blank, Black) |
+| Projector controls: power, state and blank for two InFocus projectors (PRJ-001 to PRJ-005) | `docs/plans/C11.5.md` | C11.5a done 2026-12-29 (connection, protocol, Settings ▸ Projectors with live state and **Test**), not yet tried on a real port: `RELEASE.md` parts 2 and 3, Projectors. Next: C11.5b (Home panel, power, Blank, Black) |
 
 ## Owner checks
 

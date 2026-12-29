@@ -8,6 +8,7 @@ using ChurchSlides.App.Services;
 using ChurchSlides.App.Settings;
 using ChurchSlides.App.Templates;
 using ChurchSlides.Domain.Time;
+using ChurchSlides.Projectors;
 using ChurchSlides.Storage.Local;
 
 namespace ChurchSlides.App;
@@ -83,7 +84,8 @@ public partial class App : Application
         startup.Mark(StartupPhase.Settings);
         SweepCaches(paths, log);
 
-        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write));
+        composition = new Composition(paths, folder, new SystemClock(), Displays.All(), log, new NAudioPlayer(folder, log.Write), new NAudioPlayer(folder, log.Write),
+            port => ProjectorLink.Start(port, new SystemClock(), log.Write));
         startup.Mark(StartupPhase.Library);
 
         remote = new RemoteControl(composition, log);
@@ -122,7 +124,9 @@ public partial class App : Application
         if (composition.Placement.Notice is { } notice)
             log.Write(notice);
         SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
-        remote.Apply(new LocalSettingsStore(paths).Load()); // the phone remote, if it is on here (REM-002)
+        var local = new LocalSettingsStore(paths).Load();
+        remote.Apply(local); // the phone remote, if it is on here (REM-002)
+        composition.Projectors.Apply(local); // the projectors, if any are set up here (PRJ-001)
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -169,12 +173,14 @@ public partial class App : Application
             c.Settings(), c.Loaded, c.Library.Layout, new LocalSettingsStore(paths), c.Library.Layout.Root, () => c.Displays,
             c.SetOutputDisplay, () => c.Session?.State.IsPresenting == true, prompts,
             new CcliReportViewModel(c.Library.UsageLogs, c.Clock, prompts, line => log?.Write(line)),
-            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges), remote!, c.InstalledFonts);
+            new SettingsBiblesViewModel(c.Loaded, c.Library, c.BibleCacheFolder, prompts, c.ApplyChanges), remote!, c.InstalledFonts,
+            c.Projectors, SerialPorts.Names);
         var window = new SettingsWindow(model);
         prompts.Owner = window;
         c.LibraryChanged += model.OnLibraryChanged;
         c.DisplaysChanged += model.OnDisplaysChanged;
         remote!.StatusChanged += model.OnRemoteStatusChanged;
+        c.Projectors.StatusChanged += model.Projectors.OnStatusChanged;
         model.RestartRequested += () => Dispatcher.BeginInvoke(Restart); // after the Save (or the close) that asked has finished
         model.CleanUpMediaRequested += () => OpenUnusedMedia(window);
         window.Closed += (_, _) =>
@@ -182,6 +188,7 @@ public partial class App : Application
             c.LibraryChanged -= model.OnLibraryChanged;
             c.DisplaysChanged -= model.OnDisplaysChanged;
             remote.StatusChanged -= model.OnRemoteStatusChanged;
+            c.Projectors.StatusChanged -= model.Projectors.OnStatusChanged;
             settings = null;
         };
         settings = window;

@@ -50,6 +50,7 @@
     <ProjectReference Include="..\ChurchSlides.Scripture\ChurchSlides.Scripture.csproj" />
     <ProjectReference Include="..\ChurchSlides.Engine\ChurchSlides.Engine.csproj" />
     <ProjectReference Include="..\ChurchSlides.Audio\ChurchSlides.Audio.csproj" />
+    <ProjectReference Include="..\ChurchSlides.Projectors\ChurchSlides.Projectors.csproj" />
     <ProjectReference Include="..\ChurchSlides.Rendering\ChurchSlides.Rendering.csproj" />
     <ProjectReference Include="..\ChurchSlides.Remote\ChurchSlides.Remote.csproj" />
   </ItemGroup>

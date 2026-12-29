@@ -46,7 +46,7 @@ Runtime settings (App project, as built): workstation (non-server) GC, `System.G
 
 ## 3. Solution structure
 
-A modular monolith. One process, a handful of assemblies with strict dependency direction, enforced by `tests/ChurchSlides.Architecture.Tests`. `Domain`, `Storage`, `Scripture` and `Engine` target plain `net10.0` and are free of WPF, Windows-only APIs and ASP.NET. Of the rest, `Rendering` and `App` use WPF, `Audio` targets `net10.0-windows` for NAudio, and `Remote` alone references the ASP.NET Core framework.
+A modular monolith. One process, a handful of assemblies with strict dependency direction, enforced by `tests/ChurchSlides.Architecture.Tests`. `Domain`, `Storage`, `Scripture` and `Engine` target plain `net10.0` and are free of WPF, Windows-only APIs and ASP.NET. Of the rest, `Projectors` alone references `System.IO.Ports`, `Rendering` and `App` use WPF, `Audio` targets `net10.0-windows` for NAudio, and `Remote` alone references the ASP.NET Core framework.
 
 ```
                 ┌──────────────────────────┐
@@ -82,10 +82,11 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 | `Audio` | `NAudioPlayer : IAudioPlayer`, `CuePoller`, gain and trim providers, audio file length, waveform peaks and cache | AUD |
 | `Rendering` | `SlideRenderer`, `TextLayout`, `ImageCache`, `RenderThread`, `PreRenderWindow`, `Thumbnails`, `SlidePictures`, `OutputStage` (slide groups, transitions, live Timer slots, screen overlay), golden-image harness | SLD, PLT-006/007, LIVE-030..033 |
 | `Remote` | `RemoteHost` (Kestrel), embedded page, SSE mailbox, token and private-address filter, `AppApi`, `IRemoteCommands`, `IRemotePictures` | REM |
-| `App` | `Composition` (root), views and view-models for every screen, `OutputWindow` and placement, hotkeys (`KeyRouter`), `ErrorGuard`, `FileLog`, single instance, remote wiring (`RemoteControl`), Help and F1 (`HelpTopics`, `HelpOpener`) | UI, SAFE-006, HLP |
+| `Projectors` | `ProjectorLink : IProjector` (one thread per projector), `InFocusProtocol` (commands, answers, times), `ISerialLine` / `SerialLine` (the COM port) | PRJ |
+| `App` | `Composition` (root), views and view-models for every screen, `OutputWindow` and placement, hotkeys (`KeyRouter`), `ErrorGuard`, `FileLog`, single instance, remote wiring (`RemoteControl`), the projectors (`ProjectorControl`), Help and F1 (`HelpTopics`, `HelpOpener`) | UI, SAFE-006, HLP |
 | `tools/HelpBuild` | Build-time only, ships nothing: turns the user guide (`docs/user`) into the `help/` HTML (`HelpBuilder`, Markdig) and checks it. Not in `src/`, so outside the dependency rule; App references it for build order only (`ReferenceOutputAssembly="false"`) | HLP-001 |
 
-`ILibrary` lives in `Storage` (the dependency rule has Engine reference Storage), so Engine tests fake it from there. `Engine` talks to the rest of the outside world only through interfaces it owns: `IAudioPlayer` / `IPlaybackClock`, `IOutputSurface`, and `IClock` (defined in `Domain`, shared with `Storage`). WPF- or OS-bound facts (text measurement, installed fonts, file existence, display placement) come in as plain functions or values from App (`CheckInput`, the Scripture generator's fit function). `Remote` doesn't reach into Engine's session: it calls its own `IRemoteCommands`, which App implements over `ICommandApi` (`RemoteControl`). That makes the Engine testable with fakes (fake clock for Timers, fake audio for Cues) and keeps the FRD's FUT-004 "single command API" honest.
+`ILibrary` lives in `Storage` (the dependency rule has Engine reference Storage), so Engine tests fake it from there. `Engine` talks to the rest of the outside world only through interfaces it owns: `IAudioPlayer` / `IPlaybackClock`, `IOutputSurface`, `IProjector`, and `IClock` (defined in `Domain`, shared with `Storage`). WPF- or OS-bound facts (text measurement, installed fonts, file existence, display placement) come in as plain functions or values from App (`CheckInput`, the Scripture generator's fit function). `Remote` doesn't reach into Engine's session: it calls its own `IRemoteCommands`, which App implements over `ICommandApi` (`RemoteControl`). That makes the Engine testable with fakes (fake clock for Timers, fake audio for Cues) and keeps the FRD's FUT-004 "single command API" honest.
 
 ---
 
@@ -99,6 +100,7 @@ A modular monolith. One process, a handful of assemblies with strict dependency 
 - **Rendering to bitmaps is not thread-pool work.** WPF can only build visuals and run `RenderTargetBitmap` on a thread with a dispatcher (STA). Pre-rendering a 1440×900 slide can take tens of milliseconds, and on the UI thread that delays hotkeys and Cue posts (AUD-018 allows 50 ms). A single **render thread** (STA, own dispatcher) builds frozen bitmaps from `RenderModel`s and hands them to the UI thread. **Required (G0):** on the church PC a slide takes 45 ms on average to pre-render and up to 200 ms, and with pre-render on the UI thread Cues were 185-202 ms late at p95. With the render thread, 53 ms (an upper bound).
 - **High-priority audio poller:** one dedicated thread polls audio position every ~10 ms for cue accuracy (AUD-018), then posts the cue to the UI thread at Normal priority. The default Windows timer resolution is enough: `timeBeginPeriod(1)` made no difference to Cue lateness on the church PC.
 - **Kestrel** uses its own threads. It never touches Engine state directly. Each command is posted to the UI thread with `Dispatcher.BeginInvoke` (`RemoteControl`), where it calls `ICommandApi` like any operator input (§6, §10); what the phone sees is built on the UI thread from immutable snapshots and handed to Kestrel as finished JSON.
+- **One thread per projector** (`ProjectorLink`, §10a), below normal priority: opening a Bluetooth port can block for many seconds. The UI thread only sets what is wanted, and a changed state is posted back to it.
 - **Other background threads:** the Library watcher's debounce timer (posts `Updated` to the UI thread), the startup cache sweep, the Catalog's usage-log read (C10.4), waveform reads (below normal priority, never while presenting, C5.2g), the unused-media scan (C10.6) and the FreeShow import's saves (C10.8). Each posts its result back; none touches the session.
 
 ### 4.2 Fault isolation (SAFE-006)
@@ -118,7 +120,7 @@ As built (`App.OnStartup`, `Composition`):
 3. Start the disk cache sweep on a background task (`CacheSweep`: images 300 MB, waveforms 50 MB; C9.2a).
 4. Build `Composition`: load and migrate the whole Library into `LoadedLibrary` (Shows, Services, Templates, categories, `library.json`, Bibles), fill `CatalogSearch` from the loaded Shows (synchronously; a linear index over a few thousand Shows), take the watcher's starting picture (`Monitor.Scan()`), then start `FolderWatcher`. Check `last-session.json`: if its `running` flag is still set, the last Service is reopened with its last slide **selected, not presenting** (SAFE-005, C9.1a); then the flag is set for this run.
 5. Show the Home window (`MainWindow`), then create the Output window, shown only while presenting (LIVE-001, LIVE-018): `Composition.OutputShownChanged` shows and hides it. Attach hotkeys to both (§11). Home shows a notice when drafts are left that differ from their Library object (SAFE-004) and a **Library problems (N)** button when files couldn't be loaded (LIB-009).
-6. Start the phone remote if it's on for this computer (REM-002). The `StartupTimes` line records the time to each phase and the methods compiled at startup (PLT-002).
+6. Connect to the projectors, if any are set up on this computer (PRJ-001), and start the phone remote if it's on for this computer (REM-002). The `StartupTimes` line records the time to each phase and the methods compiled at startup (PLT-002).
 
 On a clean exit the editors ask to save, Live asks first (MODE-007), and `Composition.Dispose` clears the `running` flag. There is no CCLI close flow: the log is written while Live (CCLI-010, C6.1).
 
@@ -362,7 +364,7 @@ As in the FRD §5. One additional rule: IDs are in the file contents and the fil
 Machine-local, never synced (LIB-008), under `%LOCALAPPDATA%\ChurchSlides\`:
 
 ```
-settings.json        library path, output display (C2.6); remote on/off, port, token (C8.1), App password (C11.4); last chosen Bible (C7.2)
+settings.json        library path, output display (C2.6); remote on/off, port, token (C8.1), App password (C11.4); projector names and ports (C11.5); last chosen Bible (C7.2)
 cache\images\        downscaled copies of Library images, per size (§7.3); swept to 300 MB at startup
 cache\bibles\        parsed Bible indexes: {id}.verses (one verse per line), {id}.index.json (C7.1)
 cache\waveforms\     one 2,000-byte peak file per song (C5.2g); swept to 50 MB at startup
@@ -409,12 +411,22 @@ There is no search index file: the index is rebuilt in memory at every start (§
 
 ---
 
+## 10a. Projectors (PRJ; C11.5)
+
+- **`IProjector`** (Engine) sets what is wanted (`SetPower`, `SetBlank`, `Test`) and returns at once; `Status` follows, raised on the projector's own thread. `ProjectorLink` (Projectors) works towards the last wish, not through a queue, and drops a wish once it has come true, so a change by the projector's own remote is shown and not undone.
+- **`ProjectorLink.Step`** does the next piece of work and returns how long to wait. The thread only loops over it, so the tests step it on a fake clock against `FakeProjector` (echo, refusals, silence, slow power, an unplugged adapter).
+- **Protocol** (`InFocusProtocol`, every time in one place): 9600 8N1, 2 ms between characters; `(PWR?)` then `(BLK?)` every 10 s; `(BSS3)` before `(BLK1)`, so blank is black; nothing is sent for 10 s after a power command, then the state is asked every 2 s, for 60 s at most. An echoed question means off (Power Saving mode); "?" means refused, tried once more.
+- **Failures** become `Problem` with a reason and a log line when the state changes, nothing else (SAFE-006). The port is opened again after 5, 10, then every 30 s. A lost line drops a waiting power command (late, it would surprise) and keeps a blank.
+- **`ProjectorControl`** (App, owned by `Composition`) keeps one connection per port to match `settings.json` and raises `StatusChanged` on the UI thread. With no port chosen the `Projectors` assembly isn't loaded until Settings opens. Closing waits 2 s at most; a stuck port ends with the process.
+
+---
+
 ## 11. Cross-cutting concerns
 
 - **Mode and Rehearse/Live** affect only CCLI logging (DEC-010). There are no mode checks anywhere else in the code, which makes this easy to enforce by review.
 - **Hotkeys** (LIVE-020..022) are handled by one `KeyRouter` attached as a `PreviewKeyDown` handler to both the Home window (`MainWindow`) and the Output window, skipped while a text field or an open drop-down has focus. Keys map through `HotkeyMap` to the operator view-model, which calls `ICommandApi`. A clicker sending PageUp/PageDown/`.`/`B` needs no setup. (Clickers only work while one of our windows has focus. See Q-A5.)
 - **Logging:** a small file logger (`FileLog`: one file, renamed to `.1` past its cap, so at most two) at `%LOCALAPPDATA%\ChurchSlides\logs\app.log`. No telemetry, since the app works fully offline (PLT-009). Summary lines rather than per-event lines: one "Startup" line, one "Presenting" line per run, swaps over 100 ms, renders with shadow or outline, usage-figure reads (C9.2a).
-- **Configuration:** three tiers. *Library settings* (`library.json`, synced: canvas aspect, CCLI licence, logo, transition, copyright format, default Templates, the Variable list, the Timers, the standard fonts), *machine settings* (`settings.json`, local: Library path, Output display, remote, last Bible), *per-Service state* (`service-state/{id}.json` in the Library: Mode and check dismissals, D-10, §6.6). Category default Templates live in `categories.json`.
+- **Configuration:** three tiers. *Library settings* (`library.json`, synced: canvas aspect, CCLI licence, logo, transition, copyright format, default Templates, the Variable list, the Timers, the standard fonts), *machine settings* (`settings.json`, local: Library path, Output display, remote, projectors, last Bible), *per-Service state* (`service-state/{id}.json` in the Library: Mode and check dismissals, D-10, §6.6). Category default Templates live in `categories.json`.
 - **Accessibility/simplicity:** few dialogs, no "modes" beyond the FRD's, and sensible defaults for every setting (FRD §0.9).
 
 ---

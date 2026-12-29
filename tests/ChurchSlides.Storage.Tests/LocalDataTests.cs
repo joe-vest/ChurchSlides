@@ -175,6 +175,39 @@ public class LocalDataTests
         Assert.Contains("\"schemaVersion\": 1", File.ReadAllText(temp.Combine("settings.json")));
     }
 
+    // ---- PRJ-001: the projectors (C11.5 decision 8) ----
+
+    [Fact]
+    public void PRJ_001_the_projectors_round_trip_and_an_old_file_has_none()
+    {
+        using var temp = new TempFolder();
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("settings.json"), """{ "schemaVersion": 1, "libraryPath": "D:\\Lib" }""");
+        var store = new LocalSettingsStore(new LocalDataPaths(temp.Path));
+
+        var old = store.Load();
+        Assert.Equal(new ProjectorSettings("Front"), old.Projector1);
+        Assert.Equal(new ProjectorSettings("Rear"), old.Projector2);
+        store.Save(old);
+        Assert.DoesNotContain("projector", File.ReadAllText(temp.Combine("settings.json"))); // the defaults aren't written
+
+        var settings = old with { Projector1 = new("Église", "COM7"), Projector2 = new("Balcony") };
+        store.Save(settings);
+
+        Assert.Equal(settings, store.Load());
+        Assert.Contains("\"schemaVersion\": 1", File.ReadAllText(temp.Combine("settings.json")));
+    }
+
+    [Fact]
+    public void PRJ_001_a_projector_with_no_name_in_the_file_gets_its_first_one()
+    {
+        using var temp = new TempFolder();
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("settings.json"), """{ "schemaVersion": 1, "projector2": { "name": " ", "port": "COM7" } }""");
+
+        Assert.Equal(new ProjectorSettings("Rear", "COM7"), new LocalSettingsStore(new LocalDataPaths(temp.Path)).Load().Projector2);
+    }
+
     // ---- SAFE-001 / SAFE-002 ----
 
     [Fact]

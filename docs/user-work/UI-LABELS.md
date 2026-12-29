@@ -173,6 +173,9 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - App password
 - Lets another program, such as Sermon Prompter, move the slides. Leave it empty for no access.
 - Version
+- Projectors
+- Test
+- Test asks a projector for its state. One that is on goes blank for 3 seconds, so you can see which one it is.
 
 ## Show Editor
 
@@ -556,6 +559,7 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Output
 - Preview
 - Bible
+- Projector
 
 ## Screen names
 

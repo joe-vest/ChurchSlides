@@ -396,6 +396,34 @@
                     <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Version, Mode=OneTime}" Margin="0,6" VerticalAlignment="Center" />
                 </Grid>
             </TabItem>
+
+            <!-- Projectors (PRJ-001, C11.5 decisions 8 to 10): a name, a port and the live state for each of the two. -->
+            <TabItem x:Name="ProjectorsTab" Header="Projectors" app:HelpTopics.Anchor="projectors">
+                <StackPanel>
+                    <TextBlock Text="Only for this computer." Foreground="#5F6368" Margin="0,0,0,8" />
+                    <ItemsControl x:Name="ProjectorList" ItemsSource="{Binding Projectors.Rows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type settings:SettingsProjectorRow}">
+                                <Border BorderBrush="#DADCE0" BorderThickness="1" CornerRadius="3" Padding="10,8" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="140" Padding="2,3" />
+                                            <TextBlock Text="Port" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                            <ComboBox Width="180" ItemsSource="{Binding PortChoices}" SelectedItem="{Binding Port}" DisplayMemberPath="Name" />
+                                            <Button Content="Test" Command="{Binding TestCommand}" Margin="16,0,0,0"
+                                                    ToolTip="{Binding TestTip}" ToolTipService.ShowOnDisabled="True" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding StateText}" Foreground="#5F6368" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock TextWrapping="Wrap" Foreground="#5F6368"
+                               Text="Test asks a projector for its state. One that is on goes blank for 3 seconds, so you can see which one it is." />
+                </StackPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

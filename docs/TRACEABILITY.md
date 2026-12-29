@@ -2,9 +2,9 @@
 
 Every FRD requirement with its status at the current release. Tests carry the ID with an underscore (CLAUDE.md rule 3), so `grep -r AUD_018 tests` finds them; "No test named for it" marks the requirements no test names (usually ones only a person or the church PC can check). The history of each requirement (which chunk did what) is in `docs/archive/TRACEABILITY-1.1.0.md`.
 
-Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused). When a change adds or alters a requirement, add or update its row in the same commit.
+Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused), **in progress** (part of an open chunk). When a change adds or alters a requirement, add or update its row in the same commit.
 
-At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added (C11.4b), done.
+At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added (C11.4b), done; PRJ-001 to PRJ-005 added (C11.5a), PRJ-001 done, the rest with C11.5b.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -24,7 +24,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | LIB-005 | MUST | done |  |
 | LIB-006 | MUST | done |  |
 | LIB-007 | MUST | done |  |
-| LIB-008 | MUST | done | C11.3b: the Show Editor's Slide pane, open or closed, is kept in `settings.json` (`slidePaneOpen`). C11.4a: so is the App password (`remoteAppPassword`) |
+| LIB-008 | MUST | done | C11.3b: the Show Editor's Slide pane, open or closed, is kept in `settings.json` (`slidePaneOpen`). C11.4a: so is the App password (`remoteAppPassword`). C11.5a: so are the projectors (`projector1`, `projector2`) |
 | LIB-009 | SHOULD | done |  |
 | LIB-010 | MUST | done |  |
 | LIB-011 | SHOULD | done |  |
@@ -311,6 +311,11 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | HLP-001 | SHOULD | done | C11.1a: the build, Help and shipping. C11.1b: search box, kit files, writing checks, coverage report. C11.2d: an em dash is a writing-check error. |
 | HLP-002 | SHOULD | done | Anchors reaching the browser: RELEASE part 2 (church PC's browser). |
 | HLP-003 | SHOULD | done |  |
+| PRJ-001 | SHOULD | done | C11.5a. The projectors themselves: RELEASE part 3. |
+| PRJ-002 | SHOULD | in progress | C11.5a: state and power in the connection, the state in Settings. The Home panel comes with C11.5b. |
+| PRJ-003 | SHOULD | in progress | C11.5a: the connection can blank. Black comes with C11.5b. |
+| PRJ-004 | SHOULD | in progress | C11.5a: the connection can blank. The button comes with C11.5b. |
+| PRJ-005 | MUST | in progress | C11.5a: the connection never holds up the app. The Output with a failing projector comes with C11.5b. |
 
 ## Acceptance scenarios (FRD section 25)
 

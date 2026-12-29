@@ -65,8 +65,9 @@ public sealed class Composition : IDisposable
     /// fake or nothing, never a real sound device.
     /// </param>
     /// <param name="editorAudio">The Show editors' own player (C4.2 decision 5), owned and disposed here; null turns their playback off.</param>
+    /// <param name="connectProjector">Connects to the projector on a port (C11.5 decision 1); null means no projectors: tests never open a real port.</param>
     public Composition(LocalDataPaths paths, string libraryFolder, IClock clock, IReadOnlyList<DisplayInfo> displays, FileLog log,
-        IAudioPlayer? audio = null, IAudioPlayer? editorAudio = null)
+        IAudioPlayer? audio = null, IAudioPlayer? editorAudio = null, Func<string, IProjector>? connectProjector = null)
     {
         this.log = log;
         this.paths = paths;
@@ -84,6 +85,7 @@ public sealed class Composition : IDisposable
         editorPlayer = editorAudio;
         if (editorAudio is not null)
             EditorAudio = new EditorAudio(editorAudio, dispatcher);
+        Projectors = new ProjectorControl(connectProjector, action => dispatcher.BeginInvoke(action));
         Drafts = new FileDraftStore(paths);
         outputDisplay = new LocalSettingsStore(paths).Load().OutputDisplay;
 
@@ -220,6 +222,9 @@ public sealed class Composition : IDisposable
 
     /// <summary>The Show editors' player, blocked while the service's audio plays (C4.2 decision 5); null when there is none.</summary>
     public EditorAudio? EditorAudio { get; }
+
+    /// <summary>The projectors set up on this computer (PRJ-001).</summary>
+    public ProjectorControl Projectors { get; }
 
     /// <summary>The Audio tab's waveforms, read only while no service is presenting (C5.2g decision 3).</summary>
     public EditorWaveforms Waveforms { get; }
@@ -507,6 +512,7 @@ public sealed class Composition : IDisposable
         waker.Dispose();
         CloseSession();
         WriteLastSession(new LastSession()); // a clean exit (SAFE-005)
+        Projectors.Dispose();
         poller?.Dispose();
         (audio as IDisposable)?.Dispose();
         (editorPlayer as IDisposable)?.Dispose();

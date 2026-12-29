@@ -1,7 +1,7 @@
 # Functional Requirements: ChurchSlides
 
-Version: 0.10 (draft)
-Date: 2026-12-15
+Version: 0.11 (draft)
+Date: 2026-12-29
 Changes: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
 
@@ -109,6 +109,7 @@ Use these names exactly.
 | Output | `Output` | The full-screen projector window. |
 | Preview | `Preview` | The operator's view of the current and next slides. |
 | Bible | `Bible` | An imported translation, from Zefania XML. |
+| Projector | `Projector` | A projector this computer controls over a serial port. It isn't the Output, which is the window. |
 
 **Code-name exceptions.** Four glossary terms collide with built-in .NET/WPF types, so their C# names differ. UI labels and all FRD wording stay as in the table above.
 
@@ -265,7 +266,7 @@ record Action(Trigger Trigger, TimeSpan Delay, List<Command> Commands);
 | LIB-005 | MUST | Saves are atomic. Write to a temp file with a distinct extension (for example `.saving`), then rename over the target. Files with the temp extension are ignored when loading. |
 | LIB-006 | MUST | Overwrite protection: when loading an object, record its file's last-write time and content hash. At save time, if the file on disk has changed since loading, don't overwrite it. Tell the user it was changed elsewhere and offer **Reload** (discarding local changes) or **Save as copy**. |
 | LIB-007 | MUST | The app watches the Library folder. When a file changes on disk and the matching object isn't being edited, the app reloads it and updates the Catalog and search index. |
-| LIB-008 | MUST | Machine-local data (search index, image caches, drafts, window positions, output display choice, Library path, remote token and App password) is stored outside the Library, in `%LOCALAPPDATA%\ChurchSlides\`. It is rebuildable or machine-specific, and MUST NOT be synced. |
+| LIB-008 | MUST | Machine-local data (search index, image caches, drafts, window positions, output display choice, projector names and ports, Library path, remote token and App password) is stored outside the Library, in `%LOCALAPPDATA%\ChurchSlides\`. It is rebuildable or machine-specific, and MUST NOT be synced. |
 | LIB-009 | SHOULD | Detect files that look like sync-tool conflict copies (for example names containing `(1)`, `conflict`, or a duplicate `Id` in two files). List them in a "Library problems" panel. Don't load them silently as separate objects. |
 | LIB-010 | MUST | If the Library folder is unavailable at startup, show a clear message and let the user choose another folder. Don't crash. |
 | LIB-011 | SHOULD | A media file that is referenced but missing renders as a neutral fallback (for example a solid dark background) and is flagged by the pre-service check. It must never crash or block the Output. |
@@ -685,6 +686,16 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | HLP-002 | SHOULD | F1 in any screen (FRD section 3, Screens) opens the guide's page for that screen, at the part for the tab in use where the screen has tabs. |
 | HLP-003 | SHOULD | If the guide's files are missing, Help and F1 show a short message naming the folder and the online copy, and nothing else happens. |
 
+### 15.8 Projectors (PRJ)
+
+| ID | Priority | Requirement |
+|---|---|---|
+| PRJ-001 | SHOULD | Up to two InFocus projectors can be controlled over serial (COM) ports chosen in Settings ▸ Projectors, for this computer only. With none chosen, nothing about them shows. |
+| PRJ-002 | SHOULD | The Home screen shows each projector's state and turns it on and off. Turning off takes two clicks. |
+| PRJ-003 | SHOULD | While Black is on (LIVE-010), the projectors are blanked too. The Output is black as well, so a projector that doesn't answer still shows black. |
+| PRJ-004 | SHOULD | Each projector can also be blanked by itself, presenting or not. |
+| PRJ-005 | MUST | A slow, missing or failing projector never delays or disturbs the Output, the operator controls or closing the app. |
+
 ---
 
 ## 16. Phone remote (REM)
@@ -874,3 +885,4 @@ Add an entry when a requirement is added, reworded, raised, withdrawn or kept of
 - **0.8 (2026-12-14):** LIVE-001, LIVE-002 and LIVE-018 reworded: the Output opens only while presenting, not from startup, and the no-second-display notice shows from startup (owner, 2026-12-14; F20).
 - **0.9 (2026-12-15):** TPL-023 reworded: a box is detached by **Detach** on its right-click menu, or by **Detach** in the question asked when a bound box is moved or resized (owner, 2026-12-14; C11.3 decision 16).
 - **0.10 (2026-12-29):** REM-012 to REM-014 added: another program, such as Sermon Prompter, can move the slides and show them, with an App password; PLT-009 and LIB-008 name it (owner, 2026-12-29; C11.4).
+- **0.11 (2026-12-29):** PRJ-001 to PRJ-005 added (section 15.8) with the glossary term Projector: power, state and blank for two InFocus projectors over serial ports; LIB-008 names their settings (owner, 2026-12-29; C11.5).

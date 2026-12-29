@@ -17,8 +17,9 @@ public class DependencyRuleTests
         ["Engine"] = ["Domain", "Storage", "Scripture"],
         ["Audio"] = ["Domain", "Engine"],
         ["Rendering"] = ["Domain", "Engine"],
+        ["Projectors"] = ["Domain", "Engine"],
         ["Remote"] = ["Domain", "Engine"],
-        ["App"] = ["Domain", "Storage", "Scripture", "Engine", "Audio", "Rendering", "Remote"],
+        ["App"] = ["Domain", "Storage", "Scripture", "Engine", "Audio", "Projectors", "Rendering", "Remote"],
     };
 
     // Projects that must stay free of any Windows/WPF dependency.

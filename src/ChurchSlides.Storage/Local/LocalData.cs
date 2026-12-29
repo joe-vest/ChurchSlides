@@ -58,8 +58,16 @@ public sealed record LocalSettings
     /// <summary>The Show Editor's Slide pane is open (C11.3 decision 9). Open by default; every Show Editor opens the way the last one was left.</summary>
     public bool SlidePaneOpen { get; init; } = true;
 
+    /// <summary>The two projectors this computer controls (PRJ-001, C11.5 decision 8). No port: not set up.</summary>
+    public ProjectorSettings Projector1 { get; init; } = new("Front");
+
+    public ProjectorSettings Projector2 { get; init; } = new("Rear");
+
     public const int DefaultRemotePort = 8088;
 }
+
+/// <summary>A projector's name and its serial port, such as COM7 (PRJ-001).</summary>
+public sealed record ProjectorSettings(string Name, string? Port = null);
 
 public interface ILocalSettingsStore
 {
@@ -92,6 +100,8 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
                 RemoteAppPassword = file.RemoteAppPassword,
                 RemoteNoteShown = file.RemoteNoteShown ?? false,
                 SlidePaneOpen = file.SlidePaneOpen ?? true,
+                Projector1 = Projector(file.Projector1, Defaults.Projector1),
+                Projector2 = Projector(file.Projector2, Defaults.Projector2),
             };
         }
         catch (JsonException)
@@ -113,9 +123,19 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
             RemoteAppPassword = settings.RemoteAppPassword,
             RemoteNoteShown = settings.RemoteNoteShown ? true : null,
             SlidePaneOpen = settings.SlidePaneOpen ? null : false,
+            Projector1 = Projector(settings.Projector1, Defaults.Projector1),
+            Projector2 = Projector(settings.Projector2, Defaults.Projector2),
         };
         return LocalFiles.Write(_writer, paths.SettingsFile, JsonSerializer.SerializeToUtf8Bytes(file, LocalJsonContext.Default.LocalSettingsFile));
     }
+
+    private static LocalSettings Defaults { get; } = new();
+
+    private static ProjectorSettings Projector(ProjectorFile? file, ProjectorSettings unset) =>
+        file is null ? unset : new(string.IsNullOrWhiteSpace(file.Name) ? unset.Name : file.Name, string.IsNullOrWhiteSpace(file.Port) ? null : file.Port);
+
+    private static ProjectorFile? Projector(ProjectorSettings settings, ProjectorSettings unset) =>
+        settings == unset ? null : new() { Name = settings.Name, Port = settings.Port };
 }
 
 internal sealed record LocalSettingsFile
@@ -141,6 +161,17 @@ internal sealed record LocalSettingsFile
 
     /// <summary>Optional, added in C11.4a; absent means no access for programs.</summary>
     public string? RemoteAppPassword { get; init; }
+
+    /// <summary>Optional, added in C11.5a; absent means no projector there.</summary>
+    public ProjectorFile? Projector1 { get; init; }
+
+    public ProjectorFile? Projector2 { get; init; }
+}
+
+internal sealed record ProjectorFile
+{
+    public string? Name { get; init; }
+    public string? Port { get; init; }
 }
 
 internal static class LocalFiles

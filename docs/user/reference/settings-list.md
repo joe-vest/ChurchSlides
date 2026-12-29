@@ -3,14 +3,14 @@ id: settings-list
 title: Every setting
 summary: Every setting, where to find it, what it does, and whether it applies to this computer or the whole Library.
 type: reference
-index: [settings, options, preferences, "Settings: list of", Canvas, "16:10", "16:9", "4:3", "aspect ratio", Logo, Transition, Cut, Crossfade, "CCLI license", "Copyright format", "Reset to default", "Default Template: Library", "Built-in plain", "Standard fonts", "Unused media", "Library folder", "Output display", "Phone remote: On", Port, "Regenerate token…", "App password", Version, "this computer: settings", "Library: settings shared", "settings: which computer"]
+index: [settings, options, preferences, "Settings: list of", Canvas, "16:10", "16:9", "4:3", "aspect ratio", Logo, Transition, Cut, Crossfade, "CCLI license", "Copyright format", "Reset to default", "Default Template: Library", "Built-in plain", "Standard fonts", "Unused media", "Library folder", "Output display", "Phone remote: On", Port, "Regenerate token…", "App password", Version, "Projectors: name and port", "this computer: settings", "Library: settings shared", "settings: which computer"]
 see-also: [settings, ccli-setup, change-library-folder, set-up-remote, fonts]
-covers: [SLD-001, LIVE-001, LIVE-030, REM-002, REM-012, LIB-008, CCLI-001, AUD-002]
+covers: [SLD-001, LIVE-001, LIVE-030, REM-002, REM-012, LIB-008, CCLI-001, AUD-002, PRJ-001]
 ---
 
 To open [Settings](../screens/settings.md), click **Settings** on Home. It opens at the **Library** tab.
 
-Settings has two kinds of setting. Those on the **Library**, **Variables**, **Timers** and **Bibles** tabs are kept in the Library, so every computer that uses it gets them. Those on the **This computer** tab are only for the computer you're at, so the church computer and a home computer can differ.
+Settings has two kinds of setting. Those on the **Library**, **Variables**, **Timers** and **Bibles** tabs are kept in the Library, so every computer that uses it gets them. Those on the **This computer** and **Projectors** tabs are only for the computer you're at, so the church computer and a home computer can differ.
 
 Click **Save** at the bottom to keep your changes. The **Bibles** tab is the one exception: **Import…** and **Edit…** are saved at once.
 
@@ -53,6 +53,16 @@ Only for this computer. These settings are kept outside the Library, so Google D
 | **Regenerate token…** | Makes a new access code, so every phone must scan the new QR code. ChurchSlides asks first. | | [Set up the phone remote](../remote/set-up-remote.md) |
 | **App password** | Lets another program on the network move the slides, while **Phone remote** is on. Any password works. | Empty: no program can | [Let another program move the slides](../remote/set-up-remote.md#let-another-program-move-the-slides) |
 | **Version** | Not a setting: the version of ChurchSlides on this computer | | [Install, update or remove ChurchSlides](../start/install.md) |
+
+## The Projectors tab
+
+Only for this computer, and kept outside the Library too. There's one box for each of two projectors.
+
+| Setting | What it does | It starts as | More |
+|---|---|---|---|
+| **Name** | What you call the projector | "Front" and "Rear" | [Set up the projectors](../present/control-projectors.md) |
+| **Port** | The serial port the projector is connected to. Both projectors can't have the same one. | "None" | [Find the port](../present/control-projectors.md#find-the-port) |
+| **Test** | Not a setting: shows the projector's state now, and blanks one that is on for 3 seconds | | [Set up the projectors](../present/control-projectors.md) |
 
 ## What isn't in Settings
 

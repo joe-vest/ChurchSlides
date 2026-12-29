@@ -48,6 +48,12 @@ internal sealed class SettingsHarness : IDisposable
     /// <summary>The phone remote: records what Save asked it to run (C8.1).</summary>
     public FakeRemoteSwitch Remote { get; } = new();
 
+    /// <summary>The projectors: records what Save asked for (C11.5a).</summary>
+    public FakeProjectorSwitch Projectors { get; } = new();
+
+    /// <summary>This computer's COM ports.</summary>
+    public List<string> SerialPorts { get; } = ["COM3", "COM7", "COM12"];
+
     /// <summary>Today is Sunday 6 December 2026.</summary>
     public FakeClock Clock { get; } = new() { Now = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.Zero) };
 
@@ -109,7 +115,7 @@ internal sealed class SettingsHarness : IDisposable
         created = new SettingsViewModel(
             operations, Loaded, Library.Layout, LocalStore, LibraryFolder, () => Displays, Moves.Add, () => Presenting, Prompts,
             new CcliReportViewModel(Library.UsageLogs, Clock, Prompts, Log.Add), bibles, Remote,
-            new InstalledFonts(InstalledFontNames));
+            new InstalledFonts(InstalledFontNames), Projectors, () => SerialPorts);
         created.RestartRequested += () => Restarts++;
         return created;
     }
@@ -199,6 +205,20 @@ internal sealed class FakeSettingsPrompts : ISettingsPrompts
     public List<string> Notes { get; } = [];
 
     public void ShowNote(string message) => Notes.Add(message);
+}
+
+/// <summary>Projectors that only record the settings they were given and the ports tested.</summary>
+internal sealed class FakeProjectorSwitch : IProjectorSwitch
+{
+    public List<LocalSettings> Applied { get; } = [];
+    public List<string> Tested { get; } = [];
+    public Dictionary<string, ProjectorStatus> Statuses { get; } = [];
+
+    public ProjectorStatus? StatusOf(string port) => Statuses.GetValueOrDefault(port);
+
+    public void Apply(LocalSettings settings) => Applied.Add(settings);
+
+    public void Test(string port) => Tested.Add(port);
 }
 
 /// <summary>A phone remote that only records the settings it was given and reports the status a test sets.</summary>

@@ -3,9 +3,9 @@ id: settings
 title: Settings
 summary: Change the settings for the Library and for this computer.
 type: screen
-index: [Settings, options, preferences, Canvas, Logo, Transition, Crossfade, CCLI license, Copyright format, Standard fonts, Variables tab, Timers tab, Bibles tab, This computer tab, Library folder, Output display, Phone remote, Port, Regenerate token…, App password, Version, "Used in: …", "Not used by any Show", "Starts only with a Start Timer Action", "Built-in plain", "Save the settings first", "not installed on this computer"]
+index: [Settings, options, preferences, Canvas, Logo, Transition, Crossfade, CCLI license, Copyright format, Standard fonts, Variables tab, Timers tab, Bibles tab, This computer tab, Projectors tab, Library folder, Output display, Phone remote, Port, Regenerate token…, App password, Version, "Used in: …", "Not used by any Show", "Starts only with a Start Timer Action", "Built-in plain", "Save the settings first", "not installed on this computer"]
 see-also: [settings-list, ccli-setup, timers, import-bible, set-up-remote]
-covers: [SLD-001, SLD-004, SLD-021d, LIVE-001, LIVE-012, LIVE-030, TMR-001, VAR-009, SCR-004, REM-002, REM-003, REM-012, CCLI-001, LIB-012]
+covers: [SLD-001, SLD-004, SLD-021d, LIVE-001, LIVE-012, LIVE-030, TMR-001, VAR-009, SCR-004, REM-002, REM-003, REM-012, CCLI-001, LIB-012, PRJ-001]
 ---
 
 ![Settings at the Library tab, with the sample Library's logo and CCLI license](../images/settings.png)
@@ -19,8 +19,9 @@ What people do most here:
 - [Create a Timer](../automation/timers.md)
 - [Import a Bible](../scripture/import-bible.md)
 - [Set up the phone remote](../remote/set-up-remote.md)
+- [Set up the projectors](../present/control-projectors.md)
 
-The first four tabs are "Shared by every computer that uses this Library". **This computer** is "Only for this computer". [Every setting](../reference/settings-list.md) has one row for each, with what it starts as.
+The first four tabs are "Shared by every computer that uses this Library". **This computer** and **Projectors** are "Only for this computer". [Every setting](../reference/settings-list.md) has one row for each, with what it starts as.
 
 ## Library
 
@@ -87,6 +88,16 @@ There's no button to remove a Bible. See [Where things are kept](../reference/fi
 | **Regenerate token…** | Makes a new access code. ChurchSlides asks first ("New code"), and every phone must scan the new QR code. | [Set up the phone remote](../remote/set-up-remote.md) |
 | **App password** | Lets another program, such as Sermon Prompter, move the slides while the phone remote is on. Empty, no program can. | [Let another program move the slides](../remote/set-up-remote.md#let-another-program-move-the-slides) |
 | **Version** | The version of ChurchSlides on this computer. | [Install, update or remove ChurchSlides](../start/install.md) |
+
+## Projectors
+
+One box for each of up to two InFocus projectors. The line at the bottom of a box shows the projector's state, such as "Off", "Warming up…" or "On". A projector with no port says "Not set up".
+
+| Control | What it does | More |
+|---|---|---|
+| **Name** | What you call the projector, such as "Front". | [Set up the projectors](../present/control-projectors.md) |
+| **Port** | The serial port the projector is connected to, or "None". | [Find the port](../present/control-projectors.md#find-the-port) |
+| **Test** | Asks the projector for its state. If it's on, it goes blank for 3 seconds. Gray until a port is chosen and saved. | [Set up the projectors](../present/control-projectors.md) |
 
 ## Save and close
 
