@@ -17,6 +17,7 @@ public sealed class RemoteHostTests : IAsyncDisposable
 {
     private const string Token = "secret-token_123";
     private readonly FakeCommands commands = new();
+    private readonly FakePictures pictures = new();
     private readonly List<RemoteHost> hosts = [];
 
     /// <summary>Tests choose the caller's address with this header; without it they come from 192.168.1.50.</summary>
@@ -24,7 +25,7 @@ public sealed class RemoteHostTests : IAsyncDisposable
 
     private async Task<(RemoteHost Host, HttpClient Client)> Start(string token = Token, string? password = null)
     {
-        var host = new RemoteHost(commands, token, password, 0, web => web.UseTestServer().ConfigureServices(s => s.AddSingleton<IStartupFilter, TestAddress>()));
+        var host = new RemoteHost(commands, pictures, token, password, 0, web => web.UseTestServer().ConfigureServices(s => s.AddSingleton<IStartupFilter, TestAddress>()));
         hosts.Add(host);
         Assert.True(await host.StartAsync());
         var server = (TestServer)host.Services!.GetRequiredService<IServer>();
@@ -524,6 +525,90 @@ public sealed class RemoteHostTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.InternalServerError, (await answer.WaitAsync(TimeSpan.FromSeconds(5))).StatusCode);
     }
 
+    // ---- REM-014: the pictures (C11.4 decisions 14 to 19) ----
+
+    private static readonly Guid Item = Guid.NewGuid();
+    private static readonly Guid SlideId = Guid.NewGuid();
+
+    [Theory]
+    [InlineData("small", false)]
+    [InlineData("medium", true)]
+    public async Task REM_014_a_picture_is_a_jpeg_with_an_etag_and_304_when_unchanged(string size, bool medium)
+    {
+        var (_, client) = await Start(password: Password);
+        WithPassword(client);
+        var path = $"/api/app/slides/{Item}/{SlideId}/{size}.jpg";
+
+        var response = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/jpeg", response.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(pictures.Jpeg, await response.Content.ReadAsByteArrayAsync());
+        Assert.Equal((Item, SlideId, medium), Assert.Single(pictures.Asked));
+
+        client.DefaultRequestHeaders.IfNoneMatch.Add(response.Headers.ETag!);
+        var same = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.NotModified, same.StatusCode);
+        Assert.Equal(response.Headers.ETag, same.Headers.ETag);
+        Assert.Empty(await same.Content.ReadAsByteArrayAsync());
+
+        pictures.Jpeg = [4, 5];
+        var changed = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        Assert.NotEqual(response.Headers.ETag, changed.Headers.ETag);
+    }
+
+    [Fact]
+    public async Task REM_014_an_unknown_slide_or_size_is_404()
+    {
+        var (_, client) = await Start(password: Password);
+        WithPassword(client);
+
+        foreach (var path in new[]
+        {
+            $"{Item}/{SlideId}/large.jpg", $"{Item}/{SlideId}/small.png", $"{Item}/{SlideId}/small.jpg/", $"{Item}/{SlideId}", $"{Item}/x/small.jpg", $"x/{SlideId}/small.jpg", "",
+        })
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/app/slides/" + path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.SendAsync(AppPost($"/api/app/slides/{Item}/{SlideId}/small.jpg"))).StatusCode);
+        Assert.Empty(pictures.Asked);
+
+        pictures.Jpeg = null; // no such slide in the Service
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/app/slides/{Item}/{SlideId}/small.jpg")).StatusCode);
+    }
+
+    [Fact]
+    public async Task REM_014_SAFE_006_a_failed_picture_is_500_and_the_host_goes_on()
+    {
+        var (_, client) = await Start(password: Password);
+        WithPassword(client);
+        pictures.Fails = true;
+
+        Assert.Equal(HttpStatusCode.InternalServerError, (await client.GetAsync($"/api/app/slides/{Item}/{SlideId}/small.jpg")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/app/state")).StatusCode);
+    }
+
+    [Fact]
+    public async Task REM_014_REM_012_pictures_need_the_password()
+    {
+        var (_, client) = await Start(password: Password);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync($"/api/app/slides/{Item}/{SlideId}/small.jpg")).StatusCode);
+        Assert.Empty(pictures.Asked);
+    }
+
+    [Fact]
+    public async Task REM_014_stopping_the_host_ends_a_waiting_picture()
+    {
+        var (host, client) = await Start(password: Password);
+        WithPassword(client);
+        pictures.Waits = true;
+        var answer = client.GetAsync($"/api/app/slides/{Item}/{SlideId}/small.jpg");
+        await WaitUntil(() => Task.FromResult(pictures.Asked.Count == 1));
+
+        await host.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, (await answer.WaitAsync(TimeSpan.FromSeconds(5))).StatusCode);
+    }
+
     [Fact]
     public async Task REM_009_no_other_app_paths()
     {
@@ -575,7 +660,7 @@ public sealed class RemoteHostTests : IAsyncDisposable
         blocker.Server.DualMode = true;
         blocker.Start();
         var port = ((IPEndPoint)blocker.LocalEndpoint).Port;
-        await using var host = new RemoteHost(commands, Token, null, port);
+        await using var host = new RemoteHost(commands, pictures, Token, null, port);
 
         Assert.False(await host.StartAsync());
     }
@@ -633,5 +718,21 @@ public sealed class RemoteHostTests : IAsyncDisposable
         public Task Settled() => Settling();
         public void SetScreen(ScreenState screen) => Calls.Add($"Screen {screen}");
         public void GoToSlide(Id<ServiceItem> item, Id<Slide> slide) => Calls.Add($"GoTo {item} {slide}");
+    }
+
+    private sealed class FakePictures : IRemotePictures
+    {
+        public List<(Guid Item, Guid Slide, bool Medium)> Asked { get; } = [];
+        public byte[]? Jpeg { get; set; } = [1, 2, 3];
+        public bool Fails { get; set; }
+        public bool Waits { get; set; }
+
+        public Task<byte[]?> GetAsync(Id<ServiceItem> item, Id<Slide> slide, bool medium, CancellationToken cancel)
+        {
+            Asked.Add((item.Value, slide.Value, medium));
+            return Fails ? throw new InvalidOperationException("picture fault")
+                : Waits ? new TaskCompletionSource<byte[]?>().Task // the UI thread is busy closing the app
+                : Task.FromResult(Jpeg);
+        }
     }
 }

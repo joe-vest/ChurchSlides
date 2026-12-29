@@ -33,6 +33,7 @@ public sealed class Composition : IDisposable
 {
     private const long ImageCacheBytes = 48L << 20;
     private const long ThumbnailBytes = 16L << 20;
+    private const long PictureBytes = 4L << 20;
 
     /// <summary>About 2,500 songs of waveform peaks on disk (C5.2g decision 4).</summary>
     private const long WaveformCacheBytes = 5L << 20;
@@ -107,6 +108,7 @@ public sealed class Composition : IDisposable
         Frames = new FrameCounter { RefreshHz = Placement.Display.RefreshHz };
         aspect = Loaded.Settings.Canvas;
         Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
+        Pictures = new SlidePictures(RenderThread, Images, Thumbnails, aspect, PictureBytes);
 
         var window = NewWindow();
         OutputStage = new OutputStage(window, residentNext: true, Frames); // C9.2b: the resident next slide stays
@@ -197,6 +199,7 @@ public sealed class Composition : IDisposable
     public RenderThread RenderThread { get; }
     public ImageCache Images { get; }
     public Thumbnails Thumbnails { get; private set; }
+    public SlidePictures Pictures { get; private set; }
     public FrameCounter Frames { get; }
     public OutputStage OutputStage { get; }
     public OutputStage CurrentPreview { get; }
@@ -384,6 +387,10 @@ public sealed class Composition : IDisposable
     /// <summary>A slide's resolved model in the open Service, for its thumbnail. Null when the slide isn't there.</summary>
     public RenderModel? ModelFor(SlideRef slide) => Session is { } session ? models.For(session.State, slide) : null;
 
+    /// <summary>A slide's JPEG for a program (REM-014), or null when the slide isn't in the open Service. Call on the UI thread; it never waits for it.</summary>
+    public async Task<byte[]?> PictureAsync(SlideRef slide, bool medium, CancellationToken cancel) =>
+        ModelFor(slide) is { } model ? await Pictures.GetAsync(model, medium, cancel).ConfigureAwait(false) : null;
+
     /// <summary>
     /// What the pre-service check reads for the open Service (C6.2 decision 1): overflow measured by
     /// <see cref="TextLayout"/> at 1080 lines (SLD-028), media looked up in the Library folder (LIB-011), the monitor's
@@ -469,6 +476,7 @@ public sealed class Composition : IDisposable
         }
         aspect = Loaded.Settings.Canvas;
         Thumbnails = new Thumbnails(RenderThread, Images, aspect, ThumbnailBytes);
+        Pictures = new SlidePictures(RenderThread, Images, Thumbnails, aspect, PictureBytes);
         ReplaceWindow();
     }
 

@@ -70,6 +70,28 @@ internal sealed class RemoteCommands(Func<ICommandApi?> session, Action<Action> 
 }
 
 /// <summary>
+/// A program's picture of a slide (REM-014): <paramref name="picture"/> starts on the UI thread, where the slides are looked
+/// up, and draws on the render thread. A failure is logged here and answered as a 500 (C11.4 decision 19).
+/// </summary>
+internal sealed class RemotePictures(Func<SlideRef, bool, CancellationToken, Task<byte[]?>> picture, Action<Action> post, Action<string, Exception> logError) : IRemotePictures
+{
+    public async Task<byte[]?> GetAsync(Id<ServiceItem> item, Id<Slide> slide, bool medium, CancellationToken cancel)
+    {
+        var started = new TaskCompletionSource<Task<byte[]?>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        post(() => started.SetResult(picture(new SlideRef(item, slide), medium, cancel)));
+        try
+        {
+            return await (await started.Task.ConfigureAwait(false)).ConfigureAwait(false);
+        }
+        catch (Exception e) when (!cancel.IsCancellationRequested)
+        {
+            logError("Slide picture failed", e);
+            throw;
+        }
+    }
+}
+
+/// <summary>
 /// The Slides screen's outline (C8.1 decision 12), built again only when the Service or its sequence changes, or the
 /// Library does: a slide change keeps both, so Next doesn't rebuild every card's text. Each build has a new revision, which
 /// tells programs to get slides and pictures again (C11.4 decision 13); its first part differs in every run of the app.
@@ -220,7 +242,8 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
     private async Task<bool> StartHost(int port, string token, string? appPassword)
     {
         var commands = new RemoteCommands(() => composition.Session, action => dispatcher.BeginInvoke(action));
-        var started = new RemoteHost(commands, token, appPassword, port);
+        var pictures = new RemotePictures(composition.PictureAsync, action => dispatcher.BeginInvoke(DispatcherPriority.Background, action), log.Error); // behind the operator's input
+        var started = new RemoteHost(commands, pictures, token, appPassword, port);
         if (!await started.StartAsync())
             return false;
         host = started;

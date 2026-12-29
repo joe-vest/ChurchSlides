@@ -24,16 +24,22 @@ public sealed class Thumbnails(RenderThread thread, ImageCache images, CanvasAsp
         if (cache.TryGet(model, out var thumbnail))
             return thumbnail;
 
-        var size = Placement.CanvasSize(Bounds, aspect);
+        thumbnail = await RenderAsync(thread, images, model, Bounds, aspect).ConfigureAwait(false);
+        cache.Add(model, thumbnail);
+        return thumbnail;
+    }
+
+    /// <summary>One frozen picture of a slide, as large as fits <paramref name="bounds"/> at the canvas aspect.</summary>
+    internal static async Task<BitmapSource> RenderAsync(RenderThread thread, ImageCache images, RenderModel model, PixelSize bounds, CanvasAspect aspect)
+    {
+        var size = Placement.CanvasSize(bounds, aspect);
         var slide = await PreRenderWindow.RenderAsync(thread, images, model, size, aspect).ConfigureAwait(false);
-        thumbnail = await thread.InvokeAsync(() =>
+        return await thread.InvokeAsync(() =>
         {
             var bitmap = new RenderTargetBitmap(size.Width, size.Height, 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(SlideVisual.Create(slide, size));
             bitmap.Freeze();
             return (BitmapSource)bitmap;
         }).ConfigureAwait(false);
-        cache.Add(model, thumbnail);
-        return thumbnail;
     }
 }

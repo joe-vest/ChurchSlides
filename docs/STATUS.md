@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-29 (C11.4a done: a program with the App password can read and move the slides; F27 done: the Show Editor leak test allows four closed editors, held by a UI Automation client and not a leak; F26 done: the Audio tab's empty waveform area says "Audio file missing"; F25 done: the Audio tab picture retaken; W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
+Last updated: 2026-12-29 (C11.4 done: a program with the App password can read and move the slides and get their pictures, so Sermon Prompter can be started from `docs/APP-API.md`; F27 done: the Show Editor leak test allows four closed editors, held by a UI Automation client and not a leak; F26 done: the Audio tab's empty waveform area says "Audio file missing"; F25 done: the Audio tab picture retaken; W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
 
 ## In progress
 
@@ -11,7 +11,6 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
-| App access: Sermon Prompter moves the slides and shows them (REM-012 to REM-014) | `docs/plans/C11.4.md`, `docs/APP-API.md` | C11.4a done 2026-12-29 (App password, state, slide list, Next and Previous): Sermon Prompter can be started from `docs/APP-API.md`; next: C11.4b (pictures, REM-014) |
 
 ## Owner checks
 

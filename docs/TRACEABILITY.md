@@ -4,7 +4,7 @@ Every FRD requirement with its status at the current release. Tests carry the ID
 
 Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused). When a change adds or alters a requirement, add or update its row in the same commit.
 
-At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added, to be built in C11.4b.
+At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added (C11.4b), done.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -243,7 +243,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | REM-011 | SHOULD | done |  |
 | REM-012 | SHOULD | done | C11.4a. `docs/APP-API.md` |
 | REM-013 | SHOULD | done | C11.4a. `docs/APP-API.md` |
-| REM-014 | SHOULD | not built | Next: C11.4b |
+| REM-014 | SHOULD | done | C11.4b. `docs/APP-API.md` |
 | SCR-001 | MUST | done |  |
 | SCR-002 | MUST | done |  |
 | SCR-003 | MUST | done |  |

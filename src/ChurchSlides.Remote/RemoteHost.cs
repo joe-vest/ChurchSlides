@@ -41,17 +41,17 @@ public sealed class RemoteHost : IAsyncDisposable
     private WebApplication? app;
 
     /// <param name="appPassword">Null or empty: programs have no access (REM-012).</param>
-    public RemoteHost(IRemoteCommands commands, string token, string? appPassword, int port)
-        : this(commands, token, appPassword, port, null)
+    public RemoteHost(IRemoteCommands commands, IRemotePictures pictures, string token, string? appPassword, int port)
+        : this(commands, pictures, token, appPassword, port, null)
     {
     }
 
     /// <param name="configure">Tests put a TestServer in place of Kestrel here.</param>
-    internal RemoteHost(IRemoteCommands commands, string token, string? appPassword, int port, Action<IWebHostBuilder>? configure)
+    internal RemoteHost(IRemoteCommands commands, IRemotePictures pictures, string token, string? appPassword, int port, Action<IWebHostBuilder>? configure)
     {
         this.commands = commands;
         this.token = token;
-        appApi = string.IsNullOrEmpty(appPassword) ? null : new AppApi(commands, appPassword);
+        appApi = string.IsNullOrEmpty(appPassword) ? null : new AppApi(commands, pictures, appPassword);
         this.port = port;
         this.configure = configure;
     }

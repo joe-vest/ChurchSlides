@@ -2,7 +2,7 @@
 
 For programs on the church network that move the slides and show where the service is, such as Sermon Prompter.
 
-**Status: built (C11.4a), except the pictures**, which come with C11.4b (`docs/plans/C11.4.md`); until then their paths answer 404. This file is corrected if the build differs.
+**Status: built** (C11.4, `docs/plans/C11.4.md`).
 
 ## Connecting
 
@@ -24,8 +24,8 @@ client.DefaultRequestHeaders.Authorization =
 | `POST /api/app/next` | 200, the state after the move. No body needed |
 | `POST /api/app/previous` | 200, the state after the move. No body needed |
 | `GET /api/app/slides` | 200, every slide in the Service |
-| `GET /api/app/slides/{item}/{slide}/small.jpg` | 200, JPEG that fits 160×100 (part b) |
-| `GET /api/app/slides/{item}/{slide}/medium.jpg` | 200, JPEG that fits 320×200 (part b) |
+| `GET /api/app/slides/{item}/{slide}/small.jpg` | 200, JPEG that fits 160×100 |
+| `GET /api/app/slides/{item}/{slide}/medium.jpg` | 200, JPEG that fits 320×200 |
 
 Errors: 401 wrong or missing password, or none is set in ChurchSlides. 403 not a local address. 404 unknown path or slide. 500 something failed in ChurchSlides, which goes on running.
 
@@ -80,7 +80,7 @@ Fields without a value are left out. Ignore fields you don't know.
 2. **Never send a move twice.** If a Next or Previous fails or times out, it may still have happened: get the state and show it. Switch off automatic retries; in .NET, `PooledConnectionLifetime = TimeSpan.Zero`, as `FreeShowRemote` does.
 3. **Show the state a move returns** at once, without a second request. If `current` has the same `item` and `slide` as before, it didn't move: usually the end of the Service, or not presenting.
 4. **Warn before leaving the sermon.** When `next.item` differs from `current.item`, Next goes to another Show and stops any audio. The same holds for `previous`.
-5. **Pictures:** when `revision` changes, get the list again, and ask for the pictures again with `If-None-Match` and the `ETag` you were given; 304 means yours is still right. Fetch at most two at a time. They show the slide even while the screen is black.
+5. **Pictures:** when `revision` changes, get the list again, and ask for the pictures again with `If-None-Match` and the `ETag` you were given; 304 means yours is still right. Fetch at most two at a time. They show the slide even while the screen is black. A countdown's digits aren't drawn.
 6. ChurchSlides may be closed, restarted or not presenting. Keep asking, and show it as a state, not an error.
 
 ## In Sermon Prompter

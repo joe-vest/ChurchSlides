@@ -554,6 +554,27 @@ public sealed class CompositionTests : IDisposable
     });
 
     [Fact]
+    public void REM_014_a_slide_of_the_open_service_has_a_picture_at_the_canvas_aspect_and_an_unknown_one_has_none() => OnUiThread(() =>
+    {
+        using var composition = Build(new FakeClock());
+        var slide = composition.Session!.State.Sequence.All[0];
+        byte[]? Picture(SlideRef of)
+        {
+            var picture = composition.PictureAsync(of, medium: true, default);
+            Dispatching.Until(() => picture.IsCompleted);
+            return picture.Result;
+        }
+
+        var before = Picture(slide);
+        SaveSettings(composition, s => s with { Canvas = CanvasAspect.Ratio4x3 });
+
+        Assert.NotNull(before);
+        var after = System.Windows.Media.Imaging.BitmapFrame.Create(new MemoryStream(Picture(slide)!));
+        Assert.Equal((267, 200), (after.PixelWidth, after.PixelHeight));
+        Assert.Null(Picture(slide with { SlideId = Id<Slide>.New() }));
+    });
+
+    [Fact]
     public void LIVE_012_a_saved_logo_reaches_the_output_logo_layer() => OnUiThread(() =>
     {
         using var composition = Build(new FakeClock());

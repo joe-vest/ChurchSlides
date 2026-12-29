@@ -5,7 +5,7 @@ summary: Turn on the phone remote, allow it through the Windows firewall and con
 type: task
 index: ["phone remote: setting up", "phone remote: connecting a phone", "phone remote: turning off", "phone remote: locking a phone out", QR code, phone, tablet, "📱 Remote", Port, "Regenerate token…", "token: of the phone remote", access code, "firewall: allowing ChurchSlides", private network, Wi-Fi, "Scan with each phone once.", App password, "Sermon Prompter", "program: moving the slides from another"]
 see-also: [use-remote, remote-wont-connect, settings]
-covers: [REM-001, REM-002, REM-003, REM-004, REM-010, REM-012, REM-013]
+covers: [REM-001, REM-002, REM-003, REM-004, REM-010, REM-012, REM-013, REM-014]
 ---
 
 A phone or tablet on the church Wi-Fi can move the slides. You set this up once on the computer, and scan a QR code once with each phone. The phone needs no app.

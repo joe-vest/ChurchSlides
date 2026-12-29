@@ -1,5 +1,6 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Navigation;
 using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
 using ChurchSlides.Storage.Local;
@@ -95,6 +96,49 @@ public class RemoteControlTests
 
         Assert.Equal(seen.Count, seen.Distinct().Count());
         Assert.Empty(outline.Of(null).Outline.Items);
+    }
+
+    // ---- C11.4b: pictures (REM-014) ----
+
+    [Fact]
+    public async Task REM_014_a_picture_is_looked_up_on_the_UI_thread()
+    {
+        var posted = new List<Action>();
+        var asked = new List<(SlideRef, bool)>();
+        var pictures = new RemotePictures((slide, medium, _) =>
+        {
+            asked.Add((slide, medium));
+            return Task.FromResult<byte[]?>([1]);
+        }, posted.Add, (_, e) => throw e);
+        var slide = new SlideRef(Id<ServiceItem>.New(), Id<Slide>.New());
+
+        var picture = pictures.GetAsync(slide.ItemId, slide.SlideId, true, default);
+        Assert.Empty(asked);
+        Assert.Single(posted)();
+
+        Assert.Equal([1], await picture);
+        Assert.Equal([(slide, true)], asked);
+    }
+
+    [Fact]
+    public async Task REM_014_a_failed_picture_is_logged_and_one_given_up_is_not()
+    {
+        var logged = new List<Exception>();
+        var fault = new InvalidOperationException("render fault");
+        var failing = new RemotePictures((_, _, _) => Task.FromException<byte[]?>(fault), a => a(), (_, e) => logged.Add(e));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => failing.GetAsync(default, default, false, default));
+        Assert.Equal([fault], logged);
+
+        using var left = new CancellationTokenSource();
+        var waiting = new RemotePictures(async (_, _, cancel) =>
+        {
+            await Task.Delay(Timeout.Infinite, cancel);
+            return null;
+        }, a => a(), (_, e) => logged.Add(e)).GetAsync(default, default, false, left.Token);
+        await left.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => waiting);
+        Assert.Single(logged);
     }
 
     private static Service Service(string name) => new()
