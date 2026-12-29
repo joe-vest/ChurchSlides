@@ -2,7 +2,7 @@
 
 For programs on the church network that move the slides and show where the service is, such as Sermon Prompter.
 
-**Status: built** (C11.4, `docs/plans/C11.4.md`).
+**Status: built** (C11.4, `docs/archive/plans/C11.4.md`).
 
 ## Connecting
 

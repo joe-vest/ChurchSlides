@@ -5,7 +5,7 @@ Date: 2026-12-10
 Input: `docs/FRD.md` (FRD v0.5)
 Status: Decisions in §14 and §15 confirmed by the product owner on 2026-11-23. v0.2 adds the decisions from the document review of the same day (D-10 to D-13, and changes in §4.1, §5, §6, §7, §12 and §16). v0.3 applies the spike results from the church PC (G0, `docs/archive/SPIKE-RESULTS.md`): §2, §4.1, §6.4, §6.5, §7.2, §7.4, §8.4, §12, §16, §17. v0.4 brings the document in line with the code as built through C9.6 and C10.9 (release 1.1.0): names, schema versions, local files, startup, and decisions taken in the chunk plans; it adds the as-built areas the earlier versions didn't cover (§12) and a testing section (§13), and moves the spike plan, build order and question discussion to `docs/archive/ARCHITECTURE-history.md`.
 
-Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved). Chunk IDs (for example C10.4) name a chunk plan: up to C10.9 in `docs/archive/plans/`, from C11.1 in `docs/plans/` (`docs/DEVELOPMENT-PLAN.md`). The plans hold the detail this document leaves out.
+Requirement IDs (for example `AUD-017`) refer to the FRD. `ChurchSlides` is the product name (Q-010, resolved). Chunk IDs (for example C10.4) name a chunk plan: up to C11.4 in `docs/archive/plans/`, later ones in `docs/plans/` (`docs/DEVELOPMENT-PLAN.md`). The plans hold the detail this document leaves out.
 
 **Wording.** This document describes code, so it says *item* for a `ServiceItem` (FRD glossary: Service Item). The UI never says "item": it says Show (or Placeholder), and the item-level buttons are ◀◀ and ▶▶ (FRD section 3, "UI wording"; C5.2d).
 
@@ -555,4 +555,4 @@ Status as of release 1.1.0 (2026-12-10). The owner decided to release before the
 
 ## 17. Next steps
 
-Every chunk to C10.9 is done (release 1.1.0). What's left is outside the code: the church check (`docs/checklists/RELEASE.md` part 3) and the user guide. `docs/STATUS.md` is the list. Revise this document when a post-release fix changes the design.
+Every chunk to C11.4 is done (release 1.2.0). What's left is outside the code: the church check (`docs/checklists/RELEASE.md` part 3) and the user guide. `docs/STATUS.md` is the list. Revise this document when a post-release fix changes the design.

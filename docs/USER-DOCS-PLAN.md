@@ -3,7 +3,7 @@
 Version: 0.3 (automatic batch runs added, 2026-12-10)
 Audience: the product owner (decisions, review) and Claude Code (writing the docs, building C11.1)
 
-This plan says what the user documentation is: who it serves, how it's organized, the full list of topics, how topics are written, how readers find things (contents, index, cross-references, F1), how it's built and shipped, and the order of writing. It is not the docs themselves. C11.1 (the Help button and the docs build) gets its own plan in `docs/plans/C11.1.md`, written from sections 6, 7 and 9 of this one.
+This plan says what the user documentation is: who it serves, how it's organized, the full list of topics, how topics are written, how readers find things (contents, index, cross-references, F1), how it's built and shipped, and the order of writing. It is not the docs themselves. C11.1 (the Help button and the docs build) gets its own plan in `docs/archive/plans/C11.1.md`, written from sections 6, 7 and 9 of this one.
 
 ---
 
