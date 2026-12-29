@@ -1,6 +1,8 @@
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
+using ChurchSlides.Domain.Time;
 using ChurchSlides.Engine;
+using ChurchSlides.Storage.Local;
 
 namespace ChurchSlides.App.Tests;
 
@@ -41,6 +43,82 @@ public class RemoteControlTests
         posted.ForEach(a => a());
         Assert.Equal([$"GoToSlide {item} {slide} Operator"], session.Calls);
     }
+
+    // ---- C11.4a: programs (REM-012, REM-013) ----
+
+    [Fact]
+    public void REM_013_settled_completes_after_the_commands_before_it()
+    {
+        var session = new RecordingCommands();
+        var posted = new List<Action>();
+        var commands = new RemoteCommands(() => session, posted.Add);
+
+        commands.Next();
+        var settled = commands.Settled();
+        posted[0]();
+        Assert.False(settled.IsCompleted);
+
+        posted[1]();
+        Assert.True(settled.IsCompletedSuccessfully);
+        Assert.Equal(["Next Operator"], session.Calls);
+    }
+
+    [Fact]
+    public void REM_012_a_changed_app_password_restarts_the_server()
+    {
+        var on = new LocalSettings { RemoteEnabled = true, RemoteToken = "token" };
+
+        Assert.NotEqual(RemoteControl.Wanted(on), RemoteControl.Wanted(on with { RemoteAppPassword = "a" }));
+        Assert.NotEqual(RemoteControl.Wanted(on with { RemoteAppPassword = "b" }), RemoteControl.Wanted(on with { RemoteAppPassword = "a" }));
+        Assert.Null(RemoteControl.Wanted(on with { RemoteEnabled = false, RemoteAppPassword = "a" })); // only while the phone remote is on
+    }
+
+    [Fact]
+    public void REM_013_revision_changes_with_the_Service_and_the_Library_and_not_with_Next()
+    {
+        var service = Service("Sunday");
+        var session = new PresentationSession(service, _ => null, () => [], e => throw e, new SystemClock());
+        session.StartPresenting(ServiceMode.Rehearse, CommandOrigin.Operator);
+        var outline = new RemoteOutlineCache(_ => null);
+        var seen = new List<string> { outline.Of(session.State).Revision };
+
+        session.Next(CommandOrigin.Operator);
+        Assert.Equal("S2", session.State.Service.Items.OfType<ShowCopyItem>().Single().LocalShow.Slides.Single(s => s.Id == session.State.Current!.Value.SlideId).Label);
+        Assert.Equal(seen[0], outline.Of(session.State).Revision);
+
+        session.Refresh(service with { Name = "Changed" });
+        seen.Add(outline.Of(session.State).Revision);
+        outline.Clear(); // the Library changed
+        seen.Add(outline.Of(session.State).Revision);
+        seen.Add(outline.Of(null).Revision); // no Service open
+        seen.Add(new RemoteOutlineCache(_ => null).Of(session.State).Revision); // the app restarted
+
+        Assert.Equal(seen.Count, seen.Distinct().Count());
+        Assert.Empty(outline.Of(null).Outline.Items);
+    }
+
+    private static Service Service(string name) => new()
+    {
+        Id = Id<Service>.New(),
+        Name = name,
+        Date = new DateOnly(2026, 12, 6),
+        Items =
+        [
+            new ShowCopyItem
+            {
+                Id = Id<ServiceItem>.New(),
+                LocalShow = new Show
+                {
+                    Id = Id<Show>.New(),
+                    Title = "Song",
+                    Kind = ShowKind.Song,
+                    CategoryId = Id<Category>.New(),
+                    CopyrightPlacement = CopyrightPlacement.None,
+                    Slides = [new Slide { Id = Id<Slide>.New(), Label = "S1" }, new Slide { Id = Id<Slide>.New(), Label = "S2" }],
+                },
+            },
+        ],
+    };
 
     private sealed class RecordingCommands : ICommandApi
     {

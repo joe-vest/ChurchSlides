@@ -579,6 +579,39 @@ public class PresentationSessionTests
         Assert.Null(new Rig(Standard()).State.NextSlide); // not presenting
     }
 
+    // ---- LIVE-005: where Previous goes, known beforehand (C11.4 decision 8) -----------------------
+
+    [Fact]
+    public void LIVE_005_previous_slide_follows_skips_and_items_and_is_null_at_the_start()
+    {
+        var rig = Presenting(3, 5);
+        Assert.Equal(R(1, 4), rig.State.PreviousSlide); // the Placeholder between them has nothing to show
+
+        rig.Session.Previous(Operator);
+        Assert.Equal(R(1, 2), rig.State.PreviousSlide); // 3 is Skipped
+
+        rig.Session.Previous(Operator);
+        rig.Session.Previous(Operator);
+        Assert.Equal(R(1, 1), rig.State.Current);
+        Assert.Null(rig.State.PreviousSlide);
+
+        rig.Session.StopPresenting(Operator);
+        Assert.Null(rig.State.PreviousSlide);
+        Assert.Null(new Rig(Standard()).State.PreviousSlide);
+    }
+
+    [Fact]
+    public void LIVE_005_LIVE_041_previous_slide_of_a_removed_current_slide_is_its_old_neighbour()
+    {
+        var rig = Presenting(3, 5);
+
+        rig.Session.Refresh(Of(Ref(1, SongA, 3), Copy(5, ShowWith(4, 8, 9))));
+
+        Assert.True(rig.State.CurrentRemoved);
+        Assert.Equal(R(1, 4), rig.State.PreviousSlide);
+        Assert.Equal(R(5, 8), rig.State.NextSlide);
+    }
+
     // ---- Position ("item 4 of 9", "slide 2 of 6") ------------------------------------------------
 
     [Fact]

@@ -3,9 +3,9 @@ id: settings-list
 title: Every setting
 summary: Every setting, where to find it, what it does, and whether it applies to this computer or the whole Library.
 type: reference
-index: [settings, options, preferences, "Settings: list of", Canvas, "16:10", "16:9", "4:3", "aspect ratio", Logo, Transition, Cut, Crossfade, "CCLI license", "Copyright format", "Reset to default", "Default Template: Library", "Built-in plain", "Standard fonts", "Unused media", "Library folder", "Output display", "Phone remote: On", Port, "Regenerate token…", Version, "this computer: settings", "Library: settings shared", "settings: which computer"]
+index: [settings, options, preferences, "Settings: list of", Canvas, "16:10", "16:9", "4:3", "aspect ratio", Logo, Transition, Cut, Crossfade, "CCLI license", "Copyright format", "Reset to default", "Default Template: Library", "Built-in plain", "Standard fonts", "Unused media", "Library folder", "Output display", "Phone remote: On", Port, "Regenerate token…", "App password", Version, "this computer: settings", "Library: settings shared", "settings: which computer"]
 see-also: [settings, ccli-setup, change-library-folder, set-up-remote, fonts]
-covers: [SLD-001, LIVE-001, LIVE-030, REM-002, LIB-008, CCLI-001, AUD-002]
+covers: [SLD-001, LIVE-001, LIVE-030, REM-002, REM-012, LIB-008, CCLI-001, AUD-002]
 ---
 
 To open [Settings](../screens/settings.md), click **Settings** on Home. It opens at the **Library** tab.
@@ -51,6 +51,7 @@ Only for this computer. These settings are kept outside the Library, so Google D
 | **Phone remote** | **On** lets phones on the same network move the slides | Off | [Set up the phone remote](../remote/set-up-remote.md) |
 | **Port** | The number in the remote's web address, from 1024 to 65535. Change it only if another program uses it. | 8088 | [The phone remote won't connect](../troubleshooting/remote-wont-connect.md) |
 | **Regenerate token…** | Makes a new access code, so every phone must scan the new QR code. ChurchSlides asks first. | | [Set up the phone remote](../remote/set-up-remote.md) |
+| **App password** | Lets another program on the network move the slides, while **Phone remote** is on. Any password works. | Empty: no program can | [Let another program move the slides](../remote/set-up-remote.md#let-another-program-move-the-slides) |
 | **Version** | Not a setting: the version of ChurchSlides on this computer | | [Install, update or remove ChurchSlides](../start/install.md) |
 
 ## What isn't in Settings

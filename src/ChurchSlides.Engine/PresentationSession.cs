@@ -117,9 +117,7 @@ public sealed class PresentationSession : ICommandApi, IActionHost
 
     public void Next(CommandOrigin origin) => Run(origin, () => MoveTo(State.NextSlide, origin));
 
-    public void Previous(CommandOrigin origin) => Run(origin, () => MoveTo(
-        State.Current is { } c ? Step(Sequence, c, -1) : null,
-        origin));
+    public void Previous(CommandOrigin origin) => Run(origin, () => MoveTo(State.PreviousSlide, origin));
 
     public void NextItem(CommandOrigin origin) => Run(origin, () => MoveTo(
         State.NextItemId is { } item ? Sequence.FirstDisplayableOf(item) : null,
@@ -391,7 +389,12 @@ public sealed class PresentationSession : ICommandApi, IActionHost
         var (next, nextItem) = !state.IsPresenting ? (null, null)
             : state.Current is { } c ? (Step(seq, c, +1), ItemStep(seq, c.ItemId, +1))
             : (seq.FirstDisplayable(), seq.FirstDisplayable());
-        State = state with { NextSlide = next, NextItemId = nextItem?.ItemId };
+        State = state with
+        {
+            PreviousSlide = state is { IsPresenting: true, Current: { } from } ? Step(seq, from, -1) : null,
+            NextSlide = next,
+            NextItemId = nextItem?.ItemId,
+        };
         Notify(StateChanged, State);
     }
 

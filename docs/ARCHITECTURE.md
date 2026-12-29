@@ -212,7 +212,7 @@ Operator buttons, hotkeys, the phone remote, and the Action processor all call t
 
 ### 6.2 `PresentationSession` state
 
-An immutable **`PresentationState`** snapshot: the Service and its `ServiceSequence`, `IsPresenting` and `Mode`, `Selected` and `Current` (`SlideRef`s), `CurrentRemoved` (LIVE-041), `NextSlide` and `NextItemId`, `Screen` (Normal/Black/Clear/Logo), `ActionsPausedItemId` (ACT-040), and derived positions `ItemNumber`/`ItemCount` and `SlideNumber`/`SlideCount` (shown as "Show 4 of 9", "slide 2 of 6"). Every change produces a new snapshot and raises `StateChanged`. The Output, Previews, operator list highlight, and remote all render from snapshots.
+An immutable **`PresentationState`** snapshot: the Service and its `ServiceSequence`, `IsPresenting` and `Mode`, `Selected` and `Current` (`SlideRef`s), `CurrentRemoved` (LIVE-041), `PreviousSlide`, `NextSlide` and `NextItemId`, `Screen` (Normal/Black/Clear/Logo), `ActionsPausedItemId` (ACT-040), and derived positions `ItemNumber`/`ItemCount` and `SlideNumber`/`SlideCount` (shown as "Show 4 of 9", "slide 2 of 6"). Every change produces a new snapshot and raises `StateChanged`. The Output, Previews, operator list highlight, and remote all render from snapshots.
 
 Things that change more often than slides, or that outlive an item, are kept **outside** the snapshot, each with its own change event, so they never cause a re-render: audio status including "playing from item X" (§6.5), the pending delayed Actions (§6.3), and Timer values (§6.4).
 
@@ -361,7 +361,7 @@ As in the FRD §5. One additional rule: IDs are in the file contents and the fil
 Machine-local, never synced (LIB-008), under `%LOCALAPPDATA%\ChurchSlides\`:
 
 ```
-settings.json        library path, output display (C2.6); remote on/off, port, token (C8.1); last chosen Bible (C7.2)
+settings.json        library path, output display (C2.6); remote on/off, port, token (C8.1), App password (C11.4); last chosen Bible (C7.2)
 cache\images\        downscaled copies of Library images, per size (§7.3); swept to 300 MB at startup
 cache\bibles\        parsed Bible indexes: {id}.verses (one verse per line), {id}.index.json (C7.1)
 cache\waveforms\     one 2,000-byte peak file per song (C5.2g); swept to 50 MB at startup
@@ -400,6 +400,7 @@ There is no search index file: the index is rebuilt in memory at every start (§
 - `Remote` assembly, started only when enabled in local settings. Kestrel on a configurable port serves one embedded static page (plain HTML/CSS/JS, no framework) and a few endpoints.
 - **Transport:** `POST /api/next`, `/api/previous`, `/api/screen/{normal|black|clear|logo}` (`SetScreen`) and `/api/goto` (`GoToSlide`, the Slides screen, REM-011) map to `ICommandApi` with `Origin = Operator`. `GET /api/events` is a **Server-Sent Events** stream pushing a `state` event (Show title, slide n of m, slide title and text, next title and text, mode, screen state) within the 300 ms goal (REM-007), and an `outline` event (every Show's slides as text, each card with its Slide title color as `color`, `#RRGGBB` or left out when neutral, drawn as the card's outline; C10.2, SHOW-009) when it changes. Engine `RemoteView` builds both from the snapshot. Details: docs/archive/plans/C8.1.md. SSE is simpler than WebSockets for one-way push and reconnects automatically.
 - **Security:** random token in the URL, exchanged for a cookie. Middleware rejects non-private source IPs (REM-004). There are no endpoints for content, mode, or Services (REM-009, DEC-019).
+- **Programs (REM-012, REM-013; C11.4):** `AppApi` serves `/api/app/state`, `/slides`, `/next` and `/previous` to a program such as Sermon Prompter (`docs/APP-API.md`). The App password (HTTP Basic, empty user name) opens only these paths and the phone's cookie only the others; with no password set they answer 401. There is no event stream: the state and the slides are ready-made strings. A move answers with the state after it: `IRemoteCommands.Settled` completes behind the command on the UI thread. `revision` (`RemoteOutlineCache`) changes when the outline is built again, so a program knows when to get the slides again.
 - Commands are posted to the UI thread via the dispatcher (`RemoteControl`, §4.1), and state is read from the immutable snapshot. Kestrel never touches editable objects. A command that throws answers 500 and is logged (C9.1b).
 - `RemoteControl` (App) loads ASP.NET only while the remote is on, and starts or stops the host when Settings ▸ This computer changes.
 - The operator UI shows the URL and a QR code. A first-run note covers the Windows firewall prompt (REM-010).

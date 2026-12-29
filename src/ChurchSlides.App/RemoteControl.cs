@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using ChurchSlides.Domain;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Navigation;
+using ChurchSlides.Domain.Resolution;
 using ChurchSlides.Engine;
 using ChurchSlides.Engine.Remote;
 using ChurchSlides.Remote;
@@ -46,7 +47,7 @@ public interface IRemoteSwitch
 }
 
 /// <summary>
-/// A phone's command, run on the UI thread on the open session as an Operator command (C8.1 decision 13, FUT-004),
+/// A phone's or program's command, run on the UI thread on the open session as an Operator command (C8.1 decision 13, FUT-004),
 /// so a change of Show stops audio as a click would (DEC-020). With no session it does nothing.
 /// </summary>
 internal sealed class RemoteCommands(Func<ICommandApi?> session, Action<Action> post) : IRemoteCommands
@@ -55,9 +56,42 @@ internal sealed class RemoteCommands(Func<ICommandApi?> session, Action<Action> 
 
     public void Previous() => post(() => session()?.Previous(CommandOrigin.Operator));
 
+    /// <summary>Posted behind the commands at the same priority, so it completes once they have run (C11.4 decision 10).</summary>
+    public Task Settled()
+    {
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        post(settled.SetResult);
+        return settled.Task;
+    }
+
     public void SetScreen(ScreenState screen) => post(() => session()?.SetScreen(screen, CommandOrigin.Operator));
 
     public void GoToSlide(Id<ServiceItem> item, Id<Slide> slide) => post(() => session()?.GoToSlide(new SlideTarget(slide, item), CommandOrigin.Operator));
+}
+
+/// <summary>
+/// The Slides screen's outline (C8.1 decision 12), built again only when the Service or its sequence changes, or the
+/// Library does: a slide change keeps both, so Next doesn't rebuild every card's text. Each build has a new revision, which
+/// tells programs to get slides and pictures again (C11.4 decision 13); its first part differs in every run of the app.
+/// </summary>
+internal sealed class RemoteOutlineCache(Func<SlideRef, RenderModel?> modelFor)
+{
+    private readonly string run = Guid.NewGuid().ToString("N")[..8];
+    private int builds;
+    private (Service?, ServiceSequence?, RemoteOutline Outline, string Revision)? last;
+
+    /// <summary>The Library changed, so slides may have, even where their text is the same.</summary>
+    public void Clear() => last = null;
+
+    public (RemoteOutline Outline, string Revision) Of(PresentationState? state)
+    {
+        if (last is var (service, sequence, built, revision) && ReferenceEquals(service, state?.Service) && ReferenceEquals(sequence, state?.Sequence))
+            return (built, revision);
+        built = RemoteView.Outline(state, modelFor, (item, entry) => ServiceItemRow.Describe(item, entry).Title);
+        revision = string.Create(CultureInfo.InvariantCulture, $"{run}-{++builds}");
+        last = (state?.Service, state?.Sequence, built, revision);
+        return (built, revision);
+    }
 }
 
 /// <summary>
@@ -70,17 +104,18 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
     private readonly Composition composition;
     private readonly FileLog log;
     private readonly Dispatcher dispatcher;
-    private (int Port, string Token)? wanted;
+    private readonly RemoteOutlineCache outline;
+    private (int Port, string Token, string? AppPassword)? wanted;
     private object? host;
     private Task work = Task.CompletedTask;
     private PresentationSession? session;
-    private (Service, ServiceSequence, RemoteOutline)? outline;
 
     public RemoteControl(Composition composition, FileLog log)
     {
         this.composition = composition;
         this.log = log;
         dispatcher = Dispatcher.CurrentDispatcher;
+        outline = new RemoteOutlineCache(composition.ModelFor);
         composition.SessionOpened += Attach;
         composition.LibraryChanged += OnLibraryChanged;
         if (composition.Session is { } open)
@@ -97,13 +132,17 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
 
     public void Apply(LocalSettings settings)
     {
-        (int, string)? next = settings is { RemoteEnabled: true, RemoteToken: { } token } ? (settings.RemotePort, token) : null;
+        var next = Wanted(settings);
         if (next == wanted)
             return;
         wanted = next;
         var previous = work;
         work = Switch(previous, next);
     }
+
+    /// <summary>What the host is started with, null for off. Any difference restarts it (C11.4 decision 6).</summary>
+    internal static (int Port, string Token, string? AppPassword)? Wanted(LocalSettings settings) =>
+        settings is { RemoteEnabled: true, RemoteToken: { } token } ? (settings.RemotePort, token, settings.RemoteAppPassword) : null;
 
     public void Dispose()
     {
@@ -116,7 +155,7 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
     }
 
     /// <summary>Runs after the previous switch, so a quick off-on-off ends in the last state asked for.</summary>
-    private async Task Switch(Task previous, (int Port, string Token)? next)
+    private async Task Switch(Task previous, (int Port, string Token, string? AppPassword)? next)
     {
         await previous;
         await StopHost();
@@ -129,7 +168,7 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
         SetStatus(new RemoteStatus(RemoteRunState.Starting, w.Port));
         try
         {
-            var started = await StartHost(w.Port, w.Token);
+            var started = await StartHost(w.Port, w.Token, w.AppPassword);
             SetStatus(started ? new RemoteStatus(RemoteRunState.Running, w.Port, RemoteAccess.LocalAddress()) : new RemoteStatus(RemoteRunState.PortInUse, w.Port));
             if (started)
                 log.Write(string.Create(CultureInfo.InvariantCulture, $"Phone remote on port {w.Port}"));
@@ -161,7 +200,7 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
 
     private void OnLibraryChanged(LibraryChanges _)
     {
-        outline = null; // slide text may have changed
+        outline.Clear();
         Publish();
     }
 
@@ -170,32 +209,18 @@ public sealed class RemoteControl : IRemoteSwitch, IDisposable
         if (host is null)
             return;
         var state = composition.Session?.State;
-        PublishTo(RemoteView.State(state, composition.ModelFor), OutlineOf(state));
-    }
-
-    /// <summary>
-    /// The Slides screen's outline (C8.1 decision 12), built again only when the Service or its sequence changes, or the
-    /// Library does: a slide change keeps both, so Next doesn't rebuild every card's text.
-    /// </summary>
-    private RemoteOutline OutlineOf(PresentationState? state)
-    {
-        if (state is null)
-            return new RemoteOutline([]);
-        if (outline is var (service, sequence, built) && ReferenceEquals(service, state.Service) && ReferenceEquals(sequence, state.Sequence))
-            return built;
-        var fresh = RemoteView.Outline(state, composition.ModelFor, (item, entry) => ServiceItemRow.Describe(item, entry).Title);
-        outline = (state.Service, state.Sequence, fresh);
-        return fresh;
+        var (slides, revision) = outline.Of(state);
+        PublishTo(RemoteView.State(state, composition.ModelFor), slides, RemoteView.AppState(state, revision, composition.ModelFor));
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void PublishTo(RemoteState state, RemoteOutline outline) => ((RemoteHost)host!).Publish(state, outline);
+    private void PublishTo(RemoteState state, RemoteOutline slides, RemoteAppState appState) => ((RemoteHost)host!).Publish(state, slides, appState);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private async Task<bool> StartHost(int port, string token)
+    private async Task<bool> StartHost(int port, string token, string? appPassword)
     {
         var commands = new RemoteCommands(() => composition.Session, action => dispatcher.BeginInvoke(action));
-        var started = new RemoteHost(commands, token, port);
+        var started = new RemoteHost(commands, token, appPassword, port);
         if (!await started.StartAsync())
             return false;
         host = started;

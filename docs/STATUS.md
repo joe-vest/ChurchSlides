@@ -2,7 +2,7 @@
 
 Product: ChurchSlides. Released: **1.1.0** (2026-12-10): every chunk from C0.1 to C10.9 is done, shipped as a per-user installer and a zip. The history of the build is in `docs/archive/` (`STATUS-1.1.0.md` has the full chunk table, decisions log and follow-up history).
 
-Last updated: 2026-12-29 (F27 done: the Show Editor leak test allows four closed editors, held by a UI Automation client and not a leak; F26 done: the Audio tab's empty waveform area says "Audio file missing"; F25 done: the Audio tab picture retaken; W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
+Last updated: 2026-12-29 (C11.4a done: a program with the App password can read and move the slides; F27 done: the Show Editor leak test allows four closed editors, held by a UI Automation client and not a leak; F26 done: the Audio tab's empty waveform area says "Audio file missing"; F25 done: the Audio tab picture retaken; W10 done by hand, waiting for the volunteer and find-it tests; F24, F23, F22 and F20 done; C11.3 done, F21 with it)
 
 ## In progress
 
@@ -11,7 +11,7 @@ New work is a chunk numbered from **C11.1**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
-| App access: Sermon Prompter moves the slides and shows them (REM-012 to REM-014) | `docs/plans/C11.4.md`, `docs/APP-API.md` | Plan agreed 2026-12-29; next: C11.4a |
+| App access: Sermon Prompter moves the slides and shows them (REM-012 to REM-014) | `docs/plans/C11.4.md`, `docs/APP-API.md` | C11.4a done 2026-12-29 (App password, state, slide list, Next and Previous): Sermon Prompter can be started from `docs/APP-API.md`; next: C11.4b (pictures, REM-014) |
 
 ## Owner checks
 
@@ -32,6 +32,7 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 - 2026-12-11: Ctrl+↑ and Ctrl+↓ in the Show Editor's slide list stay as they are (confirms 2026-12-01): one click on a slide puts the cursor in its words.
 - 2026-12-14: the Output opens only while presenting (Rehearse or Live), not from startup; the projector shows the desktop otherwise. The no-second-display notice shows on Home from startup. LIVE-001, LIVE-002 and LIVE-018 reworded (FRD 0.8, F20).
 - 2026-12-14: a box that follows the Template can be moved or resized; on drop it asks "Detach this box from the Template?" (Detach or Cancel). TPL-023 reworded (FRD 0.9, C11.3 decision 16).
+- 2026-12-29: another program on the church network can move the slides and show them, with an App password that has no rules. REM-012 to REM-014 added, PLT-009 and LIB-008 reworded (FRD 0.10, C11.4).
 
 ## Follow-ups
 
@@ -70,4 +71,5 @@ Tests that failed once or twice and passed on rerun. Each looked like a race wit
 
 - `CompositionTests.LIVE_002_a_second_display_appearing_moves_the_output_full_screen_at_its_size` (timing under load, once). Its code has no wait and runs synchronously, and it passed 50 runs of `CompositionTests` with every core kept busy (C11.2e), so the cause is unknown. If it fails again, keep the message and the stack.
 - `CompositionTests.PLT_006_stopping_writes_the_presenting_summary_with_its_figures` timed out once at its 5 s wait for the first slide, in 50 runs with every core kept busy on purpose (C11.2e); never in a normal run. If it fails without such load, give the wait more time.
+- `SlideTextEditorTests.SAFE_003_a_typing_pause_is_reported_once_after_300_ms_and_commands_report_at_once` failed once (2026-12-29, C11.4a) in a full App.Tests run, and passed four runs alone. Probably a stall of over 300 ms between its two keys, which then count as two pauses. If it fails again, type both keys without letting the dispatcher run between them.
 - A full `dotnet test` once stopped App.Tests early with exit code 1 and no failure named (twice in the build). Run with `--blame` to see which test was running.

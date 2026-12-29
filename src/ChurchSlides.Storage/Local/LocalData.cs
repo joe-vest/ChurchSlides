@@ -49,6 +49,9 @@ public sealed record LocalSettings
     /// <summary>The phone remote's access token, 128 random bits in base64url, made the first time it is turned on (REM-003).</summary>
     public string? RemoteToken { get; init; }
 
+    /// <summary>The App password other programs send (REM-012, C11.4 decision 3), as the owner chose it. Null: programs have no access.</summary>
+    public string? RemoteAppPassword { get; init; }
+
     /// <summary>The first-time firewall note was shown (REM-010).</summary>
     public bool RemoteNoteShown { get; init; }
 
@@ -86,6 +89,7 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
                 RemoteEnabled = file.RemoteEnabled ?? false,
                 RemotePort = file.RemotePort ?? LocalSettings.DefaultRemotePort,
                 RemoteToken = file.RemoteToken,
+                RemoteAppPassword = file.RemoteAppPassword,
                 RemoteNoteShown = file.RemoteNoteShown ?? false,
                 SlidePaneOpen = file.SlidePaneOpen ?? true,
             };
@@ -106,6 +110,7 @@ public sealed class LocalSettingsStore(LocalDataPaths paths, AtomicWriteOptions?
             RemoteEnabled = settings.RemoteEnabled ? true : null,
             RemotePort = settings.RemotePort == LocalSettings.DefaultRemotePort ? null : settings.RemotePort,
             RemoteToken = settings.RemoteToken,
+            RemoteAppPassword = settings.RemoteAppPassword,
             RemoteNoteShown = settings.RemoteNoteShown ? true : null,
             SlidePaneOpen = settings.SlidePaneOpen ? null : false,
         };
@@ -133,6 +138,9 @@ internal sealed record LocalSettingsFile
 
     /// <summary>Optional, added in C11.3b; absent means open.</summary>
     public bool? SlidePaneOpen { get; init; }
+
+    /// <summary>Optional, added in C11.4a; absent means no access for programs.</summary>
+    public string? RemoteAppPassword { get; init; }
 }
 
 internal static class LocalFiles

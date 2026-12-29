@@ -157,6 +157,24 @@ public class LocalDataTests
         Assert.Contains("\"schemaVersion\": 1", File.ReadAllText(temp.Combine("settings.json")));
     }
 
+    [Fact]
+    public void REM_012_app_password_round_trips_and_an_old_file_has_none()
+    {
+        using var temp = new TempFolder();
+        Directory.CreateDirectory(temp.Path);
+        File.WriteAllText(temp.Combine("settings.json"), """{ "schemaVersion": 1, "remoteEnabled": true, "remoteToken": "abc" }""");
+        var store = new LocalSettingsStore(new LocalDataPaths(temp.Path));
+
+        var old = store.Load();
+        Assert.Null(old.RemoteAppPassword);
+
+        var settings = old with { RemoteAppPassword = " más allá: ✝ " };
+        store.Save(settings);
+
+        Assert.Equal(settings, store.Load());
+        Assert.Contains("\"schemaVersion\": 1", File.ReadAllText(temp.Combine("settings.json")));
+    }
+
     // ---- SAFE-001 / SAFE-002 ----
 
     [Fact]

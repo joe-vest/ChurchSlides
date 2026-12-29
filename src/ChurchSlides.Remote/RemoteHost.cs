@@ -16,9 +16,9 @@ namespace ChurchSlides.Remote;
 
 /// <summary>
 /// The phone remote's web server (ARCH 10, C8.1 decisions 10-13): Kestrel on every interface, one page, a state event
-/// stream and four commands. It never touches the session: <see cref="Publish"/> is called from the UI thread with
-/// a ready snapshot, and commands go to <see cref="IRemoteCommands"/>. The token is fixed for the host's life; a new
-/// token means a new host.
+/// stream and four commands, and with an App password the paths for programs (<see cref="AppApi"/>, C11.4).
+/// It never touches the session: <see cref="Publish"/> is called from the UI thread with a ready snapshot, and commands go
+/// to <see cref="IRemoteCommands"/>. The token and the App password are fixed for the host's life; a new one means a new host.
 /// </summary>
 public sealed class RemoteHost : IAsyncDisposable
 {
@@ -31,6 +31,7 @@ public sealed class RemoteHost : IAsyncDisposable
 
     private readonly IRemoteCommands commands;
     private readonly string token;
+    private readonly AppApi? appApi;
     private readonly int port;
     private readonly Action<IWebHostBuilder>? configure;
     private readonly Lock gate = new();
@@ -39,16 +40,18 @@ public sealed class RemoteHost : IAsyncDisposable
     private string? latestOutline;
     private WebApplication? app;
 
-    public RemoteHost(IRemoteCommands commands, string token, int port)
-        : this(commands, token, port, null)
+    /// <param name="appPassword">Null or empty: programs have no access (REM-012).</param>
+    public RemoteHost(IRemoteCommands commands, string token, string? appPassword, int port)
+        : this(commands, token, appPassword, port, null)
     {
     }
 
     /// <param name="configure">Tests put a TestServer in place of Kestrel here.</param>
-    internal RemoteHost(IRemoteCommands commands, string token, int port, Action<IWebHostBuilder>? configure)
+    internal RemoteHost(IRemoteCommands commands, string token, string? appPassword, int port, Action<IWebHostBuilder>? configure)
     {
         this.commands = commands;
         this.token = token;
+        appApi = string.IsNullOrEmpty(appPassword) ? null : new AppApi(commands, appPassword);
         this.port = port;
         this.configure = configure;
     }
@@ -98,14 +101,16 @@ public sealed class RemoteHost : IAsyncDisposable
 
     /// <summary>
     /// Sends the state to every phone, and to each phone that connects later (REM-007). The outline goes only when its
-    /// JSON differs from the last one sent, since it is the large part (C8.1 decision 12). Any thread.
+    /// JSON differs from the last one sent, since it is the large part (C8.1 decision 12). Programs ask for
+    /// <paramref name="appState"/> and the outline themselves (C11.4 decision 12). Any thread.
     /// </summary>
-    public void Publish(RemoteState state, RemoteOutline outline)
+    public void Publish(RemoteState state, RemoteOutline outline, RemoteAppState appState)
     {
         var stateJson = JsonSerializer.Serialize(state, RemoteJson.Default.RemoteState);
         var outlineJson = JsonSerializer.Serialize(outline, RemoteJson.Default.RemoteOutline);
         lock (gate)
         {
+            appApi?.Publish(appState, outline);
             latestState = stateJson;
             var outlineChanged = outlineJson != latestOutline;
             latestOutline = outlineJson;
@@ -118,13 +123,25 @@ public sealed class RemoteHost : IAsyncDisposable
         }
     }
 
-    /// <summary>The address check, the token (or its cookie) and the POST header, before anything else (C8.1 decision 10).</summary>
+    /// <summary>
+    /// The address check, then for a program its password (C11.4 decision 1), for a phone the token (or its cookie) and the
+    /// POST header, before anything else (C8.1 decision 10).
+    /// </summary>
     private async Task Guard(HttpContext context, RequestDelegate next)
     {
         var request = context.Request;
         if (context.Connection.RemoteIpAddress is not { } ip || !RemoteAccess.IsPrivate(ip))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+
+        if (request.Path.Value?.StartsWith(AppApi.Prefix, StringComparison.Ordinal) == true)
+        {
+            if (appApi is null)
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            else
+                await Answer(context, appApi.Handle).ConfigureAwait(false);
             return;
         }
 
@@ -151,14 +168,7 @@ public sealed class RemoteHost : IAsyncDisposable
                 return;
             }
 
-            try
-            {
-                await next(context).ConfigureAwait(false);
-            }
-            catch (Exception) when (!context.Response.HasStarted)
-            {
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError; // the host goes on answering (SAFE-006)
-            }
+            await Answer(context, next).ConfigureAwait(false);
             return;
         }
 
@@ -167,7 +177,19 @@ public sealed class RemoteHost : IAsyncDisposable
         await context.Response.WriteAsync(Refused).ConfigureAwait(false);
     }
 
-    /// <summary>The only endpoints (REM-009, C8.1 decision 11). A command answers 204 even when it does nothing.</summary>
+    private static async Task Answer(HttpContext context, RequestDelegate handler)
+    {
+        try
+        {
+            await handler(context).ConfigureAwait(false);
+        }
+        catch (Exception) when (!context.Response.HasStarted)
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError; // the host goes on answering (SAFE-006)
+        }
+    }
+
+    /// <summary>The phone's only endpoints (REM-009, C8.1 decision 11). A command answers 204 even when it does nothing.</summary>
     private Task Handle(HttpContext context)
     {
         var path = context.Request.Path.Value ?? "";

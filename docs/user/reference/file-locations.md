@@ -52,7 +52,7 @@ These are in `%LOCALAPPDATA%\ChurchSlides`, outside the Library. Google Drive do
 
 | In `%LOCALAPPDATA%\ChurchSlides` | What it holds |
 |---|---|
-| `settings.json` | The settings on the **This computer** tab, the phone remote's access code, and the Bible you chose last |
+| `settings.json` | The settings on the **This computer** tab, the phone remote's access code and **App password**, and the Bible you chose last |
 | `drafts` | Changes you haven't saved yet. See ["Unsaved changes" notice at startup](../troubleshooting/drafts-notice.md). |
 | `last-session.json` | Where you were while presenting, to [get back there](../present/after-a-crash.md) if ChurchSlides closes |
 | `logs\app.log` | The log file, for [reporting a problem](../troubleshooting/report-a-problem.md) |

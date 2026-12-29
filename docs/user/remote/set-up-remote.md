@@ -3,9 +3,9 @@ id: set-up-remote
 title: Set up the phone remote
 summary: Turn on the phone remote, allow it through the Windows firewall and connect a phone with the QR code.
 type: task
-index: ["phone remote: setting up", "phone remote: connecting a phone", "phone remote: turning off", "phone remote: locking a phone out", QR code, phone, tablet, "📱 Remote", Port, "Regenerate token…", "token: of the phone remote", access code, "firewall: allowing ChurchSlides", private network, Wi-Fi, "Scan with each phone once."]
+index: ["phone remote: setting up", "phone remote: connecting a phone", "phone remote: turning off", "phone remote: locking a phone out", QR code, phone, tablet, "📱 Remote", Port, "Regenerate token…", "token: of the phone remote", access code, "firewall: allowing ChurchSlides", private network, Wi-Fi, "Scan with each phone once.", App password, "Sermon Prompter", "program: moving the slides from another"]
 see-also: [use-remote, remote-wont-connect, settings]
-covers: [REM-001, REM-002, REM-003, REM-004, REM-010]
+covers: [REM-001, REM-002, REM-003, REM-004, REM-010, REM-012, REM-013]
 ---
 
 A phone or tablet on the church Wi-Fi can move the slides. You set this up once on the computer, and scan a QR code once with each phone. The phone needs no app.
@@ -40,6 +40,16 @@ Do this when someone should no longer move the slides. Every phone stops working
 2. Click "New code", then click **Save**.
 3. On Home, click **📱 Remote**.
 4. Scan the new QR code with each phone you still want to use.
+
+## Let another program move the slides
+
+A program on the same network, such as Sermon Prompter, can show the slides and click Next and Previous. The phone remote must be **On**.
+
+1. In **Settings ▸ This computer**, type a password in **App password**. Any password works.
+2. Click **Save**.
+3. In the other program, type this computer's address, the port and the same password.
+
+The password crosses your network unprotected, so don't use one that matters elsewhere. To stop the program, empty **App password** and click **Save**. Phones aren't affected.
 
 ## Tips
 

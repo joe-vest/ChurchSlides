@@ -1,6 +1,6 @@
 # Functional Requirements: ChurchSlides
 
-Version: 0.9 (draft)
+Version: 0.10 (draft)
 Date: 2026-12-15
 Changes: see Section 26. Product name is ChurchSlides.
 Status: Functional requirements only. UI layout, visual design, and detailed technical design are deliberately not covered here.
@@ -39,7 +39,7 @@ Read this section first. It explains how to interpret the rest of the document.
 | PLT-006 | SHOULD | A slide change appears on the output in under 100 ms when transitions are set to Cut. |
 | PLT-007 | MUST | Timer text updates must not flicker, reflow other text, or re-render the whole slide (see TMR-010). |
 | PLT-008 | MUST | Before building features, produce a spike that runs on the target church machine and verifies: (a) full-screen output on a second display, (b) a crossfade between two image-backed slides, (c) a rich-text box with mixed fonts and colors, (d) MP3 playback with an accurate position readout, (e) a timer updating every second without flicker. Record RAM and CPU figures. |
-| PLT-009 | MUST | The app works fully offline. Network access is needed only for the phone remote (on the LAN) and for the user's own folder sync (outside the app). |
+| PLT-009 | MUST | The app works fully offline. Network access is needed only for the phone remote and app access (on the LAN) and for the user's own folder sync (outside the app). |
 
 Target environment for reference: the church projector is 1440×900 (16:10). The operator machine has modest RAM and integrated Intel graphics.
 
@@ -265,7 +265,7 @@ record Action(Trigger Trigger, TimeSpan Delay, List<Command> Commands);
 | LIB-005 | MUST | Saves are atomic. Write to a temp file with a distinct extension (for example `.saving`), then rename over the target. Files with the temp extension are ignored when loading. |
 | LIB-006 | MUST | Overwrite protection: when loading an object, record its file's last-write time and content hash. At save time, if the file on disk has changed since loading, don't overwrite it. Tell the user it was changed elsewhere and offer **Reload** (discarding local changes) or **Save as copy**. |
 | LIB-007 | MUST | The app watches the Library folder. When a file changes on disk and the matching object isn't being edited, the app reloads it and updates the Catalog and search index. |
-| LIB-008 | MUST | Machine-local data (search index, image caches, drafts, window positions, output display choice, Library path, remote token) is stored outside the Library, in `%LOCALAPPDATA%\ChurchSlides\`. It is rebuildable or machine-specific, and MUST NOT be synced. |
+| LIB-008 | MUST | Machine-local data (search index, image caches, drafts, window positions, output display choice, Library path, remote token and App password) is stored outside the Library, in `%LOCALAPPDATA%\ChurchSlides\`. It is rebuildable or machine-specific, and MUST NOT be synced. |
 | LIB-009 | SHOULD | Detect files that look like sync-tool conflict copies (for example names containing `(1)`, `conflict`, or a duplicate `Id` in two files). List them in a "Library problems" panel. Don't load them silently as separate objects. |
 | LIB-010 | MUST | If the Library folder is unavailable at startup, show a clear message and let the user choose another folder. Don't crash. |
 | LIB-011 | SHOULD | A media file that is referenced but missing renders as a neutral fallback (for example a solid dark background) and is flagged by the pre-service check. It must never crash or block the Output. |
@@ -702,6 +702,9 @@ Auto-advance is expressed as `SlideDisplayed` + Delay N seconds + `NextSlide`. T
 | REM-009 | MUST NOT | The remote can't edit content, change Mode, or open Services. |
 | REM-010 | SHOULD | The first time the remote is enabled, the app explains that Windows may ask for firewall permission. If possible, it detects and reports when the port is blocked. |
 | REM-011 | SHOULD | A second screen, **Slides**, chosen with tabs at the bottom of the page beside the controls screen. It lists every Show in the Service to choose from (unfilled Placeholders and Shows with no slides can't be chosen) and shows the chosen Show's slides in two columns, each with its number, title and text. Choosing a Show doesn't change the Output; tapping a slide displays it (Skipped slides too, LIVE-017). It starts at the current Show and follows it, unless the user has chosen another Show. Nothing responds while not presenting. Each phone keeps its own screen and Show choice. Each slide card has an outline in its Slide title color (SHOW-009). |
+| REM-012 | SHOULD | Another program on the local network can use the phone remote's server with an **App password**, chosen in Settings ▸ This computer. With no password set, programs have no access. It is separate from the phones' token, and any password is accepted as chosen. |
+| REM-013 | SHOULD | Such a program can press Next and Previous, which behave exactly like the operator controls, and read the Mode, the screen state, the previous, current and next slide (Show, number, title, text) and the list of every Show's slides. REM-009 applies to it as well. |
+| REM-014 | SHOULD | Such a program can get a picture of any slide in the Service, in a small and a medium size, drawn by the same renderer as the Output. Making pictures must not delay a slide change (PLT-006). |
 
 ---
 
@@ -870,3 +873,4 @@ Add an entry when a requirement is added, reworded, raised, withdrawn or kept of
 - **0.7 (2026-12-11):** LIB-004 reworded to what the app does: a file from a newer version is never changed and can still be presented, but an editor shows a message instead of opening it read-only (owner, 2026-12-11; C11.2d).
 - **0.8 (2026-12-14):** LIVE-001, LIVE-002 and LIVE-018 reworded: the Output opens only while presenting, not from startup, and the no-second-display notice shows from startup (owner, 2026-12-14; F20).
 - **0.9 (2026-12-15):** TPL-023 reworded: a box is detached by **Detach** on its right-click menu, or by **Detach** in the question asked when a bound box is moved or resized (owner, 2026-12-14; C11.3 decision 16).
+- **0.10 (2026-12-29):** REM-012 to REM-014 added: another program, such as Sermon Prompter, can move the slides and show them, with an App password; PLT-009 and LIB-008 name it (owner, 2026-12-29; C11.4).

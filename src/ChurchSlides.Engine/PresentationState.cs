@@ -26,6 +26,9 @@ public sealed record PresentationState
     /// <summary>The current slide or its item was removed from the Service. The Output keeps the last frame (LIVE-041).</summary>
     public bool CurrentRemoved { get; init; }
 
+    /// <summary>Where Previous goes (LIVE-005; C11.4 decision 8).</summary>
+    public SlideRef? PreviousSlide { get; init; }
+
     /// <summary>Where Next goes (LIVE-008). Actions are not predicted.</summary>
     public SlideRef? NextSlide { get; init; }
 

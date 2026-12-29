@@ -3,9 +3,9 @@ id: settings
 title: Settings
 summary: Change the settings for the Library and for this computer.
 type: screen
-index: [Settings, options, preferences, Canvas, Logo, Transition, Crossfade, CCLI license, Copyright format, Standard fonts, Variables tab, Timers tab, Bibles tab, This computer tab, Library folder, Output display, Phone remote, Port, Regenerate token…, Version, "Used in: …", "Not used by any Show", "Starts only with a Start Timer Action", "Built-in plain", "Save the settings first", "not installed on this computer"]
+index: [Settings, options, preferences, Canvas, Logo, Transition, Crossfade, CCLI license, Copyright format, Standard fonts, Variables tab, Timers tab, Bibles tab, This computer tab, Library folder, Output display, Phone remote, Port, Regenerate token…, App password, Version, "Used in: …", "Not used by any Show", "Starts only with a Start Timer Action", "Built-in plain", "Save the settings first", "not installed on this computer"]
 see-also: [settings-list, ccli-setup, timers, import-bible, set-up-remote]
-covers: [SLD-001, SLD-004, SLD-021d, LIVE-001, LIVE-012, LIVE-030, TMR-001, VAR-009, SCR-004, REM-002, REM-003, CCLI-001, LIB-012]
+covers: [SLD-001, SLD-004, SLD-021d, LIVE-001, LIVE-012, LIVE-030, TMR-001, VAR-009, SCR-004, REM-002, REM-003, REM-012, CCLI-001, LIB-012]
 ---
 
 ![Settings at the Library tab, with the sample Library's logo and CCLI license](../images/settings.png)
@@ -85,6 +85,7 @@ There's no button to remove a Bible. See [Where things are kept](../reference/fi
 | **Phone remote** | **On** lets phones on the same network move the slides. The line below says whether it's running. | [Set up the phone remote](../remote/set-up-remote.md) |
 | **Port** | The number in the remote's web address, from 1024 to 65535. | [The phone remote won't connect](../troubleshooting/remote-wont-connect.md) |
 | **Regenerate token…** | Makes a new access code. ChurchSlides asks first ("New code"), and every phone must scan the new QR code. | [Set up the phone remote](../remote/set-up-remote.md) |
+| **App password** | Lets another program, such as Sermon Prompter, move the slides while the phone remote is on. Empty, no program can. | [Let another program move the slides](../remote/set-up-remote.md#let-another-program-move-the-slides) |
 | **Version** | The version of ChurchSlides on this computer. | [Install, update or remove ChurchSlides](../start/install.md) |
 
 ## Save and close

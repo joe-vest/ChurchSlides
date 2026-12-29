@@ -170,6 +170,8 @@ Copy labels from here. A **bold** phrase in the guide must be one of these lines
 - Port
 - Regenerate token…
 - A new access code: every phone must scan the new QR code
+- App password
+- Lets another program, such as Sermon Prompter, move the slides. Leave it empty for no access.
 - Version
 
 ## Show Editor

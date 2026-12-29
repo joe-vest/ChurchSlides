@@ -85,6 +85,26 @@ public sealed class RemoteSettingsTests : IDisposable
     }
 
     [Fact]
+    public void REM_012_app_password_is_saved_as_typed_and_empty_means_none()
+    {
+        Assert.Equal("", Vm.RemoteAppPassword);
+        Vm.RemoteEnabled = true;
+        Vm.RemoteAppPassword = " a "; // no rules: any password is accepted as chosen
+        Assert.True(Vm.Save());
+        var saved = h.LocalStore.Load();
+        Assert.Equal(" a ", saved.RemoteAppPassword);
+        Assert.Equal(saved, h.Remote.Applied[^1]);
+
+        Vm.RemoteAppPassword = "";
+        Assert.True(Vm.IsDirty);
+        Assert.True(Vm.Save());
+        Assert.Null(h.LocalStore.Load().RemoteAppPassword);
+        Assert.Null(h.Remote.Applied[^1].RemoteAppPassword);
+        Assert.Equal(saved.RemoteToken, h.LocalStore.Load().RemoteToken); // phones needn't scan again
+        Assert.False(Vm.IsDirty);
+    }
+
+    [Fact]
     public void REM_010_note_shows_once()
     {
         Vm.RemoteEnabled = true;

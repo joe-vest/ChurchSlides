@@ -4,7 +4,7 @@ Every FRD requirement with its status at the current release. Tests carry the ID
 
 Statuses: **done** (built, and tested unless the note says otherwise), **met** (a design constraint the architecture satisfies), **not built** (owner decided to keep it off; may come later), **withdrawn** (dropped; the ID isn't reused). When a change adds or alters a requirement, add or update its row in the same commit.
 
-At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done.
+At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 added (C11.1a), done; LIB-004 reworded (C11.2d), done; REM-012 and REM-013 added (C11.4a), done; REM-014 added, to be built in C11.4b.
 
 | ID | Priority | Status | Note |
 |---|---|---|---|
@@ -24,7 +24,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | LIB-005 | MUST | done |  |
 | LIB-006 | MUST | done |  |
 | LIB-007 | MUST | done |  |
-| LIB-008 | MUST | done | C11.3b: the Show Editor's Slide pane, open or closed, is kept in `settings.json` (`slidePaneOpen`) |
+| LIB-008 | MUST | done | C11.3b: the Show Editor's Slide pane, open or closed, is kept in `settings.json` (`slidePaneOpen`). C11.4a: so is the App password (`remoteAppPassword`) |
 | LIB-009 | SHOULD | done |  |
 | LIB-010 | MUST | done |  |
 | LIB-011 | SHOULD | done |  |
@@ -241,6 +241,9 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | REM-009 | MUST NOT | done |  |
 | REM-010 | SHOULD | done |  |
 | REM-011 | SHOULD | done |  |
+| REM-012 | SHOULD | done | C11.4a. `docs/APP-API.md` |
+| REM-013 | SHOULD | done | C11.4a. `docs/APP-API.md` |
+| REM-014 | SHOULD | not built | Next: C11.4b |
 | SCR-001 | MUST | done |  |
 | SCR-002 | MUST | done |  |
 | SCR-003 | MUST | done |  |

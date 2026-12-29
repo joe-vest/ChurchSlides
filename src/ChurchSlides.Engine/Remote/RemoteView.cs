@@ -22,6 +22,22 @@ public sealed record RemoteState
     public RemoteNext? Next { get; init; }
 }
 
+/// <summary>
+/// The state a program reads (REM-013, C11.4 decisions 9 and 13): as <see cref="RemoteState"/>, with the previous and next
+/// slide in the same shape as the current one. <see cref="Revision"/> changes when slides may have changed.
+/// </summary>
+public sealed record RemoteAppState
+{
+    public bool Open { get; init; }
+    public bool Presenting { get; init; }
+    public string? Mode { get; init; }
+    public string Screen { get; init; } = "normal";
+    public string Revision { get; init; } = "";
+    public RemoteSlide? Previous { get; init; }
+    public RemoteSlide? Current { get; init; }
+    public RemoteSlide? Next { get; init; }
+}
+
 /// <summary>A slide with its place in its Show: "Slide 2 of 6" (REM-006). Ids are GUID strings.</summary>
 public sealed record RemoteSlide(string Item, string Slide, string Show, int Number, int Count, string Title, string Text);
 
@@ -58,22 +74,36 @@ public static class RemoteView
         if (state is null)
             return new RemoteState();
         var shown = state.IsPresenting ? state.Current : state.Selected;
-        var current = shown is { } c && Find(state.Sequence, c) is { } at ? SlideOf(at, c, modelFor) : null;
         RemoteNext? next = null;
-        if (state.IsPresenting && state.NextSlide is { } n && Find(state.Sequence, n) is { } nextAt)
-        {
-            var slide = SlideOf(nextAt, n, modelFor);
-            next = new RemoteNext(shown is { } s && s.ItemId == n.ItemId ? null : slide.Show, slide.Title, slide.Text);
-        }
+        if (SlideOf(state, state.NextSlide, modelFor) is { } slide)
+            next = new RemoteNext(shown?.ItemId == state.NextSlide?.ItemId ? null : slide.Show, slide.Title, slide.Text);
 
         return new RemoteState
         {
             Open = true,
             Presenting = state.IsPresenting,
-            Mode = state.IsPresenting ? state.Mode switch { ServiceMode.Live => "live", ServiceMode.Rehearse => "rehearse", _ => null } : null,
-            Screen = state.Screen.ToString().ToLowerInvariant(),
-            Current = current,
+            Mode = ModeOf(state),
+            Screen = ScreenOf(state),
+            Current = SlideOf(state, shown, modelFor),
             Next = next,
+        };
+    }
+
+    /// <summary>The state for programs (REM-013). Not presenting, only the selected slide is there (C11.4 decision 9).</summary>
+    public static RemoteAppState AppState(PresentationState? state, string revision, Func<SlideRef, RenderModel?> modelFor)
+    {
+        if (state is null)
+            return new RemoteAppState { Revision = revision };
+        return new RemoteAppState
+        {
+            Open = true,
+            Presenting = state.IsPresenting,
+            Mode = ModeOf(state),
+            Screen = ScreenOf(state),
+            Revision = revision,
+            Previous = SlideOf(state, state.PreviousSlide, modelFor),
+            Current = SlideOf(state, state.IsPresenting ? state.Current : state.Selected, modelFor),
+            Next = SlideOf(state, state.NextSlide, modelFor),
         };
     }
 
@@ -127,8 +157,20 @@ public static class RemoteView
         return text.ToString();
     }
 
-    private static RemoteSlide SlideOf((SequenceItem Item, int Index) at, SlideRef slide, Func<SlideRef, RenderModel?> modelFor)
+    private static string? ModeOf(PresentationState state) => state switch
     {
+        { IsPresenting: true, Mode: ServiceMode.Live } => "live",
+        { IsPresenting: true, Mode: ServiceMode.Rehearse } => "rehearse",
+        _ => null,
+    };
+
+    private static string ScreenOf(PresentationState state) => state.Screen.ToString().ToLowerInvariant();
+
+    /// <summary>Null for no slide, and for one that is gone from the Service (LIVE-041).</summary>
+    private static RemoteSlide? SlideOf(PresentationState state, SlideRef? wanted, Func<SlideRef, RenderModel?> modelFor)
+    {
+        if (wanted is not { } slide || Find(state.Sequence, slide) is not { } at)
+            return null;
         var show = at.Item.Show!;
         var number = at.Index + 1;
         return new RemoteSlide(slide.ItemId.ToString(), slide.SlideId.ToString(), show.Title, number, at.Item.Slides.Length, TitleOf(show, slide.SlideId, number), TextOf(modelFor(slide)));

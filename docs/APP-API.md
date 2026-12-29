@@ -2,7 +2,7 @@
 
 For programs on the church network that move the slides and show where the service is, such as Sermon Prompter.
 
-**Status: agreed design, not built yet** (`docs/plans/C11.4.md`). Part a brings everything except pictures; part b brings pictures. This file is corrected if the build differs.
+**Status: built (C11.4a), except the pictures**, which come with C11.4b (`docs/plans/C11.4.md`); until then their paths answer 404. This file is corrected if the build differs.
 
 ## Connecting
 
@@ -50,7 +50,7 @@ Errors: 401 wrong or missing password, or none is set in ChurchSlides. 403 not a
 | `presenting` | Rehearse or Live is running. When false, Next and Previous do nothing |
 | `mode` | `live` or `rehearse`; left out while not presenting |
 | `screen` | `normal`, `black`, `clear` or `logo`. Unless `normal`, the projector isn't showing the slide as it is |
-| `revision` | Changes when slides may have changed. Compare it only for equality |
+| `revision` | Changes when slides may have changed. Compare it only for equality. It can be empty for an instant while the server starts |
 | `previous`, `next` | Where Previous and Next go. Left out at either end of the Service and while not presenting |
 | `current` | The slide showing, or the selected slide while not presenting. Can be left out |
 | `item` | The Service entry. The same Show can be in a Service twice, so compare `item` and `slide`, not titles |

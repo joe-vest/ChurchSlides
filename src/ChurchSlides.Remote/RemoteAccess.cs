@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -7,7 +8,7 @@ using System.Text;
 
 namespace ChurchSlides.Remote;
 
-/// <summary>Who may use the phone remote (REM-003, REM-004; C8.1 decision 10).</summary>
+/// <summary>Who may use the phone remote (REM-003, REM-004, REM-012; C8.1 decision 10).</summary>
 public static class RemoteAccess
 {
     /// <summary>A new access token: 128 random bits, base64url (REM-003).</summary>
@@ -16,6 +17,24 @@ public static class RemoteAccess
     /// <summary>Compares in constant time, so the token can't be guessed a character at a time.</summary>
     public static bool TokenMatches(string? given, string token) =>
         given is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(token));
+
+    /// <summary>
+    /// A program's <c>Authorization</c> header holds the App password (REM-012, C11.4 decision 4): HTTP Basic with an empty
+    /// user name, so any characters work.
+    /// </summary>
+    public static bool PasswordMatches(string? header, string password)
+    {
+        if (!AuthenticationHeaderValue.TryParse(header, out var given) || !"Basic".Equals(given.Scheme, StringComparison.OrdinalIgnoreCase))
+            return false;
+        try
+        {
+            return TokenMatches(Encoding.UTF8.GetString(Convert.FromBase64String(given.Parameter ?? "")), ":" + password);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>
     /// A local-network address (REM-004): 10/8, 172.16/12, 192.168/16, 169.254/16, loopback, IPv6 link-local or fc00::/7,

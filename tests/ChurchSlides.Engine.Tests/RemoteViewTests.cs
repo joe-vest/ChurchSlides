@@ -21,6 +21,9 @@ public class RemoteViewTests
     private static RemoteState View(SlideModels models, PresentationSession session) =>
         RemoteView.State(session.State, slide => models.For(session.State, slide));
 
+    private static RemoteAppState AppView(SlideModels models, PresentationSession session) =>
+        RemoteView.AppState(session.State, "r1", slide => models.For(session.State, slide));
+
     private static RunStyle Style => new() { FontFamily = "Georgia", FontSize = 0.05, ColorHex = "#000000", Bold = false, Italic = false };
 
     private static RenderTextBox Box(bool copyright, params RenderParagraph[] paragraphs) => new()
@@ -161,6 +164,48 @@ public class RemoteViewTests
         Assert.Equal("", RemoteView.TextOf(null));
         Assert.Equal("", RemoteView.TextOf(Model()));
     }
+
+    // ---- C11.4a: the state programs read (REM-013, decision 9) ----
+
+    [Fact]
+    public void REM_013_state_has_the_previous_current_and_next_slide_with_their_ids()
+    {
+        using var lib = new TestLibrary().With(Template(), Show(10, 1, 2), Show(20, 3), Service(1, Day, Ref(100, 10), Ref(200, 20)));
+        var (models, session) = Rig(lib);
+        session.StartPresenting(ServiceMode.Live, CommandOrigin.Operator);
+        session.Next(CommandOrigin.Operator);
+        session.SetScreen(ScreenState.Logo, CommandOrigin.Operator);
+
+        var view = AppView(models, session);
+
+        Assert.Equal((true, true, "live", "logo", "r1"), (view.Open, view.Presenting, view.Mode, view.Screen, view.Revision));
+        Assert.Equal(new RemoteSlide(I<ServiceItem>(100).ToString(), I<Slide>(1).ToString(), "Show 10", 1, 2, "S1", "Slide 1"), view.Previous);
+        Assert.Equal(new RemoteSlide(I<ServiceItem>(100).ToString(), I<Slide>(2).ToString(), "Show 10", 2, 2, "S2", "Slide 2"), view.Current);
+        Assert.Equal(new RemoteSlide(I<ServiceItem>(200).ToString(), I<Slide>(3).ToString(), "Show 20", 1, 1, "S3", "Slide 3"), view.Next);
+
+        session.Next(CommandOrigin.Operator);
+        Assert.Null(AppView(models, session).Next); // the end of the Service
+    }
+
+    [Fact]
+    public void REM_013_not_presenting_has_only_the_selected_slide()
+    {
+        using var lib = new TestLibrary().With(Template(), Show(10, 1, 2, 3), Service(1, Day, Ref(100, 10)));
+        var (models, session) = Rig(lib);
+        session.Select(I<ServiceItem>(100), I<Slide>(2), CommandOrigin.Operator);
+
+        var view = AppView(models, session);
+
+        Assert.Equal((true, false, null, "normal"), (view.Open, view.Presenting, view.Mode, view.Screen));
+        Assert.Equal("S2", view.Current!.Title);
+        Assert.Null(view.Previous);
+        Assert.Null(view.Next);
+    }
+
+    [Fact]
+    public void REM_013_no_Service_open_has_only_the_revision() =>
+        Assert.Equal(new RemoteAppState { Revision = "r1" }, RemoteView.AppState(null, "r1", _ => null));
+
     // ---- C8.1b: the Slides screen's outline (REM-011, decision 4) ----
 
     private static string TitleOf(ServiceItem item, Domain.Navigation.SequenceItem entry) =>

@@ -382,6 +382,12 @@
                             <Button Content="Regenerate token…" Command="{Binding RegenerateTokenCommand}" Margin="12,0,0,0"
                                     ToolTip="A new access code: every phone must scan the new QR code" />
                         </StackPanel>
+                        <!-- App password (REM-012, C11.4 decision 2): empty means no access for programs. -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="App password" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox Text="{Binding RemoteAppPassword, UpdateSourceTrigger=PropertyChanged}" Width="200"
+                                     ToolTip="Lets another program, such as Sermon Prompter, move the slides. Leave it empty for no access." />
+                        </StackPanel>
                         <TextBlock Text="{Binding RemoteStatusText}" Foreground="#5F6368" TextWrapping="Wrap" />
                     </StackPanel>
 

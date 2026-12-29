@@ -71,6 +71,7 @@ public sealed class SettingsViewModel : ObservableObject
     private string? selectedVariable;
     private bool remoteEnabled;
     private int remotePort;
+    private string remoteAppPassword = "";
     private bool newToken;
 
     /// <param name="openFolder">The Library folder the app has open.</param>
@@ -335,13 +336,21 @@ public sealed class SettingsViewModel : ObservableObject
         set => Set(ref remotePort, value);
     }
 
+    /// <summary>What other programs send to move the slides (REM-012). Empty: no access. Kept exactly as typed.</summary>
+    public string RemoteAppPassword
+    {
+        get => remoteAppPassword;
+        set => Set(ref remoteAppPassword, value);
+    }
+
     /// <summary>"Running: http://…", "Port … is in use…" or "Off" (C8.1 decision 7).</summary>
     public string RemoteStatusText => remote.Status.Text;
 
     /// <summary>The remote started, stopped or failed: the status line follows.</summary>
     public void OnRemoteStatusChanged() => OnPropertyChanged(nameof(RemoteStatusText));
 
-    private bool IsRemoteDirty => remoteEnabled != savedLocal.RemoteEnabled || remotePort != savedLocal.RemotePort || newToken;
+    private bool IsRemoteDirty => remoteEnabled != savedLocal.RemoteEnabled || remotePort != savedLocal.RemotePort
+        || remoteAppPassword != (savedLocal.RemoteAppPassword ?? "") || newToken;
 
     private bool IsLocalDirty => !SameFolder(libraryFolder, SavedFolder) || outputDisplay?.Value != savedLocal.OutputDisplay || IsRemoteDirty;
 
@@ -437,6 +446,7 @@ public sealed class SettingsViewModel : ObservableObject
         {
             RemoteEnabled = remoteEnabled,
             RemotePort = remotePort,
+            RemoteAppPassword = remoteAppPassword.Length == 0 ? null : remoteAppPassword,
             RemoteToken = newToken || (remoteEnabled && local.RemoteToken is null) ? Remote.RemoteAccess.NewToken() : local.RemoteToken,
             RemoteNoteShown = local.RemoteNoteShown || showNote,
         };
@@ -514,9 +524,11 @@ public sealed class SettingsViewModel : ObservableObject
         ListDisplays(local.OutputDisplay);
         remoteEnabled = local.RemoteEnabled;
         remotePort = local.RemotePort;
+        remoteAppPassword = local.RemoteAppPassword ?? "";
         newToken = false;
         OnPropertyChanged(nameof(RemoteEnabled));
         OnPropertyChanged(nameof(RemotePort));
+        OnPropertyChanged(nameof(RemoteAppPassword));
         OnPropertyChanged(nameof(LibraryFolder));
         OnPropertyChanged(nameof(OutputDisplay));
         Changed();

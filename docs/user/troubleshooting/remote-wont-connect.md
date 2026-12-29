@@ -3,9 +3,9 @@ id: remote-wont-connect
 title: The phone remote won't connect
 summary: Get the phone remote working when the page won't open or the phone can't reach the computer.
 type: troubleshooting
-index: ["phone remote: won't connect", "phone remote: page won't open", "phone remote: buttons are gray", "Reconnecting", "Scan the QR code on the church computer again", "No network found", "Port: in use by another program", firewall, Wi-Fi, private network, "QR code: doesn't work", "Not presenting: on the phone"]
+index: ["phone remote: won't connect", "phone remote: page won't open", "phone remote: buttons are gray", "Reconnecting", "Scan the QR code on the church computer again", "No network found", "Port: in use by another program", firewall, Wi-Fi, private network, "QR code: doesn't work", "Not presenting: on the phone", "App password: doesn't work"]
 see-also: [set-up-remote, use-remote, settings]
-covers: [REM-002, REM-003, REM-004, REM-010]
+covers: [REM-002, REM-003, REM-004, REM-010, REM-012]
 ---
 
 ## What you see
@@ -45,5 +45,13 @@ Try these in order, and stop when the phone works.
 - *It says "Not presenting".* Click [**Rehearse** or **Go Live**](../present/start-and-stop-presenting.md) on the computer. The phone can't start the Service.
 - *It says "Scan the QR code on the church computer again."* The access code was changed. Click **📱 Remote** on Home and scan the new one.
 - *It keeps saying "Reconnecting…".* The phone lost the Wi-Fi, or ChurchSlides was closed. It can also mean that eight phones are connected already, and that's the most it can take.
+
+## If another program can't connect
+
+Follow steps 1 to 3 and 5 to 7 above, with the other computer in place of the phone. Then check these:
+
+- **App password** in **Settings ▸ This computer** isn't empty, and you clicked **Save**.
+- The program has the same password, with the same capitals and spaces.
+- The program has the address and port from the line that starts "Running: http://".
 
 You can run the whole Service without a phone, with the mouse, the keyboard or a clicker.
