@@ -11,6 +11,7 @@ New work is a chunk numbered from **C11.5**, or a small fix (DEVELOPMENT-PLAN se
 | Work | Plan | Status |
 |---|---|---|
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/archive/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
+| Projector controls: power, state and blank for two InFocus projectors (PRJ-001 to PRJ-005) | `docs/plans/C11.5.md` | Plan agreed 2026-12-29; next: C11.5a (connection, protocol, Settings ▸ Projectors), then C11.5b (Home panel, Blank, Black) |
 
 ## Owner checks
 
@@ -34,6 +35,7 @@ Owner decisions that change the FRD or ARCHITECTURE, newest last, with the date.
 - 2026-12-14: a box that follows the Template can be moved or resized; on drop it asks "Detach this box from the Template?" (Detach or Cancel). TPL-023 reworded (FRD 0.9, C11.3 decision 16).
 - 2026-12-29: another program on the church network can move the slides and show them, with an App password that has no rules. REM-012 to REM-014 added, PLT-009 and LIB-008 reworded (FRD 0.10, C11.4).
 - 2026-12-29: 1.2.0 is released on GitHub before the hand checks (`RELEASE.md` parts 1 and 2) and before the guide's volunteer and find-it tests (F18). This replaces the 1.1.1 planned on 2026-12-11; the number is a minor step because there are new features (DEVELOPMENT-PLAN section 4).
+- 2026-12-29: projector controls are no longer deferred: power, state and blank for two InFocus projectors over serial ports. Black blanks the projectors as well as the Output. PRJ-001 to PRJ-005 come into the FRD (0.11) with C11.5a.
 
 ## Follow-ups
 
@@ -45,9 +47,6 @@ Found during earlier work, out of scope there, still open. Each says what would 
 |---|---|---|---|
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
-
-**Deferred**
-- **Projector controls** (owner, 2026-12-10; deferred 2026-12-11): control the projector itself from the app. What it covers (power on and off, input, picture mute) and how (for example PJLink over the network) is to be decided with the owner; it needs new FRD requirements, so it's a chunk. Not in FRD section 22.
 
 **If the church check shows a problem**
 - **Startup methods:** if the church PC's Startup line shows thousands of methods compiled, ReadyToRun for x86-64-v1 isn't being used on that CPU (`publish.ps1 -Check` imitates the old CPU only partly). Then compare a plain build (`docs/archive/plans/C9.3.md`).
