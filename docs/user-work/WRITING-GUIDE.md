@@ -150,7 +150,7 @@ No fixed headings. Mostly tables, one row per fact, sorted the way a reader look
 
 ## 6. Pictures (brief)
 
-Screenshots only on screen pages and where a Quick start lesson needs one: about 20 in all, made in W9a. PNG under 150 KB in `docs/user/images/`, named after the topic (`show-editor-audio.png`), taken on the sample Library, with alt text that says what it shows. No numbers or arrows drawn on them. Before W9a, write the page without pictures.
+Screenshots only on screen pages and where a Quick start lesson needs one: about 20 in all, made in W9a. PNG under 150 KB (`home.png` under 250 KB, since it shows many slides) in `docs/user/images/`, named after the topic (`show-editor-audio.png`), taken on the sample Library, with alt text that says what it shows. No numbers or arrows drawn on them. Before W9a, write the page without pictures. `scripts/pictures.ps1` takes all of them again in about a minute (`GuidePictures` in the App tests); add a new picture there.
 
 ## 7. Model topics
 

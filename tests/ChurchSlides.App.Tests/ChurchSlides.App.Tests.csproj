@@ -34,4 +34,9 @@
     <ProjectReference Include="..\..\tools\ChurchSlides.HelpBuild\ChurchSlides.HelpBuild.csproj" />
   </ItemGroup>
 
+  <!-- The title bars of the guide's pictures (GuidePictures, C11.6c). -->
+  <ItemGroup>
+    <None Include="..\..\src\ChurchSlides.App\ChurchSlides.ico" Link="ChurchSlides.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
