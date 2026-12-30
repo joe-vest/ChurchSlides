@@ -10,7 +10,7 @@ covers: [CCLI-004, CCLI-005, SHOW-004, TPL-001]
 
 ChurchSlides writes the copyright line for you, from the details of the song. It only needs a place on the slide: the *copyright box* of the [Template](../concepts/templates-explained.md).
 
-New Templates and those in the sample Library already have one. Do this for a Template that has none, or to change how the line looks.
+New Templates already have one, and so do the song Templates in the sample Library. Do this for a Template that has none, or to change how the line looks.
 
 ## Steps
 
@@ -26,7 +26,7 @@ New Templates and those in the sample Library already have one. Do this for a Te
 
 ## Result
 
-Each song shows its own copyright line in that box, on one slide. In the sample Library, "Morning Light" has it on its first slide.
+Each song shows its own copyright line in that box, on one slide. The songs in the sample Library show none, because they're all marked **Public Domain**.
 
 ## When the line shows
 

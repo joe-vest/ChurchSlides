@@ -41,7 +41,7 @@ Do this for slides you need once, such as a special announcement. The Show isn't
 
 - The Show you added is selected, so the next one you add goes below it. You can add a whole order from top to bottom.
 - Without the mouse, type in the search, press <kbd>↓</kbd> to reach the Show, then press <kbd>Enter</kbd>.
-- You can add the same Show twice. The sample "Sunday Service" has "Welcome" twice.
+- You can add the same Show twice, such as a song you sing at the start and again at the end.
 
 ## If something goes wrong
 

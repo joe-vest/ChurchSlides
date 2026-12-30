@@ -8,7 +8,7 @@ see-also: [quick-start-present, sunday-card, how-it-fits-together, first-start, 
 covers: [LIB-010]
 ---
 
-Learn ChurchSlides by using it. The lessons use a *sample Library*: a practice folder with a few songs and one Service. You can't harm your church's slides there.
+Learn ChurchSlides by using it. The lessons use a *sample Library*: a practice folder with fifteen well-known hymns and two Services. You can't harm your church's slides there.
 
 ## Before you start
 

@@ -44,4 +44,4 @@ The **♪** is green while audio plays and gray when it doesn't. Only one song's
 
 - *Play isn't there.* The Show you're on has no audio, or you aren't presenting.
 - *The audio didn't start by itself.* It starts only when you arrive at the song's first slide. Click **Play**.
-- *A yellow message starts "Audio file missing", "Audio file can't be played" or "Audio stopped".* See [No sound](../troubleshooting/no-sound.md). In the sample, "River of Grace" has no audio file, so **Play** shows the first of these.
+- *A yellow message starts "Audio file missing", "Audio file can't be played" or "Audio stopped".* See [No sound](../troubleshooting/no-sound.md).

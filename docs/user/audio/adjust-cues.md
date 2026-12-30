@@ -58,5 +58,5 @@ Click **Save** afterward.
 - *The first slide's box says "start" and you can't type in it.* The first slide shows when the audio starts, so it has no Cue. To change when the audio starts, use **Trim start**.
 - *A Cue is faded.* It's outside the trim, so it never does anything. Move the Cue or change the trim.
 - *A click on the timeline doesn't play.* You clicked on a marker, which selects it. Click beside it.
-- *The timeline is empty.* The Show has no audio file, or the file isn't on this computer. In the sample, "River of Grace" has Cues but no file.
+- *The timeline is empty.* The Show has no audio file, or the file isn't on this computer.
 - *Every slide is early in church, but right in the editor.* The speakers there may be late. See [No sound, or the slides move before the music](../troubleshooting/no-sound.md#if-the-slides-and-the-music-dont-match).

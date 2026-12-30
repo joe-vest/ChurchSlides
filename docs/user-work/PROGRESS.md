@@ -161,7 +161,7 @@ Steps a writer couldn't confirm from the code or a test, for the owner to try on
 - `keyboard`, "While presenting": a real clicker moves the slides and turns Black on and off.
 - `library-and-sync`, "When two computers change the same thing": with one computer offline, save the same Show on both, then go online. See whether Google Drive leaves a second file, such as one with "(1)" in its name, and whether Home then shows **Library problems**.
 - `fix-slide-during-service`, "Steps", while presenting: the Show Editor opens in front of the Service Editor at the right slide. After **Save** the Output shows the correction, and after a click on Home's title bar the keys move the slides again.
-- `audio-while-presenting`, all steps, with a real MP3 added to "River of Grace" (the sample has no audio file): **Play**, **Restart** and **Stop** do what the steps say, and the audio fades out when you go to another Show.
+- `audio-while-presenting`, all steps, with a real MP3 added to "Amazing Grace" (the sample has no audio): **Play**, **Restart** and **Stop** do what the steps say, and the audio fades out when you go to another Show.
 - `after-a-crash`, "If something goes wrong": while you rehearse, end ChurchSlides in Task Manager and open it again. The yellow message shows, and the slide that was showing has the blue frame.
 - `wrong-font`, "Fix": install a font with "Install for all users", then open ChurchSlides again. The font is in the font lists and **Check** no longer names it. Also see whether plain "Install", which needs no administrator, is enough.
 - `missing-show`, step 3: delete a Show that a Service uses, then restore its file from Google Drive's trash. The Show comes back in the Service without a restart.

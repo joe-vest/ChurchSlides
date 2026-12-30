@@ -22,7 +22,7 @@ Find a song or other Show to correct it, copy it or see when you last used it. T
 
 The Show is selected, so the buttons at the bottom work on it. Shows with the words in their title come first. A Show found by the words on its slides is marked "in lyrics", and one found by its number is marked "CCLI number".
 
-For example, type "valley" in the sample Library. "Morning Light" is the only Show left, marked "in lyrics".
+For example, type "ebenezer" in the sample Library. "Come, Thou Fount of Every Blessing" is the only Show left, marked "in lyrics".
 
 ## See when Shows were last used
 

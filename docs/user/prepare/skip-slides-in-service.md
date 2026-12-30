@@ -42,7 +42,7 @@ This goes back to the Catalog's marks as they are now. Your own choices for this
 
 ## If something goes wrong
 
-- *Skip is gray for a song.* Its audio has [Cues](../concepts/automation-explained.md), and they need every slide. In the sample, "River of Grace" is like this. Point at **Skip** to see the reason.
+- *Skip is gray for a song.* Its audio has [Cues](../concepts/automation-explained.md), and they need every slide. Point at **Skip** to see the reason.
 - *Slides you skipped are shown again.* Someone has added Cues to the song since. All its slides now show, in time with the audio.
 - *Skip is gray for a Scripture reading.* [Type a shorter reference](add-scripture-reading.md) instead.
 - *Reset to catalog defaults is gray.* The Service has its own copy of the Show. [Go back to the Catalog version](edit-show-in-service.md#go-back-to-the-catalog-version) first, or include the slides yourself.

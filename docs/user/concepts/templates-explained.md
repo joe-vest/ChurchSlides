@@ -15,9 +15,9 @@ Each slide uses the first Template it finds, looking in this order:
 | ChurchSlides looks at | Where you choose it | In the sample Library |
 |---|---|---|
 | 1. The slide | Show Editor, **Slides** tab, **Template** | No slide has its own |
-| 2. The Show | Show Editor, **Details** tab, **Default Template** | No Show has its own |
+| 2. The Show | Show Editor, **Details** tab, **Default Template** | "Blessing" has its own, "Worship" |
 | 3. The Show's Category | [Categories](../screens/categories.md), **Default Template** | "Amazing Grace" is in Hymns, so it uses the "Hymns" Template |
-| 4. The Library | **Settings ▸ Library**, **Default Template** | "Welcome" is in a Category with no Template, so it uses "Plain" |
+| 4. The Library | **Settings ▸ Library**, **Default Template** | "Welcome" is in a Category with no Template, so it uses the Library's, also called "Welcome" |
 
 ## The rules
 
@@ -33,7 +33,7 @@ Each slide uses the first Template it finds, looking in this order:
 
 A Template can have one copyright box. You never type in it. ChurchSlides fills it with the song's copyright line, on the first or last slide you show.
 
-In the sample, "Morning Light" has the line on its first slide. "Amazing Grace" has none, because it's marked **Public Domain**.
+A song marked **Public Domain** has no line. That's every song in the sample Library, such as "Amazing Grace".
 
 ## What this means for you
 

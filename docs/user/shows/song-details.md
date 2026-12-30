@@ -29,7 +29,7 @@ Fill these in once for each Song. The copyright line on the slides and your [CCL
 
 The copyright line shows on the slide you chose, in every Service that uses the Song from the Catalog. With a CCLI number, the Song counts in your CCLI report after you go Live.
 
-In the sample Library, compare "Morning Light", which has all the details, with "Amazing Grace", which is **Public Domain**.
+In the sample Library, every song is **Public Domain**. "Amazing Grace" has its authors filled in, and no copyright line.
 
 ## What Public Domain changes
 

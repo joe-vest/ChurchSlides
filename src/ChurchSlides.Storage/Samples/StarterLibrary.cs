@@ -45,6 +45,7 @@ public static class StarterLibrary
     private static readonly Id<Show> Blessing = Fixed<Show>(37);
 
     private static readonly Id<ServiceItem> SundayWelcomeItem = Fixed<ServiceItem>(51);
+    private static readonly Id<ServiceItem> SundayMorningWelcomeItem = Fixed<ServiceItem>(81);
 
     private const string Body = "Body";
     private const string Title = "Title";
@@ -154,7 +155,7 @@ public static class StarterLibrary
             new Category { Id = Hymns, Name = "Hymns", DefaultTemplateId = HymnsTemplate },
             new Category { Id = Worship, Name = "Worship", DefaultTemplateId = WorshipTemplate },
             new Category { Id = Christmas, Name = "Christmas", DefaultTemplateId = ChristmasTemplate },
-            new Category { Id = Welcome, Name = "Welcome", DefaultTemplateId = WelcomeTemplate },
+            new Category { Id = Welcome, Name = "Welcome" }, // no Template: follows the Library's
             new Category { Id = CommunionLiturgy, Name = "Communion liturgy", DefaultTemplateId = CommunionTemplate },
             new Category { Id = Sermons, Name = "Sermons", DefaultTemplateId = SermonTemplate },
             BuiltInCategories.Scripture with { DefaultTemplateId = ScriptureTemplate },
@@ -398,10 +399,7 @@ public static class StarterLibrary
             Reference(61, Fixed<Show>(105), shows), // Doxology
             Reference(62, Blessing, shows),
         ],
-        Actions = // AS-04: when the countdown ends, the welcome
-        [
-            new TriggeredAction { Trigger = new TimerExpired { TimerName = ServiceStart }, Commands = [new GoToItem { ItemId = SundayWelcomeItem }] },
-        ],
+        Actions = [CountdownEnds(SundayWelcomeItem)],
         Variables =
         [
             new Variable { Name = "preacher", Value = "Pastor Sam" },
@@ -449,7 +447,7 @@ public static class StarterLibrary
             Items =
             [
                 Always(80, Countdown),
-                Always(81, WelcomeShow),
+                new ShowReferenceItem { Id = SundayMorningWelcomeItem, ShowId = WelcomeShow },
                 Slot(82, "Opening song", null, ShowKind.Song),
                 Always(83, Catechism),
                 Slot(84, "Hymn", Hymns, null),
@@ -460,6 +458,7 @@ public static class StarterLibrary
                 Always(89, Fixed<Show>(105)), // Doxology
                 Always(90, Blessing),
             ],
+            Actions = [CountdownEnds(SundayMorningWelcomeItem)],
             Variables =
             [
                 new Variable { Name = "preacher" },
@@ -469,6 +468,13 @@ public static class StarterLibrary
             ],
         };
     }
+
+    /// <summary>When the countdown reaches zero, the welcome comes up (AS-04).</summary>
+    private static TriggeredAction CountdownEnds(Id<ServiceItem> welcome) => new()
+    {
+        Trigger = new TimerExpired { TimerName = ServiceStart },
+        Commands = [new GoToItem { ItemId = welcome }],
+    };
 
     private static ShowReferenceItem Reference(int item, Id<Show> show, Dictionary<Id<Show>, Show> shows) => Reference(Fixed<ServiceItem>(item), show, shows);
 

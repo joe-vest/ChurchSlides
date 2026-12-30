@@ -31,7 +31,7 @@ Either the audio isn't playing, or it plays somewhere you can't hear it. ChurchS
 
 | Message | What to do |
 |---|---|
-| "Audio file missing: …" | The file isn't in the Library on this computer. Wait until Google Drive has finished, then click **Play**. If it doesn't come, [choose the file again](../audio/add-audio.md). In the sample, "River of Grace" always shows this, because it has no file. |
+| "Audio file missing: …" | The file isn't in the Library on this computer. Wait until Google Drive has finished, then click **Play**. If it doesn't come, [choose the file again](../audio/add-audio.md). |
 | "Audio file can't be played: …" | The file is damaged or isn't a real MP3, or Windows has nothing to play it on. Try another song. If that one plays, choose a new file for this one. |
 | "Audio stopped: output device changed" | The speakers were unplugged or switched. Check them in Windows, then click **Play**. The song starts from the top. |
 | "Audio stopped: playback failed" | Click **Play** to start from the top. If it happens again, [report it](report-a-problem.md). |

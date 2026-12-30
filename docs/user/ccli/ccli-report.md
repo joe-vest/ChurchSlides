@@ -26,7 +26,7 @@ You have a file with one row for each song, sorted by title. It has four columns
 ## What gets logged
 
 - **Go Live** logs every song in the Service, even one you don't show. **Rehearse** logs nothing.
-- The report has only songs with a CCLI number that aren't marked **Public Domain**. In the sample "Sunday Service", that's "Morning Light" and "River of Grace", but not "Amazing Grace".
+- The report has only songs with a CCLI number that aren't marked **Public Domain**. Every song in the sample Library is Public Domain, so its report is empty.
 - The date is the Service's date, not the day you presented it.
 - If you change a song while you're Live, the log follows. Going Live again updates that log, so nothing counts twice.
 - Deleting a Show or a Service doesn't change the report.

@@ -34,7 +34,7 @@ The arrow buttons pass over anything that has nothing to show:
 - An "Empty Placeholder", a "Missing show" and a Scripture reading that's "Not generated".
 - A Show with every slide skipped.
 
-In the sample "Sunday Service", **▶** goes from "Morning Light" to "River of Grace". It passes over "Response song", which is empty, and a missing Show.
+In the sample "Sunday Service", **▶** goes from "Verse 2" of "Amazing Grace" to "Verse 4". It passes over "Verse 3", which is skipped.
 
 ## Tips
 

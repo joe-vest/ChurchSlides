@@ -3,14 +3,14 @@ id: missing-show
 title: "Missing show" in a Service
 summary: What to do when a Service lists a Show that was deleted or hasn't arrived from Google Drive yet.
 type: troubleshooting
-index: [Missing show, Unknown Show, "Show: missing from a Service", "Show: deleted from the Catalog", "song: missing from a Service", "Google Drive: a Show hasn't arrived", Song from another computer]
+index: [Missing show, Unknown Show, "Show: missing from a Service", "Show: deleted from the Catalog", "song: missing from a Service", "Google Drive: a Show hasn't arrived"]
 see-also: [get-old-version-back, library-problems, add-shows-to-service, library-and-sync, check-the-service]
 covers: [SVC-026, CAT-007]
 ---
 
 ## What you see
 
-On Home and in the Service Editor, a Show in the Service has no slides and says "Missing show". If its title isn't known, it's called "Unknown Show". The Check panel lists it too. In the sample "Sunday Service", the warning is "6. Missing show: Song from another computer."
+On Home and in the Service Editor, a Show in the Service has no slides and says "Missing show". If its title isn't known, it's called "Unknown Show". The Check panel lists it too. The warning looks like "6. Missing show: Amazing Grace."
 
 You can still present the Service. Next passes over the missing Show.
 

@@ -33,8 +33,8 @@ Six places in the **Shows** list say "Empty Placeholder". Five of them need a Sh
 1. Click "Opening song" in the list. The search on the right is ready for you to type.
 2. Type "amazing", then click "Amazing Grace" in the results.
 3. Click **Fill**. "Amazing Grace" takes the Placeholder's place.
-4. Click "Hymn", then fill it with "Doxology" in the same way.
-5. Click "Communion liturgy". The search lists only the two Communion Shows, so you pick this week's. Fill it with one of them.
+4. Click "Hymn", then fill it with "How Firm a Foundation" in the same way.
+5. Click "Communion liturgy". The search lists only two Shows, "Lift up your hearts" and "We do not presume", so you pick this week's. Fill it with one of them.
 6. Click "Sermon" and fill it with "Sermon outline".
 7. Leave "Response song" empty for now. You'll see later how ChurchSlides reminds you.
 
@@ -58,9 +58,9 @@ Six places in the **Shows** list say "Empty Placeholder". Five of them need a Sh
 ### Check it and fix what's missing
 
 1. On Home, choose your new Service in the drop-down list. It's at the top, because the newest is first.
-2. Click **Check**. One warning says "6. Response song: Placeholder not filled."
+2. Click **Check**. One warning says "9. Response song: Placeholder not filled."
 3. Click that warning. The Service Editor opens with "Response song" selected.
-4. Fill it with "Morning Light", click **Save**, and close the Service Editor.
+4. Fill it with "Come, Thou Fount of Every Blessing", click **Save**, and close the Service Editor.
 5. On Home, click **Check again**. The warning is gone.
 
 ### Try it Live

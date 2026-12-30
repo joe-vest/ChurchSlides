@@ -48,7 +48,7 @@ Do this to choose a different Show. A Show from the Catalog stays in the Catalog
 ## Tips
 
 - To fill without the mouse, type in the search, press <kbd>↓</kbd> to reach the Show, then press <kbd>Enter</kbd>.
-- A Placeholder can list one Category only. In a Service made from "Sunday Morning", "Communion liturgy" lists only the Communion Shows, so you pick this week's.
+- A Placeholder can list one Category only. In a Service made from "Sunday Morning", "Communion liturgy" lists only the Shows in that Category, so you pick this week's.
 - You can leave a Placeholder empty. It's passed over while presenting, and **Check** on Home [lists it](../present/check-the-service.md) so you don't forget it.
 
 ## If something goes wrong

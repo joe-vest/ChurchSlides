@@ -22,7 +22,7 @@ In this lesson you run a whole Service, from the countdown to the end. You use *
 1. On [Home](../screens/home.md), look at the drop-down list at the top left. It says "Sunday Service". If not, choose it there.
 2. Click **Rehearse** at the top right. The button turns blue, and the Output opens with the first slide, a countdown.
 3. If a window called "ChurchSlides Output" covers part of Home, click Home. The window goes behind it.
-4. A list of warnings opens on the right. The sample Service has some on purpose. Click **Check** in the toolbar to close the list.
+4. If a list opens on the right that says "No second display", you have no projector connected. That's fine for this lesson. Click **Check** in the toolbar to close the list.
 
 ### Move through the slides
 
@@ -33,11 +33,12 @@ The large list on Home is the whole Service. The slide with the thick yellow fra
 1. Wait a few seconds. "Service countdown" goes round its three slides by itself. Blue text in the toolbar says when the next one comes.
 2. Click **▶▶** to go to the next Show. "Welcome" is on the Output, and it stays there until you move on.
 3. Click **▶** for the next slide.
-4. Click **▶** again. That was the last slide of "Welcome", so the next Show starts: "Amazing Grace".
-5. Keep clicking **▶** until you reach "Morning Light". Verse 3 of "Amazing Grace" is marked "SKIPPED", so it's passed over.
-6. Click **◀** once. You're back on the last verse of "Amazing Grace".
-7. In the large list, click the first slide of "Amazing Grace". It's on the Output at once. You can jump to any slide like this.
-8. Press <kbd>Page Down</kbd>, then <kbd>Page Up</kbd>. They do the same as **▶** and **◀**, and so do the buttons on most clickers.
+4. Click **▶** again. That was the last slide of "Welcome", so the next Show starts: the reading "Psalm 100:1–5".
+5. Click **▶▶** three times. You're at the first verse of "Amazing Grace".
+6. Keep clicking **▶** until you reach "Psalm 23:1–6". Verse 3 of "Amazing Grace" is marked "SKIPPED", so it's passed over.
+7. Click **◀** once. You're back on the last verse of "Amazing Grace".
+8. In the large list, click the first slide of "Amazing Grace". It's on the Output at once. You can jump to any slide like this.
+9. Press <kbd>Page Down</kbd>, then <kbd>Page Up</kbd>. They do the same as **▶** and **◀**, and so do the buttons on most clickers.
 
 ### Hide the slide and bring it back
 
@@ -64,8 +65,8 @@ On Sunday you click **Go Live** in place of **Rehearse**. The slides and buttons
 
 ## Tips
 
-- Try it again with the rest of the Service. "Response song" is empty and "Song from another computer" is missing, so **▶** passes over both.
-- If a song has audio, **Play** shows in the toolbar, and **Stop** while it plays. The sample has no audio file to play, so see [Play, restart and stop a song's audio](../present/audio-while-presenting.md).
+- Try it again with the rest of the Service, or choose "Christmas Service" in the list at the top left.
+- If a song has audio, **Play** shows in the toolbar, and **Stop** while it plays. The sample has no audio, so see [Play, restart and stop a song's audio](../present/audio-while-presenting.md).
 
 ## If something goes wrong
 

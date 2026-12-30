@@ -22,7 +22,7 @@ Type your church's CCLI license number once. ChurchSlides then puts it in the co
 
 ## Result
 
-The copyright line on your songs ends with your license number. In the sample Library, look at the first slide of "Morning Light".
+The copyright line on your songs ends with your license number. Songs marked **Public Domain** have no line, and that's every song in the sample Library.
 
 ## Change the wording of the line
 

@@ -10,7 +10,7 @@ covers: [SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013, SCR-016, SCR-017,
 
 When you type a reference, ChurchSlides takes the verses from your Bible and fills as many slides as they need. From then on they're ordinary slides, kept in the Service.
 
-For example, the reading in the sample "Sunday Service" is "Rom 8:28-39". Its verses are spread over several slides. Each slide names its own verses at the bottom, in a line such as "Romans 8:28–30 (KJV)".
+For example, the reading in the sample "Sunday Service" is "Ps 23". Its verses are spread over two slides. Each slide names its own verses at the bottom, in a line such as "Psalm 23:1–4 (KJV)".
 
 ## The rules
 

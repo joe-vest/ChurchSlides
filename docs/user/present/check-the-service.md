@@ -17,7 +17,7 @@ covers: [CHK-001, CHK-002, CHK-003, CHK-004]
 ## Steps
 
 1. On [Home](../screens/home.md#check-panel), click **Check**. The Check panel opens below the pictures, with a count such as "Check: 3 warnings".
-2. Read the first warning. The number at its start is the Show's place in the Service, such as "5. Response song: Placeholder not filled."
+2. Read the first warning. The number at its start is the Show's place in the Service, such as "9. Response song: Placeholder not filled."
 3. Click the warning. The Service Editor opens at that Show. If the warning is about a slide, the Show Editor opens at the slide too.
 4. Fix the problem. [Pre-service check warnings](../reference/check-warnings.md) says how for each one.
 5. Click **Save**, then close the editor.

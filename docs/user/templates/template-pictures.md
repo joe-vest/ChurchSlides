@@ -17,7 +17,7 @@ Add your church's logo to a [Template](../concepts/templates-explained.md), and 
 ## Steps
 
 1. On [Home](../screens/home.md), click **Templates**.
-2. In the [Templates](../screens/templates.md) window, double-click the Template, such as "Plain". The [Template Editor](../screens/template-editor.md) opens.
+2. In the [Templates](../screens/templates.md) window, double-click the Template, such as "Sermon". The [Template Editor](../screens/template-editor.md) opens.
 3. Click **Add picture…** above the **Boxes** list. It's the frame with a hill and a sun.
 4. In the window that opens, choose the file. The picture appears in the middle of the slide, with a blue frame.
 5. To move the picture, drag its frame.

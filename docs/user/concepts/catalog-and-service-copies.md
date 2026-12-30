@@ -15,7 +15,7 @@ Sometimes a Service needs its own version, such as this week's announcements. Th
 | Note by the title | Where its slides are | What an edit changes |
 |---|---|---|
 | None, such as "Amazing Grace" in the sample "Sunday Service" | In the Catalog | A Song: you choose. A Presentation: this Service only. |
-| "Modified for this Service", such as the second "Welcome" | In this Service, copied from the Catalog | This Service only |
+| "Modified for this Service", such as announcements you changed for one Sunday | In this Service, copied from the Catalog | This Service only |
 | "For this Service only", such as a new sermon | In this Service. The Catalog doesn't have it. | This Service only |
 
 ## The rules

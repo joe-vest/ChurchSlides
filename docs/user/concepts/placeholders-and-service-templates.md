@@ -17,12 +17,13 @@ The sample Service Template, "Sunday Morning", looks like this:
 | "Service countdown" | A Show that's always there | Nothing |
 | "Welcome" | A Show that's always there | Fill in its [Variables](../prepare/fill-in-variables.md), such as `preacher` |
 | "Opening song" | Placeholder for any Song | Choose a Song |
+| "Catechism" | A Show that's always there | Fill in its Variables |
 | "Hymn" | Placeholder for the Category Hymns | Choose a hymn |
-| "Communion liturgy" | Placeholder for the Category Communion liturgy | Choose this week's version |
-| "Response song" | Placeholder for the Category Worship | Choose a Song |
 | "Scripture reading" | Empty Bible reading | Type a reference |
 | "Sermon" | Placeholder for any Presentation | Choose one, or make a new one |
-| "Catechism" | A Show that's always there | Fill in its Variables |
+| "Communion liturgy" | Placeholder for the Category Communion liturgy | Choose this week's version |
+| "Response song" | Placeholder for the Category Worship | Choose a Song |
+| "Doxology" and "Blessing" | Shows that are always there | Nothing |
 
 ## The rules
 
