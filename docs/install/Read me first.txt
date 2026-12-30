@@ -14,7 +14,7 @@ USB stick: then use the zip.
 Install with the setup file (once per computer)
 -----------------------------------------------
 
-1. Double-click ChurchSlides-1.2.0-setup.exe (the number is the version).
+1. Double-click ChurchSlides-1.3.0-setup.exe (the number is the version).
 2. If Windows says "Windows protected your PC", press "More info", then
    "Run anyway". It needs no administrator password.
 3. Leave "Create a desktop shortcut" ticked (or untick it) and press Next,

@@ -43,7 +43,7 @@ The user guide (`docs/user/`) is written in batches with `/docs-next` (the next 
 
 ## Chunk routine (summary)
 
-Plan (fresh session, write `docs/plans/Cx.y.md`) → Execute (fresh session, test-first) → Verify (`/dotnet-verify`, `/dotnet-simplify`, update `docs/TRACEABILITY.md` and `docs/STATUS.md`) → Commit with the chunk ID and requirement IDs in the message. New chunks are numbered from C11.5. A small fix skips the plan: test-first, verify, commit citing the requirement ID, one line in STATUS (DEVELOPMENT-PLAN section 3). Before a release, run `docs/checklists/RELEASE.md`.
+Plan (fresh session, write `docs/plans/Cx.y.md`) → Execute (fresh session, test-first) → Verify (`/dotnet-verify`, `/dotnet-simplify`, update `docs/TRACEABILITY.md` and `docs/STATUS.md`) → Commit with the chunk ID and requirement IDs in the message. New chunks are numbered from C11.6. A small fix skips the plan: test-first, verify, commit citing the requirement ID, one line in STATUS (DEVELOPMENT-PLAN section 3). Before a release, run `docs/checklists/RELEASE.md`.
 
 ## Local data
 
