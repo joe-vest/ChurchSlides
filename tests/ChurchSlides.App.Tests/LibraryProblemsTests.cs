@@ -1,3 +1,4 @@
+using ChurchSlides.Storage.Samples;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -18,7 +19,7 @@ public sealed class LibraryProblemsTests : IDisposable
     private string LibraryFolder => Path.Combine(root, "Library");
     private string LocalFolder => Path.Combine(root, "Local");
 
-    public LibraryProblemsTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles")));
+    public LibraryProblemsTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles"), SampleLibrary.Write));
 
     public void Dispose()
     {

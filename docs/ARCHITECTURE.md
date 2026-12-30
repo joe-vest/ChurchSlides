@@ -501,7 +501,8 @@ Fonts are named in the Library but installed per PC. `library.json` holds a **St
 - **Architecture tests** (`DependencyRuleTests`) enforce the dependency rule and keep WPF, Windows-only APIs and ASP.NET out of the headless assemblies.
 - **Rendering:** golden PNGs in `tests/ChurchSlides.Rendering.Tests/Golden/`, drawn headlessly by `RenderHarness` (`RenderTargetBitmap` always renders in software, so no graphics card dependence) and compared with small per-pixel and share-of-pixels tolerances. `CHURCHSLIDES_UPDATE_GOLDEN=1` rewrites them for a by-eye check; a failure writes `name.actual.png`.
 - **App:** view-models are unit tested with fake prompts; windows get smoke tests (open, render off-screen, close) and leak tests (C9.2a). Some tests use real keyboard focus or the clipboard and are occasionally flaky (STATUS Known issues).
-- **Acceptance:** `ChurchSlides.Acceptance.Tests` runs AS scenarios headless on the sample Library (AS-01, AS-02, AS-05); AS-07 runs in the Engine tests; `docs/TRACEABILITY.md` maps every AS to its tests. Hardware-bound checks are owner checklists in `docs/checklists/`.
+- **Acceptance:** `ChurchSlides.Acceptance.Tests` runs AS scenarios headless on the test sample (AS-01, AS-02, AS-05); AS-07 runs in the Engine tests; `docs/TRACEABILITY.md` maps every AS to its tests. Hardware-bound checks are owner checklists in `docs/checklists/`.
+- **Two samples (C11.6):** `StarterLibrary` (`Storage/Samples`) is what **Create sample Library** writes, with no problems in it. `SampleLibrary` (`tests/ChurchSlides.TestSample`, not shipped) is test data with planted problems.
 - **Opt-in runs**, skipped unless an environment variable is set: `BaselineRun` (`CHURCHSLIDES_BASELINE`, presents the sample for N minutes and logs figures) and `FreeShowDryRun` (`CHURCHSLIDES_FREESHOW`, converts a real FreeShow folder without saving).
 - `scripts/check.ps1` (build with warnings as errors, then every test) runs before each commit.
 

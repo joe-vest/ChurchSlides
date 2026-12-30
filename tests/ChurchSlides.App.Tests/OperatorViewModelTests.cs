@@ -29,7 +29,7 @@ public sealed class OperatorViewModelTests : IDisposable
     private string LibraryFolder => Path.Combine(root, "Library");
     private string LocalFolder => Path.Combine(root, "Local");
 
-    public OperatorViewModelTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles")));
+    public OperatorViewModelTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles"), SampleLibrary.Write));
 
     /// <summary>The image cache may still be writing a pre-rendered background when the test ends: retry, then leave it.</summary>
     public void Dispose()

@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ChurchSlides.TestSample\ChurchSlides.TestSample.csproj" />
     <ProjectReference Include="..\..\src\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
     <ProjectReference Include="..\..\src\ChurchSlides.Storage\ChurchSlides.Storage.csproj" />
     <ProjectReference Include="..\..\src\ChurchSlides.Engine\ChurchSlides.Engine.csproj" />

@@ -26,7 +26,7 @@ At 1.1.0: 279 done, 5 met, 6 not built, 7 withdrawn. Since then: HLP-001..003 ad
 | LIB-007 | MUST | done |  |
 | LIB-008 | MUST | done | C11.3b: the Show Editor's Slide pane, open or closed, is kept in `settings.json` (`slidePaneOpen`). C11.4a: so is the App password (`remoteAppPassword`). C11.5a: so are the projectors (`projector1`, `projector2`) |
 | LIB-009 | SHOULD | done |  |
-| LIB-010 | MUST | done |  |
+| LIB-010 | MUST | done | The sample Library offered with it: StarterLibraryTests (C11.6a). |
 | LIB-011 | SHOULD | done |  |
 | LIB-012 | SHOULD | done |  |
 | CAT-001 | MUST | done |  |

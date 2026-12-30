@@ -23,6 +23,7 @@
     <Project Path="tests/ChurchSlides.Rendering.Tests/ChurchSlides.Rendering.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Scripture.Tests/ChurchSlides.Scripture.Tests.csproj" />
     <Project Path="tests/ChurchSlides.Storage.Tests/ChurchSlides.Storage.Tests.csproj" />
+    <Project Path="tests/ChurchSlides.TestSample/ChurchSlides.TestSample.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/ChurchSlides.HelpBuild/ChurchSlides.HelpBuild.csproj" />

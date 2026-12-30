@@ -7,7 +7,7 @@ using ChurchSlides.Domain.Text;
 namespace ChurchSlides.Storage.Samples;
 
 /// <summary>
-/// A realistic Library for trying the app before the editors exist (C2.2 decision 4): three Templates, eleven Shows and one
+/// Test data only since C11.6 (the app writes StarterLibrary): a Library with planted problems (C2.2 decision 4): three Templates, eleven Shows and one
 /// Service with every item status the Service view shows. Song texts are public domain or made up. Ids are fixed, so
 /// tests can find things. The audio file of the cued song is not included (audio arrives in C4.1).
 /// </summary>

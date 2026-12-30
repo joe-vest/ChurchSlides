@@ -1,3 +1,4 @@
+using ChurchSlides.Storage.Samples;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -30,7 +31,7 @@ public sealed class ProjectorsPanelTests : IDisposable
     }
 
     public ProjectorsPanelTests() =>
-        Assert.Empty(SampleSetup.Write(new FolderLibrary(Path.Combine(root, "Library")), Path.Combine(root, "Local", "cache", "bibles")));
+        Assert.Empty(SampleSetup.Write(new FolderLibrary(Path.Combine(root, "Library")), Path.Combine(root, "Local", "cache", "bibles"), SampleLibrary.Write));
 
     public void Dispose()
     {

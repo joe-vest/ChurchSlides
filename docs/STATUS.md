@@ -10,6 +10,7 @@ New work is a chunk numbered from **C11.6**, or a small fix (DEVELOPMENT-PLAN se
 
 | Work | Plan | Status |
 |---|---|---|
+| C11.6: a realistic sample Library | `docs/plans/C11.6.md` | C11.6a done 2026-12-30: **Create sample Library** writes `StarterLibrary` (15 public domain songs, a Sunday and a Christmas Service, six backgrounds); the old sample is test data in `tests/ChurchSlides.TestSample`. Next: C11.6b (the guide's words), C11.6c (its pictures). Until then the guide's lessons describe the old sample: don't release between |
 | User documentation (C11.1 Help button and docs build, then writing steps W1-W10) | `docs/USER-DOCS-PLAN.md`, `docs/archive/plans/C11.1.md` | C11.1 done 2026-12-10 (a: docs build, Help, F1, shipped in `help/`; b: search box, `docs/user-work/GUIDE-MAP.md` and `UI-LABELS.md`, writing checks, `--report`); W1 done 2026-12-10 (every topic as a skeleton with `covers`, Help home, glossary, `WRITING-GUIDE.md`, `PROGRESS.md`, `/docs-*` commands); W2 done 2026-12-11 (the five model topics, agreed by the owner; rules settled in `WRITING-GUIDE.md`); W3 to W8 written and reviewed 2026-12-11; W9b written and reviewed 2026-12-11; W9a written 2026-12-13 and owner-checked 2026-12-14; W10 done by hand 2026-12-14 (index, cross-references, phrasebook, Help home and glossary; a fix to the index's quoted entries); next: the owner's volunteer and find-it tests (USER-DOCS-PLAN 10) |
 
 ## Owner checks
@@ -47,6 +48,7 @@ Found during earlier work, out of scope there, still open. Each says what would 
 |---|---|---|---|
 | F18 | Finish the user guide: the volunteer test and the find-it test (W10's writing is done) | HLP-001 | `docs/USER-DOCS-PLAN.md`, after C11.2 |
 | F19 | The owner's checks: `RELEASE.md` part 3 at church, and "Steps to try in the app" in `docs/user-work/PROGRESS.md` | | by the owner |
+| F24 | Line spacing other than 1.0 is measured from a box's first run, so in a Scripture Text Box (which starts with a small verse number) the lines run together. Measure it from the largest run, in `TextLayout` and `FlowConverter` alike (found in C11.6a) | SLD-023, SCR-010 | small fix |
 
 **If the church check shows a problem**
 - **Startup methods:** if the church PC's Startup line shows thousands of methods compiled, ReadyToRun for x86-64-v1 isn't being used on that CPU (`publish.ps1 -Check` imitates the old CPU only partly). Then compare a plain build (`docs/archive/plans/C9.3.md`).

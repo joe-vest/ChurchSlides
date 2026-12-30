@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The old sample Library, with its planted problems: test data only (C11.6 decision 1). The app ships StarterLibrary. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ChurchSlides.Storage.Samples</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="*.jpg;*.png;*.xml" LogicalName="Samples.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ChurchSlides.Domain\ChurchSlides.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ChurchSlides.Storage\ChurchSlides.Storage.csproj" />
+  </ItemGroup>
+
+</Project>

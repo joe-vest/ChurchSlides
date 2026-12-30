@@ -25,7 +25,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 
 **Present (LIVE, AS-02)**
 - [ ] No Output at startup (the notice shows if there's no second display); **Go Live** or **Rehearse** opens it full screen on the second display (or in a window), and stopping closes it. Clicking a slide before then only selects it.
-- [ ] Next, Previous, ◀◀ ▶▶, a slide click and an item header click all work, cross Show boundaries, pass over Skipped slides and the empty Placeholder, and stop at the ends. Keyboard and clicker work from Home and from the Output.
+- [ ] Next, Previous, ◀◀ ▶▶, a slide click and an item header click all work, cross Show boundaries, pass over Skipped slides (Amazing Grace, Verse 3), and stop at the ends. Keyboard and clicker work from Home and from the Output.
 - [ ] Black, Clear and Logo toggle and stay on while you navigate. Crossfades look smooth; Cut (Settings ▸ Library) appears at once.
 - [ ] Right-click a slide ▸ **Edit…** opens it in the Show Editor; **Skip** / **Include** greys the row at once (LIVE-042, LIVE-043). On a slide of the Scripture reading, **Skip** is gray and pointing at it shows why.
 - [ ] Edit a Show used by the presented Service and save: the Output updates and the position is kept (LIVE-040).
@@ -82,7 +82,7 @@ Start with **Create sample Library** into an empty folder (rename `settings.json
 - [ ] The development-PC baseline (`CHURCHSLIDES_BASELINE`) or the **Presenting** line with both projectors connected, against without: slide change ____ / ____ ms, working set ____ / ____ MB (C11.5b, PLT-005, PLT-006).
 
 **Check, CCLI, remote, recovery (CHK, CCLI, REM, SAFE)**
-- [ ] **Check** on Home lists the sample's planted problems (Missing show "Song from another computer", and so on); a row click opens the place; × dismisses; Show again brings it back (CHK-001..004).
+- [ ] **Check** on Home finds nothing in the sample's two Services, apart from the second display. Rename a picture in `media/images` and add a Placeholder to the Service: both are listed; a row click opens the place; × dismisses; Show again brings it back (CHK-001..004).
 - [ ] Rehearse writes no CCLI log; Go Live writes one (`logs/ccli/` in the Library); the CSV lists only reportable songs (AS-07, CCLI-010, CCLI-020).
 - [ ] Phone remote: the QR code opens the page on a phone on the same Wi-Fi; Next, Previous, Black, Clear, Logo work; the Slides tab lists the Shows, and tapping a card goes there (REM).
 - [ ] App password (Settings ▸ This computer): with one set, `curl -u ":password" http://<this PC>:8088/api/app/state` from another computer answers with the slides, and `-X POST …/api/app/next` moves the slide; with the field empty both answer 401. Phones stay connected after the password changes (C11.4a, REM-012, REM-013).

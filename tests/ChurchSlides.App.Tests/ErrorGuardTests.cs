@@ -1,3 +1,4 @@
+using ChurchSlides.Storage.Samples;
 using System.Windows.Threading;
 using ChurchSlides.Domain.Model;
 using ChurchSlides.Domain.Time;
@@ -19,7 +20,7 @@ public sealed class ErrorGuardTests : IDisposable
     private string LocalFolder => Path.Combine(root, "Local");
     private string LogFile => Path.Combine(LocalFolder, "logs", "app.log");
 
-    public ErrorGuardTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles")));
+    public ErrorGuardTests() => Assert.Empty(SampleSetup.Write(new FolderLibrary(LibraryFolder), Path.Combine(LocalFolder, "cache", "bibles"), SampleLibrary.Write));
 
     public void Dispose()
     {

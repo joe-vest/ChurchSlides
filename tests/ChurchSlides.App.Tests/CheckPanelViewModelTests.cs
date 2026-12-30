@@ -18,7 +18,7 @@ public sealed class CheckPanelViewModelTests : IDisposable
     public CheckPanelViewModelTests()
     {
         library = new FolderLibrary(root);
-        Assert.Empty(SampleSetup.Write(library, Path.Combine(root, "cache")));
+        Assert.Empty(SampleSetup.Write(library, Path.Combine(root, "cache"), SampleLibrary.Write));
         loaded = LoadedLibrary.Load(library);
         // The sample's three deliberate gaps (Placeholder, missing Show, audio file) plus the display (LIVE-002).
         input = CheckInput.For(loaded.FindService(SampleLibrary.ServiceId)!, loaded) with
