@@ -249,6 +249,40 @@ public sealed class ProjectorsPanelTests : IDisposable
         window.Close();
     });
 
+    /// <summary>1536 is a 1920 px screen at 125 % scaling.</summary>
+    [Theory]
+    [InlineData(1536, false)]
+    [InlineData(1920, true)]
+    public void PRJ_002_the_whole_toolbar_fits_with_projectors_and_the_remote(double width, bool songPlaying) => WithApp((vm, composition) =>
+    {
+        var window = new MainWindow(vm, new SystemReadout(composition.Frames), composition.CurrentPreview, composition.NextPreview)
+        {
+            Left = -20000,
+            Top = -20000,
+            Width = width,
+            WindowState = WindowState.Normal,
+            ShowActivated = false,
+        };
+        window.Show();
+        Dispatching.Until(() => window.IsLoaded);
+        if (songPlaying)
+        {
+            ((TextBlock)window.FindName("AudioText")).Text = "Great Is Thy Faithfulness  1:23 / 4:05";
+            ((Button)window.FindName("PlayAudioButton")).Content = "Restart";
+            ((Button)window.FindName("PlayAudioButton")).Visibility = Visibility.Visible;
+            ((Button)window.FindName("StopAudioButton")).Visibility = Visibility.Visible;
+        }
+        var buttons = (StackPanel)window.FindName("ToolbarButtons");
+        foreach (var remote in buttons.Children.OfType<Button>().Where(b => (b.Content as string)?.EndsWith("Remote", StringComparison.Ordinal) == true))
+            remote.Visibility = Visibility.Visible;
+        window.UpdateLayout();
+
+        var needed = buttons.Children.Cast<FrameworkElement>().Sum(c => c.DesiredSize.Width);
+        var room = ((FrameworkElement)buttons.Parent).ActualWidth - ((DockPanel)buttons.Parent).Children.Cast<FrameworkElement>().Where(c => c != buttons).Sum(c => c.DesiredSize.Width);
+        window.Close();
+        Assert.True(needed <= room, $"the buttons on the left need {needed:0} px and have {room:0}");
+    });
+
     private static bool IsInside(DependencyObject? element, DependencyObject container)
     {
         while (element is not null && element != container)

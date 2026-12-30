@@ -15,6 +15,7 @@ Find what you see in the lists below, and follow its link.
 
 - *The projector shows the Windows desktop, or the slides are on your own screen.* See [The projector shows the desktop](projector-shows-desktop.md).
 - *The projector is black.* See [If the projector is black](projector-shows-desktop.md#if-the-projector-is-black).
+- *The **Projectors** button shows ⚠, or a yellow message names a projector.* See [Turn the projectors on and off, or blank one](../present/control-projectors.md#if-something-goes-wrong).
 - *The words are gone, but the background still shows.* **Clear** is on. See [Make the screen black, clear the text, or show the logo](../present/black-clear-logo.md).
 
 ### Slides

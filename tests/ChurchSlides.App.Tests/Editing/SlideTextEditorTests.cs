@@ -350,6 +350,16 @@ public class SlideTextEditorTests
     });
 
     [Fact]
+    public void SAFE_003_with_nothing_typed_no_pause_is_reported() => Sta.Run(() =>
+    {
+        var editor = new SlideTextEditor();
+        var paused = 0;
+        editor.TextPaused += (_, _) => paused++;
+        Dispatching.For(500);
+        Assert.Equal(0, paused);
+    });
+
+    [Fact]
     public void SLD_026_the_document_has_no_side_padding_and_the_editor_is_exactly_the_box() => WithEditor(Doc(P(T("abc"))), (_, editor) =>
     {
         Assert.Equal(0, editor.Document.PagePadding.Left);

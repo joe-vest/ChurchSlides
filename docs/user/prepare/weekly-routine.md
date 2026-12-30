@@ -37,7 +37,7 @@ The Service is ready, with every slot filled and every slide seen once.
 
 Do this on the church computer, early enough to fix a problem.
 
-1. Turn on the computer and the projector. Wait until Google Drive has finished, then open ChurchSlides.
+1. Turn on the computer and the projector. Wait until Google Drive has finished, then open ChurchSlides. If Home has a **Projectors** button, you can [turn the projectors on there](../present/control-projectors.md).
 2. [Choose the Service](../present/choose-service-to-present.md) on Home.
 3. Click **Check** again. This computer may lack a font that your home computer has.
 4. Rehearse a few slides, with the sound if a song has audio. Then stop.

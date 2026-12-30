@@ -4,8 +4,8 @@ title: The projector shows the desktop, or the slides are on the wrong screen
 summary: Get the slides onto the projector when it shows the Windows desktop or the wrong window.
 type: troubleshooting
 index: ["projector: shows the desktop", "projector: not detected", slides on the wrong screen, slides on the laptop, Output display, No second display found, "Output display isn't connected", second screen, duplicate or extend, HDMI]
-see-also: [output, start-and-stop-presenting, black-clear-logo, troubleshooting]
-covers: [LIVE-001, LIVE-002, LIVE-018, SLD-002]
+see-also: [output, start-and-stop-presenting, black-clear-logo, control-projectors, troubleshooting]
+covers: [LIVE-001, LIVE-002, LIVE-018, SLD-002, PRJ-002, PRJ-003, PRJ-004]
 ---
 
 ## What you see
@@ -39,5 +39,11 @@ The projector's line in that list has its number and size, such as "Display 2 ·
 ## If the projector is black
 
 A black projector while you present is a different thing. The slides are in the right place, but [**Black**](../present/black-clear-logo.md) is on. Click it again to bring the slide back.
+
+If **Black** isn't lit and Home has a **Projectors** button, click it and read the line for that projector:
+
+- *It says "Blank".* Click **Show picture**.
+- *It says "Off".* Click **Turn on**, and wait until it says "On".
+- *It says "Problem".* See [Turn the projectors on and off, or blank one](../present/control-projectors.md#if-something-goes-wrong).
 
 Black bars at the edges only mean that the projector and your slides have different shapes. To change the shape of the slides, see **Canvas** in [Settings](../screens/settings.md#library).

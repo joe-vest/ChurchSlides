@@ -11,8 +11,8 @@
         <Style x:Key="ToolButton" TargetType="Button">
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Margin" Value="2,0" />
-            <Setter Property="Padding" Value="10,4" />
-            <Setter Property="MinWidth" Value="56" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="MinWidth" Value="44" />
         </Style>
 
         <!-- Black, Clear and Logo: Tag carries "is active" (LIVE-013). -->
@@ -33,8 +33,8 @@
         <Style x:Key="ModeButton" TargetType="Button">
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Margin" Value="2,0" />
-            <Setter Property="Padding" Value="14,4" />
-            <Setter Property="MinWidth" Value="80" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="MinWidth" Value="72" />
             <Setter Property="Foreground" Value="#E8EAED" />
             <Setter Property="Background" Value="#3C4043" />
             <Setter Property="BorderBrush" Value="#5F6368" />
@@ -295,19 +295,21 @@
                 <TextBlock x:Name="PendingLine" DockPanel.Dock="Right" Text="{Binding PendingText}" Foreground="#8AB4F8" Margin="12,0,0,0"
                            VerticalAlignment="Center" ToolTip="The next Action waiting for its time"
                            Visibility="{Binding HasPending, Converter={StaticResource Visible}}" />
-                <StackPanel Orientation="Horizontal">
-                    <ComboBox Width="260" Margin="0,0,12,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
+                <!-- Sized so everything fits at 1536 px (1920 at 125 % scaling), and at 1920 with a song playing. It never wraps:
+                     the slides would move under the mouse when a song starts. -->
+                <StackPanel x:Name="ToolbarButtons" Orientation="Horizontal">
+                    <ComboBox Width="220" Margin="0,0,4,0" ItemsSource="{Binding Services}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedService}" IsEnabled="{Binding CanChooseService}" />
                     <Border Width="8" />
                     <Button Content="◀◀" Command="{Binding PreviousItemCommand}" Style="{StaticResource ToolButton}" ToolTip="Previous Show" />
                     <Button Content="◀" Command="{Binding PreviousCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="▶" Command="{Binding NextCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="▶▶" Command="{Binding NextItemCommand}" Style="{StaticResource ToolButton}" ToolTip="Next Show" />
-                    <Border Width="20" />
+                    <Border Width="12" />
                     <Button Content="Black" Command="{Binding BlackCommand}" Tag="{Binding IsBlack}" Style="{StaticResource ScreenButton}" />
                     <Button Content="Clear" Command="{Binding ClearCommand}" Tag="{Binding IsClear}" Style="{StaticResource ScreenButton}" />
                     <Button Content="Logo" Command="{Binding LogoCommand}" Tag="{Binding IsLogo}" Style="{StaticResource ScreenButton}" />
-                    <Border Width="20" />
+                    <Border Width="12" />
                     <Button Content="Catalog" Command="{Binding CatalogCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="Templates" Command="{Binding TemplatesCommand}" Style="{StaticResource ToolButton}" />
                     <Button Content="Services" Command="{Binding ServicesCommand}" Style="{StaticResource ToolButton}" />

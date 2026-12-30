@@ -84,6 +84,7 @@ public sealed class SlideTextEditor : RichTextBox
         };
 
         pause = new DispatcherTimer(TimeSpan.FromMilliseconds(300), DispatcherPriority.Background, (_, _) => CommitNow(), Dispatcher);
+        pause.Stop(); // this constructor starts the timer, and nothing is typed yet
         TextChanged += (_, _) =>
         {
             if (loading) return;
