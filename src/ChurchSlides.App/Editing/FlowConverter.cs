@@ -35,14 +35,13 @@ public static class FlowConverter
         };
         TextOptions.SetTextFormattingMode(doc, TextFormattingMode.Ideal);
 
-        // The renderer's rule (TextLayout): a uniform line height from the first run's font, unless spacing is 1.
+        // The renderer's rule (TextLayout): a uniform line height from the tallest run's font, unless spacing is 1.
         var lineSpacing = box.LineSpacing ?? defaults.LineSpacing;
         if (Math.Abs(lineSpacing - 1.0) > 1e-9)
         {
-            var first = text.Paragraphs.SelectMany(p => p.Inlines).FirstOrDefault(i => i is not TextRun { Text.Length: 0 })?.Format;
-            var family = first?.FontFamily ?? defaults.FontFamily;
-            var size = first?.FontSize ?? defaults.FontSizeRelative;
-            doc.LineHeight = Math.Max(1, size * canvasHeight * new FontFamily(family).LineSpacing * lineSpacing);
+            var tallest = text.Paragraphs.SelectMany(p => p.Inlines).Where(i => i is not TextRun { Text.Length: 0 }).Select(i => i.Format).DefaultIfEmpty(null)
+                .Max(f => (f?.FontSize ?? defaults.FontSizeRelative) * new FontFamily(f?.FontFamily ?? defaults.FontFamily).LineSpacing);
+            doc.LineHeight = Math.Max(1, tallest * canvasHeight * lineSpacing);
             doc.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         }
 

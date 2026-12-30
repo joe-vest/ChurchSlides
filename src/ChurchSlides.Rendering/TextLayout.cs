@@ -53,9 +53,10 @@ public static class TextLayout
         var height = canvas.Height;
 
         var pieces = box.Paragraphs.Select(Pieces).ToList();
-        var first = pieces.SelectMany(p => p.Ranges).Select(r => r.Run.Style).FirstOrDefault() ?? FallbackStyle;
+        var styles = pieces.SelectMany(p => p.Ranges).Select(r => r.Run.Style).DefaultIfEmpty(FallbackStyle).ToList();
+        var first = styles[0];
         double? lineHeight = Math.Abs(box.LineSpacing - 1.0) > 1e-9
-            ? first.FontSize * height * new FontFamily(first.FontFamily).LineSpacing * box.LineSpacing
+            ? styles.Max(s => s.FontSize * new FontFamily(s.FontFamily).LineSpacing) * height * box.LineSpacing // the tallest run: a reading starts with a small verse number (F24)
             : null;
         var alignment = box.HAlign switch
         {

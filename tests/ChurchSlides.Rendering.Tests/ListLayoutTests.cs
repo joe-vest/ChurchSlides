@@ -36,6 +36,19 @@ public class ListLayoutTests
         Assert.Equal(laid.Paragraphs.Sum(p => p.Text.Height), laid.Height, 3);
     }
 
+    /// <summary>F24: a reading starts with a small verse number; its lines must not run together (SCR-010).</summary>
+    [Fact]
+    public void SLD_023_line_spacing_follows_the_largest_run_not_the_first_one()
+    {
+        var words = Text("The LORD is my shepherd");
+        var number = words with { Text = "1 ", Style = words.Style with { FontSize = words.Style.FontSize * 0.3 } };
+
+        var plain = Lay(Box(Area, [Para(words)]) with { LineSpacing = 1.2 });
+        var numbered = Lay(Box(Area, [Para(number, words)]) with { LineSpacing = 1.2 });
+
+        Assert.Equal(plain.Height, numbered.Height, 3);
+    }
+
     [Fact]
     public void SLD_024_an_indented_paragraph_is_narrower_and_wraps_earlier()
     {

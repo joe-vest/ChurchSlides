@@ -89,6 +89,16 @@ public class FlowConverterTests
         Assert.Equal(Defaults.FontSizeRelative * CanvasHeight * new FontFamily(Defaults.FontFamily).LineSpacing * 1.5, doc.LineHeight, 6);
     });
 
+    /// <summary>F24: a reading starts with a small verse number; its lines must not run together.</summary>
+    [Fact]
+    public void SLD_023_line_spacing_follows_the_largest_run_not_the_first_one() => Sta.Run(() =>
+    {
+        var text = new RichText { Paragraphs = [P(T("1", new RunFormat { FontSize = 0.02 }), T(" The LORD is my shepherd"))] };
+        var doc = FlowConverter.ToDocument(text, Defaults, PlainBox with { LineSpacing = 1.2 }, CanvasHeight);
+
+        Assert.Equal(Defaults.FontSizeRelative * CanvasHeight * new FontFamily(Defaults.FontFamily).LineSpacing * 1.2, doc.LineHeight, 6);
+    });
+
     [Fact]
     public void SLD_027_tokens_are_shaded_runs_tagged_with_their_token() => Sta.Run(() =>
     {
