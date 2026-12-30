@@ -15,5 +15,5 @@ public sealed class AppVersionTests
     }
 
     [Fact]
-    public void PLT_001_the_app_carries_the_version_number() => Assert.StartsWith("1.3.0", AppVersion.Current, StringComparison.Ordinal);
+    public void PLT_001_the_app_carries_the_version_number() => Assert.StartsWith("1.4.0", AppVersion.Current, StringComparison.Ordinal);
 }

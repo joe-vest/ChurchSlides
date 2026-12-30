@@ -15,7 +15,7 @@ Updating doesn't touch your Library or this computer's settings. They're kept ou
 ## Before you start
 
 - The computer needs Windows 11, or the 64-bit version of Windows 10.
-- Copy the setup file to this computer. Its name has the version in it, such as "ChurchSlides-1.3.0-setup.exe".
+- Copy the setup file to this computer. Its name has the version in it, such as "ChurchSlides-1.4.0-setup.exe".
 - If ChurchSlides is open, close it.
 
 ## Steps
